@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Yerel veri (oyunlar, profiller, yedekler) — depoya girmez
+data/satranc.db
+data/satranc.db-*
+data/backup/
+data/openings/_index.json
+satranc.toml
+
+# Sistem
+.DS_Store

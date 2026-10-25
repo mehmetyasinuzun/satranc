@@ -1,0 +1,254 @@
+# Satranç Analiz ve Antrenman
+
+Stockfish tabanlı oyun analizi, oyuncu profilleme ve antrenman sistemi.
+Siber tehdit istihbaratı analistleri için ayrı bir metrik katmanı içerir.
+
+**LLM kullanmaz.** Her değerlendirme Stockfish'ten, her taktik tespiti kural
+tabanlı geometriden, her teşhis kendi oyunlarının istatistiğinden gelir.
+Yorumlar şablon tabanlıdır ama içerikleri ölçümden üretilir — uydurma yoktur.
+
+---
+
+## Ne yapar
+
+| Yetenek | Nasıl |
+|---|---|
+| **Hamle analizi** | Her pozisyon Stockfish ile değerlendirilir; hamle kalitesi *kazanma olasılığı kaybı* ile ölçülür (centipawn değil — +9.00'da 1 piyon kaybetmek önemsizdir, 0.00'da oyunu bitirir). |
+| **Türkçe yorum** | "Rakibe çatal veriyor: c6 karesindeki at aynı anda b4 (piyon), d4 (piyon) hedeflerini vuruyor. Bunun yerine 24.bxa5 daha iyiydi." |
+| **Taktik motif tespiti** | Çatal, bağlama, şiş, keşif saldırısı, asılı taş, kapana kısılmış taş, arka sıra, materyal kazancı — geometri ve statik değiş‑tokuş (SEE) ile. |
+| **Oyuncu profilleme** | 10 beceri boyutu, her biri 0‑100 skor + ham kanıt + güvenilirlik. |
+| **Zayıflık teşhisi** | Hangi alanda sıkıntı var, kanıtı ne, ne çalışmalı — örnek pozisyonlarla. |
+| **Kendi hatalarından bulmaca** | Hata yaptığın pozisyonlar bulmacaya çevrilir; kaydedilmeden önce motorla doğrulanır (çözüm tek ve net olmalı). |
+| **Açılış repertuarı** | 3865 açılışlık ECO kitabından repertuar kurar, aralıklı tekrarla (SM‑2) çalıştırır. |
+| **Açılış antrenmanı** | Hedef açılış seçersin, motor o hatta **eşlik eder** ve saptığında söyler. |
+| **İlerleme takibi** | Her ölçüm anlık görüntü olarak saklanır; trendler buradan hesaplanır. |
+
+### Beceri boyutları
+
+Kullanıcının sorusu — *"açılışlarda mı hata yapıyorum, gambit mi yapamıyorum,
+saldırılarım mı yetersiz, oyunu geliştirmede mi yetersiz"* — doğrudan bu
+boyutlara karşılık gelir:
+
+- **Açılış bilgisi** — teoriden kaçıncı hamlede çıkıyorsun, çıkınca ne oluyor
+- **Taktik görüş (saldırı)** — kazançlı taktikleri görebiliyor musun
+- **Taktik dikkat (savunma)** — rakibin taktiğine düşüyor musun
+- **Saldırı yürütme** — kurduğun baskıyı sonuca götürebiliyor musun
+- **Savunma direnci** — kötü durumu daha da bozuyor musun
+- **Pozisyonel oyun** — taktik olmayan kayıplar: plansız hamle, kötü taş
+- **Avantajı dönüştürme** — kazananı kazanabiliyor musun *(oyunu geliştirme)*
+- **Final tekniği** — az taşlı pozisyonlarda doğru plan
+- **İnisiyatif ve gambit** — feda ettiğinin karşılığını alabiliyor musun
+- **Zaman yönetimi** — hangi fazda saat yakıyorsun (saat verisi varsa)
+
+### CTI katmanı
+
+Aynı veri, istihbarat analizi diliyle — ayrı panelde, karışmaz:
+
+- **Rakip modelleme / tehdit öngörüsü** — karşı tarafın hamlesini hesaba katma
+- **Tehdit önceliklendirme** — çoklu tehdit altında doğru olanı seçme
+- **Proaktif duruş** — kendi planını yürütme vs yalnızca tepki verme
+- **Risk kalibrasyonu** — keskin kararların ne kadarı işe yarıyor
+- **Örüntü hafızası** — erken oyunlardaki hatalar sonradan düzeldi mi
+- **Harekâtı sonuçlandırma** — üstünlüğü sonuca çevirme
+
+---
+
+## Kurulum
+
+```bash
+brew install stockfish
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python cli.py doctor
+```
+
+`doctor` motoru, açılış kitabını ve veritabanını kontrol eder.
+
+Stockfish başka bir yerdeyse: `export STOCKFISH_PATH=/yol/stockfish`
+
+---
+
+## Kullanım
+
+### Web arayüzü — "Durum Odası"
+
+```bash
+./run.sh
+```
+
+→ http://127.0.0.1:8733
+
+İlk açılışta profil oluşturulur (ad → seviye → ilk veri). Aynı bilgisayarı
+birden çok kişi kullanabilir; her profilin oyunları, bulmacaları, repertuarı
+ve ayarları ayrıdır. Örnek oyunlarla kurulu bir **Demo** profili de vardır;
+kendi verine karışmaz.
+
+| Ekran | Ne var |
+|---|---|
+| **Pano** | Günlük brifing: tek cümlelik sonuç, bugünün görevleri, kör nokta haritası, son operasyonlar |
+| **Oyna** | Görev emri (taraf, motor gücü 800–2700/maks, saat, açılış rotası) → canlı oyun: saat, ön-hamle, kitap geri bildirimi, 3 kademeli ipucu, geri alma, terk; oyun bitince mühür ve **otomatik analiz** |
+| **Analiz** | Arşiv (kod adlı operasyon kayıtları) ve inceleme: hamle notu, sinyal izi grafiği, istihbarat katmanları, brifing modu (B), "doğrusunu bul" alıştırması (R), derin analiz, notlu PGN |
+| **Bulmaca** | Mavi Takım (kaçırdığın kazanç) / Kırmızı Takım (izin verdiğin taktik — tahta rakibin tarafına döner), çok hamleli çözüm, aralıklı tekrar |
+| **Repertuar** | Açılış ara (Türkçe adlar da: "İtalyan", "Kraliçe Gambiti"), motorla hat çıkar, hat haritası, kart tekrarı |
+| **Keşif** | Analiz masası: iki tarafı oyna, çoklu motor hattı, teori, durum tablosu, "bu pozisyonu oyna" |
+| **Aktar** | Lichess / Chess.com / PGN (sürükle-bırak ya da yapıştır) + iş kuyruğu |
+| **Dosya** | Analist dosyası: beceri pusulası, bulgular (örnek pozisyonlarla), plan, evreler, motifler, kör noktalar, açılışlar, CTI katmanı, gelişim |
+
+Kısayollar: `⌘K` komut paleti, `?` tüm kısayollar, `g o` / `g a` / `g b`…
+ekranlar arası, `M` ses, `D` tema, incelemede `← →`, `N`/`P` sonraki/önceki
+hatam, basılı `T` tehdit katmanı. Gece Vardiyası (koyu) ve Gündüz Brifingi
+(açık) temaları, dört tahta rengi, figür/Türkçe/İngilizce notasyon,
+azaltılmış hareket desteği ve ekran okuyucu duyuruları vardır.
+
+### Komut satırı
+
+Komutlar varsayılan olarak ilk kendi profilinde çalışır; başka bir profil
+için `--oyuncu "Ad"` ver (yoksa oluşturulur).
+
+```bash
+python cli.py --oyuncu "Ayşe" lichess ayse_lichess --max 50 --speeds blitz rapid
+python cli.py chesscom kullaniciadi --max 30
+python cli.py pgn turnuva.pgn --username "Soyad, Ad"
+
+python cli.py profile --window 20        # son 20 oyun
+python cli.py profile --save             # trend için anlık görüntü kaydet
+python cli.py analyze oyun.pgn           # tek dosya, kaydetmeden
+
+python cli.py puzzles --limit 30
+python cli.py repertoire --build "Sicilian Najdorf" --color black
+python cli.py games --limit 25
+```
+
+---
+
+## Nasıl çalışıyor
+
+### Analiz akışı
+
+Bir oyunun *n* hamlesi için **n+1 motor çağrısı** yapılır: pozisyon *i*'nin
+değerlendirmesi hem *i*. hamlenin "en iyi oynanırsa" referansı, hem *i−1*.
+hamlenin sonucudur. İlk geçişten sonra şüpheli anlar (büyük kayıp, mat
+sınırı, kritik an) **bir kademe daha derin** yeniden hesaplanır; böylece hızlı
+taramanın gürültüsü sınıflandırmaya yansımaz.
+
+```
+pozisyon i → eval_i (en iyi oynanırsa ne olur)
+pozisyon i+1 → eval_{i+1} (gerçekte ne oldu)
+wp_loss = wp(eval_i) − wp(eval_{i+1})     # aynı perspektifte
+```
+
+Üç analiz profili:
+
+| Profil | Derinlik | Süre/hamle | Kullanım |
+|---|---|---|---|
+| `scan` | 12 | ~110 ms | toplu aktarım (~10 sn/oyun) |
+| `standard` | 18 | ~400 ms | tek oyun, bulmaca doğrulama |
+| `deep` | 24 | ~1.5 sn | derin inceleme |
+
+Toplu analiz CPU çekirdeği başına bir Stockfish örneğiyle paralel çalışır.
+
+### Hamle sınıflandırma
+
+`wp_loss` (kazanma olasılığı kaybı) eşikleri: **?? ≥ 20**, **? ≥ 10**,
+**?! ≥ 5**. Ayrıca:
+
+- **!!** — motorun en iyi hamlesi *ve* materyal fedası *ve* hâlâ iyi durumda
+- **!** — kritik an (ikinci en iyi seçenek ≥ 15 puan daha kötü) ve doğrusunu buldun
+- **≡** — açılış kitabında (ve kitap hamlesi büyük kayıp değilse)
+- Kaçırılan / izin verilen matlar Lichess kurallarıyla en az hata sayılır.
+
+### Bulmaca üretimi
+
+İki tip:
+
+- **Kaçırdığın kazanç** — pozisyon hamle öncesi, çözüm motorun önerisi.
+- **İzin verdiğin taktik** — pozisyon kötü hamleden *sonrası*, çözüm
+  **rakibin** hamlesi. Doğrudan tehdit öngörüsünü çalıştırır.
+
+Her aday kaydedilmeden önce doğrulanır: çözüm ikinci en iyi seçenekten en az
+12 puan iyi olmalı (belirsiz bulmaca üretilmez). Test verisinde 47 adayın
+37'si bu yüzden elendi — bu kasıtlıdır.
+
+### Mimari
+
+```
+core/        engine.py     Stockfish havuzu, cp↔kazanma olasılığı dönüşümleri
+             features.py   pozisyon özellikleri (şah güvenliği, piyon yapısı…)
+             tactics.py    motif tespiti + statik değiş-tokuş (SEE)
+             openings.py   ECO kitabı (EPD indeksli, devam ağacı)
+             annotate.py   hamle sınıflandırma + Türkçe yorum
+             analyzer.py   tam oyun analizi
+             skills.py     beceri boyutları ve CTI karşılıkları
+profiling/   db.py         SQLite (her hamle tek satır)
+             metrics.py    boyut skorları
+             diagnose.py   zayıflık teşhisi + çalışma planı
+ingest/      sources.py    Lichess / Chess.com / PGN
+             pipeline.py   aktarım + arka plan işleri
+training/    puzzles.py    kendi hatalarından bulmaca
+             repertoire.py repertuar kurma + kart üretimi
+             srs.py        aralıklı tekrar (SM-2)
+web/         app.py        FastAPI (yalnızca birleştirir)
+             routes/       meta, games, profile, training, play, explore, jobs
+             presenters.py API cevap biçimleri, kod adları
+             static/js/    core/ (api, store, router, hotkeys) · ui/ (dom, motion,
+                           sound, overlays) · board/ (tahta, değerlendirme çubuğu)
+                           charts/ (pusula, sinyal izi) · views/ (her ekran)
+             static/css/   tokens · base · board · views
+core/config.py             tüm eşikler; satranc.toml ile değiştirilebilir
+tests/                     taktik regresyonları + uçtan uca API testleri
+```
+
+Arayüz derleme adımı gerektirmez (ES modülleri), çevrimdışı çalışır (IBM Plex
+yazı tipleri pakette). Eşikler ve analiz profilleri `satranc.toml` ile
+değiştirilebilir; ortam değişkenleri: `STOCKFISH_PATH`, `SATRANC_DB`,
+`SATRANC_PORT`, `SATRANC_CONFIG`.
+
+Testler: `.venv/bin/python -m pytest tests -q`
+
+**Tasarım kuralı:** tüm satranç mantığı sunucuda. Tarayıcı tarafı tahtayı
+çizer ve API çağırır; hamle üretmez, yasallık bilmez, kural uygulamaz. Tek
+doğruluk kaynağı Python tarafıdır.
+
+---
+
+## Veri ve gizlilik
+
+Her şey yerelde: `data/satranc.db` (SQLite). Dışarıya yalnızca Lichess /
+Chess.com'un **herkese açık** oyun API'lerine istek gider, o da senin
+kullanıcı adınla ve sen istediğinde. Token gerekmez.
+
+Veriyi sıfırlamak için `data/satranc.db` dosyasını sil; bir sonraki açılışta
+şema yeniden kurulur. Şema sürümlüdür, eski veritabanları açılışta yerinde
+güncellenir.
+
+Demo profili `data/demo/demo_games.pgn` içindeki 12 sentetik oyundan kurulur
+(Ayarlar → Demo profili → Yeniden kur). Eski arayüzün veritabanı
+`data/backup/` altında yedeklidir.
+
+---
+
+## Sınırlar
+
+- **Zaman yönetimi** metriği yalnızca saat verisi olan oyunlarda çalışır
+  (Lichess saat verisini verir; uygulama içinde saatli oynadığın oyunlar da
+  sayılır, süresiz oyunlar sayılmaz).
+- Geri alma, ipucu ya da özel pozisyondan başlatılan oyunlar analiz edilir ama
+  **profil ölçümüne katılmaz** (ipucu alınan hamle tek tek dışlanır).
+- Profil ~8 oyunda güvenilir, 20 oyunda tam güvene ulaşır. Altındaki skorlar
+  ortalamaya doğru çekilir (az veriyle aşırı uç skor çıkmaz); arayüzde boş
+  nokta (○) ve taralı çubuk düşük güvenilirliği işaretler.
+- Varyantlar (Chess960, atomic vb.) atlanır — yalnızca standart satranç.
+- Taktik tespiti kural tabanlıdır: nadir motifler (değirmen, saptırma
+  zincirleri) yakalanmaz, yaygın olanlar yakalanır.
+- `scan` profili 12 derinliktedir; sığ analizden gelen sınıflandırma gürültülü
+  olabilir. Önemli oyunlar için arayüzdeki **Derin analiz** düğmesini kullan.
+
+---
+
+## Kaynaklar
+
+- Motor: [Stockfish](https://stockfishchess.org/) (GPL‑3.0)
+- Satranç kütüphanesi: [python-chess](https://python-chess.readthedocs.io/)
+- Açılış verisi: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
+- Taş görselleri: Cburnett (CC BY‑SA 3.0)
+- İsabet eğrisi ve kazanma olasılığı formülü: Lichess yaklaşımı
