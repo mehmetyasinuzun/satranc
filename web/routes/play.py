@@ -11,7 +11,7 @@ import chess.pgn
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from core import analyzer, openings, tactics
+from core import analyzer, openings, strategy, tactics
 from core.engine import format_cp, interactive_pool
 from ingest import pipeline
 from web.deps import db, player_id
@@ -100,6 +100,7 @@ def _state(live: dict[str, Any], extra: Optional[dict[str, Any]] = None) -> dict
         "mode": live.get("mode") or "free",
         "opening_goal": live.get("opening_goal"),
         "goal_line": _goal_line_san(live.get("goal_uci")),
+        "goal_uci": (live.get("goal_uci") or "").split() or None,
         "user_color": live["user_color"],
         "engine_elo": live.get("engine_elo"),
         "movetime_ms": live.get("movetime_ms"),
@@ -397,6 +398,26 @@ def hint(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
         "tier1": motifs[0].label.capitalize() if motifs else "Motorun en iyi devamı",
         "hints_used": len(hints),
     }
+
+
+@router.post("/{live_id}/plan")
+def plan(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
+    """Oyun icinde harekat plani. Ipucu gibi kaydedilir: o hamle profil olcumune katilmaz."""
+    database = db()
+    live = _get_live(pid, live_id)
+    if live.get("status") != "active":
+        raise HTTPException(400, "Oyun bitti.")
+    board, _ = _board(live)
+    user = chess.WHITE if live["user_color"] == "white" else chess.BLACK
+    if board.turn == user:
+        hints = list(live.get("hints") or [])
+        ply = board.ply() + 1
+        if ply not in hints:
+            hints.append(ply)
+            database.update_live_game(live_id, hints=hints)
+    data = strategy.build(board, user, pool=interactive_pool())
+    data["hints_used"] = len(live.get("hints") or []) + (1 if board.turn == user else 0)
+    return data
 
 
 @router.post("/{live_id}/takeback")

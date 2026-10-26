@@ -11,6 +11,7 @@ import { toast, confirm, popover } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
 import { animate, typewriter, reduced } from "../ui/motion.js";
 import { EvalGraph } from "../charts/evalgraph.js";
+import { createPlanner } from "./planner.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState, skeleton, resultBadge, sparkline, curveToWp } from "./common.js";
 
 let keys = null;
@@ -41,6 +42,7 @@ export function unmount() {
     clearInterval(rv.autoplay);
     clearTimeout(rv.briefTimer);
     rv.stopJob?.();
+    rv.planner?.destroy();
     rv.stage?.board.destroy();
   }
   rv = null;
@@ -224,10 +226,13 @@ async function mountReview(gameId, query) {
   const list = moveList({ startPly, onPick: (i) => go(i) });
   const jobBox = h("div");
   const report = h("div.op-report", {}, h("div.skel.w80"), h("div.skel.w60"));
+  const planHost = h("div", {}, h("p.small.faint", {}, "Seçili konumda senin tarafın için saldırı eksenleri, hedefler ve manevralar. "
+    + "Kendin düşünmek için “Birlikte düşünelim”i dene."));
   panel.append(
     sheet("Karne", [pair, h("div", { style: { marginTop: "10px" } }, ledger)]),
     sheet("Operasyon raporu", [report], { right: h("button.pill-link", { onclick: () => navigate("istihbarat") }, "Genel rapor", icon("next", "sm")) }),
     sheet("Hamle notu", [note], { right: h("span.small.faint", { id: "rv-depth" }) }),
+    sheet("Harekât planı", [planHost], { right: h("button.btn.sm", { onclick: () => planHere() }, icon("target", "sm"), "Bu konumu planla") }),
     sheet("Kayıt", [list.el], { right: h("span.small.faint", {}, `${moves.length} yarım hamle`) }),
     jobBox);
   list.el.classList.add("movelog");
@@ -243,7 +248,7 @@ async function mountReview(gameId, query) {
     perspective: setting("evalView") === "white" ? "white" : "self", startPly: 0 });
 
   loadReport(gameId, report, moves);
-  rv = { gameId, data, moves, stage, board, list, graph, note, cursor: 0, startPly, layers: [...(setting("layers")?.review || [])],
+  rv = { planHost, gameId, data, moves, stage, board, list, graph, note, cursor: 0, startPly, layers: [...(setting("layers")?.review || [])],
     intel: null, briefBar, jobBox, turning, userColor, exercise: null, showBest: true };
 
   // --- kisayollar
@@ -300,6 +305,19 @@ async function loadReport(gameId, box, moves) {
       + ` · sen cezalandırdın ${r.exploitation.you_exploit.k}/${r.exploitation.you_exploit.n}`));
 }
 
+function planHere() {
+  if (!rv) return;
+  if (!rv.planner) {
+    rv.planner = createPlanner({
+      board: rv.board,
+      load: () => api.post("/api/analyze/plan", { fen: fenAt(rv.cursor), color: rv.userColor, engine: true }),
+      note: "Konumu değiştirince planı yeniden kur.",
+    });
+    rv.planHost.replaceChildren(rv.planner.el);
+  }
+  rv.planner.refresh();
+}
+
 function fenAt(i) {
   const { moves, data } = rv;
   if (i === 0) return moves[0]?.fen_before || data.start_fen;
@@ -325,6 +343,7 @@ function go(index, { sound: withSound = true, initial = false, scrub = false } =
   graph.setPly(i);
   if (withSound && forward && m) moveSound(m.san, m.is_user, m.uci.slice(2, 4));
   renderNote(m);
+  rv.planner?.clear();
   drawArrows(m);
   refreshLayers();
   remember(`ply.${rv.gameId}`, i);

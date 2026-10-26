@@ -160,3 +160,5 @@
 
 /* mini tahta (canvas) */
 canvas.mini { border-radius: var(--r-1); box-shadow: 0 0 0 1px var(--line-3); display: block; }
+.bd.picking { cursor: crosshair; }
+.bd.picking .bd-sq:hover::before { background: color-mix(in srgb, var(--accent) 22%, transparent); }

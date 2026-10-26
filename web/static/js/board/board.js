@@ -381,11 +381,43 @@ export class Board {
 
   setArrows(list) { this.arrows = list || []; this.drawArrows(); }
 
+  /** Kare secme modu: tiklanan kare ``pick`` olayi olarak bildirilir. */
+  setPickMode(on) {
+    this.pickMode = !!on;
+    this.root.classList.toggle("picking", this.pickMode);
+  }
+
   drawArrows() {
     const g = this.arrowGroup;
     g.replaceChildren();
     const all = [...this.arrows, ...(this.annotations ? this.userShapes : [])];
     for (const a of all) {
+      if (a.path) {
+        // Cok adimli manevra rotasi: duraklar noktali, son ok uclu.
+        for (let i = 0; i < a.path.length - 1; i++) {
+          g.appendChild(this.arrowPath({ from: a.path[i], to: a.path[i + 1], kind: a.kind || "dost", width: 0.1,
+            dashed: i < a.path.length - 2, opacity: 0.85, draw: a.draw }));
+        }
+        for (const stop of a.path.slice(1, -1)) {
+          const { x, y } = sqXY(stop, this.orientation);
+          g.appendChild(svg("circle", { cx: x + 0.5, cy: y + 0.5, r: 0.1, fill: `var(--${a.kind || "dost"})` }));
+        }
+        continue;
+      }
+      if (a.square) {
+        const { x, y } = sqXY(a.square, this.orientation);
+        g.appendChild(svg("rect", { x: x + 0.03, y: y + 0.03, width: 0.94, height: 0.94, rx: 0.04,
+          fill: `var(--${a.kind || "hasim"})`, opacity: a.opacity ?? 0.22,
+          stroke: `var(--${a.kind || "hasim"})`, "stroke-width": 0.03 }));
+        continue;
+      }
+      if (a.x) {
+        const { x, y } = sqXY(a.x, this.orientation);
+        const c = `var(--${a.kind || "hasim"})`;
+        g.appendChild(svg("path", { d: `M${x + 0.32},${y + 0.32} L${x + 0.68},${y + 0.68} M${x + 0.68},${y + 0.32} L${x + 0.32},${y + 0.68}`,
+          stroke: c, "stroke-width": 0.07, "stroke-linecap": "round", opacity: 0.9 }));
+        continue;
+      }
       if (a.circle) {
         const { x, y } = sqXY(a.circle, this.orientation);
         g.appendChild(svg("circle", { cx: x + 0.5, cy: y + 0.5, r: 0.42, fill: "none",
@@ -622,6 +654,11 @@ export class Board {
         return;
       }
       if (e.button !== 0) return;
+      if (this.pickMode) {
+        // Ogretici soru modu: hamle degil, kare secimi.
+        this.emit("pick", sq);
+        return;
+      }
       if (this.userShapes.length && !this.persistShapes) { this.userShapes = []; this.drawArrows(); }
       this.keyboardActive = false;
       if (this.premove && !this.ownPiece(sq)) { this.clearPremove(); return; }

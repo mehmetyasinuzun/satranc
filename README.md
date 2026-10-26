@@ -94,10 +94,11 @@ kendi verine karışmaz.
 | Ekran | Ne var |
 |---|---|
 | **Pano** | Günlük brifing: tek cümlelik sonuç, bugünün görevleri, kör nokta haritası, son operasyonlar |
-| **Oyna** | Görev emri (taraf, motor gücü 800–2700/maks, saat, açılış rotası) → canlı oyun: saat, ön-hamle, kitap geri bildirimi, 3 kademeli ipucu, geri alma, terk; oyun bitince mühür ve **otomatik analiz** |
+| **Oyna** | Görev emri (taraf, motor gücü 800–2700/maks, saat, açılış rotası — 6 grupta ~90 açılış ailesinden oluşan gezilebilir katalog; rota tahtada okla gösterilir, bitince harekât planına geçilir) → canlı oyun: saat, ön-hamle, kitap geri bildirimi, 3 kademeli ipucu, geri alma, terk; oyun bitince mühür ve **otomatik analiz** |
 | **Analiz** | Arşiv (kod adlı operasyon kayıtları) ve inceleme: hamle notu, sinyal izi grafiği, istihbarat katmanları, brifing modu (B), "doğrusunu bul" alıştırması (R), derin analiz, notlu PGN |
 | **Bulmaca** | Mavi Takım (kaçırdığın kazanç) / Kırmızı Takım (izin verdiğin taktik — tahta rakibin tarafına döner), çok hamleli çözüm, aralıklı tekrar |
 | **Repertuar** | Açılış ara (Türkçe adlar da: "İtalyan", "Kraliçe Gambiti"), motorla hat çıkar, hat haritası, kart tekrarı |
+| **Harekât planı** | Oyna (`P`), Keşif ve Analiz'de: hamle önermez, oyunu kurgular. Hasım şahının kalkanı ve kaçış kareleri, şaha giden açık hatlar ve çaprazlar, piyonla kovalanamayan zayıf kareler, pasif taşların 1–2 hamlelik manevra rotaları, kırılma piyonları, korumasız/bağlı/sıkışmış hasım taşları → puanlı saldırı planları, tahtaya çizilir. **Birlikte düşünelim** modu önce sana sorar (tahtada kare işaretlersin), sonra kendi bulgusunu gösterir. Oyun içinde kullanılırsa ipucu gibi sayılır |
 | **Keşif** | Analiz masası: iki tarafı oyna, çoklu motor hattı, teori, durum tablosu, "bu pozisyonu oyna" |
 | **Aktar** | Lichess / Chess.com / PGN (sürükle-bırak ya da yapıştır) + iş kuyruğu |
 | **İstihbarat** | Oyunlarından CTI ürünü: BLUF, temel yargılar (KY-n; olasılık + güven iki ayrı eksen), öncü göstergeler (hangi koşullar hatalarından önce geliyor, Wilson aralıklı), istismar dengesi, saldırı zinciri (kırılma → istismar → yayılma → etki → sonuç), TTP kataloğu (yeni / süren / kapanan), rakip hipotezler matrisi (ACH), sensör ve atıf kapsamı. Her oyunun incelemesinde ayrıca bir "operasyon raporu" vardır |

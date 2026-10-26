@@ -8,7 +8,7 @@ import chess
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from core import analyzer, features, openings, tactics
+from core import analyzer, features, openings, strategy, tactics
 from core.engine import cp_to_wp, format_cp, interactive_pool
 from web.presenters import board_state
 
@@ -19,6 +19,12 @@ class PositionRequest(BaseModel):
     fen: str = Field(max_length=120)
     profile: str = Field(default="standard", pattern="^(scan|standard|deep)$")
     multipv: int = Field(default=3, ge=1, le=5)
+
+
+class PlanRequest(BaseModel):
+    fen: str = Field(max_length=120)
+    color: str | None = Field(default=None, pattern="^(white|black)$")
+    engine: bool = True
 
 
 class ApplyRequest(PositionRequest):
@@ -105,6 +111,14 @@ def analyze_apply(req: ApplyRequest) -> dict[str, Any]:
     data = payload(board, req.profile, req.multipv, last_move=move)
     data.update({"san": san, "applied_uci": move.uci(), "fen": board.fen()})
     return data
+
+
+@router.post("/plan")
+def plan(req: PlanRequest) -> dict[str, Any]:
+    """Harekat planlayici: hamle onermez; saldiri eksenleri, hedefler ve manevralar."""
+    board = _board(req.fen)
+    us = board.turn if req.color is None else (chess.WHITE if req.color == "white" else chess.BLACK)
+    return strategy.build(board, us, pool=interactive_pool() if req.engine else None)
 
 
 @router.post("/legal")

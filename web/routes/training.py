@@ -161,6 +161,15 @@ def search_openings(q: str = Query(min_length=1, max_length=80),
     return {"results": repertoire_mod.search(q, limit=limit)}
 
 
+@router.get("/repertoire/catalog")
+def opening_catalog(min_variations: int = Query(default=3, ge=1, le=50)) -> dict[str, Any]:
+    """Aramadan gezilebilen acilis katalogu (aile -> varyantlar)."""
+    from core.openings import book
+
+    families = [f for f in book().catalog() if int(f["count"]) >= min_variations]
+    return {"families": families}
+
+
 @router.get("/repertoire")
 def list_repertoires(pid: int = Depends(player_id)) -> dict[str, Any]:
     return {"repertoires": db().list_repertoires(pid)}

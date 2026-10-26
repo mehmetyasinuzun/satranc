@@ -9,6 +9,7 @@ import { num, plyLabel } from "../core/format.js";
 import { toast } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
 import { keyScope, sheet, boardStage, moveSound, fmtSan } from "./common.js";
+import { createPlanner } from "./planner.js";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const LAYERS = [["tehdit", "Hasım tehdidi"], ["tehdit_dost", "Dost tehdidi"], ["kontrol", "Kontrol"], ["zayif", "Zayıf taşlar"],
@@ -31,7 +32,19 @@ export async function mount(root, args, query) {
     evalFig: h("div.figure.xl", {}, "—"), evalSub: h("div.small.faint"), engineStatus: h("div.engine-status"),
     lines: h("div.lines-list"), theory: h("div"), table: h("div"), layers: h("div.chips"), trail: h("div.trail"),
     fen: h("input", { type: "text", spellcheck: "false", "aria-label": "FEN" }),
+    planHost: h("div"), planSide: "turn",
   };
+  function planSheet() {
+    const seg = h("div.seg");
+    for (const [k, label] of [["turn", "Sıradaki"], ["white", "Beyaz"], ["black", "Siyah"]]) {
+      seg.appendChild(h("button", { "data-k": k, "aria-pressed": String(ui.planSide === k), onclick: () => {
+        ui.planSide = k;
+        seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+        ex.planner.refresh();
+      } }, label));
+    }
+    return sheet("Harekât planı", [ui.planHost], { right: seg });
+  }
   const profileSeg = h("div.seg");
   for (const [key, label] of [["scan", "Hızlı"], ["standard", "Standart"], ["deep", "Derin"]]) {
     profileSeg.appendChild(h("button", { "data-p": key, "aria-pressed": String((setting("analysisProfile") || "standard") === key),
@@ -44,6 +57,7 @@ export async function mount(root, args, query) {
   panel.append(
     sheet("Motor", [h("div.row.between", {}, h("div", {}, ui.evalFig, ui.evalSub), profileSeg), ui.engineStatus,
       h("hr.rule"), ui.lines]),
+    planSheet(),
     sheet("Teori", [ui.theory]),
     sheet("Durum tablosu", [ui.table]),
     sheet("Tahta katmanları", [ui.layers]),
@@ -57,6 +71,12 @@ export async function mount(root, args, query) {
         h("button.btn.sm", { onclick: () => copyFen() }, icon("copy", "sm"), "FEN"),
         h("button.btn.sm.primary", { onclick: () => playFrom() }, icon("oyna", "sm"), "Bu pozisyonu oyna"))]));
   ex = { stage, board: stage.board, ui, history: [], index: 0, layers: [...(setting("layers")?.explore || [])], data: null };
+  ex.planner = createPlanner({
+    board: stage.board, autoShow: false, extraShapes: () => bestArrow(),
+    load: () => api.post("/api/analyze/plan", { fen: ex.history[ex.index].fen, color: planSide(), engine: false }, { key: "plan" }),
+    note: "Kartın üstüne gel ya da tıkla: plan tahtaya çizilir.",
+  });
+  ui.planHost.replaceChildren(ex.planner.el);
   renderLayerChips();
   stage.board.on("move", (uci) => apply(uci));
   keys.key("arrowleft", () => back(), "Geri");
@@ -82,6 +102,8 @@ export async function update(args, query) {
 
 export function unmount() {
   keys?.dispose();
+  clearTimeout(ex?.planTimer);
+  ex?.planner.destroy();
   ex?.stage.board.destroy();
   ex = null;
 }
@@ -162,6 +184,13 @@ function render(data) {
     + `${f.bishop_pair[0] ? " · beyazda fil çifti" : ""}${f.bishop_pair[1] ? " · siyahta fil çifti" : ""}`));
   renderTrail();
   applyLayers(false);
+  clearTimeout(ex.planTimer);
+  ex.planTimer = setTimeout(() => ex?.planner.refresh(), 250);
+}
+
+function planSide() {
+  const side = ex.ui.planSide;
+  return side === "turn" ? null : side;
 }
 
 function bestArrow() {

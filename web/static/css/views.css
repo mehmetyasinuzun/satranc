@@ -613,3 +613,51 @@ svg.radar:focus-visible polygon:not([stroke-dasharray]) { stroke-width: 2.5; }
 }
 .ttp-grid { grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; }
 @media (max-width: 1023px) { .ttp-grid { grid-template-columns: minmax(0, 1fr); } }
+.endcard { transition: opacity 320ms var(--e-decel), backdrop-filter 320ms; }
+.endcard.pending, .endcard.peek { opacity: 0; pointer-events: none; }
+.endcard .peek-btn { margin-top: var(--s-3); }
+.endcard-reopen { position: absolute; z-index: 8; left: 50%; bottom: 10px; transform: translateX(-50%); display: none;
+  box-shadow: var(--e2); }
+.endcard-reopen.show { display: inline-flex; animation: appear 200ms var(--e-decel); }
+
+/* ------------------------------------------------------------ harekat planlayici */
+.planner-body { display: flex; flex-direction: column; gap: 8px; }
+.plan-summary { font: 400 15px/23px var(--f-serif); margin: 0; }
+.plan-cards { display: flex; flex-direction: column; gap: 6px; }
+.plan-card { text-align: left; padding: 10px 12px; border-radius: var(--r-2); background: var(--bg-2); border: 1px solid transparent;
+  color: var(--ink-1); cursor: pointer; transition: border-color var(--t-fast), background var(--t-fast); }
+.plan-card:hover { border-color: var(--line-3); }
+.plan-card.active { border-color: var(--accent); background: var(--bg-3); box-shadow: inset 3px 0 0 var(--accent); }
+.plan-card b { font-weight: 600; }
+.plan-bar { height: 4px; background: var(--bg-1); border-radius: 2px; margin: 6px 0; overflow: hidden; }
+.plan-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--dost), var(--hasim)); }
+.plan-why { margin: 4px 0; padding-left: 16px; color: var(--ink-2); font-size: var(--fs-xs); line-height: 17px; }
+.plan-steps { margin: 4px 0 0; padding-left: 18px; font-size: var(--fs-sm); line-height: 19px; display: none; }
+.plan-card.active .plan-steps { display: block; }
+.plan-steps li { margin: 3px 0; }
+.legend.chips .chip b { font-weight: 700; margin-right: 2px; }
+.coach { display: flex; flex-direction: column; gap: 8px; }
+.coach-ask { font: 500 16px/25px var(--f-serif); margin: 0; }
+.coach-steps { display: flex; gap: 4px; }
+.coach-steps i { flex: 1; height: 3px; border-radius: 2px; background: var(--bg-3); }
+.coach-steps i.done { background: var(--onay); }
+.coach-steps i.cur { background: var(--accent); }
+.coach-feedback:empty { display: none; }
+
+/* acilis katalogu */
+.catalog-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0 8px; }
+.catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 420px; overflow: auto;
+  padding: 2px; }
+.cat-card { display: flex; flex-direction: column; gap: 5px; padding: 8px; border-radius: var(--r-2); background: var(--bg-2);
+  border: 1px solid transparent; cursor: pointer; text-align: left; color: var(--ink-1); }
+.cat-card:hover { border-color: var(--line-3); }
+.cat-card.open { border-color: var(--accent); }
+.cat-card canvas.mini { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+.cat-card .t { font-weight: 600; font-size: var(--fs-sm); line-height: 17px; }
+.cat-card .s { font-size: 11px; color: var(--ink-3); }
+.var-list { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--r-2);
+  background: var(--bg-0); border: 1px solid var(--line-2); }
+.var-list button { display: grid; grid-template-columns: 44px 1fr; gap: 8px; text-align: left; padding: 6px 8px; border: 0;
+  background: none; color: var(--ink-2); cursor: pointer; border-radius: 2px; }
+.var-list button:hover { background: var(--bg-2); color: var(--ink-1); }
+.var-list .line { grid-column: 2; font: 400 11px/16px var(--f-mono); color: var(--ink-3); }

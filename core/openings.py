@@ -368,6 +368,36 @@ class OpeningBook:
         scored.sort(key=lambda item: (item[0], item[1], item[2], len(item[3])))
         return [entry for *_, entry in scored[:limit]]
 
+    def catalog(self, per_family: int = 10) -> list[dict[str, object]]:
+        """Gezilebilir acilis katalogu: aileler, kok konum ve ana varyantlar."""
+        self.load()
+        groups: dict[str, list[OpeningEntry]] = {}
+        for entry in self._by_epd.values():
+            groups.setdefault(entry.family, []).append(entry)
+        out: list[dict[str, object]] = []
+        for family, entries in groups.items():
+            entries.sort(key=lambda e: (e.ply, len(e.name)))
+            root = next((e for e in entries if e.name == family), entries[0])
+            variations = sorted((e for e in entries if e is not root and e.variation),
+                                key=lambda e: (e.ply, e.name))
+            # Ayni ust varyantin derin alt dallari yerine farkli varyantlar one cikar.
+            seen: set[str] = set()
+            picked = []
+            for e in variations:
+                head = (e.variation or "").split(",")[0]
+                if head in seen:
+                    continue
+                seen.add(head)
+                picked.append(e)
+                if len(picked) >= per_family:
+                    break
+            out.append({"family": family, "eco": root.eco, "count": len(entries),
+                        "root": {"name": root.name, "uci": list(root.uci), "ply": root.ply},
+                        "variations": [{"name": e.name, "variation": e.variation, "eco": e.eco,
+                                        "uci": list(e.uci), "ply": e.ply} for e in picked]})
+        out.sort(key=lambda f: -int(f["count"]))  # type: ignore[arg-type]
+        return out
+
     def families(self) -> list[str]:
         """Kitaptaki ana acilis aileleri."""
         self.load()

@@ -224,3 +224,30 @@ def test_intel_report_and_game_report(client, profile):
     gid = next(iter(data["games"]))
     g = client.get(f"/api/games/{gid}/intel", headers=ph(profile)).json()
     assert g["bluf"] and g["outcome"] in ("win", "loss", "draw", "open")
+
+
+def test_strategy_planner_and_catalog(client, profile):
+    # Planlayici hamle onermez; plan kartlari, sah raporu ve cizim sekilleri doner.
+    fen = "r4rk1/pp3ppp/2n1b3/q2pP3/3P4/P1PB1N2/2Q2PPP/R4RK1 w - - 0 15"
+    r = client.post("/api/analyze/plan", json={"fen": fen, "engine": False}, headers=H)
+    assert r.status_code == 200, r.text
+    plan = r.json()
+    assert plan["side"] == "white" and plan["king"]["square"] == "g8"
+    assert plan["plans"] and all({"title", "score", "why", "steps", "shapes"} <= set(p) for p in plan["plans"])
+    assert any(h["square"] == "d6" for h in plan["holes"])
+    black = client.post("/api/analyze/plan", json={"fen": fen, "color": "black", "engine": False}, headers=H).json()
+    assert black["king"]["square"] == "g1"
+    cat = client.get("/api/repertoire/catalog").json()["families"]
+    names = {f["family"] for f in cat}
+    assert {"Sicilian Defense", "French Defense", "Italian Game"} <= names
+    assert len(cat) > 40 and all(f["root"]["uci"] for f in cat)
+
+
+def test_play_plan_counts_as_hint(client, profile):
+    state = client.post("/api/play/new", json={"color": "white", "elo": 1320, "movetime_ms": 50}, headers=ph(profile)).json()
+    live = state["live_id"]
+    r = client.post(f"/api/play/{live}/plan", headers=ph(profile))
+    assert r.status_code == 200, r.text
+    assert r.json()["plans"] is not None and r.json()["hints_used"] == 1
+    assert client.get(f"/api/play/{live}", headers=ph(profile)).json()["hints_used"] == 1
+    client.delete(f"/api/play/{live}", headers=ph(profile))
