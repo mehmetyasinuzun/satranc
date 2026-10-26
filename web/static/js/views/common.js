@@ -1,6 +1,7 @@
 // Gorunumlerin ortak parcalari: kisayol kapsami, yapraklar, oyuncu plakasi,
 // tahta sahnesi, hamle sesi, kivilcim grafigi, is karti.
 
+import { setEngineThinking } from "../shell.js";
 import { h, svg, icon, monoTile } from "../ui/dom.js";
 import { hotkeys } from "../core/hotkeys.js";
 import { api, watchJob } from "../core/api.js";
@@ -134,6 +135,7 @@ export function nameplate({ name, sub = "", color = "white", engine = false, tag
     setName(text, subText = "") { who.textContent = text; meta.textContent = subText; },
     setTurn(on) { el.classList.toggle("turn", !!on); },
     setThinking(on) {
+      setEngineThinking(on);
       think.replaceChildren(on ? svg("svg", { class: "think-ring", viewBox: "0 0 20 20" },
         svg("circle", { class: "track", cx: 10, cy: 10, r: 7 }), svg("circle", { class: "arc", cx: 10, cy: 10, r: 7 })) : "");
     },

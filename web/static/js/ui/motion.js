@@ -89,7 +89,7 @@ export function countUp(el, to, { from = 0, format = (v) => Math.round(v), durat
 
 /** Gorunum gecisi: destek varsa View Transitions API, yoksa kisa capraz gecis. */
 export async function viewTransition(fn) {
-  if (reduced() || !document.startViewTransition) {
+  if (reduced() || !document.startViewTransition || document.hidden) {
     await fn();
     return;
   }
@@ -103,7 +103,10 @@ export async function viewTransition(fn) {
   // Gecis yarida kesilirse (sekme gizli, ardisik gezinme) reddedilen sozler sessizce yutulur.
   transition.ready.catch(() => {});
   transition.finished.catch(() => {});
-  try { await transition.updateCallbackDone; } catch { /* yok say */ }
+  // Sayfa cizilmiyorsa (gizli sekme, ekran disi cerceve) gecis eski kareyi hic
+  // yakalayamaz ve gorunum takilir: kisa sure icinde baslamazsa gecis atlanir.
+  const timer = setTimeout(() => { try { transition.skipTransition(); } catch { /* */ } }, 400);
+  try { await transition.updateCallbackDone; } catch { /* yok say */ } finally { clearTimeout(timer); }
 }
 
 /** Daktilo efekti (metin bastan DOM'da; ekran okuyucu hemen okur). */
@@ -133,5 +136,19 @@ export function stampIn(stamp, host) {
   if (host) {
     setTimeout(() => animate(host, [{ transform: "translateY(0)" }, { transform: "translateY(1px)" },
       { transform: "translateY(0)" }], { duration: 80 }), 120);
+  }
+}
+
+/** Hedefe kilitlenme: marka isaretindeki dort kose, secilen ogenin uzerine
+ *  disaridan gelip oturur. Uygulamanin "secildi" dili budur. */
+export function lockOn(el) {
+  if (!el) return;
+  el.classList.add("lockon");
+  el.querySelectorAll(":scope > .lk").forEach((c) => c.remove());
+  for (const pos of ["tl", "tr", "br", "bl"]) {
+    const c = document.createElement("i");
+    c.className = `lk ${pos}`;
+    c.setAttribute("aria-hidden", "true");
+    el.appendChild(c);
   }
 }

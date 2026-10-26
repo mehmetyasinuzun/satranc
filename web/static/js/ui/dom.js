@@ -64,58 +64,78 @@ export function svg(tag, attrs = {}, ...children) {
 }
 
 // ---------------------------------------------------------------- ikonlar
-// 20x20 izgara, 1.5 cizgi, kare uclar. Teknik / kartografik dil.
+// Tek izgara: 20x20, canli alan 2.5-17.5, 1.5 cizgi, yuvarlak uc ve birlesim.
+// Her ikon tek bir fikir tasir; ayni kavram her yerde ayni ikonla gosterilir.
+// Dolgu yalnizca kucuk vurgu noktalarinda (class="f") kullanilir.
 const ICONS = {
-  pano: "M3 3h4v4H3zM8 3h4v4H8zM13 3h4v4h-4zM3 8h4v4H3zM8 8h4v4H8zM13 8h4v4h-4zM3 13h4v4H3zM8 13h4v4H8zM13 13h4v4h-4z",
-  oyna: "M5 3.5v13l11-6.5zM5 3.5l3 2",
-  analiz: "M2.5 5.5h6l1.5 2h7.5v9h-15zM2.5 5.5v-2h5l1 2",
-  bulmaca: "M10 2v4M10 14v4M2 10h4M14 10h4M10 6a4 4 0 1 0 0 8a4 4 0 1 0 0-8M10 9.2v1.6",
-  repertuar: "M5 3v14M5 8h5l3-3h3M5 12h4l3 3h4M13 5h3M12 15h4",
-  kesif: "M4 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M10 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M7 10v5h6v-5M9 7h2",
-  aktar: "M10 3v9M6.5 8.5L10 12l3.5-3.5M3 13v4h14v-4",
-  dosya: "M3 4h14v12H3zM6 8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M5 13c.6-1.6 1.6-2.2 2.6-2.2s2 .6 2.6 2.2M12 8h3M12 11h3",
-  ayarlar: "M10 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M15.7 4.3l-1.8 1.8M6.1 13.9l-1.8 1.8",
-  search: "M8.5 3a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11M12.5 12.5L17 17",
-  sound: "M3 8v4h3l4 3V5L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15 5.5a6.5 6.5 0 0 1 0 9",
-  mute: "M3 8v4h3l4 3V5L6 8zM13 7.5l4 5M17 7.5l-4 5",
-  theme: "M10 3a7 7 0 1 0 0 14zM10 3a7 7 0 0 1 0 14",
-  flip: "M5 6h9l-2.5-2.5M15 14H6l2.5 2.5",
-  hint: "M7 14h6M8 17h4M10 3a4.5 4.5 0 0 0-2.8 8c.5.4.8 1 .8 1.6V13h4v-.4c0-.6.3-1.2.8-1.6A4.5 4.5 0 0 0 10 3",
-  flag: "M5 17V3M5 3h9l-2 3 2 3H5",
-  close: "M5 5l10 10M15 5L5 15",
-  back: "M12 4l-6 6 6 6",
-  next: "M8 4l6 6-6 6",
-  first: "M5 4v12M14 4l-6 6 6 6",
-  last: "M15 4v12M6 4l6 6-6 6",
-  play: "M6 4v12l9-6z",
-  pause: "M6 4v12M14 4v12",
-  layers: "M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5L10 17l7-3.5",
-  undo: "M7 5L3 9l4 4M3 9h9a4 4 0 0 1 0 8H9",
-  copy: "M7 7h9v10H7zM4 13V3h9",
-  trash: "M4 5h12M8 5V3h4v2M6 5l.7 12h6.6L14 5",
-  plus: "M10 4v12M4 10h12",
-  check: "M4 10.5l4 4 8-9",
-  link: "M8.5 11.5l3-3M7 9l-2 2a2.8 2.8 0 0 0 4 4l2-2M13 11l2-2a2.8 2.8 0 0 0-4-4l-2 2",
-  clock: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 6v4l3 2",
-  shield: "M10 2.5l6 2.5v4.5c0 4-2.6 6.7-6 8-3.4-1.3-6-4-6-8V5z",
-  target: "M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12M10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3",
-  radar: "M10 2.5a7.5 7.5 0 1 0 7.5 7.5M10 6a4 4 0 1 0 4 4M10 10l6-6",
-  doc: "M5 2.5h7l3 3v12H5zM12 2.5v3h3M7.5 10h5M7.5 13h5",
-  stamp: "M6 16h8M5 13h10v3H5zM8 13V9.5a2 2 0 1 1 4 0V13",
-  key: "M7 9a3 3 0 1 0 0 .01M10 9h7v3M14 9v2",
-  lock: "M5.5 9h9v8h-9zM7.5 9V6.5a2.5 2.5 0 0 1 5 0V9M10 12.5v1.5",
-  download: "M10 3v10M6 9.5l4 3.5 4-3.5M4 16h12",
-  eye: "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10M10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5",
-  pin: "M10 18v-5M6 13h8l-1.5-4V4h-5v5z",
-  team: "M7 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5M3 16c0-2.8 1.8-4.5 4-4.5s4 1.7 4 4.5M13.5 9a2 2 0 1 0 0-4M14 11.5c1.8.3 3 1.9 3 4.5",
-  bolt: "M11 2L4 11.5h5L8 18l7-9.5h-5z",
-  patika: "M4 17.5c0-3 3-3.5 6-3.5s6-.5 6-3.5-3-3.5-6-3.5S4 6.5 4 3.5M14 2.5l2 1-2 1M4 17.5h0",
+  // ray: gezinme
+  pano: '<rect x="3" y="3" width="6" height="8" rx="1.2"/><rect x="11" y="3" width="6" height="4.5" rx="1.2"/><rect x="11" y="9.5" width="6" height="7.5" rx="1.2"/><rect x="3" y="13" width="6" height="4" rx="1.2"/>',
+  oyna: '<circle cx="10" cy="5.2" r="2.4"/><path d="M7.2 9.2h5.6M8.7 9.2c0 2.6-.9 4.4-2.4 5.8M11.3 9.2c0 2.6.9 4.4 2.4 5.8"/><rect x="4.5" y="15" width="11" height="2.5" rx="1"/>',
+  patika: '<circle cx="4.6" cy="15.2" r="1.6"/><circle cx="15.4" cy="4.8" r="1.6" class="f"/><path d="M6.2 15.2H13a2.6 2.6 0 0 0 0-5.2H7a2.6 2.6 0 0 1 0-5.2h6.8"/>',
+  analiz: '<path d="M3 3v14h14"/><path d="M6 13.5l3.2-4.2 3 2.2L16.5 5.5"/><circle cx="16.5" cy="5.5" r=".9" class="f"/>',
+  bulmaca: '<path d="M4 6h3.2a1.8 1.8 0 1 1 3.6 0H14v3.2a1.8 1.8 0 1 1 0 3.6V16H4z"/>',
+  repertuar: '<circle cx="5.5" cy="4.8" r="1.8"/><circle cx="5.5" cy="15.2" r="1.8"/><circle cx="14.5" cy="4.8" r="1.8"/><path d="M5.5 6.6v6.8M14.5 6.6v.6a3 3 0 0 1-3 3h-3a3 3 0 0 0-3 3"/>',
+  kesif: '<circle cx="10" cy="10" r="7.5"/><path d="M12.9 7.1l-1.7 4.1-4.1 1.7 1.7-4.1z"/>',
+  radar: '<path d="M17.5 10A7.5 7.5 0 1 1 10 2.5"/><path d="M14 10a4 4 0 1 1-4-4"/><path d="M10 10l5.3-5.3"/><circle cx="10" cy="10" r="1" class="f"/>',
+  dosya: '<rect x="2.5" y="4" width="15" height="12" rx="1.5"/><circle cx="7" cy="8.8" r="1.7"/><path d="M4.7 13.2c.5-1.3 1.3-1.9 2.3-1.9s1.8.6 2.3 1.9M12 8.5h3M12 11.5h3"/>',
+  aktar: '<path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5V16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3.5"/>',
+  ayarlar: '<path d="M3 6h7.5M14.5 6H17M3 14h2.5M9.5 14H17"/><circle cx="12.5" cy="6" r="2"/><circle cx="7.5" cy="14" r="2"/>',
+  // serit ve araclar
+  search: '<circle cx="8.8" cy="8.8" r="5.3"/><path d="M12.8 12.8 17 17"/>',
+  sound: '<path d="M3.5 7.8v4.4h2.8L10 15.5v-11L6.3 7.8z"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15.3 5.2a6.8 6.8 0 0 1 0 9.6"/>',
+  mute: '<path d="M3.5 7.8v4.4h2.8L10 15.5v-11L6.3 7.8z"/><path d="M13.5 8l4 4M17.5 8l-4 4"/>',
+  theme: '<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" class="f"/>',
+  flip: '<path d="M4 9a6 6 0 0 1 10.6-3.8M16 11a6 6 0 0 1-10.6 3.8"/><path d="M15 2.5v3h-3M5 17.5v-3h3"/>',
+  hint: '<path d="M7.5 14.5h5M8.5 17h3"/><path d="M10 2.8a4.7 4.7 0 0 0-2.9 8.4c.6.5.9 1.1.9 1.8v1.5h4V13c0-.7.3-1.3.9-1.8A4.7 4.7 0 0 0 10 2.8z"/>',
+  flag: '<path d="M4.5 17.5V3"/><path d="M4.5 3.5h10l-2 3.5 2 3.5h-10"/>',
+  close: '<path d="M5 5l10 10M15 5L5 15"/>',
+  back: '<path d="M12.5 4 6.5 10l6 6"/>',
+  next: '<path d="M7.5 4l6 6-6 6"/>',
+  first: '<path d="M5 4v12M14.5 4l-6 6 6 6"/>',
+  last: '<path d="M15 4v12M5.5 4l6 6-6 6"/>',
+  play: '<path d="M6 4.2v11.6c0 .5.5.8 1 .5l9.2-5.8a.6.6 0 0 0 0-1L7 3.7c-.5-.3-1 0-1 .5z"/>',
+  pause: '<path d="M7 4.5v11M13 4.5v11"/>',
+  layers: '<path d="M10 3l7 3.5-7 3.5-7-3.5z"/><path d="M3 10l7 3.5 7-3.5M3 13.5 10 17l7-3.5"/>',
+  undo: '<path d="M7 5 3 9l4 4"/><path d="M3 9h9.5a4 4 0 0 1 0 8H9"/>',
+  copy: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M4.5 13H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v.5"/>',
+  trash: '<path d="M3.5 5.5h13M8 5.5v-2h4v2M5.5 5.5l.8 11h7.4l.8-11M8.5 9v4.5M11.5 9v4.5"/>',
+  plus: '<path d="M10 4v12M4 10h12"/>',
+  check: '<path d="M4 10.5l4 4 8-9"/>',
+  link: '<path d="M8.5 11.5l3-3M7 9l-2 2a2.8 2.8 0 0 0 4 4l2-2M13 11l2-2a2.8 2.8 0 0 0-4-4L9 7"/>',
+  clock: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.8 1.8"/>',
+  shield: '<path d="M10 2.5l6 2.5v4.5c0 4-2.6 6.7-6 8-3.4-1.3-6-4-6-8V5z"/><path d="M7.5 10l1.8 1.8 3.2-3.6"/>',
+  target: '<circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2.2" class="f"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/>',
+  doc: '<path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15M7.5 10h5M7.5 13h5"/>',
+  stamp: '<path d="M8 12.5V9.8a2 2 0 1 1 4 0v2.7"/><rect x="4.5" y="12.5" width="11" height="3" rx=".8"/><path d="M6 17.5h8"/>',
+  key: '<circle cx="6.5" cy="10" r="3"/><path d="M9.5 10h8M14.5 10v2.5M17 10v2"/>',
+  lock: '<rect x="4.5" y="9" width="11" height="8.5" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/><circle cx="10" cy="13.2" r="1" class="f"/>',
+  download: '<path d="M10 3v10M6 9.5l4 3.5 4-3.5M4 16.5h12"/>',
+  eye: '<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.5"/>',
+  pin: '<path d="M10 18v-5M6 13h8l-1.5-4V4h-5v5z"/>',
+  team: '<circle cx="7" cy="6.5" r="2.5"/><path d="M2.8 16.5c0-2.8 1.9-4.6 4.2-4.6s4.2 1.8 4.2 4.6"/><path d="M13.2 4.4a2.2 2.2 0 0 1 0 4.4M14 11.6c1.9.3 3.2 1.9 3.2 4.9"/>',
+  bolt: '<path d="M11 2.5 4.5 11.5H10l-1 6 6.5-9H10z"/>',
 };
 
 export function icon(name, cls = "") {
-  const d = ICONS[name] || ICONS.target;
-  return svg("svg", { class: `icon ${cls}`, viewBox: "0 0 20 20", "aria-hidden": "true" },
-    svg("path", { d }));
+  const el = svg("svg", { class: `icon ${cls}`.trim(), viewBox: "0 0 20 20", "aria-hidden": "true", "data-icon": name });
+  el.innerHTML = ICONS[name] || ICONS.target;
+  return el;
+}
+
+export const ICON_NAMES = Object.keys(ICONS);
+
+/** Marka isareti: hedefe kilitlenmis at. Dort kose vizor (analistin gozu),
+ *  at (oyun), kirmizi nisan noktasi (kritik kare). Tarama cizgisi giriste
+ *  bir kez, motor dusunurken ya da analiz surerken surekli akar. */
+export function brandMark(size = 24) {
+  const el = svg("svg", { class: "brand-mark", viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true" });
+  el.innerHTML = '<g class="bm-piece"><path d="M7.9 18.8C7.9 15.8 10.2 14 11.3 11.7L8.7 13 6.6 12.2 5.8 10.1 10.2 5.3 10.6 2.6 12.9 4.4C16.8 5 18.6 8.8 18.3 12.8L17.9 18.8Z"/>'
+    + '<rect x="6.1" y="18.8" width="13.2" height="2.1" rx=".6"/></g>'
+    + '<rect class="bm-eye" x="9.9" y="6.9" width="1.5" height="1.5"/>'
+    + '<rect class="bm-scan" x="3.5" y="0" width="17" height="1.1" rx=".55"/>'
+    + '<path class="bm-c tl" d="M1.5 6V1.5H6"/><path class="bm-c tr" d="M18 1.5h4.5V6"/>'
+    + '<path class="bm-c br" d="M22.5 18v4.5H18"/><path class="bm-c bl" d="M6 22.5H1.5V18"/>';
+  return el;
 }
 
 /** Hamle sinifi rozeti: sekil siddeti tasir (renk tek isaret degildir). */
@@ -178,10 +198,10 @@ export function badge(cls, size = 18) {
 }
 
 export function monoTile(name, hue, large = false) {
-  const light = document.documentElement.dataset.resolvedTheme === "gunduz";
-  return h(`span.mono-tile${large ? ".lg" : ""}`, {
-    style: { background: `oklch(${light ? 0.55 : 0.62} 0.13 ${hue})` },
-  }, name);
+  // Renk CSS'te (--hue): tema degisince yeniden cizim gerekmez, beyaz yazi her temada okunur.
+  const el = h(`span.mono-tile${large ? ".lg" : ""}`, {}, name);
+  el.style.setProperty("--hue", hue);
+  return el;
 }
 
 /** Yorumdaki kare adlarini ve hamleleri canli yapar (tahtada vurgu icin). */

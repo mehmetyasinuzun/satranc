@@ -108,9 +108,11 @@ export function popover(anchor, build, { align = "end" } = {}) {
   const rect = anchor.getBoundingClientRect();
   const width = el.offsetWidth;
   const left = align === "end" ? Math.max(8, rect.right - width) : Math.min(window.innerWidth - width - 8, rect.left);
-  el.style.left = `${left}px`;
-  el.style.top = `${rect.bottom + 6}px`;
-  el.style.transformOrigin = align === "end" ? "top right" : "top left";
+  el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
+  // Alt cubuktaki dugmeler gibi ekranin dibindeki capalarda yukari acilir.
+  const above = rect.bottom + 6 + el.offsetHeight > window.innerHeight && rect.top > el.offsetHeight + 12;
+  el.style.top = `${above ? rect.top - el.offsetHeight - 6 : rect.bottom + 6}px`;
+  el.style.transformOrigin = `${above ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
   const outside = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target)) close(); };
   setTimeout(() => document.addEventListener("mousedown", outside), 0);
   const removeLayer = pushLayer(() => close());

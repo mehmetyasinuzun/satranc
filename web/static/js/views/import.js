@@ -107,7 +107,7 @@ function pgnChannel(jobsBox) {
   const drop = h("div.dropzone", { onclick: () => file.click() }, icon("doc"), h("div", {}, "PGN dosyası seç ya da bırak"),
     h("div.small", {}, "Çok oyunlu dosyalar desteklenir (en çok 2000 oyun)."));
   const name = h("input", { type: "text", placeholder: "PGN'deki adın (rengini bulmak için)", value: store.get("profile")?.name || "" });
-  const color = h("select", { style: { width: "auto" } }, h("option", { value: "" }, "Renk: addan bul"),
+  const color = h("select", { style: { width: "auto" }, "aria-label": "Hangi renkle oynadın" }, h("option", { value: "" }, "Renk: addan bul"),
     h("option", { value: "white" }, "Hep beyaz"), h("option", { value: "black" }, "Hep siyah"));
   const go = h("button.btn.primary", { onclick: () => submit() }, "İçe aktar ve analiz et");
   const setText = (t, label) => {

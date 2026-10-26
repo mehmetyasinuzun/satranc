@@ -76,7 +76,7 @@ function repCard(r) {
 
 function builder() {
   const state = { pick: null, color: "white", depth: 20, branches: 2 };
-  const input = h("input", { type: "search", placeholder: "Açılış ara: Caro-Kann, Kraliçe Gambiti, Sicilya Najdorf…", "aria-label": "Açılış ara" });
+  const input = h("input", { type: "search", placeholder: "Açılış ara: Caro-Kann, Vezir Gambiti, Sicilya Najdorf…", "aria-label": "Açılış ara" });
   const results = h("div.opening-results");
   const chosen = h("div");
   const colorSeg = h("div.seg");
@@ -152,9 +152,12 @@ function builder() {
   const hasGames = (store.get("state")?.counts?.games || 0) > 0;
   return sheet("Yeni repertuar", [
     h("div.opening-search", {}, input, results), chosen,
-    h("div.row", { style: { marginTop: "12px" } },
-      h("span.micro", {}, "Taraf"), colorSeg, h("span.micro", { style: { marginLeft: "8px" } }, "Derinlik"), depth,
-      h("span.micro", { style: { marginLeft: "8px" } }, "Dallanma"), branches, h("span", { style: { flex: 1 } }), build),
+    // Etiket ve denetim birlikte sarilir: dar ekranda etiket baska satira kopmaz.
+    h("div.rep-opts", {},
+      h("div.fld", {}, h("span.micro", {}, "Taraf"), colorSeg),
+      h("label.fld", {}, h("span.micro", {}, "Derinlik"), depth),
+      h("label.fld", {}, h("span.micro", {}, "Dallanma"), branches),
+      build),
     busy,
     hasGames ? h("div.row", { style: { marginTop: "12px" } }, h("span.small.faint", {}, "ya da oyun geçmişinden:"),
       h("button.btn.sm", { onclick: () => auto("white") }, "Beyaz açılışlarım"),

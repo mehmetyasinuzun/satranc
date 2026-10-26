@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Denetim fikstürü</title>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<style>
+  /* Bilerek bozuk sayfa: tests/test_ui.py her kuralin burada tetiklendigini dogrular. */
+  body { margin: 0; background: #fff; }
+  .wide { width: 900px; height: 10px; background: #ccc; }
+  .lowc { color: #ddd; background: #fff; font-size: 13px; }
+  .clip { width: 60px; overflow: hidden; white-space: nowrap; }
+  .loop { animation: dekor 1s linear infinite; }
+  @keyframes dekor { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app"><main id="main"><div class="view">
+  <div class="wide"></div>
+  <button></button>
+  <p>Değer: undefined</p>
+  <p>Ortalama 2.5 hamle</p>
+  <p class="lowc">Soluk yazı</p>
+  <div class="clip">Bu metin sessizce kesiliyor</div>
+  <img src="/static/img/favicon.svg" width="16" height="16">
+  <span class="loop">↻</span>
+  <svg class="icon" data-icon="yok-boyle-ikon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg>
+</div></main></div>
+<script>
+  // h("span#x") hatasinin urettigi bozuk etiket
+  document.querySelector(".view").appendChild(document.createElement("span#bozuk")).textContent = "bozuk";
+</script>
+</body>
+</html>

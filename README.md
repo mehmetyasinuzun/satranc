@@ -205,8 +205,10 @@ web/         app.py        FastAPI (yalnızca birleştirir)
                            sound, overlays) · board/ (tahta, değerlendirme çubuğu)
                            charts/ (pusula, sinyal izi) · views/ (her ekran)
              static/css/   tokens · base · board · views
+             static/qa/    arayüz denetleyicisi (tutarlılık göstergesi)
 core/config.py             tüm eşikler; satranc.toml ile değiştirilebilir
-tests/                     taktik regresyonları + uçtan uca API testleri
+tests/                     taktik regresyonları, uçtan uca API testleri,
+                           arayüz kaynak denetimi, tarayıcıda arayüz denetimi
 ```
 
 Arayüz derleme adımı gerektirmez (ES modülleri), çevrimdışı çalışır (IBM Plex
@@ -215,6 +217,42 @@ değiştirilebilir; ortam değişkenleri: `STOCKFISH_PATH`, `SATRANC_DB`,
 `SATRANC_PORT`, `SATRANC_CONFIG`.
 
 Testler: `.venv/bin/python -m pytest tests -q`
+
+### Arayüz deneme mimarisi
+
+Üç katman; her biri bir öncekinin kaçırdığını yakalar:
+
+| Katman | Dosya | Ne yakalar | Süre |
+|---|---|---|---|
+| Kaynak denetimi | `tests/test_frontend.py` | tanımsız ikon, bozuk `h("span#id")` seçicisi, kırık import/export, tanımsız `@keyframes`, tokens dışı renk, 1,2 sn üstü tek seferlik hareket, `motion.js` dışından `Element.animate()` | < 1 sn |
+| Tarayıcıda denetim | `/static/qa/` | her ekran × 360/480/768/1024/1440 px × gece/gündüz: yatay taşma, adsız düğme, küçük dokunma hedefi, WCAG karşıtlığı, ekranda `undefined`/`NaN`, ondalık nokta, sessizce kesilen metin, tanımsız ikon, konsol hatası, "hareketi azalt" açıkken süren animasyon | ~2 dk |
+| Otomatik koşu | `tests/test_ui.py` | denetleyiciyi geçici veritabanı ve demo verisiyle başlıksız Chrome'da koşturur; "hata" düzeyi bulgu testi düşürür, rapor `data/ui-denetim.json` | ilk kez ~5 dk, sonra ~2 dk |
+
+Denetleyiciyi elle açmak için sunucu çalışırken
+`http://127.0.0.1:8733/static/qa/index.html` (parametreler: `?ekran=pano,oyna`,
+`?genislik=360,1440`, `?tema=gece`). Matristeki hücreye tıklayınca bulgular
+öğe yoluyla listelenir. Yalnızca bazı ekranları koşturmak için:
+`SATRANC_QA_EKRAN=pano,oyna SATRANC_QA_GENISLIK=480 .venv/bin/python -m pytest tests/test_ui.py -s`.
+
+### Tasarım dili
+
+- **İşaret:** dört köşeli vizörün içinde at. At oyunun kendisi, köşeler analistin
+  gözü, gözdeki kırmızı kare kritik kare. Açılışta köşeler dışarıdan kilitlenir,
+  tarama çizgisi atı ortaya çıkarır, göz yanar. Motor düşünürken ya da analiz
+  sürerken tarama döngüde akar: işaret aynı zamanda durum göstergesidir.
+- **Seçim = kilitlenme:** bir şey seçildiğinde (ör. antrenman açılışı) aynı dört
+  köşe öğenin üzerine oturur (`motion.js` → `lockOn`). Yeni bir "seçildi" dili icat
+  edilmez.
+- **İkonlar:** tek ızgara (20×20, canlı alan 2,5–17,5), 1,5 çizgi, yuvarlak uç;
+  her kavram her yerde aynı ikonla gösterilir. Dolgu yalnızca küçük vurgu noktası.
+- **Renk anlamı:** `--dost` senin tarafın ve etkileşim, `--hasim` tehlike/hata,
+  `--onay` doğru, `--dikkat` uyarı. Soluk metin dahil her metin iki temada da
+  WCAG AA (4,5:1) geçer; renkler yalnızca `tokens.css`'te tanımlanır.
+- **Hareket:** süreler token'dan (`--t-*`); tek seferlik hareket 1,2 sn'yi geçmez;
+  sonsuz döngü yalnızca yükleme/düşünme göstergelerinde. "Hareketi azalt" her
+  animasyonu kapatır.
+- **Esneklik:** 360 px'ten geniş ekrana kadar yatay kayma yok. Dar ekranda alt
+  çubukta dört ana bölüm ve "Diğer" kalır, dokunma hedefleri en az ~32 px.
 
 **Tasarım kuralı:** tüm satranç mantığı sunucuda. Tarayıcı tarafı tahtayı
 çizer ve API çağırır; hamle üretmez, yasallık bilmez, kural uygulamaz. Tek

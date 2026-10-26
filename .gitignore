@@ -11,5 +11,9 @@ data/backup/
 data/openings/_index.json
 satranc.toml
 
+# Arayuz denetimi ciktilari (tests/test_ui.py, tests/ui_snapshots.py)
+data/ui-denetim.json
+data/ui-snapshots/
+
 # Sistem
 .DS_Store

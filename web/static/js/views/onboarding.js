@@ -1,6 +1,6 @@
 // Ilk kurulum: kimlik -> seviye -> ilk veri. Uc adim, her biri tek karar.
 
-import { h, icon, monoTile } from "../ui/dom.js";
+import { h, icon, monoTile, brandMark } from "../ui/dom.js";
 import { modal, toast } from "../ui/overlays.js";
 import { api } from "../core/api.js";
 import { store, saveSetting } from "../core/store.js";
@@ -55,7 +55,10 @@ export function openOnboarding({ additional = false } = {}) {
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && data.name.trim()) go(1); });
     next.addEventListener("click", () => go(1));
     sync();
+    const mark = additional ? null : brandMark(56);
+    mark?.classList.add("intro");
     return h("div.stack", {},
+      mark ? h("div.onb-brand", {}, mark) : null,
       h("div.micro", {}, additional ? "Yeni profil" : "Durum Odası'na hoş geldin"),
       h("h2", {}, "Dosyayı kimin adına açalım?"),
       h("p.faint", {}, "Her profilin kendi oyunları, bulmacaları ve gelişim geçmişi olur. Aynı bilgisayarı birden fazla kişi kullanabilir."),

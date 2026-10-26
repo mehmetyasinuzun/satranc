@@ -378,8 +378,15 @@ class OpeningBook:
         for family, entries in groups.items():
             entries.sort(key=lambda e: (e.ply, len(e.name)))
             root = next((e for e in entries if e.name == family), entries[0])
+            # Onem: kitapta bu hattin altinda kac alt dal var. Cok calisilmis
+            # varyantlar (Najdorf, Winawer...) one, tek satirlik egzotik hatlar sona.
+            prefixes: dict[tuple[str, ...], int] = {}
+            for x in entries:
+                for k in range(1, len(x.uci) + 1):
+                    key = tuple(x.uci[:k])
+                    prefixes[key] = prefixes.get(key, 0) + 1
             variations = sorted((e for e in entries if e is not root and e.variation),
-                                key=lambda e: (e.ply, e.name))
+                                key=lambda e: (-prefixes.get(tuple(e.uci), 1), e.ply, e.name))
             # Ayni ust varyantin derin alt dallari yerine farkli varyantlar one cikar.
             seen: set[str] = set()
             picked = []
@@ -394,7 +401,8 @@ class OpeningBook:
             out.append({"family": family, "eco": root.eco, "count": len(entries),
                         "root": {"name": root.name, "uci": list(root.uci), "ply": root.ply},
                         "variations": [{"name": e.name, "variation": e.variation, "eco": e.eco,
-                                        "uci": list(e.uci), "ply": e.ply} for e in picked]})
+                                        "uci": list(e.uci), "ply": e.ply,
+                                        "depth": prefixes.get(tuple(e.uci), 1)} for e in picked]})
         out.sort(key=lambda f: -int(f["count"]))  # type: ignore[arg-type]
         return out
 

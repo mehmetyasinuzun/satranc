@@ -106,6 +106,7 @@ export async function route() {
         if (matchMedia("(max-width: 839px)").matches) a.scrollIntoView({ inline: "center", block: "nearest" });
       } else a.removeAttribute("aria-current");
     });
+    document.dispatchEvent(new CustomEvent("route:active", { detail: parsed.view }));
   } catch (error) {
     console.error(error);
     store.set("routeError", error);

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutarlılık Göstergesi · Durum Odası</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/fonts.css">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/qa/qa.css">
+</head>
+<body>
+<header class="qa-head">
+  <div class="qa-title"><span id="qa-mark"></span><div><b>Tutarlılık göstergesi · arayüz denetimi</b><small>Her ekran × her genişlik × iki tema: taşma, ad, dokunma, karşıtlık, metin, ikon, hareket. ▶ satırları kullanıcı akışı senaryolarıdır.</small></div></div>
+  <div class="qa-controls">
+    <span id="qa-progress" class="qa-progress">hazır</span>
+    <button id="qa-run" class="qa-btn">Çalıştır</button>
+  </div>
+</header>
+<section id="qa-summary" class="qa-summary"></section>
+<section class="qa-matrix-wrap"><table id="qa-matrix" class="qa-matrix"></table></section>
+<section id="qa-detail" class="qa-detail"></section>
+<div id="qa-stage" class="qa-stage" aria-hidden="true"></div>
+<pre id="qa-json" hidden></pre>
+<script type="module" src="/static/qa/qa.js"></script>
+</body>
+</html>

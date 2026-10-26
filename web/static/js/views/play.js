@@ -3,8 +3,7 @@
 // kademeli ipucu, oyun sonu muhru ve otomatik analiz.
 
 import { h, icon } from "../ui/dom.js";
-import { api, qs } from "../core/api.js";
-import { translateQuery } from "../core/fold.js";
+import { api } from "../core/api.js";
 import { store, setting, saveSetting, remember, recall } from "../core/store.js";
 import { navigate } from "../core/router.js";
 import { num, plyLabel } from "../core/format.js";
@@ -14,6 +13,8 @@ import { animate, stampIn, reduced } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { parseFen } from "../board/board.js";
 import { createPlanner } from "./planner.js";
+import { createOpeningPicker, fenAfter } from "./openingPicker.js";
+import { setEngineThinking } from "../shell.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState } from "./common.js";
 
 let keys = null;
@@ -36,6 +37,7 @@ export async function update(args, query, keyChanged) {
 
 export function unmount() {
   keys?.dispose();
+  setEngineThinking(false);
   document.documentElement.dataset.focus = "";
   if (ctx) {
     clearInterval(ctx.timer);
@@ -96,7 +98,8 @@ async function mountSetup(query) {
     ["black", "Siyah", [h("img", { src: "/static/pieces/bK.svg", alt: "" })]],
     ["random", "Rastgele", [h("span.split-king", {}, h("img", { src: "/static/pieces/wK.svg", alt: "" }), h("img", { src: "/static/pieces/bK.svg", alt: "" }))]],
   ].map(([key, label, art]) => h("button", { "aria-pressed": String(form.color === key), onclick: () => {
-    form.color = key; sideButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === key))); sound.tick(); refresh();
+    form.color = key; sideButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === key))); sound.tick();
+    picker?.setSide(key); refresh();
   }, "data-key": key }, art, h("span", {}, label)));
 
   // --- 2 guc
@@ -115,7 +118,7 @@ async function mountSetup(query) {
 
   // --- 4 gorev turu
   const modeSeg = h("div.seg", { role: "group", "aria-label": "Görev türü" });
-  const modeBody = h("div");
+  const modeBody = h("div.mode-body");
   const setMode = (mode) => {
     form.mode = mode;
     modeSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
@@ -125,118 +128,26 @@ async function mountSetup(query) {
   for (const [mode, text] of [["free", "Serbest oyun"], ["opening", "Açılış antrenmanı"]]) {
     modeSeg.appendChild(h("button", { "data-mode": mode, "aria-pressed": String(form.mode === mode), onclick: () => setMode(mode) }, text));
   }
-  let repertoires = [];
-  let pickRef = null;
-  api.get("/api/repertoire").then((r) => { repertoires = r.repertoires || []; renderMode(); }).catch(() => {});
-
+  const setColor = (key) => {
+    form.color = key;
+    sideButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === key)));
+  };
+  let picker = null;
   function renderMode() {
     if (form.mode !== "opening") {
       modeBody.replaceChildren(h("p.small.faint", { style: { marginTop: "8px" } },
         "Motor kendi seviyesinde oynar. Açılıştan sonra teori dışına çıktığın an kayda geçer."));
       return;
     }
-    const input = h("input", { type: "search", placeholder: "Açılış ara: Sicilya Najdorf, İtalyan, London…",
-      value: form.goal?.name && !query.hat ? "" : "", "aria-label": "Açılış ara" });
-    const results = h("div.opening-results", { role: "listbox" });
-    let timer = null;
-    let activeIndex = -1;
-    const pick = (item) => {
-      form.goal = { uci: item.uci, name: item.name, line: item.line, side: item.side, eco: item.eco };
-      if (form.color === "random") {
-        form.color = item.side;
-        sideButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === item.side)));
-      }
-      results.replaceChildren();
-      input.value = "";
-      sound.tick();
-      renderMode();
-      refresh();
-    };
-    pickRef = pick;
-    input.addEventListener("input", () => {
-      clearTimeout(timer);
-      const q = input.value.trim();
-      if (!q) { results.replaceChildren(); return; }
-      timer = setTimeout(async () => {
-        try {
-          const { results: found } = await api.get(`/api/repertoire/search${qs({ q: translateQuery(q), limit: 12 })}`, { key: "op-search" });
-          activeIndex = -1;
-          results.replaceChildren(...found.map((r) => h("button", { role: "option", onclick: () => pick(r) },
-            h("span.eco", {}, r.eco || ""), h("span", {}, r.name), h("span.line", {}, r.line))));
-          if (!found.length) results.appendChild(h("div.small.faint", { style: { padding: "8px 10px" } }, "Eşleşen açılış yok."));
-          results._items = found;
-        } catch (e) { if (e.name !== "AbortError") toast(e.message, "error"); }
-      }, 160);
-    });
-    input.addEventListener("keydown", (e) => {
-      const buttons = [...results.querySelectorAll("button")];
-      if (!buttons.length) return;
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-        e.preventDefault();
-        activeIndex = (activeIndex + (e.key === "ArrowDown" ? 1 : buttons.length - 1)) % buttons.length;
-        buttons.forEach((b, i) => b.classList.toggle("active", i === activeIndex));
-        buttons[activeIndex].scrollIntoView({ block: "nearest" });
-      } else if (e.key === "Enter" && activeIndex >= 0) {
-        e.preventDefault();
-        pick(results._items[activeIndex]);
-      }
-    });
-    const goal = form.goal ? h("div.goal-card", { style: { marginTop: "10px" } },
-      h("div.row.between", {}, h("div", {}, h("div.micro", {}, `Rota · ${form.goal.eco || ""}`), h("b", {}, form.goal.name)),
-        h("button.btn.sm.ghost", { onclick: () => { form.goal = null; renderMode(); refresh(); } }, "Kaldır")),
-      h("div.route", { style: { marginTop: "6px" } }, form.goal.line || ""),
-      h("p.small.faint", { style: { margin: "6px 0 0" } },
-        "Motor hedef hatta iş birliği yapar; senin hamlelerin kontrol edilir. Hat bitince serbest oyun başlar.")) : null;
-    const repChips = repertoires.length ? h("div", { style: { marginTop: "10px" } },
-      h("div.micro", { style: { marginBottom: "6px" } }, "Repertuarından"),
-      h("div.chips", {}, repertoires.slice(0, 6).map((r) => h("button.chip", { onclick: async () => {
-        try {
-          const { lines } = await api.get(`/api/repertoire/${r.id}/lines`);
-          const longest = (lines || []).reduce((a, b) => (b.plies.length > (a?.plies.length || 0) ? b : a), null);
-          if (!longest) { toast("Bu repertuarda hat yok.", "info"); return; }
-          const uci = longest.plies.map((p) => p.uci);
-          const san = longest.plies.map((p) => p.san);
-          pick({ uci, name: r.name, side: r.color, eco: "",
-            line: san.map((s, i) => (i % 2 === 0 ? `${i / 2 + 1}.${s}` : s)).join(" ") });
-          form.color = r.color;
-          sideButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === r.color)));
-          refresh();
-        } catch (e) { toast(e.message, "error"); }
-      } }, h("span", { style: { width: "8px", height: "8px", background: r.color === "white" ? "#EDE6D6" : "#1C1F24",
-        boxShadow: "0 0 0 1px var(--line-3)" } }), r.name)))) : null;
-    modeBody.replaceChildren(goal, repChips, catalogBox, h("div.micro", { style: { margin: "12px 0 6px" } }, "ya da ara"),
-      h("div.opening-search", {}, input, results));
-    renderCatalog();
-  }
-
-  // --- acilis katalogu: aramadan gezilebilir aileler ve varyantlar
-  const catalogBox = h("div.catalog");
-  let catalog = null;
-  let catTab = "e4e5";
-  let openFamily = null;
-  api.get("/api/repertoire/catalog").then((r) => { catalog = r.families || []; renderCatalog(); }).catch(() => {});
-  function renderCatalog() {
-    if (form.mode !== "opening") return;
-    if (!catalog) { catalogBox.replaceChildren(h("div.busy-line")); return; }
-    const tabs = h("div.catalog-tabs", {}, CATEGORIES.map(([key, label]) => h("button.chip" + (catTab === key ? ".solid" : ""), {
-      onclick: () => { catTab = key; openFamily = null; renderCatalog(); } }, `${label} · ${catalog.filter((f) => categoryOf(f.root.uci) === key).length}`)));
-    const fams = catalog.filter((f) => categoryOf(f.root.uci) === catTab);
-    const grid = h("div.catalog-grid");
-    fams.forEach((f) => {
-      const card = h(`button.cat-card${openFamily === f.family ? ".open" : ""}`, { onclick: () => {
-        openFamily = openFamily === f.family ? null : f.family; renderCatalog(); sound.tick(); } },
-      miniBoard(fenAfter(f.root.uci), { size: 140, orientation: f.root.uci.length % 2 === 1 ? "white" : "black" }),
-      h("span.t", {}, trName(f.family)), h("span.s", {}, `${f.eco} · ${f.count} varyant · ${f.root.uci.length % 2 === 1 ? "beyaz seçer" : "siyah seçer"}`));
-      grid.appendChild(card);
-      if (openFamily === f.family) {
-        const items = [f.root, ...f.variations];
-        grid.appendChild(h("div.var-list", {}, items.map((v) => h("button", { onclick: () => pickRef?.({
-          uci: v.uci, name: v.name, eco: v.eco || f.eco, side: v.uci.length % 2 === 1 ? "white" : "black",
-          line: sanLine(v.uci) }) },
-        h("span.eco", {}, v.eco || f.eco), h("span", {}, v.variation || trName(f.family)), h("span.line", {}, sanLine(v.uci))))));
-      }
-    });
-    catalogBox.replaceChildren(h("div.micro", { style: { marginTop: "12px" } }, "Açılış kataloğu"), tabs, grid);
+    if (!picker) {
+      picker = createOpeningPicker({
+        side: form.color,
+        onSide: (side) => { setColor(side); refresh(); },
+        onChange: (goal) => { form.goal = goal; refresh(); },
+      });
+      if (form.goal) picker.setGoal(form.goal);
+    }
+    modeBody.replaceChildren(picker.el);
   }
 
   // --- 5 secenekler
@@ -339,99 +250,6 @@ function scaleFor(list) {
   return h("div.scale", {}, marks.map(([s, i]) => h("span", {
     style: { left: `calc(${(i / (list.length - 1)) * 100}% + ${8 - (i / (list.length - 1)) * 16}px)` },
   }, s.elo ? String(s.elo) : "MAKS")));
-}
-
-// ---------------------------------------------------------------- acilis katalogu yardimcilari
-
-const CATEGORIES = [["e4e5", "1.e4 e5 · açık oyunlar"], ["e4", "1.e4 · yarı açık"], ["d4d5", "1.d4 d5 · kapalı"],
-  ["d4nf6", "1.d4 ♞f6 · Hint savunmaları"], ["d4", "1.d4 · diğer"], ["flank", "Kanat ve diğer"]];
-
-function categoryOf(uci) {
-  const [a, b] = uci;
-  if (a === "e2e4") return b === "e7e5" ? "e4e5" : "e4";
-  if (a === "d2d4") return b === "d7d5" ? "d4d5" : b === "g8f6" ? "d4nf6" : "d4";
-  return "flank";
-}
-
-const TR_NAMES = {
-  "Sicilian Defense": "Sicilya Savunması", "French Defense": "Fransız Savunması", "Caro-Kann Defense": "Caro-Kann Savunması",
-  "Italian Game": "İtalyan Oyunu", "Ruy Lopez": "İspanyol Açılışı (Ruy Lopez)", "Queen's Gambit Declined": "Vezir Gambiti (kabul edilmemiş)",
-  "Queen's Gambit Accepted": "Vezir Gambiti (kabul)", "Slav Defense": "Slav Savunması", "Semi-Slav Defense": "Yarı Slav Savunması",
-  "King's Indian Defense": "Şah Hint Savunması", "Nimzo-Indian Defense": "Nimzo-Hint Savunması", "Queen's Indian Defense": "Vezir Hint Savunması",
-  "English Opening": "İngiliz Açılışı", "Scandinavian Defense": "İskandinav Savunması", "Pirc Defense": "Pirc Savunması",
-  "Alekhine Defense": "Aljehin Savunması", "Dutch Defense": "Hollanda Savunması", "Grünfeld Defense": "Grünfeld Savunması",
-  "Catalan Opening": "Katalan Açılışı", "Scotch Game": "İskoç Oyunu", "Petrov's Defense": "Petrov (Rus) Savunması",
-  "Vienna Game": "Viyana Oyunu", "King's Gambit Accepted": "Şah Gambiti (kabul)", "King's Gambit Declined": "Şah Gambiti (reddedilmiş)",
-  "Benoni Defense": "Benoni Savunması", "Modern Defense": "Modern Savunma", "Zukertort Opening": "Zukertort (Réti) Açılışı",
-  "Bird Opening": "Bird Açılışı", "Four Knights Game": "Dört At Oyunu", "Philidor Defense": "Philidor Savunması",
-  "Queen's Pawn Game": "Vezir Piyonu Oyunu", "Indian Defense": "Hint Savunması", "Bishop's Opening": "Fil Açılışı",
-  "Three Knights Opening": "Üç At Açılışı", "Center Game": "Merkez Oyunu", "Danish Gambit": "Danimarka Gambiti",
-  "Englund Gambit": "Englund Gambiti", "Budapest Defense": "Budapeşte Savunması", "Old Indian Defense": "Eski Hint Savunması",
-  "Bogo-Indian Defense": "Bogo-Hint Savunması", "Tarrasch Defense": "Tarrasch Savunması", "Owen Defense": "Owen Savunması",
-  "Nimzowitsch Defense": "Nimzowitsch Savunması", "Polish Opening": "Polonya Açılışı", "Van Geet Opening": "Van Geet Açılışı",
-  "Elephant Gambit": "Fil Gambiti", "Latvian Gambit": "Letonya Gambiti", "Rat Defense": "Rat Savunması",
-  "Blackmar-Diemer Gambit": "Blackmar-Diemer Gambiti", "Trompowsky Attack": "Trompowsky Saldırısı", "Richter-Veresov Attack": "Richter-Veresov Saldırısı",
-};
-
-function trName(family) {
-  return TR_NAMES[family] || family;
-}
-
-function sanLine(uci) {
-  // Katalog satiri icin SAN yerine okunakli uci ciftleri yeterli olmaz; kisa notasyon uretilir.
-  const map = parseFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-  const out = [];
-  uci.forEach((m, i) => {
-    const from = m.slice(0, 2), to = m.slice(2, 4);
-    const p = map[from];
-    if (!p) return;
-    const capture = !!map[to] || (p.toLowerCase() === "p" && from[0] !== to[0]);
-    let text;
-    if (p.toLowerCase() === "k" && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2) text = to[0] === "g" ? "O-O" : "O-O-O";
-    else if (p.toLowerCase() === "p") text = capture ? `${from[0]}x${to}` : to;
-    else text = `${p.toUpperCase()}${capture ? "x" : ""}${to}`;
-    if (i % 2 === 0) out.push(`${i / 2 + 1}.${fmtSan(text)}`); else out.push(fmtSan(text));
-    // tahtayi ilerlet (rok ve gecerken alma dahil)
-    if (p.toLowerCase() === "p" && from[0] !== to[0] && !map[to]) delete map[`${to[0]}${from[1]}`];
-    if (text.startsWith("O-O")) {
-      const r = from[1];
-      const ks = to[0] === "g";
-      map[`${ks ? "f" : "d"}${r}`] = map[`${ks ? "h" : "a"}${r}`];
-      delete map[`${ks ? "h" : "a"}${r}`];
-    }
-    delete map[from];
-    map[to] = m.length > 4 ? (p === "P" ? m[4].toUpperCase() : m[4]) : p;
-  });
-  return out.join(" ");
-}
-
-function fenAfter(uci) {
-  // Mini onizleme icin: hatti basit bir taslak tahtada uygula (rok/gecerken alma dahil).
-  const map = parseFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-  for (const m of uci) {
-    const from = m.slice(0, 2), to = m.slice(2, 4);
-    const p = map[from];
-    if (!p) break;
-    if (p.toLowerCase() === "p" && from[0] !== to[0] && !map[to]) delete map[`${to[0]}${from[1]}`];
-    if (p.toLowerCase() === "k" && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2) {
-      const rank = from[1];
-      const ks = to[0] === "g";
-      map[`${ks ? "f" : "d"}${rank}`] = map[`${ks ? "h" : "a"}${rank}`];
-      delete map[`${ks ? "h" : "a"}${rank}`];
-    }
-    delete map[from];
-    map[to] = m.length > 4 ? (p === "P" ? m[4].toUpperCase() : m[4]) : p;
-  }
-  const rows = [];
-  for (let r = 8; r >= 1; r--) {
-    let row = "", empty = 0;
-    for (const f of "abcdefgh") {
-      const p = map[`${f}${r}`];
-      if (p) { if (empty) { row += empty; empty = 0; } row += p; } else empty += 1;
-    }
-    rows.push(row + (empty || ""));
-  }
-  return `${rows.join("/")} w - - 0 1`;
 }
 
 // ====================================================================== canli oyun
@@ -1075,7 +893,7 @@ function showEnd(state, { replay = true } = {}) {
       if (piece && !reduced()) {
         const base = piece.el.style.transform;
         piece.el.style.transformOrigin = "50% 88%";
-        setTimeout(() => piece.el.animate([
+        setTimeout(() => animate(piece.el, [
           { transform: `${base} rotate(0deg)`, easing: "cubic-bezier(.55,0,.9,.4)" },
           { transform: `${base} rotate(88deg)`, offset: 0.6 },
           { transform: `${base} rotate(76deg)`, offset: 0.76 },

@@ -73,10 +73,41 @@ p { margin: 0 0 var(--s-2); }
   position: relative; z-index: 20;
   font-size: var(--fs-xs);
 }
+.strip-brand { display: flex; align-items: center; gap: var(--s-3); height: 100%; flex: none; }
+.strip-live { display: contents; }
 .strip .mark {
   width: var(--rail); height: 100%; display: flex; align-items: center; justify-content: center;
-  border-right: 1px solid var(--line-2);
+  border-right: 1px solid var(--line-2); color: var(--ink-1);
 }
+
+/* ------------------------------------------------------------ marka isareti
+ * At (oyun) + dort kose vizor (analistin gozu) + kirmizi nisan (kritik kare).
+ * Giris: koseler disaridan kilitlenir, tarama cizgisi ati ortaya cikarir, goz yanar.
+ * Motor dusunurken ya da analiz surerken tarama dongude akar: isaret durum gostergesidir. */
+.brand-mark { display: block; overflow: visible; }
+.brand-mark .bm-piece { fill: currentColor; }
+.brand-mark .bm-eye { fill: var(--hasim); transform-box: fill-box; transform-origin: center; }
+.brand-mark .bm-scan { fill: var(--accent); opacity: 0; }
+.brand-mark .bm-c { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: square;
+  transition: transform var(--t-base) var(--e-standard); }
+.brand-mark.intro .bm-c { animation: bm-lock 640ms var(--e-decel) both; }
+.brand-mark.intro .bm-c.tr { animation-delay: 50ms; }
+.brand-mark.intro .bm-c.br { animation-delay: 100ms; }
+.brand-mark.intro .bm-c.bl { animation-delay: 150ms; }
+.brand-mark.intro .bm-piece { animation: bm-reveal 560ms 260ms var(--e-standard) both; }
+.brand-mark.intro .bm-scan { animation: bm-scan 560ms 260ms var(--e-standard) both; }
+.brand-mark.intro .bm-eye { animation: bm-eye 260ms 820ms var(--e-overshoot) both; }
+.brand-mark .tl { --ox: -4px; --oy: -4px; } .brand-mark .tr { --ox: 4px; --oy: -4px; }
+.brand-mark .br { --ox: 4px; --oy: 4px; }   .brand-mark .bl { --ox: -4px; --oy: 4px; }
+a:hover > .brand-mark .bm-c, .brand-mark.locked .bm-c { transform: translate(calc(var(--ox) / -4), calc(var(--oy) / -4)); }
+:root[data-busy] .strip .brand-mark .bm-scan { animation: bm-scan 1.6s var(--e-inout) infinite; }
+:root[data-busy] .strip .brand-mark .bm-c { animation: bm-breathe 1.6s var(--e-inout) infinite alternate; }
+@keyframes bm-lock { from { transform: translate(var(--ox), var(--oy)); opacity: 0; } 50% { opacity: 1; } to { transform: none; } }
+@keyframes bm-reveal { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes bm-scan { 0% { transform: translateY(1px); opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; }
+  100% { transform: translateY(21px); opacity: 0; } }
+@keyframes bm-eye { 0% { transform: scale(0); } 60% { transform: scale(1.6); } 100% { transform: scale(1); } }
+@keyframes bm-breathe { from { transform: none; } to { transform: translate(calc(var(--ox) / 8), calc(var(--oy) / 8)); } }
 .wordmark {
   font: 600 13px/1 var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-1);
   white-space: nowrap;
@@ -112,14 +143,36 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 }
 .icon-btn:hover { background: var(--bg-2); color: var(--ink-1); }
 .icon { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5;
-  stroke-linecap: square; stroke-linejoin: miter; }
+  stroke-linecap: round; stroke-linejoin: round; }
+.icon .f { fill: currentColor; stroke: none; }
 .icon.sm { width: 16px; height: 16px; }
 .demo-band {
   position: absolute; inset: 0; pointer-events: none; opacity: .5;
   background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--dikkat-wash) 10px 20px);
 }
 
+/* hedefe kilitlenme (motion.js lockOn): marka isaretinin koseleri, secim dili */
+.lockon { position: relative; }
+.lockon > .lk { position: absolute; width: 12px; height: 12px; border: 0 solid var(--accent); pointer-events: none;
+  animation: lk-in 460ms var(--e-decel) both; }
+.lk.tl { left: -4px; top: -4px; border-left-width: 2px; border-top-width: 2px; --ox: -8px; --oy: -8px; }
+.lk.tr { right: -4px; top: -4px; border-right-width: 2px; border-top-width: 2px; --ox: 8px; --oy: -8px; animation-delay: 40ms; }
+.lk.br { right: -4px; bottom: -4px; border-right-width: 2px; border-bottom-width: 2px; --ox: 8px; --oy: 8px; animation-delay: 80ms; }
+.lk.bl { left: -4px; bottom: -4px; border-left-width: 2px; border-bottom-width: 2px; --ox: -8px; --oy: 8px; animation-delay: 120ms; }
+@keyframes lk-in { from { transform: translate(var(--ox), var(--oy)); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+
 /* ------------------------------------------------------------ ray */
+.rail-more { display: none; position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; background: none; color: var(--ink-3); font: 500 11px/1 var(--f-cond); letter-spacing: .02em; cursor: pointer; }
+.rail-more:hover, .rail-more.active { color: var(--ink-1); }
+.rail-more .more-ic { display: flex; }
+.rail-more.active::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; background: var(--accent); }
+.more-sheet { min-width: 260px; }
+.more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 8px 8px; }
+.more-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border: 1px solid transparent;
+  border-radius: var(--r-2); background: none; color: var(--ink-2); font: 500 12px/1.1 var(--f-cond); cursor: pointer; }
+.more-item:hover { background: var(--bg-2); color: var(--ink-1); }
+.more-item.active { border-color: var(--accent); color: var(--ink-1); }
 .rail {
   grid-row: 2; display: flex; flex-direction: column; align-items: stretch;
   background: var(--bg-1); border-right: 1px solid var(--line-2); padding: var(--s-2) 0;
@@ -388,6 +441,7 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
   font: 600 10px/1 var(--f-cond); letter-spacing: .04em; color: #fff; flex: none;
 }
 .mono-tile.lg { width: 40px; height: 40px; font-size: 15px; }
+.mono-tile { background: oklch(.5 .13 var(--hue, 250)); }
 
 /* muhur (S4) */
 .stamp {
@@ -430,7 +484,10 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
     grid-row: 3; grid-column: 1; flex-direction: row; padding: 0; border-right: 0; border-top: 1px solid var(--line-2);
     overflow-x: auto; overflow-y: hidden;
   }
-  .rail a { flex: 1 0 64px; height: 56px; }
+  .rail { overflow: hidden; }
+  .rail a, .rail-more { flex: 1 1 0; min-width: 0; height: 56px; }
+  .rail a.rail-x { display: none; }
+  .rail-more { display: flex; }
   .rail a span { display: block; }
   .rail a.active::before { left: 12px; right: 12px; top: 0; bottom: auto; width: auto; height: 3px; }
   .rail .grow { display: none; }
@@ -444,6 +501,12 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important;
     transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion="reduced"]::view-transition-group(*), :root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*) { animation-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"])::view-transition-group(*), :root:not([data-motion="full"])::view-transition-old(*),
+  :root:not([data-motion="full"])::view-transition-new(*) { animation-duration: 1ms !important; }
 }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
   animation-duration: 1ms !important; animation-iteration-count: 1 !important;
@@ -464,12 +527,23 @@ button.chip:active, .seg button:active { transform: translateY(1px); }
 .skel { background: linear-gradient(90deg, var(--bg-3) 40%, color-mix(in srgb, var(--bg-3), var(--line-3) 45%) 50%, var(--bg-3) 60%);
   background-size: 300% 100%; animation: skel 1.3s linear infinite; }
 @keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* Dokunmatik ve telefon genisligi: her hedef parmakla rahat basilir (en az ~32px). */
 @media (pointer: coarse) {
   .icon-btn { width: 40px; height: 40px; }
   .btn { height: 40px; }
   .btn.sm { height: 34px; }
   .seg button { height: 38px; }
   .movelist .mv { min-height: 40px; }
+}
+@media (pointer: coarse), (max-width: 599px) {
+  :root { --strip: 48px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .btn.sm { height: 32px; }
+  button.chip { height: 30px; padding: 0 10px; }
+  .pill-link { min-height: 30px; padding: 0 2px; }
+  .search-trigger { height: 34px; padding: 0 10px; }
+  .strip .btn.ghost.sm { height: 36px; }
+  .op-all summary { min-height: 32px; }
 }
 @media (max-width: 839px) {
   .toasts { left: 8px; right: 8px; bottom: calc(64px + env(safe-area-inset-bottom)); align-items: stretch; }

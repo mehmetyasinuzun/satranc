@@ -6,7 +6,7 @@ import { navigate, href } from "./core/router.js";
 import { hotkeys } from "./core/hotkeys.js";
 import { score, highlight, translateQuery } from "./core/fold.js";
 import { hueOf, monogram } from "./core/format.js";
-import { h, icon, monoTile } from "./ui/dom.js";
+import { h, icon, monoTile, brandMark } from "./ui/dom.js";
 import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute } from "./ui/sound.js";
 
@@ -16,6 +16,9 @@ const NAV = [
   ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"], ["dosya", "Dosya", "dosya"],
   ["aktar", "Aktar", "aktar"],
 ];
+// Dar ekranda alt cubukta yalnizca bunlar durur; gerisi "Diğer" sayfasinda.
+const PRIMARY = new Set(["pano", "oyna", "patika", "bulmaca"]);
+const EXTRA = [...NAV.filter(([v]) => !PRIMARY.has(v)), ["ayarlar", "Ayarlar", "ayarlar"]];
 
 export function applyTheme() {
   const root = document.documentElement;
@@ -43,10 +46,12 @@ export function cycleTheme() {
 export function buildShell() {
   const rail = document.getElementById("rail");
   rail.replaceChildren(
-    ...NAV.map(([view, label, ic]) => h("a", { href: href(view), "data-view": view, title: label },
+    ...NAV.map(([view, label, ic]) => h(`a${PRIMARY.has(view) ? "" : ".rail-x"}`, { href: href(view), "data-view": view, title: label },
       icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }))),
     h("div.grow"),
-    h("a", { href: href("ayarlar"), "data-view": "ayarlar", title: "Ayarlar" }, icon("ayarlar"), h("span", {}, "Ayarlar")),
+    h("a.rail-x", { href: href("ayarlar"), "data-view": "ayarlar", title: "Ayarlar" }, icon("ayarlar"), h("span", {}, "Ayarlar")),
+    h("button.rail-more", { type: "button", "aria-haspopup": "dialog", "aria-label": "Diğer bölümler",
+      onclick: (e) => moreSheet(e.currentTarget) }, h("span.more-ic", {}, icon("layers")), h("span.more-label", {}, "Diğer")),
   );
   rail.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-view]");
@@ -54,8 +59,17 @@ export function buildShell() {
     e.preventDefault();
     navigate(a.dataset.view);
   });
+  // Isaret bir kez kurulur: serit her yenilendiginde giris animasyonu yeniden oynamasin.
+  const mark = brandMark(24);
+  mark.classList.add("intro");
+  setTimeout(() => mark.classList.remove("intro"), 1300);
+  document.getElementById("strip").replaceChildren(
+    h("div.strip-brand", {}, h("a.mark", { href: href("pano"), "aria-label": "Durum Odası · Pano", title: "Pano" }, mark),
+      h("span.wordmark.wordmark-full", {}, "Durum Odası")),
+    h("div.strip-live"));
   refreshStrip();
   store.on("net", refreshStrip);
+  document.addEventListener("route:active", syncMore);
 }
 
 export function refreshStrip() {
@@ -82,11 +96,9 @@ export function refreshStrip() {
       h("span.dot.bad"), "MOTOR YOK"));
   }
 
-  const items = [
-    h("a.mark", { href: href("pano"), "aria-label": "Pano" }, brandMark()),
-    h("span.wordmark.wordmark-full", {}, "Durum Odası"),
-    ...alerts,
-  ];
+  const items = [...alerts];
+  // Analiz isi surerken marka isaretindeki tarama dongude akar.
+  document.documentElement.toggleAttribute("data-busy", !!busyJob || engineThinking);
   if (busyJob) {
     items.push(h("button.chip-status", { onclick: () => navigate("aktar"), title: busyJob.message || "" },
       h("span.dot.warn"), `◔ ${busyJob.title}${busyJob.total ? ` · ${busyJob.current}/${busyJob.total}` : ""}`));
@@ -109,8 +121,9 @@ export function refreshStrip() {
     items.push(h("button.btn.ghost.sm", { onclick: (e) => profileMenu(e.currentTarget), "aria-label": "Profil değiştir" },
       monoTile(monogram(profile.name), hueOf(profile.name)), h("span.hide-sm", {}, profile.name), "▾"));
   }
-  strip.replaceChildren(...items);
-  if (profile?.is_demo) strip.appendChild(h("div.demo-band", { title: "DEMO VERİSİ" }));
+  const live = strip.querySelector(".strip-live") || strip;
+  live.replaceChildren(...items);
+  if (profile?.is_demo) live.appendChild(h("div.demo-band", { title: "DEMO VERİSİ" }));
   document.getElementById("app").classList.toggle("is-demo", !!profile?.is_demo);
 
   const badge = document.querySelector('[data-badge="bulmaca"]');
@@ -119,9 +132,10 @@ export function refreshStrip() {
     badge.textContent = due > 99 ? "99+" : due;
     badge.classList.toggle("hidden", !due);
   }
-  const live = (state.active_games || []).length;
+  const liveGames = (state.active_games || []).length;
   const playBadge = document.querySelector('[data-badge="oyna"]');
-  if (playBadge) { playBadge.textContent = live; playBadge.classList.toggle("hidden", !live); }
+  if (playBadge) { playBadge.textContent = liveGames; playBadge.classList.toggle("hidden", !liveGames); }
+  syncMore();
   updateTitle();
 }
 
@@ -130,22 +144,35 @@ export function updateTitle(prefix = "") {
   document.title = `${prefix}${prefix ? " · " : ""}Durum Odası${profile ? ` · ${profile.name}` : ""}`;
 }
 
-function brandMark() {
-  // 8x8 hat izgarasi, f7 karesinde retikul: "zayif nokta, gozetim altinda".
-  const s = (tag, attrs) => {
-    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    return el;
-  };
-  const root = s("svg", { viewBox: "0 0 24 24", width: 22, height: 22, "aria-hidden": "true" });
-  for (let i = 0; i <= 8; i++) {
-    root.appendChild(s("line", { x1: 2 + i * 2.5, y1: 2, x2: 2 + i * 2.5, y2: 22, stroke: "var(--line-3)", "stroke-width": 0.5 }));
-    root.appendChild(s("line", { x1: 2, y1: 2 + i * 2.5, x2: 22, y2: 2 + i * 2.5, stroke: "var(--line-3)", "stroke-width": 0.5 }));
-  }
-  root.appendChild(s("rect", { x: 14.5, y: 4.5, width: 2.5, height: 2.5, fill: "var(--hasim)" }));
-  root.appendChild(s("path", { d: "M13.2 5.6V3.2h2.4M18.3 3.2v2.4M18.3 8.3h-2.4M13.2 6.2v2.1h2", fill: "none",
-    stroke: "var(--dost)", "stroke-width": 0.9 }));
-  return root;
+let engineThinking = false;
+/** Motor dusunurken marka isareti tarar (oyna ekrani bildirir). */
+export function setEngineThinking(on) {
+  engineThinking = !!on;
+  document.documentElement.toggleAttribute("data-busy", engineThinking
+    || !!(store.get("state")?.jobs || []).find((j) => !j.network));
+}
+
+// ---------------------------------------------------------------- dar ekran: diger bolumler
+
+/** "Diger" dugmesi bulunulan ikincil bolumu gosterir; boylece kullanici nerede oldugunu kaybetmez. */
+export function syncMore() {
+  const btn = document.querySelector(".rail-more");
+  if (!btn) return;
+  const current = document.querySelector(".rail a.active")?.dataset.view;
+  const extra = EXTRA.find(([v]) => v === current);
+  btn.classList.toggle("active", !!extra);
+  btn.querySelector(".more-ic").replaceChildren(icon(extra ? extra[2] : "layers"));
+  btn.querySelector(".more-label").textContent = extra ? extra[1] : "Diğer";
+}
+
+function moreSheet(anchor) {
+  popover(anchor, (el, close) => {
+    el.classList.add("more-sheet");
+    el.appendChild(h("div.micro", { style: { padding: "6px 14px" } }, "Diğer bölümler"));
+    const current = document.querySelector(".rail a.active")?.dataset.view;
+    el.appendChild(h("div.more-grid", {}, EXTRA.map(([view, label, ic]) => h(`button.more-item${view === current ? ".active" : ""}`, {
+      onclick: () => { close(); navigate(view); } }, icon(ic), h("span", {}, label)))));
+  });
 }
 
 // ---------------------------------------------------------------- profil menusu

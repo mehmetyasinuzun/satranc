@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Çerçeve</title>
+<style>html, body { margin: 0; background: #888; } iframe { border: 0; display: block; }</style>
+<script>
+  // Basliksiz tarayicida profil ve tema secip uygulamayi tam istenen genislikte cerceveler.
+  // Chrome penceresi ~500px'ten dar olamaz; dar ekranlar bu yuzden iframe ile olculur.
+  // go.html?profil=3&tema=gece&to=/oyna&w=375&h=900
+  var p = new URLSearchParams(location.search);
+  try {
+    if (p.get("profil")) localStorage.setItem("satranc.lastProfile", p.get("profil"));
+    if (p.get("tema")) localStorage.setItem("satranc.settings." + p.get("profil"), JSON.stringify({ theme: p.get("tema"), motion: "reduced" }));
+  } catch (e) {}
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = document.createElement("iframe");
+    f.width = p.get("w") || 1280;
+    f.height = p.get("h") || 900;
+    f.src = "/#" + (p.get("to") || "/pano");
+    document.body.appendChild(f);
+  });
+</script>

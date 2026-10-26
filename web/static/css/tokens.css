@@ -22,8 +22,8 @@
   --line-ctl: #5E7287;
   --ink-1: #E6EDF3;
   --ink-2: #A9B6C3;
-  --ink-3: #8593A1;
-  --ink-4: #748290;
+  --ink-3: #93A1AF;
+  --ink-4: #8190A0;
   /* anlam */
   --dost: #4DB6F0;  --dost-ink: #06121B;  --dost-wash: rgb(77 182 240 / .14);
   --hasim: #FF5A4F; --hasim-ink: #1A0605; --hasim-wash: rgb(255 90 79 / .14);
@@ -83,12 +83,12 @@
   :root:not([data-theme="gece"]) {
     --bg-0: #EDE9DF; --bg-1: #FAF8F3; --bg-2: #FFFFFF; --bg-3: #F1EEE5;
     --line-1: #EAE5D9; --line-2: #DDD6C6; --line-3: #C4BBA6; --line-ctl: #8C8472;
-    --ink-1: #1A1D21; --ink-2: #4A5058; --ink-3: #62686F; --ink-4: #77716A;
+    --ink-1: #1A1D21; --ink-2: #4A5058; --ink-3: #62686F; --ink-4: #6B6660;
     --dost: #0A68AD; --dost-ink: #FFFFFF; --dost-wash: rgb(10 104 173 / .10);
-    --hasim: #C2352B; --hasim-ink: #FFFFFF; --hasim-wash: rgb(194 53 43 / .10);
-    --dikkat: #946400; --dikkat-wash: rgb(224 165 48 / .18);
+    --hasim: #B23128; --hasim-ink: #FFFFFF; --hasim-wash: rgb(194 53 43 / .10);
+    --dikkat: #855A00; --dikkat-wash: rgb(224 165 48 / .18);
     --alt: #6646C8; --alt-wash: rgb(102 70 200 / .10);
-    --onay: #2C7F36;
+    --onay: #276F30;
     --c-book: #5B6878; --c-brilliant: #087A65; --c-great: #3F55D6; --c-best: #2C7F36;
     --c-excellent: #4F7419; --c-good: #686F76; --c-forced: #6E747A;
     --c-inaccuracy: #966A00; --c-mistake: #B85400; --c-blunder: #C2352B;
@@ -105,12 +105,12 @@
   color-scheme: light;
   --bg-0: #EDE9DF; --bg-1: #FAF8F3; --bg-2: #FFFFFF; --bg-3: #F1EEE5;
   --line-1: #EAE5D9; --line-2: #DDD6C6; --line-3: #C4BBA6; --line-ctl: #8C8472;
-  --ink-1: #1A1D21; --ink-2: #4A5058; --ink-3: #62686F; --ink-4: #77716A;
+  --ink-1: #1A1D21; --ink-2: #4A5058; --ink-3: #62686F; --ink-4: #6B6660;
   --dost: #0A68AD; --dost-ink: #FFFFFF; --dost-wash: rgb(10 104 173 / .10);
-  --hasim: #C2352B; --hasim-ink: #FFFFFF; --hasim-wash: rgb(194 53 43 / .10);
-  --dikkat: #946400; --dikkat-wash: rgb(224 165 48 / .18);
+  --hasim: #B23128; --hasim-ink: #FFFFFF; --hasim-wash: rgb(194 53 43 / .10);
+  --dikkat: #855A00; --dikkat-wash: rgb(224 165 48 / .18);
   --alt: #6646C8; --alt-wash: rgb(102 70 200 / .10);
-  --onay: #2C7F36;
+  --onay: #276F30;
   --c-book: #5B6878; --c-brilliant: #087A65; --c-great: #3F55D6; --c-best: #2C7F36;
   --c-excellent: #4F7419; --c-good: #686F76; --c-forced: #6E747A;
   --c-inaccuracy: #966A00; --c-mistake: #B85400; --c-blunder: #C2352B;

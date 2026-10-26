@@ -51,10 +51,10 @@ function toggle(key, label) {
 }
 
 function profileSheet(profile) {
-  const name = h("input", { type: "text", value: profile.name, maxlength: 40 });
-  const rating = h("input", { type: "number", value: profile.rating_estimate || "", min: 400, max: 3000, placeholder: "örn. 1400" });
-  const lichess = h("input", { type: "text", value: profile.lichess_username || "", placeholder: "isteğe bağlı" });
-  const chesscom = h("input", { type: "text", value: profile.chesscom_username || "", placeholder: "isteğe bağlı" });
+  const name = h("input", { type: "text", value: profile.name, maxlength: 40, "aria-label": "Ad" });
+  const rating = h("input", { type: "number", value: profile.rating_estimate || "", min: 400, max: 3000, placeholder: "örn. 1400", "aria-label": "Seviye tahmini" });
+  const lichess = h("input", { type: "text", value: profile.lichess_username || "", placeholder: "isteğe bağlı", "aria-label": "Lichess kullanıcı adı" });
+  const chesscom = h("input", { type: "text", value: profile.chesscom_username || "", placeholder: "isteğe bağlı", "aria-label": "Chess.com kullanıcı adı" });
   const tile = h("span", {}, monoTile(monogram(profile.name), hueOf(profile.name), true));
   name.addEventListener("input", () => tile.replaceChildren(monoTile(monogram(name.value || "?"), hueOf(name.value), true)));
   const save = h("button.btn.primary", { onclick: async () => {
@@ -85,6 +85,8 @@ function appearanceSheet() {
     row("Kontrast", "", seg("contrast", [["normal", "Normal"], ["high", "Yüksek"]], applyTheme)),
     row("Notasyon", "Hamle listelerinde taş gösterimi.", seg("notation", [["figurine", "♘f3"], ["turkish", "Af3"], ["english", "Nf3"]])),
     row("Değerlendirme", "Grafik ve çubuk kimin açısından.", seg("evalView", [["self", "Benim açım"], ["white", "Beyaz açısı"]])),
+    row("Arayüz denetimi", "Her ekranı 5 genişlik ve 2 temada tarar: taşma, okunurluk, dokunma, ikon, hareket. Tutarlılık göstergesi.",
+      h("a.btn.sm", { href: "/static/qa/index.html?oto=1", target: "_blank", rel: "noopener" }, icon("shield", "sm"), "Denetimi aç")),
   ]);
 }
 
@@ -125,7 +127,7 @@ function soundSheet() {
   const vol = setting("volume") || {};
   const slider = (key, label) => {
     const value = h("span.mono.small", {}, String(Math.round((vol[key] ?? 0.6) * 100)));
-    const input = h("input", { type: "range", min: 0, max: 100, value: Math.round((vol[key] ?? 0.6) * 100) });
+    const input = h("input", { type: "range", min: 0, max: 100, value: Math.round((vol[key] ?? 0.6) * 100), "aria-label": `${label} ses düzeyi` });
     input.addEventListener("input", () => {
       const next = { ...(setting("volume") || {}), [key]: Number(input.value) / 100 };
       saveSetting("volume", next);

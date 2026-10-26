@@ -371,7 +371,7 @@ export class Board {
   shake(sq) {
     const piece = this.pieces.get(sq);
     if (!piece) return;
-    piece.el.animate([
+    animate(piece.el, [
       { translate: "0 0" }, { translate: "-4px 0" }, { translate: "4px 0" },
       { translate: "-3px 0" }, { translate: "3px 0" }, { translate: "0 0" },
     ], { duration: 220, easing: "linear" });
@@ -614,7 +614,7 @@ export class Board {
     const spin = animate(this.root, [{ transform: "rotate(0deg)" }, { transform: "rotate(180deg)" }],
       { duration: 520, easing: "cubic-bezier(.65,0,.35,1)" });
     for (const el of pieces) {
-      el.animate([{ rotate: "0deg" }, { rotate: "-180deg" }], { duration: 520, easing: "cubic-bezier(.65,0,.35,1)" });
+      animate(el, [{ rotate: "0deg" }, { rotate: "-180deg" }], { duration: 520, easing: "cubic-bezier(.65,0,.35,1)" });
     }
     await spin?.finished;
     this.container.classList.remove("rotating");
