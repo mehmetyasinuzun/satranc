@@ -7,7 +7,7 @@ import { navigate } from "../core/router.js";
 import { dateLong, num, pct, relTime, dateShort, estimative } from "../core/format.js";
 import { countUp } from "../ui/motion.js";
 import { radar } from "../charts/radar.js";
-import { sheet, emptyState, skeleton, resultBadge, sparkline, curveToWp, keyScope } from "./common.js";
+import { sheet, emptyState, skeleton, resultBadge, sparkline, curveToWp, keyScope, opCode, accCell } from "./common.js";
 
 let keys = null;
 
@@ -94,7 +94,7 @@ function brief(player, profile, diagnosis) {
     : h("p.bluf", {}, "Dosyan henüz boş. Bir oyun oyna ya da geçmiş oyunlarını aktar; sistem her hamleyi Stockfish ile inceleyip zayıf noktalarını çıkarır.");
   const hero = h("section.brief.appear", {},
     h("div", {},
-      h("div.dateline", {}, h("span.micro", {}, dateLong()), h("span.classif", {}, "HİZMETE ÖZEL")),
+      h("div.dateline", {}, h("span.micro", {}, dateLong())),
       h("h1", {}, `${greeting()}, ${player.name}`),
       summary,
       profile.games ? h("div.score-block", {},
@@ -207,22 +207,23 @@ function operations(games) {
     const opp = g.user_color === "white" ? g.black : g.white;
     return h("div.op-row", { onclick: () => navigate("analiz", [String(g.id)]), role: "link", tabindex: "0",
       onkeydown: (e) => { if (e.key === "Enter") navigate("analiz", [String(g.id)]); } },
-    h("span.code", {}, g.codename),
+    opCode(g.codename),
     h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Rakip"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`),
       h("div.sub", {}, `${g.opening_name || "Açılış bilinmiyor"} · ${dateShort(g.played_at) || relTime(g.analyzed_at)}`)),
     h("span.hide-sm", {}, sparkline(curveToWp(g.curve_small, g.user_color))),
     resultBadge(g.user_score),
-    h("span.mono.hide-sm", { style: { textAlign: "right" } }, g.accuracy !== null ? pct(g.accuracy, 0) : "—"));
+    accCell(g.accuracy, "span.mono.hide-sm"));
   }), { right: h("button.pill-link", { onclick: () => navigate("analiz") }, "Arşiv", icon("next", "sm")) });
 }
 
 function drills(state) {
   const counts = state.counts || {};
+  const today = counts.today || {};
   return sheet("Tatbikat", [
     h("div.counter-row", {},
-      h("div.cell", {}, h("div.micro", {}, "Bulmaca"), h("div.figure", {}, String(counts.puzzles?.due || 0), h("small", {}, ` / ${counts.puzzles?.total || 0}`))),
-      h("div.cell", {}, h("div.micro", {}, "Seri"), h("div.figure", {}, String(counts.puzzle_streak || 0), h("small", {}, " gün"))),
-      h("div.cell", {}, h("div.micro", {}, "Kart"), h("div.figure", {}, String(counts.drill_due || 0)))),
+      h("div.cell", {}, h("div.micro", {}, "Bulmaca arşivi"), h("div.figure", {}, String(counts.puzzles?.total || 0))),
+      h("div.cell", {}, h("div.micro", {}, "Bugün çözülen"), h("div.figure", {}, String(today.puzzle?.reviews || 0))),
+      h("div.cell", {}, h("div.micro", {}, "Seri"), h("div.figure", {}, String(counts.puzzle_streak || 0), h("small", {}, " gün")))),
     h("hr.rule"),
     h("div.stack", {},
       h("button.btn.wide", { onclick: () => navigate("bulmaca") }, icon("bulmaca", "sm"), counts.puzzles?.total ? "Bulmaca çöz" : "Oyunlarından bulmaca üret"),

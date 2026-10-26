@@ -73,8 +73,8 @@ function profileSheet(profile) {
   return sheet("Profil", [
     row("Ad", "Kod adların ve monogram bundan türetilir.", h("div.row", { style: { flexWrap: "nowrap" } }, tile, name)),
     row("Seviye tahmini", "Motor gücü önerisi için; oyunların bunu düzeltir.", rating),
-    row("Lichess", "Toplama ekranında ön dolu gelir.", lichess),
-    row("Chess.com", "", chesscom),
+    row("Lichess", "Aktar ekranında kullanıcı adı hazır gelir.", lichess),
+    row("Chess.com", "Aktar ekranında kullanıcı adı hazır gelir.", chesscom),
     h("div.row", { style: { justifyContent: "flex-end", marginTop: "10px" } }, save)]);
 }
 

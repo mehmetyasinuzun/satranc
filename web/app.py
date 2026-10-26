@@ -21,7 +21,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from core import engine, openings
 from ingest.sources import SourceError
 from web.deps import security_middleware
-from web.routes import explore, games, jobs, meta, play, profile, training
+from web.routes import explore, games, jobs, meta, path, play, profile, training
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -55,7 +55,7 @@ app = FastAPI(title="Satranç Analiz ve Antrenman", version=meta.VERSION, lifesp
 app.middleware("http")(security_middleware)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-for module in (meta, games, profile, training, play, explore, jobs):
+for module in (meta, games, profile, training, play, explore, jobs, path):
     app.include_router(module.router)
 
 

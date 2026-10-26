@@ -301,6 +301,12 @@ def import_work(db: Database, fetch: Callable[[], FetchResult], profile: str = "
             parts.append(f"{stats.failed} hata")
         if fetched.skipped_variant:
             parts.append(f"{fetched.skipped_variant} varyant/kısa oyun elendi")
+        if stats.stored:
+            try:
+                from profiling.diagnose import auto_snapshot
+                auto_snapshot(db, job.player_id)
+            except Exception:  # noqa: BLE001 - aktarim sonucu yine doner
+                pass
         return {"stats": stats.to_dict(), "message": ", ".join(parts) + ".", "notes": notes,
                 "game_ids": stats.game_ids}
     return work

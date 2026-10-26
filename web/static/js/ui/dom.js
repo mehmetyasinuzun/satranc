@@ -3,9 +3,13 @@
 import { escapeHtml } from "../core/fold.js";
 
 export function h(tag, attrs = {}, ...children) {
+  // "etiket.sinif#kimlik" bicimi: kimlik herhangi bir yerde olabilir.
+  let id = null;
+  tag = tag.replace(/#([\w-]+)/, (_, found) => { id = found; return ""; });
   const [name, ...classes] = tag.split(".");
   const el = document.createElement(name || "div");
   if (classes.length) el.className = classes.join(" ");
+  if (id) el.id = id;
   for (const [key, value] of Object.entries(attrs || {})) {
     if (value === null || value === undefined || value === false) continue;
     if (key === "class") el.className += (el.className ? " " : "") + value;
@@ -99,11 +103,13 @@ const ICONS = {
   doc: "M5 2.5h7l3 3v12H5zM12 2.5v3h3M7.5 10h5M7.5 13h5",
   stamp: "M6 16h8M5 13h10v3H5zM8 13V9.5a2 2 0 1 1 4 0V13",
   key: "M7 9a3 3 0 1 0 0 .01M10 9h7v3M14 9v2",
+  lock: "M5.5 9h9v8h-9zM7.5 9V6.5a2.5 2.5 0 0 1 5 0V9M10 12.5v1.5",
   download: "M10 3v10M6 9.5l4 3.5 4-3.5M4 16h12",
   eye: "M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10M10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5",
   pin: "M10 18v-5M6 13h8l-1.5-4V4h-5v5z",
   team: "M7 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5M3 16c0-2.8 1.8-4.5 4-4.5s4 1.7 4 4.5M13.5 9a2 2 0 1 0 0-4M14 11.5c1.8.3 3 1.9 3 4.5",
   bolt: "M11 2L4 11.5h5L8 18l7-9.5h-5z",
+  patika: "M4 17.5c0-3 3-3.5 6-3.5s6-.5 6-3.5-3-3.5-6-3.5S4 6.5 4 3.5M14 2.5l2 1-2 1M4 17.5h0",
 };
 
 export function icon(name, cls = "") {

@@ -55,7 +55,7 @@ verilir ve güven, oyun sayısından değil olay sayısından gelir:
 
 Bunların üstünde **İstihbarat** ekranı yargı üretir (`profiling/intel.py`):
 öncü göstergeler, istismar dengesi, saldırı zinciri, TTP kataloğu, ACH matrisi,
-sensör/atıf kapsamı ve bunlardan kurallarla kurulan BLUF. Yargılar ICD 203
+sensör/atıf kapsamı, **hasım dosyaları** (her rakip için kod adı, tehdit düzeyi, imza teknik, kırılma evresi, cezalandırma oranları) ve bunlardan kurallarla kurulan BLUF. Yargılar ICD 203
 tarzında iki eksenlidir: *olasılık* ("muhtemelen", "kuvvetle muhtemel"…) ve
 *güven* (düşük / orta / yüksek).
 
@@ -94,7 +94,8 @@ kendi verine karışmaz.
 | Ekran | Ne var |
 |---|---|
 | **Pano** | Günlük brifing: tek cümlelik sonuç, bugünün görevleri, kör nokta haritası, son operasyonlar |
-| **Oyna** | Görev emri (taraf, motor gücü 800–2700/maks, saat, açılış rotası — 6 grupta ~90 açılış ailesinden oluşan gezilebilir katalog; rota tahtada okla gösterilir, bitince harekât planına geçilir) → canlı oyun: saat, ön-hamle, kitap geri bildirimi, 3 kademeli ipucu, geri alma, terk; oyun bitince mühür ve **otomatik analiz** |
+| **Oyna** | Odak modu (`Z`): kenar menüsü ve panel çekilir, tahta büyür, komuta şeridi tahtanın altında; panel `L` ile çekmece. Oyun içinde ←/→ ile geçmiş konumlar, PGN kopyala. Gambit farkındalığı: hamlen materyal bırakıyorsa karşılığıyla birlikte söylenir. Oyun sonunda **istihbarat döngüsü** (Toplama → İşleme → Analiz → Yayım → Geri besleme: rapor, yeni bulmacalar, günlük gelişim kaydı). Görev emri (taraf, motor gücü 800–2700/maks, saat, açılış rotası — 6 grupta ~90 açılış ailesinden oluşan gezilebilir katalog; rota tahtada okla gösterilir, bitince harekât planına geçilir) → canlı oyun: saat, ön-hamle, kitap geri bildirimi, 3 kademeli ipucu, geri alma, terk; oyun bitince mühür ve **otomatik analiz** |
+| **Patika** | Eğitim patikası: 6 ünitede 32 açılış dersi (açık oyunlar, yarı açık, vezir piyonu, Hint, kanat, gambitler). Her ders 4 adım: **Tanış** (hat oklarla, her hamlenin amacı kurallarla yazılı), **Hatırla** (oksuz), **Uygula** (motora karşı rotada oyun), **Kurgula** (bitiş konumunda Birlikte düşünelim). Yıldızlar, kilitler, ilerleme kaydı |
 | **Analiz** | Arşiv (kod adlı operasyon kayıtları) ve inceleme: hamle notu, sinyal izi grafiği, istihbarat katmanları, brifing modu (B), "doğrusunu bul" alıştırması (R), derin analiz, notlu PGN |
 | **Bulmaca** | Mavi Takım (kaçırdığın kazanç) / Kırmızı Takım (izin verdiğin taktik — tahta rakibin tarafına döner), çok hamleli çözüm, aralıklı tekrar |
 | **Repertuar** | Açılış ara (Türkçe adlar da: "İtalyan", "Kraliçe Gambiti"), motorla hat çıkar, hat haritası, kart tekrarı |

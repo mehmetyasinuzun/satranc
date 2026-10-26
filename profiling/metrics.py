@@ -30,7 +30,7 @@ from typing import Any, Callable, Iterable, Optional, Sequence
 
 from core import config
 from core.skills import CTI_DIMENSIONS, DIMENSIONS
-from core.turkish import pct_case
+from core.turkish import decimal, pct_case
 from profiling.db import Database
 
 BANDS: tuple[tuple[float, str, str], ...] = (
@@ -332,7 +332,7 @@ def _opening(ctx: Context) -> Measure:
             "blunders": sum(1 for m in out_of_book if m.get("class") == "blunder"),
         },
         f"Teoriden kendin çıktığın oyunlarda ortalama {depth:.0f} hamle kitaptasın; "
-        f"teori sonrası açılış hamlelerinde ortalama kayıp {loss:.1f} puan.",
+        f"teori sonrası açılış hamlelerinde ortalama kayıp {decimal(loss, 1)} puan.",
     )
 
 
@@ -361,7 +361,7 @@ def _tactics_offense(ctx: Context) -> Measure:
             "critical_hits": hits,
             "critical_rate": round(hits / len(critical), 3) if critical else None,
         },
-        f"100 hamlede {rate:.1f} kez kazançlı bir taktiği kaçırıyorsun"
+        f"100 hamlede {decimal(rate, 1)} kez kazançlı bir taktiği kaçırıyorsun"
         + (f" ({mates} kaçırılmış mat dahil)" if mates else "")
         + (f"; kritik anlarda isabet %{hits / len(critical) * 100:.0f}." if critical else "."),
     )
@@ -385,7 +385,7 @@ def _tactics_defense(ctx: Context) -> Measure:
             "top_allowed_motifs": dict(motifs.most_common(5)),
             "threats_left_standing": sum(1 for m in ctx.moves if m.get("left_threat")),
         },
-        f"100 hamlede {rate:.1f} kez rakibe taktik veriyorsun"
+        f"100 hamlede {decimal(rate, 1)} kez rakibe taktik veriyorsun"
         + (f" ({mates} kez mata izin verdin)." if mates else "."),
     )
 
@@ -485,7 +485,7 @@ def _positional(ctx: Context) -> Measure:
             "rate_per_100_quiet_moves": round(rate, 2),
             "top_reasons": dict(reasons.most_common(4)),
         },
-        f"Sessiz hamlelerinin %{rate:.1f}'inde taktik olmayan bir değer kaybı var"
+        f"Sessiz hamlelerinin %{decimal(rate, 1)}'inde taktik olmayan bir değer kaybı var"
         + (f"; en sık: {next(iter(reasons))}." if reasons else "."),
     )
 
@@ -527,7 +527,7 @@ def _conversion(ctx: Context) -> Measure:
             "thrown_game_ids": thrown[:10],
         },
         f"Kazanan konuma (%80+) geçtiğin {len(points)} oyunun {won} tanesini kazandın; "
-        f"beklenen {sum(expected):.1f}, alınan {sum(points):.1f} puan." if points
+        f"beklenen {decimal(sum(expected), 1)}, alınan {decimal(sum(points), 1)} puan." if points
         else "Kazanan pozisyonlardaki hamle kalitesi ölçüldü.",
     )
 
@@ -547,7 +547,7 @@ def _endgame(ctx: Context) -> Measure:
             "errors": sum(1 for m in moves if _is_error(m)),
             "blunders": sum(1 for m in moves if m.get("class") == "blunder"),
         },
-        f"Karar verilmemiş finallerde hamle başına ortalama {loss:.1f} puan kayıp.",
+        f"Karar verilmemiş finallerde hamle başına ortalama {decimal(loss, 1)} puan kayıp.",
     )
 
 
@@ -635,7 +635,7 @@ def _time(ctx: Context) -> Measure:
             "calm_error_rate": round(c_rate, 3) if c_rate is not None else None,
             "hasty_critical_errors": len(hasty),
         },
-        f"Açılışta hamle başına ortalamanın {ratio:.1f} katı süre harcıyorsun"
+        f"Açılışta hamle başına ortalamanın {decimal(ratio, 1)} katı süre harcıyorsun"
         + (f"; zaman baskısında ciddi hata oranın %{p_rate * 100:.0f} (rahatken %{c_rate * 100:.0f})."
            if p_rate is not None and c_rate is not None else "."),
     )

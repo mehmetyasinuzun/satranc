@@ -24,7 +24,7 @@ export async function mount(root, args, query) {
   const skill = query.beceri || null;
   const boardCol = h("div.board-col");
   const panel = h("aside.panel");
-  const head = h("div.view-head", {}, h("h1.view-title", {}, "Tatbikat"),
+  const head = h("div.view-head", {}, h("h1.view-title", {}, "Bulmaca"),
     h("span.view-sub", {}, "Kendi oyunlarındaki kırılma anları; aralıklı tekrarla geri gelir."));
   el.append(head, h("div.split", {}, boardCol, panel));
   const stage = boardStage(boardCol, { orientation: store.get("profile") ? "white" : "white", evalbar: false });
@@ -144,13 +144,14 @@ function renderPanel() {
     `${labels[pz.skill] || pz.skill} ×`) : null;
   pz.panel.replaceChildren(
     sheet(null, [
-      h("div.team-head", {}, icon(red ? "shield" : "target"), h("span.team", {}, red ? "Kırmızı Takım" : "Mavi Takım"),
-        h("span.grow"), pz.streakNow ? h("span.streak", { title: "Günlük seri" }, "▲", String(pz.streakNow)) : null),
-      h("div.small.faint", { style: { margin: "4px 0 10px" } }, p.kind_label),
+      h("div.team-head", {}, icon(red ? "shield" : "target"), h("span.team", {}, red ? "Kırmızı takım · savunma" : "Mavi takım · saldırı"),
+        h("span.grow"), pz.streakNow ? h("span.streak", {}, `${pz.streakNow} gün seri`) : null),
+      h("div.small.faint", { style: { margin: "4px 0 10px" } },
+        red ? "Kendi oyununda sana karşı oynanmış bir taktik." : "Kendi oyununda kaçırdığın bir kazanç."),
       h("p.prompt", {}, red ? `Rakibin yerindesin: ${p.side_to_move === "white" ? "Beyaz" : "Siyah"} oynar. Sana karşı oynanan taktiği bul.`
         : `${p.side_to_move === "white" ? "Beyaz" : "Siyah"} oynar. ${p.prompt}`),
-      h("div.theme-line", {}, h("span.micro", {}, "Motif"), theme),
-      h("div.row.between", { style: { marginTop: "10px" } }, pz.ui.steps,
+      h("div.theme-line", {}, h("span.micro", {}, "Motif"), theme, h("span.small.faint.redact-note", {}, "gizli · 1. ipucu açar")),
+      h("div.row.between", { style: { marginTop: "10px" } }, p.solver_moves > 1 ? pz.ui.steps : h("span"),
         h("span.small.faint", {}, `${p.solver_moves} hamle · zorluk ${num(p.difficulty ?? 0, 0)}`)),
       skillChip ? h("div", { style: { marginTop: "10px" } }, skillChip) : null]),
     sheet("İpucu", [h("div.hint-tiers", {}, pz.ui.hintBtns), h("p.small.faint", { style: { marginTop: "6px" } },

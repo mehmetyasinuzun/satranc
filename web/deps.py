@@ -56,6 +56,8 @@ def resolve_player(database: Database, header_id: Optional[str], slug: Optional[
             pid = -1
         if database.get_player(pid) is not None:
             return pid
+        # Silinmis/bilinmeyen profil kimligi baska bir profile sessizce dusmesin.
+        return None
     if slug:
         row = database.get_player_by_slug(slug)
         if row is not None:

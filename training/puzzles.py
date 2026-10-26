@@ -105,7 +105,9 @@ class PuzzleCandidate:
 
 def collect_candidates(db: Database, player_id: int, last_games: Optional[int] = 40,
                        skills: Optional[set[str]] = None) -> list[PuzzleCandidate]:
-    moves = db.user_moves(player_id, last_games=last_games)
+    # Yardimli (geri alinmis) oyunlardaki hatalar da bulmaca olur; ipucu alinan hamleler olmaz.
+    moves = db.user_moves(player_id, last_games=last_games, include_assisted=True)
+    moves = [m for m in moves if not m.get("hinted")]
     moves = [m for m in moves if m.get("puzzle_candidate") and m.get("best_uci")]
     moves.sort(key=lambda m: -(m.get("wp_loss") or 0.0))
     rejected = {

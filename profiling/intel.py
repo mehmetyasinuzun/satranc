@@ -22,6 +22,7 @@ Tum esikler bu dosyada; hicbir metin serbest uretilmez, sablondan kurulur.
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter, defaultdict
 from typing import Any, Callable, Optional, Sequence
 
@@ -163,6 +164,8 @@ class GameView:
         self.date = str(first.get("game_date") or "")
         self.book_exit = int(first.get("book_exit_ply") or 0)
         self.opp_elo = first.get("opp_elo")
+        self.user_color = first.get("user_color") or ("white" if first.get("color") == "white" else "black")
+        self.opponent = (first.get("game_black") if self.user_color == "white" else first.get("game_white")) or "Rakip"
         self.user_elo = first.get("user_elo")
         self.base_sec = first.get("base_sec")
 
@@ -571,7 +574,59 @@ def sensors(games: list[GameView]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 8. Temel yargilar ve BLUF
+# 8. Hasim dosyalari (tehdit aktoru profilleri)
+# ---------------------------------------------------------------------------
+
+def _actor_key(g: GameView) -> tuple[str, str]:
+    """Ayni rakip = ayni ad (motor icin ad + guc). Ad icindeki Elo sayisi ayrica gruplanmaz."""
+    name = re.sub(r"\s+", " ", str(g.opponent)).strip()
+    if g.opp_elo and str(g.opp_elo) not in name and "stockfish" in name.lower():
+        name = f"{name} {g.opp_elo}"
+    return name.lower(), name
+
+
+def dossiers(games: list[GameView]) -> list[dict[str, Any]]:
+    groups: dict[str, list[GameView]] = defaultdict(list)
+    names: dict[str, str] = {}
+    for g in games:
+        key, name = _actor_key(g)
+        groups[key].append(g)
+        names[key] = name
+    out = []
+    for key, gs in groups.items():
+        scores = [float(g.score) for g in gs if g.score is not None]
+        chain_items = [c for c in (_chain(g) for g in gs) if c]
+        phases = Counter(c["phase"] for c in chain_items if c["stages"]["loss"])
+        ttp_counter: Counter = Counter()
+        for g in gs:
+            for m in g.user:
+                if _bad(m):
+                    for k in _ttp_event_keys(g, m):
+                        ttp_counter[k] += 1
+        exp = exploitation(gs)
+        elos = [g.opp_elo for g in gs if g.opp_elo]
+        acc = [float(m.get("accuracy")) for g in gs for m in g.user if m.get("accuracy") is not None]
+        rate = sum(scores) / len(scores) if scores else None
+        level = None if rate is None else "high" if rate < 0.35 else "medium" if rate < 0.65 else "low"
+        signature = ttp_counter.most_common(1)
+        out.append({
+            "key": key, "name": names[key], "games": len(gs), "elo": round(sum(elos) / len(elos)) if elos else None,
+            "wins": sum(1 for s in scores if s == 1.0), "draws": sum(1 for s in scores if s == 0.5),
+            "losses": sum(1 for s in scores if s == 0.0), "score_rate": round(rate, 3) if rate is not None else None,
+            "threat": level, "your_accuracy": round(sum(acc) / len(acc), 1) if acc else None,
+            "breach_phase": phases.most_common(1)[0][0] if phases else None,
+            "ttps": [{"key": k, "code": f"T-{TTP_CODE.get(k, k[:3].upper())}", "label": TTP_LABEL.get(k, k), "count": n}
+                     for k, n in ttp_counter.most_common(4)],
+            "signature": TTP_LABEL.get(signature[0][0], signature[0][0]) if signature else None,
+            "exploits_you": exp["opponent_exploits"], "you_exploit": exp["you_exploit"],
+            "last_game": gs[-1].id, "game_ids": [g.id for g in gs][-12:],
+        })
+    out.sort(key=lambda d: (-d["games"], d["name"]))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# 9. Temel yargilar ve BLUF
 # ---------------------------------------------------------------------------
 
 PHASE_TR = {"opening": "açılışta", "middlegame": "orta oyunda", "endgame": "finalde"}
@@ -667,9 +722,9 @@ def judgments(report: dict[str, Any]) -> list[dict[str, Any]]:
                            "declining": "azalmakta olan bir teknik",
                            "watch": "izlemeye alınmış bir teknik"}[r["status"]]
             out.append(_judgment(
-                "", "TTP", f"Seni en çok yenen teknik {r['code']} {r['label']} ({r['count']} olay, {r['games']} oyun); {status_text}.",
+                "", "TTP", f"Seni en çok yenen teknik: {r['label']} ({r['count']} olay, {r['games']} oyun); {status_text}.",
                 min(0.95, 0.55 + 0.05 * r["count"]), confidence_level(r["count"], r["count"] * 5),
-                [f"Erken dönem {r['early_per_100']}/100 hamle → geç dönem {r['late_per_100']}/100 hamle"],
+                [f"Her 100 hamlede: ilk dönem {decimal(r['early_per_100'], 1)} → son dönem {decimal(r['late_per_100'], 1)} olay"],
                 {"section": "ttps", "key": r["key"]}, weight=r["count"] / 3))
 
     ranked = [h for code in ac["ranking"] for h in ac["matrix"] if h["code"] == code]
@@ -716,7 +771,9 @@ def bluf(items: list[dict[str, Any]], games: int) -> list[str]:
                 "Birkaç oyun daha oyna; göstergeler en az 10 örnekle devreye girer."]
     lines = []
     for j in items[:3]:
-        lines.append(f"{j['text']} ({j['likelihood']}, {j['confidence_label']})")
+        # Iki eksen ayri adlandirilir: "neredeyse kesin, dusuk guven" celiski gibi okunmasin.
+        basis = {"low": "az veri", "medium": "orta veri", "high": "bol veri"}.get(j.get("confidence"), "")
+        lines.append(f"{j['text']} (olasılık: {j['likelihood']} · dayanak: {basis})")
     return lines
 
 
@@ -737,6 +794,7 @@ def build(moves: Sequence[dict[str, Any]]) -> dict[str, Any]:
     report["attribution"] = attribution(games)
     report["ach"] = ach(games, report["chains"]["items"])
     report["sensors"] = sensors(games)
+    report["dossiers"] = dossiers(games)
     report["judgments"] = judgments(report)
     report["bluf"] = bluf(report["judgments"], len(games))
     report["game_ids"] = [g.id for g in games]

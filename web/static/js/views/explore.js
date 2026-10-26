@@ -141,7 +141,7 @@ function render(data) {
   ui.evalFig.textContent = data.eval;
   ui.evalSub.textContent = b.is_game_over ? (b.termination || "Oyun bitti")
     : `${b.turn === "white" ? "Beyaz" : "Siyah"} oynar · beyazın şansı %${num(data.wp_white, 0)}`;
-  ui.engineStatus.replaceChildren(h("span.dot"), `derinlik ${data.depth} · ${data.features.phase_label}`);
+  ui.engineStatus.replaceChildren(`derinlik ${data.depth} · ${data.features.phase_label}`);
   // hatlar
   ui.lines.replaceChildren(...data.lines.map((line) => h("div.eline", {},
     h(`span.ev.${line.cp >= 0 ? "pos" : "neg"}`, {}, line.eval),

@@ -22,7 +22,7 @@ const TTP_STATUS = {
   new: ["YENİ", "hasim"], persistent: ["SÜREN", "dikkat"], declining: ["AZALAN", "dost"],
   closing: ["KAPANIYOR", "onay"], watch: ["İZLEMEDE", ""],
 };
-const CONF = { low: ["DÜŞÜK GÜVEN", "c-low"], medium: ["ORTA GÜVEN", "c-mid"], high: ["YÜKSEK GÜVEN", "c-high"] };
+const CONF = { low: ["DAYANAK: AZ VERİ", "c-low"], medium: ["DAYANAK: ORTA VERİ", "c-mid"], high: ["DAYANAK: BOL VERİ", "c-high"] };
 
 export async function mount(root, args, query) {
   el = root;
@@ -60,19 +60,21 @@ async function render(query) {
     blufBlock(intel),
     section("Temel yargılar", "ky", `${intel.judgments.length} yargı · etki × güvene göre sıralı`),
     judgmentsBlock(intel.judgments),
+    section("Hasım dosyaları", "dossiers", "Karşılaştığın rakipler: sana karşı kullandıkları teknikler ve imzaları"),
+    dossierBlock(intel.dossiers || [], games),
     section("Öncü göstergeler", "indicators", "Hangi koşullar hatalarından önce geliyor"),
     indicatorsBlock(intel.indicators),
     h("div.grid.cols-2", { style: { alignItems: "start" } },
-      h("div", {}, section("İstismar dengesi", "exploitation", "Kim kimin açığını cezalandırıyor"), exploitationBlock(intel.exploitation)),
+      h("div", {}, section("Kim kimi cezalandırıyor", "exploitation", "İstismar dengesi"), exploitationBlock(intel.exploitation)),
       h("div", {}, section("Saldırı zinciri", "chains", "İlk kırılmadan sonuca"), chainsBlock(intel.chains, games))),
-    section("TTP kataloğu", "ttps", "Seni yenen hasım teknikleri ve durumları"),
+    section("Sana karşı işleyen teknikler", "ttps", "TTP kataloğu · yeni, süren, kapanan"),
     ttpBlock(intel.ttps, games),
-    section("Rakip hipotezler (ACH)", "ach", "“Neden kaybediyorum?” — en az çelişen hipotez önde"),
+    section("Neden kaybediyorum?", "ach", "Rakip hipotezler analizi (ACH) · en az çelişen önde"),
     achBlock(intel.ach, games),
     h("div.grid.cols-2", { style: { alignItems: "start" } },
-      h("div", {}, section("Sensör kapsamı", "sensors", "Uyarısız gelen kırılmalar"), sensorsBlock(intel.sensors)),
-      h("div", {}, section("Atıf kapsamı", "attribution", "Nedeni saptanabilen hatalar"), attributionBlock(intel.attribution))),
-    section("CTI boyutları", "cti", "Doğrudan ölçüm · olay sayısı ve %95 aralıkla"),
+      h("div", {}, section("Habersiz gelen hatalar", "sensors", "Sensör kapsamı"), sensorsBlock(intel.sensors)),
+      h("div", {}, section("Nedeni bulunan hatalar", "attribution", "Atıf kapsamı"), attributionBlock(intel.attribution))),
+    section("Ölçüm kartları", "cti", "CTI boyutları · olay sayısı ve %95 aralıkla"),
     ctiBlock(data.cti),
     methodBlock(intel),
   );
@@ -116,10 +118,10 @@ function header(f, data) {
 function blufBlock(intel) {
   return h("section.brief.intel-bluf.appear", {},
     h("div", {},
-      h("div.dateline", {}, h("span.classif", {}, "BLUF"), h("span.micro", {}, "Değerlendirme özeti · en güçlü üç yargı")),
+      h("div.dateline", {}, h("span.classif", {}, "ÖZET · BLUF"), h("span.micro", {}, "Değerlendirme özeti · en güçlü üç yargı")),
       h("ol.bluf-list", {}, intel.bluf.map((line) => h("li", {}, line))),
       h("div.small.faint", { style: { marginTop: "10px" } },
-        "Okuma: ilk ifade olasılıktır (iddianın doğru olma ihtimali), ikincisi güvendir (kaç olaya dayandığı).")));
+        "Okuma: olasılık, iddianın doğru olma ihtimalidir; dayanak, kaç olaya dayandığıdır (az veri: yargı yeni oyunlarla değişebilir).")));
 }
 
 function likelihoodClass(p) {
@@ -133,11 +135,40 @@ function judgmentsBlock(items) {
   if (!items.length) return h("p.faint", {}, "Henüz yargı üretecek kadar olay yok.");
   return h("div.ky-list.stagger", {}, items.map((j) => h("section.sheet.ky", {},
     h("div.ky-head", {}, h("span.ky-id", {}, j.id), h("span.chip", {}, j.topic), h("span", { style: { flex: 1 } }),
-      h(`span.lk.${likelihoodClass(j.probability)}`, { title: `P ≈ ${pct(j.probability * 100)}` }, j.likelihood.toLocaleUpperCase("tr-TR")),
+      h(`span.lk.${likelihoodClass(j.probability)}`, { title: `P ≈ ${pct(j.probability * 100)}` }, `OLASILIK: ${j.likelihood.toLocaleUpperCase("tr-TR")}`),
       h(`span.cf.${CONF[j.confidence][1]}`, {}, CONF[j.confidence][0])),
     h("p.ky-text", {}, j.text),
     j.evidence?.length ? h("ul.ky-ev", {}, j.evidence.map((e) => h("li", {}, e))) : null,
     j.link?.section ? h("button.pill-link", { onclick: () => jump(j.link.section) }, "Kanıta git", icon("next", "sm")) : null)));
+}
+
+const THREAT = { high: ["YÜKSEK TEHDİT", "hasim"], medium: ["ORTA TEHDİT", "dikkat"], low: ["DÜŞÜK TEHDİT", "onay"] };
+const PHASE_TR = { opening: "açılışta", middlegame: "orta oyunda", endgame: "finalde" };
+
+function dossierBlock(items, games) {
+  if (!items.length) return sheet(null, [h("p.faint", {}, "Henüz rakip kaydı yok.")]);
+  return h("div.dossier-grid.stagger", {}, items.map((d) => {
+    const [tl, tk] = THREAT[d.threat] || ["—", ""];
+    const total = d.wins + d.draws + d.losses || 1;
+    return h("section.sheet.actor", {},
+      h("div.actor-head", {},
+        h("div", {}, h("div.actor-code.mono", {}, d.codename || d.name.toLocaleUpperCase("tr-TR")),
+          h("div.small.faint", { lang: "en" }, `${d.name}${d.elo ? ` · ~${d.elo}` : ""} · ${d.games} oyun`)),
+        h(`span.chip${tk ? `.${tk}` : ""}`, {}, tl)),
+      h("div.actor-record", {},
+        h("span.w", { style: { flex: d.wins / total } }), h("span.d", { style: { flex: d.draws / total } }),
+        h("span.l", { style: { flex: d.losses / total } })),
+      h("div.row.between.small", {}, h("span", {}, `${d.wins} zafer · ${d.draws} berabere · ${d.losses} yenilgi`),
+        d.your_accuracy != null ? h("span.faint", {}, `isabetin %${Math.round(d.your_accuracy)}`) : null),
+      h("dl.kv.actor-kv", {},
+        h("dt", {}, "İmza teknik"), h("dd", {}, d.signature || "—"),
+        h("dt", {}, "Kırılma"), h("dd", {}, d.breach_phase ? `çoğunlukla ${PHASE_TR[d.breach_phase] || d.breach_phase}` : "—"),
+        h("dt", {}, "Seni cezalandırma"), h("dd", {}, d.exploits_you.n ? `%${Math.round((d.exploits_you.rate || 0) * 100)} (${d.exploits_you.k}/${d.exploits_you.n})` : "—"),
+        h("dt", {}, "Sen onu"), h("dd", {}, d.you_exploit.n ? `%${Math.round((d.you_exploit.rate || 0) * 100)} (${d.you_exploit.k}/${d.you_exploit.n})` : "—")),
+      d.ttps.length ? h("div.chips", {}, d.ttps.map((t) => h("span.chip", { title: t.code }, `${t.label} · ${t.count}`))) : null,
+      h("button.pill-link", { onclick: () => navigate("analiz", [String(d.last_game)]) },
+        `Son karşılaşma: ${games[String(d.last_game)]?.codename || `#${d.last_game}`}`, icon("next", "sm")));
+  }));
 }
 
 function rateBar(rate, base, ci) {

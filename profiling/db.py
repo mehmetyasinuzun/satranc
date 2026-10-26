@@ -236,6 +236,18 @@ CREATE TABLE IF NOT EXISTS review_log (
 
 CREATE INDEX IF NOT EXISTS idx_review_log ON review_log(player_id, kind, reviewed_at);
 
+CREATE TABLE IF NOT EXISTS path_progress (
+    player_id  INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    lesson_key TEXT NOT NULL,
+    learn      INTEGER DEFAULT 0,
+    recall     INTEGER DEFAULT 0,
+    recall_best INTEGER,
+    apply      INTEGER DEFAULT 0,
+    plan       INTEGER DEFAULT 0,
+    updated_at TEXT,
+    PRIMARY KEY (player_id, lesson_key)
+);
+
 CREATE TABLE IF NOT EXISTS puzzle_rejects (
     player_id INTEGER NOT NULL,
     game_id   INTEGER NOT NULL,
@@ -444,6 +456,26 @@ class Database:
             )
             conn.commit()
             self._initialised = True
+
+    # -- egitim patikasi ------------------------------------------------------
+
+    def path_progress(self, player_id: int) -> dict[str, dict[str, Any]]:
+        rows = self.query("SELECT * FROM path_progress WHERE player_id = ?", (player_id,))
+        return {r["lesson_key"]: dict(r) for r in rows}
+
+    def set_path_step(self, player_id: int, lesson_key: str, step: str,
+                      mistakes: Optional[int] = None) -> dict[str, Any]:
+        if step not in ("learn", "recall", "apply", "plan"):
+            raise ValueError("Geçersiz adım.")
+        with self.tx() as conn:
+            conn.execute("INSERT OR IGNORE INTO path_progress(player_id, lesson_key, updated_at) VALUES (?, ?, ?)",
+                         (player_id, lesson_key, utcnow()))
+            conn.execute(f"UPDATE path_progress SET {step} = 1, updated_at = ? WHERE player_id = ? AND lesson_key = ?",
+                         (utcnow(), player_id, lesson_key))
+            if step == "recall" and mistakes is not None:
+                conn.execute("UPDATE path_progress SET recall_best = MIN(COALESCE(recall_best, 999), ?) "
+                             "WHERE player_id = ? AND lesson_key = ?", (int(mistakes), player_id, lesson_key))
+        return self.path_progress(player_id).get(lesson_key, {})
 
     def close(self) -> None:
         conn = getattr(self._local, "conn", None)
@@ -879,7 +911,7 @@ class Database:
             "SELECT m.*, g.result AS game_result, g.user_score, g.speed, "
             "       g.opening_family, g.opening_name AS game_opening, g.eco, g.user_color, "
             "       g.base_sec, g.inc_sec, g.ply_count AS game_plies, g.book_exit_ply, "
-            "       g.opp_elo, g.user_elo, g.profile AS game_profile, "
+            "       g.opp_elo, g.user_elo, g.profile AS game_profile, g.white AS game_white, g.black AS game_black, "
             "       COALESCE(g.played_at, g.analyzed_at) AS game_date "
             "FROM moves m JOIN games g ON g.id = m.game_id "
             f"WHERE {where.sql()} ORDER BY game_date, m.game_id, m.ply"

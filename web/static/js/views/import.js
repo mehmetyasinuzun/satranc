@@ -23,7 +23,7 @@ export async function mount(root, args, query) {
   const player = store.get("profile") || {};
   const jobsBox = h("div.jobs-list");
   el.append(
-    h("div.view-head", {}, h("h1.view-title", {}, "Toplama"),
+    h("div.view-head", {}, h("h1.view-title", {}, "Aktar"),
       h("span.view-sub", {}, "Başka platformlarda oynadığın oyunları getir. Uygulamada oynadığın oyunlar zaten otomatik işlenir.")),
     h("div.channels.stagger", {},
       platformChannel("lichess", "Lichess", "li", player.lichess_username, "lichess.org genel API'si — yalnızca herkese açık oyunlar okunur.", jobsBox),

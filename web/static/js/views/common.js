@@ -70,6 +70,19 @@ export function fmtSan(text) {
 }
 
 /** Kivilcim cizgisi (oyuncu acisindan kazanma olasiligi). */
+/** Oyun kod adi: kelime + oyunun kritik karesi (ne oldugu yazili). */
+export function opCode(codename) {
+  const [word, square] = String(codename || "").split("·");
+  return h("span.code", { title: square ? `Kod adı ${word}; oyunun kırıldığı kare ${square}` : `Kod adı ${word}` },
+    word, square ? h("small.code-sq", {}, `kritik kare ${square}`) : null);
+}
+
+/** Isabet yuzdesi, altinda ne oldugu. */
+export function accCell(accuracy, cls = "span.mono") {
+  return h(`${cls}.acc-cell`, {}, accuracy !== null && accuracy !== undefined ? pct(accuracy, 0) : "—",
+    h("small", {}, "isabet"));
+}
+
 export function sparkline(values, { width = 84, height = 22, zero = 50, cls = "" } = {}) {
   const el = svg("svg", { class: `spark ${cls}`, width, height, viewBox: `0 0 ${width} ${height}`, "aria-hidden": "true" });
   if (!values || values.length < 2) return el;
@@ -203,7 +216,7 @@ export function boardStage(container, { orientation = "white", interactive = fal
  * onPick(index) -> index 0..n (0 = baslangic).
  */
 export function moveList({ onPick = null, startPly = 0 } = {}) {
-  const el = h("div.movelist", { role: "list" });
+  const el = h("div.movelist", { "aria-label": "Hamleler" });
   let items = [];
   let current = -1;
   return {
@@ -221,7 +234,7 @@ export function moveList({ onPick = null, startPly = 0 } = {}) {
         if (ply % 2 === 1) el.appendChild(h("div.no", {}, `${(ply + 1) / 2}.`));
         const cls = m.cls ? `cls-${m.cls}` : "";
         const btn = h(`button.mv${m.book ? ".book" : ""}${cls ? `.${cls}` : ""}`, {
-          role: "listitem", onclick: () => onPick?.(i + 1),
+          onclick: () => onPick?.(i + 1),
           "aria-label": `${plyLabel(ply)} ${m.san}${m.label ? `, ${m.label}` : ""}`,
         }, h("span", {}, fmtSan(m.san)), m.symbol ? h("span.sym", {}, m.symbol) : null,
         m.loss ? h("span.loss", { style: { width: `${Math.min(100, m.loss * 2.2)}%` } }) : null);
@@ -237,11 +250,12 @@ export function moveList({ onPick = null, startPly = 0 } = {}) {
       this.setCursor(cursor);
     },
     setCursor(index) {
-      if (items[current - 1]) items[current - 1].classList.remove("current");
+      if (items[current - 1]) { items[current - 1].classList.remove("current"); items[current - 1].removeAttribute("aria-current"); }
       current = index;
       const item = items[index - 1];
       if (item) {
         item.classList.add("current");
+        item.setAttribute("aria-current", "step");
         const top = item.offsetTop - el.offsetTop;
         if (top < el.scrollTop || top > el.scrollTop + el.clientHeight - 32) el.scrollTop = top - el.clientHeight / 2;
       } else if (index === 0) el.scrollTop = 0;

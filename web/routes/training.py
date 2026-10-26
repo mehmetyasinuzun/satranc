@@ -233,6 +233,10 @@ def answer_drill(card_id: int, payload: AnswerRequest, pid: int = Depends(player
     if card is None:
         raise HTTPException(404, "Kart bulunamadı.")
     result = repertoire_mod.check_card(card, payload.uci)
+    if result.get("reason") in ("illegal", "invalid"):
+        # Yasal olmayan girdi bir unutma sayilmaz.
+        return {"result": result, "schedule": None, "recorded": False,
+                "expected": None, "context": None}
     schedule = _schedule(card, bool(result["correct"]), payload.ms_spent, payload.hints_used)
     recorded = database.record_review("drill", card_id, pid, bool(result["correct"]), schedule.ease,
                                       schedule.interval_days, schedule.reps, schedule.lapses,

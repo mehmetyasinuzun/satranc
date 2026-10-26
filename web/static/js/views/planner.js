@@ -31,7 +31,7 @@ function squaresBetween(from, to) {
  * board: Board; load(): Promise<plan>; extraShapes(): ek oklar (orn. son hasim hamlesi)
  * note: panelin altinda gosterilecek kucuk aciklama
  */
-export function createPlanner({ board, load, extraShapes = () => [], note = "", autoShow = true }) {
+export function createPlanner({ board, load, extraShapes = () => [], note = "", autoShow = true, onCoachDone = null }) {
   const body = h("div.planner-body");
   const el = h("div.planner", {}, body);
   let plan = null;
@@ -225,6 +225,7 @@ export function createPlanner({ board, load, extraShapes = () => [], note = "", 
       render();
       body.prepend(h("div.notice.good", {}, h("div", {}, h("b", {}, `${total} sorudan ${score} tanesini buldun. `),
         "Şimdi bunları birleştiren planlara bak: kartın üstüne gel, tahtada çizilsin.")));
+      onCoachDone?.(score, total);
       return;
     }
     askCurrent();
@@ -241,6 +242,7 @@ export function createPlanner({ board, load, extraShapes = () => [], note = "", 
   return {
     el,
     refresh,
+    coach: () => startCoach(),
     clear() { stopCoach(false); board.setArrows(extraShapes()); },
     redraw() { if (plan && !coach && autoShow) show(selected); else if (!coach) board.setArrows(extraShapes()); },
     get plan() { return plan; },

@@ -17,6 +17,11 @@ from web.deps import db, resolve_player
 
 router = APIRouter(prefix="/api", tags=["meta"])
 
+
+def utcnow_minute() -> str:
+    from profiling.db import utcnow
+    return utcnow()[:16]
+
 VERSION = "2.0.0"
 DEMO_PGN = os.path.join(config.ROOT, "data", "demo", "demo_games.pgn")
 
@@ -68,7 +73,10 @@ def state(x_profile_id: Optional[str] = Header(default=None),
                       "drill": database.reviews_today(pid, "drill")},
         }
         active = database.active_live_games(pid)
-        database.touch_player(pid)
+        player_row = next((p for p in players if p["id"] == pid), None)
+        if not player_row or not player_row.get("last_active") or \
+                str(player_row["last_active"])[:16] != utcnow_minute():
+            database.touch_player(pid)
     jobs = [j.to_dict() for j in pipeline.job_manager().list_jobs(pid) if j.active] if pid else []
     return {
         "version": VERSION,

@@ -79,6 +79,9 @@ window.addEventListener("keydown", (event) => {
   const combo = normalize(event);
   const isTyping = typing(event.target);
   if (isTyping && !combo.startsWith("mod+") && combo !== "escape") return;
+  // Odakli dugme/baglantida Enter ve Space o ogenin kendisine aittir.
+  const control = event.target?.closest?.("button,a[href],summary,[role=button],[role=link],[role=option],[role=menuitemcheckbox],[role=menuitem]");
+  if (control && (combo === "enter" || combo === "space")) return;
   if (event.repeat && holdHandlers.has(combo)) {
     event.preventDefault();
     return;

@@ -251,3 +251,56 @@ def test_play_plan_counts_as_hint(client, profile):
     assert r.json()["plans"] is not None and r.json()["hints_used"] == 1
     assert client.get(f"/api/play/{live}", headers=ph(profile)).json()["hints_used"] == 1
     client.delete(f"/api/play/{live}", headers=ph(profile))
+
+
+def test_training_path_flow(client, profile):
+    over = client.get("/api/path", headers=ph(profile)).json()
+    assert over["totals"]["lessons"] >= 25 and over["next"]
+    first = over["units"][0]["lessons"]
+    assert not first[0]["locked"] and first[1]["locked"]
+    key = first[0]["key"]
+    lesson = client.get(f"/api/path/{key}", headers=ph(profile)).json()
+    assert len(lesson["steps"]) >= 8 and all(s["explain"] for s in lesson["steps"])
+    r = client.post(f"/api/path/{key}/progress", json={"step": "learn"}, headers=ph(profile))
+    assert r.status_code == 200 and r.json()["progress"]["learn"] == 1
+    client.post(f"/api/path/{key}/progress", json={"step": "recall", "mistakes": 0}, headers=ph(profile))
+    over = client.get("/api/path", headers=ph(profile)).json()
+    first = over["units"][0]["lessons"]
+    assert first[0]["stars"] == 2 and not first[1]["locked"]
+    assert client.post(f"/api/path/{key}/progress", json={"step": "bogus"}, headers=ph(profile)).status_code == 422
+
+
+def test_gambit_awareness():
+    import chess
+    from core import gambit
+    qg = gambit.judge(chess.Board("rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"),
+                      chess.Move.from_uci("c2c4"), wp_after=52.0)
+    assert qg and qg["verdict"] == "sound" and qg["square"] == "c4"
+    # Takas ortasi (al-geri al) gambit sayilmaz.
+    assert gambit.offer(chess.Board("rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"),
+                        chess.Move.from_uci("e4d5")) is None
+    hang = gambit.judge(chess.Board("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"),
+                        chess.Move.from_uci("d8g5"), wp_after=4.0)
+    assert hang["verdict"] == "unsound"
+
+
+def test_takeback_as_black_never_stalls(client, profile):
+    st = client.post("/api/play/new", json={"color": "black", "elo": 1320, "movetime_ms": 50}, headers=ph(profile)).json()
+    live = st["live_id"]
+    assert st["board"]["turn"] == "black" and len(st["uci"]) == 1
+    tb = client.post(f"/api/play/{live}/takeback", headers=ph(profile)).json()
+    # Geri alinca sira yine motora gecer ve motor hemen oynar: oyun kilitlenmez.
+    assert tb["board"]["turn"] == "black" and len(tb["uci"]) == 1
+    mv = list(tb["board"]["legal_moves"].items())[0]
+    r = client.post(f"/api/play/{live}/move", json={"uci": mv[0] + mv[1][0]}, headers=ph(profile))
+    assert r.status_code == 200, r.text
+    client.delete(f"/api/play/{live}", headers=ph(profile))
+
+
+def test_play_input_validation(client, profile):
+    mate = "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"
+    assert client.post("/api/play/new", json={"start_fen": mate}, headers=ph(profile)).status_code == 400
+    bad_line = {"mode": "opening", "opening_uci": ["e2e5", "e7e5"]}
+    assert client.post("/api/play/new", json=bad_line, headers=ph(profile)).status_code == 400
+    # Bilinmeyen profil kimligi baska bir profile dusmez.
+    assert client.get("/api/play/active", headers={**H, "X-Profile-Id": "99999"}).status_code == 409

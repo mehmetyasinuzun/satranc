@@ -24,6 +24,7 @@ from typing import Any, Optional
 import chess
 
 from core import features as feat
+from core import gambit as gambit_mod
 from core.turkish import PIECE as PIECE_TR, sq_dat, sq_loc
 
 VALUE = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
@@ -527,6 +528,15 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
             + [{"circle": o["square"], "kind": "hasim"} for o in tg["overloaded"][:2]]
         plans.append(_plan("squeeze", "Kısıtla ve çaresiz bırak", score, why, steps, shapes))
 
+    if pool is not None and board.turn == us:
+        for g in gambit_mod.opportunities(board, us, pool):
+            plans.append(_plan(
+                "gambit", f"Gambit fırsatı · {g['square']} {g['piece']}", 62 + min(20, len(g["compensation"]) * 5),
+                [f"Motorun ilk {g['rank']} hattı arasında {g['square']} karesindeki {g['piece']} verilebiliyor; "
+                 f"verdikten sonra kazanma şansın %{g['wp_after']:.0f}."],
+                ([f"Karşılık: {', '.join(g['compensation'])}."] if g["compensation"] else [])
+                + [f"Hasım alırsa ({g['capture_san']}) gelişim ve hatlar senin lehine açılır; almazsa piyon baskı kurar."],
+                [{"circle": g["square"], "kind": "dikkat"}, {"from": g["uci"][:2], "to": g["uci"][2:4], "kind": "dikkat", "dashed": True}]))
     if engine:
         for p in plans:
             if p["key"] == "king_attack" and engine["wing"] == king.get("wing"):

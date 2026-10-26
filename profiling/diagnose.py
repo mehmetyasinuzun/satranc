@@ -13,6 +13,8 @@ oyun gerekiyor" uyarisi verilir.
 
 from __future__ import annotations
 
+from core.turkish import decimal
+
 from dataclasses import dataclass, field
 from typing import Any, Optional, Sequence
 
@@ -134,11 +136,11 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
         out.append(f"Teoriden kendin çıktığın {d.get('games_user_left_book', 0)} oyunda ortalama "
                    f"{d.get('avg_book_depth_moves', 0):.0f} hamle kitaptasın.")
         out.append(f"Kitap sonrası {d.get('out_of_book_moves', 0)} açılış hamlesinde ortalama "
-                   f"{d.get('avg_wp_loss_out_of_book', 0):.1f} puan kayıp, "
+                   f"{decimal(d.get('avg_wp_loss_out_of_book', 0), 1)} puan kayıp, "
                    f"{d.get('blunders', 0)} ciddi hata.")
     elif key == "tactics_offense":
         out.append(f"{d.get('missed_tactics', 0)} kazançlı taktik kaçırdın "
-                   f"(100 hamlede {d.get('missed_per_100_moves', 0):.1f}).")
+                   f"(100 hamlede {decimal(d.get('missed_per_100_moves', 0), 1)}).")
         if d.get("missed_mates"):
             out.append(f"Bunların {d['missed_mates']} tanesi zorunlu mattı.")
         if d.get("top_missed_motifs"):
@@ -148,7 +150,7 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
                        f"({d.get('critical_hits', 0)}/{d.get('critical_moments', 0)}).")
     elif key == "tactics_defense":
         out.append(f"{d.get('allowed_tactics', 0)} kez rakibe taktik verdin "
-                   f"(100 hamlede {d.get('allowed_per_100_moves', 0):.1f}).")
+                   f"(100 hamlede {decimal(d.get('allowed_per_100_moves', 0), 1)}).")
         if d.get("allowed_mates"):
             out.append(f"{d['allowed_mates']} kez doğrudan mata izin verdin.")
         if d.get("top_allowed_motifs"):
@@ -171,11 +173,11 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
     elif key == "conversion":
         out.append(f"%80+ kazanma şansına ulaştığın {d.get('winning_games', 0)} oyunun "
                    f"{d.get('converted', 0)} tanesini kazandın.")
-        out.append(f"Beklenen {d.get('expected_points', 0):.1f} puandan {d.get('points', 0):.1f} "
+        out.append(f"Beklenen {decimal(d.get('expected_points', 0), 1)} puandan {decimal(d.get('points', 0), 1)} "
                    f"puan aldın; kazanan konumda hamle başına {d.get('avg_cp_loss_while_winning', 0):.0f} cp kayıp.")
     elif key == "endgame":
         out.append(f"Karar verilmemiş finallerdeki {d.get('endgame_moves', 0)} hamlede ortalama "
-                   f"{d.get('avg_wp_loss', 0):.1f} puan kayıp, {d.get('blunders', 0)} ciddi hata.")
+                   f"{decimal(d.get('avg_wp_loss', 0), 1)} puan kayıp, {d.get('blunders', 0)} ciddi hata.")
     elif key == "initiative":
         if d.get("sacrifices"):
             out.append(f"Bilinçli {d['sacrifices']} fedanın {d.get('sound_sacrifices', 0)} tanesi sağlamdı.")
@@ -385,7 +387,7 @@ def _opening_findings(snapshot: ProfileSnapshot) -> list[Finding]:
                 severity="high" if score < 0.25 else "medium",
                 title=f"{family} ({color}) kötü sonuç veriyor",
                 evidence=[
-                    f"{games} oyunda oyun başına {score:.2f} puan "
+                    f"{games} oyunda oyun başına {decimal(score, 2)} puan "
                     f"(%{score * 100:.0f}).",
                     f"Bu açılışta ortalama ACPL {acpl:.0f}, teoriden çıkış "
                     f"{book:.0f}. hamle.",
@@ -602,12 +604,53 @@ def full_report(
     color: Optional[str] = None,
     save: bool = False,
 ) -> tuple[ProfileSnapshot, Diagnosis]:
-    """Profil + teshis birlikte; hamleler tek sefer yuklenir."""
+    """Profil + teshis birlikte; hamleler tek sefer yuklenir.
+
+    Sonuc, oyuncunun veri surumune (oyun sayisi, son analiz, son anlik goruntu)
+    gore onbellekte tutulur: veri degismedikce sayfa acilislari yeniden
+    hesaplamaz. Kayit (``save``) her zaman yeniden hesaplar.
+    """
     from profiling.metrics import build_profile
 
+    version = _data_version(db, player_id)
+    key = (id(db), player_id, window, speed, color, version)
+    if not save:
+        with _CACHE_LOCK:
+            hit = _CACHE.get(key)
+        if hit is not None:
+            return hit
     all_moves = db.user_moves(player_id, last_games=window, speed=speed, color=color,
                               include_opponent=True)
     moves = [m for m in all_moves if m.get("is_user")]
     snapshot = build_profile(db, player_id, window=window, speed=speed, color=color,
                              save=save, moves=moves, all_moves=all_moves)
-    return snapshot, diagnose(snapshot, db=db, moves=moves)
+    result = (snapshot, diagnose(snapshot, db=db, moves=moves))
+    if not save:
+        with _CACHE_LOCK:
+            _CACHE[key] = result
+            while len(_CACHE) > 24:
+                _CACHE.pop(next(iter(_CACHE)))
+    return result
+
+
+_CACHE: dict[tuple, tuple[ProfileSnapshot, Diagnosis]] = {}
+_CACHE_LOCK = __import__("threading").Lock()
+
+
+def _data_version(db: Database, player_id: int) -> tuple:
+    """Profili etkileyen her degisiklikte degisen ucuz imza."""
+    g = db.query_one("SELECT COUNT(*) AS n, MAX(id) AS mx, MAX(analyzed_at) AS at FROM games WHERE player_id = ?",
+                     (player_id,))
+    s = db.query_one("SELECT MAX(created_at) AS at FROM metric_snapshots WHERE player_id = ?", (player_id,))
+    return (g["n"], g["mx"], g["at"], s["at"] if s else None)
+
+
+def auto_snapshot(db: Database, player_id: int) -> Optional[str]:
+    """Oyun bittiginde/aktarildiginda gunde en fazla bir anlik goruntu kaydeder (gelisim cizgisi icin)."""
+    last = db.query_one("SELECT MAX(created_at) AS at FROM metric_snapshots WHERE player_id = ? "
+                        "AND COALESCE(filter_key,'') = ''", (player_id,))
+    from profiling.db import utcnow
+    if last and last["at"] and str(last["at"])[:10] == utcnow()[:10]:
+        return None
+    snapshot, _ = full_report(db, player_id, save=True)
+    return snapshot.saved_at if snapshot.games else None

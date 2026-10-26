@@ -332,9 +332,12 @@ def check_card(card: dict[str, Any], uci: str) -> dict[str, Any]:
     try:
         played = chess.Move.from_uci(uci)
     except ValueError:
-        return {"correct": False, "message": "Geçersiz hamle."}
+        return {"correct": False, "reason": "invalid", "message": "Geçersiz hamle."}
+    if not board.is_legal(played) and played.promotion is None:
+        queen = chess.Move(played.from_square, played.to_square, chess.QUEEN)
+        played = queen if board.is_legal(queen) else played
     if not board.is_legal(played):
-        return {"correct": False, "message": "Bu hamle yasal değil."}
+        return {"correct": False, "reason": "illegal", "message": "Bu hamle yasal değil."}
     played_san = board.san(played)
     if played.uci() == expected:
         return {"correct": True, "played_san": played_san,

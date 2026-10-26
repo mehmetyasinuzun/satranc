@@ -12,7 +12,7 @@ import { sound } from "../ui/sound.js";
 import { animate, typewriter, reduced } from "../ui/motion.js";
 import { EvalGraph } from "../charts/evalgraph.js";
 import { createPlanner } from "./planner.js";
-import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState, skeleton, resultBadge, sparkline, curveToWp } from "./common.js";
+import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState, skeleton, resultBadge, sparkline, curveToWp, opCode, accCell } from "./common.js";
 
 let keys = null;
 let el = null;
@@ -116,14 +116,14 @@ async function mountArchive(query) {
       const opp = g.user_color === "white" ? g.black : g.white;
       const row = h("div.op-row", { role: "link", tabindex: "0", onclick: () => navigate("analiz", [String(g.id)]),
         onkeydown: (e) => { if (e.key === "Enter") navigate("analiz", [String(g.id)]); } },
-      h("span.code", {}, g.codename),
+      opCode(g.codename),
       h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Rakip"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`,
         g.assisted ? h("span.chip", { style: { marginLeft: "6px", height: "18px" } }, "yardımlı") : null),
       h("div.sub", {}, `${g.opening_name || "Açılış bilinmiyor"} · ${SOURCE_LABEL[g.source] || g.source} · ${g.time_control || "—"}`)),
       h("span.meta.hide-md", {}, dateShort(g.played_at) || relTime(g.analyzed_at)),
       h("span.hide-md", {}, sparkline(curveToWp(g.curve_small, g.user_color), { width: 92 })),
       resultBadge(g.user_score),
-      h("span.meta", {}, g.accuracy !== null ? pct(g.accuracy, 0) : "—"));
+      accCell(g.accuracy, "span.meta"));
       if (!reduced()) row.style.animation = `appear 280ms ${Math.min(i, 12) * 18}ms var(--e-decel) both`;
       listEl.appendChild(row);
     });
@@ -215,7 +215,7 @@ async function mountReview(gameId, query) {
     h("div.side.them", {}, h("div.micro", {}, "Rakip"), h("div.figure", {}, pct(acc(oppMoves), 1)),
       h("div.small.faint", {}, game.opening_name || "")));
   const LEDGER = ["brilliant", "great", "inaccuracy", "mistake", "blunder"];
-  const ledgerLabels = { brilliant: "Parlak", great: "Kritik", inaccuracy: "Belirsiz", mistake: "Hata", blunder: "Ciddi" };
+  const ledgerLabels = { brilliant: "Parlak", great: "Kritik", inaccuracy: "Yanlışlık", mistake: "Hata", blunder: "Ciddi hata" };
   const ledger = h("div.ledger", {}, LEDGER.map((cls) => {
     const count = summary.classes[cls] || 0;
     const cell = h(`button.cell${count ? "" : ".zero"}`, { disabled: !count, title: `${ledgerLabels[cls]}: sonraki`,
@@ -229,11 +229,11 @@ async function mountReview(gameId, query) {
   const planHost = h("div", {}, h("p.small.faint", {}, "Seçili konumda senin tarafın için saldırı eksenleri, hedefler ve manevralar. "
     + "Kendin düşünmek için “Birlikte düşünelim”i dene."));
   panel.append(
-    sheet("Karne", [pair, h("div", { style: { marginTop: "10px" } }, ledger)]),
-    sheet("Operasyon raporu", [report], { right: h("button.pill-link", { onclick: () => navigate("istihbarat") }, "Genel rapor", icon("next", "sm")) }),
     sheet("Hamle notu", [note], { right: h("span.small.faint", { id: "rv-depth" }) }),
-    sheet("Harekât planı", [planHost], { right: h("button.btn.sm", { onclick: () => planHere() }, icon("target", "sm"), "Bu konumu planla") }),
     sheet("Kayıt", [list.el], { right: h("span.small.faint", {}, `${moves.length} yarım hamle`) }),
+    sheet("Operasyon raporu", [report], { right: h("button.pill-link", { onclick: () => navigate("istihbarat") }, "Genel rapor", icon("next", "sm")) }),
+    sheet("Karne", [pair, h("div", { style: { marginTop: "10px" } }, ledger)]),
+    sheet("Harekât planı", [planHost], { right: h("button.btn.sm", { onclick: () => planHere() }, icon("target", "sm"), "Bu konumu planla") }),
     jobBox);
   list.el.classList.add("movelog");
   list.render(moves.map((m) => ({
@@ -242,7 +242,7 @@ async function mountReview(gameId, query) {
     loss: m.is_user && m.is_error ? m.wp_loss : 0, book: m.class === "book", label: m.class_label,
   })), { cursor: 0, bookExit: game.book_exit_ply ? game.book_exit_ply + startPly : null });
 
-  const graph = new EvalGraph(graphBox, { height: 86, onSeek: (i, opts) => go(i, { sound: !opts?.scrub, scrub: opts?.scrub }) });
+  const graph = new EvalGraph(graphBox, { height: 66, onSeek: (i, opts) => go(i, { sound: !opts?.scrub, scrub: opts?.scrub }) });
   const turning = (summary.turning_points || []).map((p) => moves.findIndex((m) => m.ply === p) + 1).filter((i) => i > 0);
   graph.set({ curve: data.eval_curve, moves, userColor, bookExit: game.book_exit_ply, turning,
     perspective: setting("evalView") === "white" ? "white" : "self", startPly: 0 });
@@ -267,7 +267,7 @@ async function mountReview(gameId, query) {
   keys.key("l", () => layersMenu(controls.lastChild), "Katmanlar");
   keys.key("k", () => toggleLayer("kontrol"), "Kare kontrolü katmanı");
   keys.key("z", () => toggleLayer("zayif"), "Zayıf taşlar katmanı");
-  keys.key("m", () => toggleLayer("motor"), "Motor hattı katmanı");
+  keys.key("e", () => toggleLayer("motor"), "Motor hattı katmanı");
   keys.hold("t", () => { rv.tempThreat = true; refreshLayers(true); }, () => { rv.tempThreat = false; refreshLayers(); });
 
   // --- baslangic konumu: istenen ply > hatirlanan > en buyuk donum noktasinin oncesi
@@ -411,8 +411,15 @@ function renderNote(m) {
       missed.map((x) => h("span.chip.dost", { title: x.detail }, `kaçan: ${x.label}`)),
       allowed.map((x) => h("span.chip.hasim", { title: x.detail }, `izin: ${x.label}`))) : null,
     m.skill_names?.length && m.is_error ? h("div.small.faint", { style: { marginTop: "8px" } }, `Beceri: ${m.skill_names.join(", ")}`) : null,
+    m.gambit ? h(`div.notice.${{ sound: "good", risky: "warn", unsound: "bad" }[m.gambit.verdict] || "warn"}.gambit-note`, { style: { marginTop: "8px" } },
+      h("span.gambit-tag", {}, "♟"),
+      h("div", {}, h("div.micro", {}, { sound: "GAMBİT · SAĞLAM", risky: "GAMBİT · RİSKLİ", unsound: "KARŞILIKSIZ MATERYAL" }[m.gambit.verdict] || "MATERYAL AÇIKTA",
+        m.gambit.accepted ? " · KABUL EDİLDİ" : " · ALINMADI"), h("div.small", {}, m.gambit.text))) : null,
   );
-  if (!reduced()) animate(note, [{ opacity: 0.4 }, { opacity: 1 }], { duration: 140 });
+  // Hizli gezinmede (ok tusu basili) notu titretme.
+  const now = performance.now();
+  if (!reduced() && now - (renderNote.last || 0) > 180) animate(note.querySelector(".body") || note, [{ transform: "translateY(2px)", opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 160 });
+  renderNote.last = now;
 }
 
 function jumpClass(cls) {

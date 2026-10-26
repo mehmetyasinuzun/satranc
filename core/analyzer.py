@@ -23,6 +23,7 @@ import chess.pgn
 from . import config, timecontrol
 from . import features as feat
 from . import openings
+from .turkish import decimal
 from .annotate import (
     CLASS_META,
     AnnotatedMove,
@@ -569,7 +570,7 @@ def quick_eval_summary(report: GameReport, color: chess.Color) -> str:
     stats = report.stats_for(color)
     counts = stats.class_counts
     return (
-        f"İsabet %{stats.accuracy:.1f} · ACPL {stats.acpl:.0f} · "
+        f"İsabet %{decimal(stats.accuracy, 1)} · ACPL {stats.acpl:.0f} · "
         f"{counts.get('blunder', 0)} ciddi hata, "
         f"{counts.get('mistake', 0)} hata, "
         f"{counts.get('inaccuracy', 0)} yanlışlık · "

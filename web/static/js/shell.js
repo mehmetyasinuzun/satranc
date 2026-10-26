@@ -3,7 +3,7 @@
 import { api } from "./core/api.js";
 import { store, setting, saveSetting } from "./core/store.js";
 import { navigate, href } from "./core/router.js";
- "./core/hotkeys.js";
+import { hotkeys } from "./core/hotkeys.js";
 import { score, highlight, translateQuery } from "./core/fold.js";
 import { hueOf, monogram } from "./core/format.js";
 import { h, icon, monoTile } from "./ui/dom.js";
@@ -11,7 +11,7 @@ import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute } from "./ui/sound.js";
 
 const NAV = [
-  ["pano", "Pano", "pano"], ["oyna", "Oyna", "oyna"], ["analiz", "Analiz", "analiz"],
+  ["pano", "Pano", "pano"], ["oyna", "Oyna", "oyna"], ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
   ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
   ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"], ["dosya", "Dosya", "dosya"],
   ["aktar", "Aktar", "aktar"],
@@ -69,20 +69,23 @@ export function refreshStrip() {
   const networkJob = jobs.find((j) => j.network);
   const busyJob = jobs.find((j) => !j.network);
 
-  const privacy = h("button.chip-status", { title: "Verilerin yalnızca bu cihazda",
-    onclick: () => navigate("aktar") },
-  h(`span.dot${networkJob ? ".warn" : ""}`),
-  networkJob ? `DIŞ BAĞLANTI · ${networkJob.source === "chesscom" ? "chess.com" : "lichess.org"}` : "YEREL · veri bu cihazda");
-
-  const engineChip = h(`span.chip-status.engine`, { title: engine.available ? engine.path : engine.error || "" },
-    h(`span.dot${engine.available ? "" : ".bad"}`),
-    h("span.label", {}, engine.available ? "Stockfish hazır" : "MOTOR YOK"));
+  // Her sey yolundayken bar bos kalir; yalnizca olagan disi durumda yazili uyari.
+  const alerts = [];
+  if (net.ok === false) {
+    alerts.push(h("span.chip-status.alert", { role: "status" }, h("span.dot.bad"), `SUNUCU YOK · ${net.retryIn} sn`));
+  } else if (networkJob) {
+    alerts.push(h("button.chip-status.alert", { title: "Dış bağlantı açık", onclick: () => navigate("aktar") },
+      h("span.dot.warn"), `DIŞ BAĞLANTI · ${networkJob.source === "chesscom" ? "chess.com" : "lichess.org"}`));
+  }
+  if (!engine.available && state.engine) {
+    alerts.push(h("span.chip-status.alert", { title: engine.error || "", role: "status" },
+      h("span.dot.bad"), "MOTOR YOK"));
+  }
 
   const items = [
     h("a.mark", { href: href("pano"), "aria-label": "Pano" }, brandMark()),
     h("span.wordmark.wordmark-full", {}, "Durum Odası"),
-    net.ok === false ? h("span.chip-status", {}, h("span.dot.bad"), `SUNUCU YOK · ${net.retryIn} sn`) : privacy,
-    engineChip,
+    ...alerts,
   ];
   if (busyJob) {
     items.push(h("button.chip-status", { onclick: () => navigate("aktar"), title: busyJob.message || "" },
@@ -304,19 +307,29 @@ export function openPalette() {
 
 // ---------------------------------------------------------------- kisayollar
 
+const KEY_GLYPH = { arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓", enter: "⏎", escape: "Esc",
+  space: "Boşluk", home: "Home", end: "End" };
+
+function prettyCombo(combo) {
+  return combo.split(" ").map((part) => part.split("+").map((k) => k === "mod" ? "⌘" : KEY_GLYPH[k] || k.toUpperCase()).join("")).join(" ");
+}
+
+/** Kisayol sayfasi gercek baglamalardan uretilir: yazili olan her tus calisir. */
 export function openShortcuts() {
-  const rows = [
-    ["Genel", [["⌘K / /", "Komut paleti"], ["g h/o/a/b/r/k/t/d", "Görünümler"], ["?", "Bu sayfa"], ["M", "Ses"], ["⇧D", "Tema"]]],
-    ["Tahta", [["F", "Çevir"], ["1–6", "İstihbarat katmanları"], ["T (basılı)", "Tehdit katmanı"], ["Boşluk (basılı)", "Temiz görünüm"],
-      ["X", "Notlarımı temizle"], ["C / ⇧C", "FEN / PGN kopyala"], ["E", "Keşifte aç"], ["Sağ tık sürükle", "Ok (⇧ tehdit, ⌥ not)"]]],
-    ["İnceleme", [["← →", "Hamle"], ["↑ ↓", "Önceki/sonraki olay"], ["N / ⇧N", "Sonraki/önceki hatam"], ["B", "Brifing modu"],
-      ["O", "En iyi hamle oku"], ["⇧G", "Alternatif hattı oynat"], ["L", "Bağlantıyı kopyala"]]],
-    ["Oyna · Bulmaca", [["H", "İpucu (kademeli)"], ["⇧R", "Terk (iki adım)"], ["S", "Atla"], ["R", "Çözümü göster"], ["Enter", "Sıradaki"]]],
-  ];
+  const list = hotkeys.list();
+  const groups = new Map();
+  for (const b of list) {
+    const title = b.scope === "global" ? "Genel" : `Bu ekran · ${b.scope}`;
+    if (!groups.has(title)) groups.set(title, []);
+    if (!groups.get(title).some(([k]) => k === b.combo)) groups.get(title).push([b.combo, b.desc]);
+  }
+  groups.set("Tahta (fare)", [["Sağ tık sürükle", "Ok çiz (⇧ kırmızı, ⌥ sarı)"], ["Sağ tık", "Kareyi işaretle"],
+    ["Sürükle / tıkla-tıkla", "Hamle"], ["Oklar + ⏎", "Klavyeyle hamle"]]);
   modal(h("div", {},
     h("div.view-title", { style: { marginBottom: "16px" } }, "Kısayollar"),
-    h("div.grid.cols-2", {}, ...rows.map(([title, list]) => h("div", {},
+    h("div.grid.cols-2", {}, ...[...groups].map(([title, rows]) => h("div", {},
       h("div.micro", { style: { marginBottom: "8px" } }, title),
-      h("table.data", {}, h("tbody", {}, ...list.map(([k, d]) => h("tr", {}, h("td", {}, h("span.kbd", {}, k)), h("td", {}, d))))))))),
+      h("table.data", {}, h("tbody", {}, ...rows.map(([k, d]) => h("tr", {},
+        h("td", {}, h("span.kbd", {}, k.includes(" ") && !k.startsWith("g ") ? k : prettyCombo(k))), h("td", {}, d))))))))),
   { wide: true, label: "Kısayollar" });
 }

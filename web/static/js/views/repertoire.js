@@ -45,7 +45,7 @@ async function mountList() {
   try { reps = (await api.get("/api/repertoire")).repertoires; } catch (e) { toast(e.message, "error"); }
   el.replaceChildren();
   const due = reps.reduce((a, r) => a + (r.due || 0), 0);
-  el.append(h("div.view-head", {}, h("h1.view-title", {}, "Doktrin"),
+  el.append(h("div.view-head", {}, h("h1.view-title", {}, "Repertuar"),
     h("span.view-sub", {}, "Açılış repertuarın: sistem hatları çıkarır, sen aralıklı tekrarla ezberlersin."),
     h("span", { style: { flex: 1 } }),
     due ? h("button.btn.primary", { onclick: () => navigate("repertuar", [], { mod: "tekrar" }) }, icon("repertuar", "sm"),
@@ -71,7 +71,7 @@ function repCard(r) {
   h("div.small.faint", {}, r.notes || ""),
   h("div.bar", { style: { marginTop: "12px" } }, h("span", { style: { width: `${Math.round(mature * 100)}%`, background: "var(--onay)" } })),
   h("div.row.between.small.faint", { style: { marginTop: "6px" } }, h("span", {}, `${r.cards} kart`),
-    h("span", {}, `%${num(mature * 100, 0)} kalıcı`)));
+    h("span", { title: "3+ doğru tekrar ve 21+ gün aralığa ulaşan kartlar" }, `%${num(mature * 100, 0)} ezberlendi`)));
 }
 
 function builder() {
@@ -80,7 +80,7 @@ function builder() {
   const results = h("div.opening-results");
   const chosen = h("div");
   const colorSeg = h("div.seg");
-  const build = h("button.btn.primary", { disabled: true, onclick: () => submit() }, "Doktrini kur");
+  const build = h("button.btn.primary", { disabled: true, onclick: () => submit() }, "Repertuarı kur");
   const busy = h("div");
   const setColor = (c) => {
     state.color = c;
@@ -150,7 +150,7 @@ function builder() {
     } catch (e) { toast(e.message, "error"); }
   };
   const hasGames = (store.get("state")?.counts?.games || 0) > 0;
-  return sheet("Yeni doktrin", [
+  return sheet("Yeni repertuar", [
     h("div.opening-search", {}, input, results), chosen,
     h("div.row", { style: { marginTop: "12px" } },
       h("span.micro", {}, "Taraf"), colorSeg, h("span.micro", { style: { marginLeft: "8px" } }, "Derinlik"), depth,
@@ -215,7 +215,7 @@ async function mountDetail(id) {
     h("div.route", { style: { marginTop: "8px" } }, line.line_san));
   const due = lines.reduce((a, l) => a + l.plies.filter(isDue).length, 0);
   el.append(
-    h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar") }, icon("back", "sm"), "Doktrin"),
+    h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar") }, icon("back", "sm"), "Repertuar"),
       h("h1.view-title", { lang: "en" }, rep.name), h("span.view-sub", {}, `${rep.color === "white" ? "Beyaz" : "Siyah"} · ${rep.notes || ""}`),
       h("span", { style: { flex: 1 } }),
       h("button.btn.primary", { disabled: !due, onclick: () => navigate("repertuar", [String(id)], { mod: "tekrar" }) },
@@ -229,7 +229,7 @@ async function mountDetail(id) {
         h("div.graph-legend", { style: { marginBottom: "8px" } },
           h("span", {}, h("i", { style: { background: "var(--line-3)" } }), "yeni"),
           h("span", {}, h("i", { style: { background: "var(--dikkat)" } }), "öğreniliyor"),
-          h("span", {}, h("i", { style: { background: "var(--onay)" } }), "kalıcı"),
+          h("span", {}, h("i", { style: { background: "var(--onay)" } }), "ezberlendi"),
           h("span", {}, h("i", { style: { background: "var(--hasim)" } }), "unutuldu"),
           h("span", {}, h("i", { style: { background: "transparent", outline: "1px solid var(--accent)" } }), "sırası geldi")),
         h("div.doctrine", {}, lines.map((line) => h("div.line", { onmouseenter: () => showLine(line), onclick: () => showLine(line) },
@@ -240,7 +240,7 @@ async function mountDetail(id) {
             onclick: (e) => { e.stopPropagation(); navigate("oyna", [], { hat: line.plies.map((p) => p.uci).join(" "), ad: rep.name, satir: line.line_san, renk: rep.color }); } },
           icon("oyna", "sm")))))]),
       h("aside.panel", {}, sheet("Önizleme", [preview]),
-        sheet("Nasıl çalışır", [h("p.small.faint", {}, "Her kart senin hamle sıran olan bir pozisyon. Doğru bildikçe aralık uzar (1 gün → 3 → 8 → …). Yanlışta kart 10 dakika sonra geri gelir. 3+ tekrar ve 21+ gün aralıktaki kartlar kalıcı sayılır.")]))));
+        sheet("Nasıl çalışır", [h("p.small.faint", {}, "Her kart senin hamle sıran olan bir pozisyon. Doğru bildikçe aralık uzar (1 gün → 3 → 8 → …). Yanlışta kart 10 dakika sonra geri gelir. 3+ tekrar ve 21+ gün aralıktaki kartlar ezberlenmiş sayılır.")]))));
   if (lines.length) showLine(lines[0]);
 }
 
@@ -249,15 +249,15 @@ async function mountDetail(id) {
 async function mountDrill(repId) {
   const boardCol = h("div.board-col");
   const panel = h("aside.panel");
-  el.append(h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar", repId ? [String(repId)] : []) }, icon("back", "sm"), "Doktrin"),
-    h("h1.view-title", {}, "Doktrin tekrarı"), h("span.view-sub", { id: "dr-count" }, "")),
+  el.append(h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar", repId ? [String(repId)] : []) }, icon("back", "sm"), "Repertuar"),
+    h("h1.view-title", {}, "Repertuar tekrarı"), h("span.view-sub", { id: "dr-count" }, "")),
   h("div.split", {}, boardCol, panel));
   const stage = boardStage(boardCol, { orientation: "white", evalbar: false });
   dr = { stage, board: stage.board, panel, repId, exclude: [], card: null, startedAt: 0, done: 0, correct: 0, answered: false };
   dr.board.on("move", onDrillMove);
   keys.key("n", () => nextCard(), "Sonraki kart", () => dr?.answered);
   keys.key("enter", () => nextCard(), "", () => dr?.answered);
-  keys.key("g", () => reveal(), "Cevabı göster", () => dr && !dr.answered);
+  keys.key("r", () => reveal(), "Cevabı göster", () => dr && !dr.answered);
   await nextCard();
 }
 
@@ -296,7 +296,7 @@ async function nextCard() {
       h("div.line-ctx", {}, card.line_san),
       h("div.small.faint", { style: { marginTop: "8px" } }, card.reps ? `${card.reps}. tekrar · aralık ${interval(card.interval_days)}` : "Yeni kart")]),
     sheet("Rapor", [dr.feedback, dr.after]),
-    h("div.toolbar", {}, h("button.btn", { onclick: () => reveal() }, "Bilmiyorum, göster", h("span.kbd", {}, "G"))));
+    h("div.toolbar", {}, h("button.btn", { onclick: () => reveal() }, "Bilmiyorum, göster", h("span.kbd", {}, "R"))));
   dr.feedback.replaceChildren(h("p.msg.faint", {}, "Repertuarındaki hamleyi oyna."));
 }
 

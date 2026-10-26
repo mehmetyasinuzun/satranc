@@ -14,6 +14,7 @@ const VIEWS = {
   repertuar: () => import("../views/repertoire.js"),
   kesif: () => import("../views/explore.js"),
   istihbarat: () => import("../views/intel.js"),
+  patika: () => import("../views/path.js"),
   aktar: () => import("../views/import.js"),
   dosya: () => import("../views/dossier.js"),
   ayarlar: () => import("../views/settings.js"),
@@ -79,7 +80,11 @@ export async function route() {
     }
     const loader = VIEWS[parsed.view];
     const module = await loader();
-    const swap = async () => {
+    // Gecis yalnizca DOM degisimini sarar; veri yuklemesi gecisin DISINDA surer.
+    // Aksi halde tarayici gecis bitene (veri gelene) kadar ekrani boyamaz: iskelet
+    // gorunmez, eski sayfa donmus kalir.
+    let mounting = null;
+    const swap = () => {
       if (current.module?.unmount) {
         try { current.module.unmount(); } catch (error) { console.error(error); }
       }
@@ -89,14 +94,17 @@ export async function route() {
       el.className = `view view-${parsed.view}`;
       root.appendChild(el);
       current = { name: parsed.view, module, el, key };
-      root.scrollTop = 0;
-      await module.mount(el, parsed.args, parsed.query);
+      root.scrollTo({ top: 0, behavior: "instant" });
+      mounting = module.mount(el, parsed.args, parsed.query);
     };
     await viewTransition(swap);
+    await mounting;
     document.querySelectorAll(".rail a").forEach((a) => {
       a.classList.toggle("active", a.dataset.view === parsed.view);
-      if (a.dataset.view === parsed.view) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+      if (a.dataset.view === parsed.view) {
+        a.setAttribute("aria-current", "page");
+        if (matchMedia("(max-width: 839px)").matches) a.scrollIntoView({ inline: "center", block: "nearest" });
+      } else a.removeAttribute("aria-current");
     });
   } catch (error) {
     console.error(error);

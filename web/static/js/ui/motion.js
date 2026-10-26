@@ -95,7 +95,7 @@ export async function viewTransition(fn) {
   }
   let transition;
   try {
-    transition = document.startViewTransition(async () => { await fn(); });
+    transition = document.startViewTransition(() => fn());
   } catch {
     await fn();
     return;

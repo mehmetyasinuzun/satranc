@@ -10,7 +10,7 @@ from core.skills import CTI_DIMENSIONS, DIMENSIONS
 from profiling import diagnose as diagnose_mod
 from profiling.metrics import filter_key
 from web.deps import db, player_id
-from web.presenters import game_row
+from web.presenters import CODENAMES, game_row
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
 
@@ -55,6 +55,12 @@ def intel_report(
     database = db()
     snapshot, _ = diagnose_mod.full_report(database, pid, window=window, speed=speed, color=color)
     report = snapshot.intel or {}
+    for d in report.get("dossiers") or []:
+        # Tehdit aktoru kod adi: ada gore sabit (FNV-1a), gucu ekli.
+        h = 0x811C9DC5
+        for ch in d["key"]:
+            h = ((h ^ ord(ch)) * 0x01000193) & 0xFFFFFFFF
+        d["codename"] = f"{CODENAMES[h % len(CODENAMES)]}" + (f"-{d['elo']}" if d.get("elo") else "")
     ids = report.get("game_ids") or []
     games: dict[str, Any] = {}
     if ids:

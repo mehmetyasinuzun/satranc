@@ -65,6 +65,7 @@ def get_game(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     database = db()
     row = _get_game(pid, game_id)
     moves = [enrich_move(m) for m in database.get_game_moves(game_id)]
+    _mark_gambits(moves)
     user_moves = [m for m in moves if m["is_user"]]
     classes: dict[str, int] = {}
     for m in user_moves:
@@ -118,6 +119,24 @@ def game_intel(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     return intel_mod.game_report(moves)
 
 
+def _mark_gambits(moves: list[dict[str, Any]]) -> None:
+    """Her hamleye gambit farkindaligi ekler (motorsuz: kayitli degerlendirme kullanilir)."""
+    from core import gambit
+
+    by_ply = {m["ply"]: m for m in moves}
+    for m in moves:
+        try:
+            board = chess.Board(m["fen_before"])
+            move = chess.Move.from_uci(m["uci"])
+            report = gambit.judge(board, move, wp_after=m.get("wp_after"))
+        except (ValueError, KeyError):
+            report = None
+        if report:
+            reply = by_ply.get(m["ply"] + 1)
+            report["accepted"] = bool(reply and reply.get("uci", "")[2:4] == report["square"])
+            m["gambit"] = report
+
+
 @router.delete("/{game_id}")
 def delete_game(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     if not db().delete_game(game_id, pid):
@@ -158,7 +177,7 @@ def export_pgn(game_id: int, annotated: bool = True, pid: int = Depends(player_i
     if annotated:
         moves = {m["ply"]: enrich_move(m) for m in db().get_game_moves(game_id)}
         node = game
-        ply = 0
+        ply = game.board().ply()   # ozel konumdan baslayan oyunlarda DB ply'i mutlaktir
         while node.variations:
             node = node.variations[0]
             ply += 1
@@ -211,6 +230,8 @@ def answer_exercise(game_id: int, ply: int, payload: ReviewAnswer,
             played = queen
         else:
             raise HTTPException(400, "Bu hamle yasal değil.")
+    if not move.get("best_uci"):
+        raise HTTPException(400, "Bu hamle için motor önerisi kaydı yok.")
     best = chess.Move.from_uci(move["best_uci"])
     roots = list({played, best})
     evaluation = interactive_pool().evaluate(board, "standard", multipv=len(roots), root_moves=roots)
@@ -218,7 +239,8 @@ def answer_exercise(game_id: int, ply: int, payload: ReviewAnswer,
     best_wp = max(values.values()) if values else 0.0
     loss = best_wp - values.get(played, 0.0)
     correct = played == best or loss <= 5.0
-    if not correct:
+    already = database.puzzle_exists_for(pid, game_id, ply, "missed")
+    if not correct and not already:
         # Basarisiz egzersiz bulmaca kuyruguna girer (arka planda dogrulanir).
         def enroll() -> None:
             candidate = puzzles_mod.PuzzleCandidate(
@@ -249,5 +271,5 @@ def answer_exercise(game_id: int, ply: int, payload: ReviewAnswer,
         "message": ("Doğru — oyunda bunu bulamamıştın." if played == best else
                     f"{board.san(played)} de iyi — motorun ilk tercihi {move['best_san']}." if correct else
                     f"{board.san(played)} yetmiyor ({loss:.0f} puan). Doğrusu {move['best_san']}. "
-                    f"Bu pozisyon bulmaca kuyruğuna eklendi."),
+                    f"Bu pozisyon doğrulanırsa bulmaca kuyruğuna eklenecek."),
     }

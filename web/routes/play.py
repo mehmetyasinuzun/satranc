@@ -11,13 +11,17 @@ import chess.pgn
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from core import analyzer, openings, strategy, tactics
+import logging
+
+from core import analyzer, gambit, openings, strategy, tactics
+from training import puzzles as puzzles_mod
 from core.engine import format_cp, interactive_pool
 from ingest import pipeline
 from web.deps import db, player_id
 from web.presenters import board_state, game_outcome, termination_tr
 
 router = APIRouter(prefix="/api/play", tags=["play"])
+log = logging.getLogger("satranc.play")
 
 _locks: dict[int, threading.Lock] = {}
 _locks_guard = threading.Lock()
@@ -75,6 +79,16 @@ def _san_history(live: dict[str, Any], moves: list[chess.Move]) -> list[str]:
     return out
 
 
+def _fens(live: dict[str, Any], moves: list[chess.Move]) -> list[str]:
+    """Her yarim hamleden sonraki konum (0 = baslangic): oyun icinde geri-ileri gezinme icin."""
+    probe = chess.Board(live.get("start_fen") or chess.STARTING_FEN)
+    out = [probe.fen()]
+    for move in moves:
+        probe.push(move)
+        out.append(probe.fen())
+    return out
+
+
 def _clocks(live: dict[str, Any], board: chess.Board) -> Optional[dict[str, Any]]:
     if not live.get("base_ms"):
         return None
@@ -112,6 +126,7 @@ def _state(live: dict[str, Any], extra: Optional[dict[str, Any]] = None) -> dict
         "hints_used": len(live.get("hints") or []),
         "board": board_state(board, moves[-1] if moves else None),
         "san": _san_history(live, moves),
+        "fens": _fens(live, moves),
         "uci": [m.uci() for m in moves],
         "opening": entry.to_dict() if entry else None,
         "in_book": openings.book().is_book(board),
@@ -202,6 +217,40 @@ def _finish_if_over(database: Any, live_id: int, board: chess.Board) -> Optional
     return outcome.result()
 
 
+def _engine_catch_up(database: Any, live: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Aktif oyunda sira motordaysa motoru oynatir (geri alma, ilk hamle, yarida kalan cevap).
+
+    Oyun hicbir zaman "sira motorda ama motor oynamiyor" durumunda kalmaz.
+    """
+    extra: dict[str, Any] = {}
+    if live.get("status") != "active":
+        return live, extra
+    board, moves = _board(live)
+    user = chess.WHITE if live["user_color"] == "white" else chess.BLACK
+    if board.turn == user or game_outcome(board) is not None:
+        return live, extra
+    engine_key = "white_ms" if board.turn == chess.WHITE else "black_ms"
+    started = _now_ms()
+    move, source = engine_reply(board, live, int(live[engine_key]) if live.get("base_ms") and live.get(engine_key) else None)
+    if move is None:
+        return live, extra
+    spent = _now_ms() - started
+    board.push(move)
+    times = list(live.get("move_times") or [])
+    fields: dict[str, Any] = {"moves_uci": " ".join([m.uci() for m in moves] + [move.uci()])}
+    clock = None
+    if live.get("base_ms"):
+        clock = max(1, int(live.get(engine_key) or live["base_ms"]) - spent + int(live.get("inc_ms") or 0))
+        fields[engine_key] = clock
+        fields["turn_started"] = str(_now_ms())
+    times.append({"ms": spent, "clock": clock})
+    fields["move_times"] = times
+    database.update_live_game(live["id"], **fields)
+    _finish_if_over(database, live["id"], board)
+    extra = {"engine_move": move.uci(), "engine_source": source}
+    return database.get_live_game(live["id"], live["player_id"]), extra
+
+
 def _get_live(pid: int, live_id: int) -> dict[str, Any]:
     live = db().get_live_game(live_id, pid)
     if live is None:
@@ -220,11 +269,19 @@ def new_game(payload: NewGameRequest, pid: int = Depends(player_id)) -> dict[str
         color = "white" if _now_ms() % 2 == 0 else "black"
     opening_goal = goal_uci = None
     if payload.mode == "opening":
+        if payload.start_fen:
+            raise HTTPException(400, "Açılış antrenmanı başlangıç pozisyonundan oynanır.")
         if payload.opening_uci:
             goal_uci = " ".join(payload.opening_uci)
             board = chess.Board()
             for u in payload.opening_uci:
-                board.push(chess.Move.from_uci(u))
+                try:
+                    m = chess.Move.from_uci(u)
+                except ValueError:
+                    raise HTTPException(400, f"Hat geçersiz: {u}")
+                if not board.is_legal(m):
+                    raise HTTPException(400, f"Hat yasal değil: {u}")
+                board.push(m)
             entry = openings.book().lookup(board)
             opening_goal = entry.name if entry else "Seçilen hat"
         elif payload.opening_query:
@@ -240,6 +297,8 @@ def new_game(payload: NewGameRequest, pid: int = Depends(player_id)) -> dict[str
                 raise ValueError
         except ValueError:
             raise HTTPException(400, "Geçersiz başlangıç pozisyonu.")
+        if game_outcome(chess.Board(payload.start_fen)) is not None:
+            raise HTTPException(400, "Bu pozisyonda oyun zaten bitmiş.")
     base_ms = payload.base_sec * 1000 if payload.base_sec else None
     live_id = database.create_live_game(
         pid, user_color=color, engine_elo=payload.elo, movetime_ms=payload.movetime_ms,
@@ -248,22 +307,12 @@ def new_game(payload: NewGameRequest, pid: int = Depends(player_id)) -> dict[str
         assisted=payload.assisted or bool(payload.start_fen),
     )
     live = database.get_live_game(live_id, pid)
-    board, _ = _board(live)
-    user = chess.WHITE if color == "white" else chess.BLACK
-    extra: dict[str, Any] = {}
-    if board.turn != user:
-        started = _now_ms()
-        move, source = engine_reply(board, live, base_ms)
-        if move is not None:
-            spent = _now_ms() - started
-            board.push(move)
-            fields: dict[str, Any] = {"moves_uci": move.uci(),
-                                      "move_times": [{"ms": spent, "clock": base_ms}]}
-            if base_ms:
-                side = "black_ms" if user == chess.WHITE else "white_ms"
-                fields[side] = base_ms
-            database.update_live_game(live_id, **fields)
-            extra = {"engine_move": move.uci(), "engine_source": source}
+    try:
+        live, extra = _engine_catch_up(database, live)
+    except Exception:
+        # Motor calismiyorsa oyun "aktif ama kimse oynamiyor" olarak kalmasin.
+        database.update_live_game(live_id, status="abandoned", turn_started=None)
+        raise
     if base_ms:
         database.update_live_game(live_id, turn_started=str(_now_ms()))
     return _state(database.get_live_game(live_id, pid), extra)
@@ -276,7 +325,9 @@ def active(pid: int = Depends(player_id)) -> dict[str, Any]:
 
 @router.get("/{live_id}")
 def get_play(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
-    return _state(_get_live(pid, live_id))
+    with _lock(live_id):
+        live, extra = _engine_catch_up(db(), _get_live(pid, live_id))
+    return _state(live, extra)
 
 
 @router.post("/{live_id}/move")
@@ -328,6 +379,11 @@ def play_move(live_id: int, payload: MoveRequest, pid: int = Depends(player_id))
         if (live.get("mode") or "free") == "opening":
             feedback = book_feedback(board, move, (live.get("goal_uci") or "").split() or None,
                                      live.get("opening_goal"))
+        # Siradan gorunen hamle materyal veriyor mu? (gambit farkindaligi; motorla ~0,1 sn)
+        try:
+            gambit_report = gambit.judge(board, move, pool=interactive_pool())
+        except Exception:  # noqa: BLE001 - farkindalik notu oyunu asla durdurmaz
+            gambit_report = None
         board.push(move)
         moves.append(move)
         engine_move, source = None, "none"
@@ -339,8 +395,19 @@ def play_move(live_id: int, payload: MoveRequest, pid: int = Depends(player_id))
                 board.push(engine_move)
                 moves.append(engine_move)
                 if live.get("base_ms"):
-                    engine_clock = int(live[engine_key]) - spent + int(live.get("inc_ms") or 0)
-                    fields[engine_key] = max(1, engine_clock)
+                    engine_clock = int(live[engine_key]) - spent
+                    if engine_clock <= 0:
+                        # Motor da sureden kaybedebilir (kullanicinin mat materyali yoksa berabere).
+                        result = "1-0" if user == chess.WHITE else "0-1"
+                        if board.has_insufficient_material(user):
+                            result = "1/2-1/2"
+                        board.pop()
+                        moves.pop()
+                        database.update_live_game(live_id, status="finished", result=result, termination="Süre bitti",
+                                                  turn_started=None, moves_uci=" ".join(m.uci() for m in moves),
+                                                  move_times=times, **{engine_key: 0, **({user_key: fields[user_key]} if user_key in fields else {})})
+                        return _state(database.get_live_game(live_id, pid), {"your_move": move.uci(), "engine_flagged": True})
+                    fields[engine_key] = engine_clock + int(live.get("inc_ms") or 0)
                 times.append({"ms": spent, "clock": fields.get(engine_key)})
         fields["moves_uci"] = " ".join(m.uci() for m in moves)
         fields["move_times"] = times
@@ -350,6 +417,9 @@ def play_move(live_id: int, payload: MoveRequest, pid: int = Depends(player_id))
         _finish_if_over(database, live_id, board)
         extra = {"your_move": move.uci(), "engine_move": engine_move.uci() if engine_move else None,
                  "engine_source": source, "book_feedback": feedback}
+        if gambit_report:
+            gambit_report["accepted"] = bool(engine_move and engine_move.to_square == chess.parse_square(gambit_report["square"]))
+            extra["gambit"] = gambit_report
         return _state(database.get_live_game(live_id, pid), extra)
 
 
@@ -380,15 +450,13 @@ def hint(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     if live.get("status") != "active":
         raise HTTPException(400, "Oyun bitti.")
     board, _ = _board(live)
+    if board.turn != (chess.WHITE if live["user_color"] == "white" else chess.BLACK):
+        raise HTTPException(400, "İpucu yalnızca senin sıranda alınır.")
     evaluation = interactive_pool().evaluate(board, "standard")
     best = evaluation.best_move
     if best is None:
         raise HTTPException(400, "Öneri üretilemedi.")
-    hints = list(live.get("hints") or [])
-    ply = board.ply() + 1
-    if ply not in hints:
-        hints.append(ply)
-        database.update_live_game(live_id, hints=hints)
+    hints = _record_hint(database, live_id, pid, board.ply() + 1)
     motifs = [m for m in tactics.describe_move(board, best) if m.is_tactical or m.key in ("check",)]
     return {
         "uci": best.uci(), "san": board.san(best), "from": best.uci()[:2],
@@ -409,15 +477,21 @@ def plan(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
         raise HTTPException(400, "Oyun bitti.")
     board, _ = _board(live)
     user = chess.WHITE if live["user_color"] == "white" else chess.BLACK
-    if board.turn == user:
+    hints = _record_hint(database, live_id, pid, board.ply() + 1) if board.turn == user else list(live.get("hints") or [])
+    data = strategy.build(board, user, pool=interactive_pool())
+    data["hints_used"] = len(hints)
+    return data
+
+
+def _record_hint(database: Any, live_id: int, pid: int, ply: int) -> list[int]:
+    """Ipucu/plan alinan ply'i kilit altinda ekler (eszamanli iki istek kaybolmasin)."""
+    with _lock(live_id):
+        live = _get_live(pid, live_id)
         hints = list(live.get("hints") or [])
-        ply = board.ply() + 1
         if ply not in hints:
             hints.append(ply)
             database.update_live_game(live_id, hints=hints)
-    data = strategy.build(board, user, pool=interactive_pool())
-    data["hints_used"] = len(live.get("hints") or []) + (1 if board.turn == user else 0)
-    return data
+        return hints
 
 
 @router.post("/{live_id}/takeback")
@@ -441,9 +515,20 @@ def takeback(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
                 probe.push(m)
             if probe.turn == user:
                 break
-        database.update_live_game(live_id, moves_uci=" ".join(m.uci() for m in keep),
-                                  move_times=times, assisted=1)
-        return _state(database.get_live_game(live_id, pid), {"took_back": True})
+        fields: dict[str, Any] = {"moves_uci": " ".join(m.uci() for m in keep), "move_times": times, "assisted": 1}
+        if live.get("base_ms"):
+            # Her tarafin saati, geride kalan son hamlesindeki degere (yoksa baslangica) doner.
+            start_white = chess.Board(live.get("start_fen") or chess.STARTING_FEN).turn == chess.WHITE
+            clocks = {"white_ms": int(live["base_ms"]), "black_ms": int(live["base_ms"])}
+            for index, entry in enumerate(times):
+                side_white = (index % 2 == 0) == start_white
+                if entry.get("clock") is not None:
+                    clocks["white_ms" if side_white else "black_ms"] = int(entry["clock"])
+            fields.update(clocks)
+            fields["turn_started"] = str(_now_ms())
+        database.update_live_game(live_id, **fields)
+        live, extra = _engine_catch_up(database, database.get_live_game(live_id, pid))
+        return _state(live, {"took_back": True, **extra})
 
 
 @router.post("/{live_id}/resign")
@@ -468,7 +553,7 @@ def abandon(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     return {"ok": True}
 
 
-def _pgn_for(live: dict[str, Any], player_name: str) -> chess.pgn.Game:
+def _pgn_for(live: dict[str, Any], player_name: str, rating: Optional[int] = None) -> chess.pgn.Game:
     board, moves = _board(live)
     game = chess.pgn.Game()
     if live.get("start_fen"):
@@ -477,10 +562,21 @@ def _pgn_for(live: dict[str, Any], player_name: str) -> chess.pgn.Game:
     engine_name = f"Stockfish {live.get('engine_elo') or 'tam güç'}"
     game.headers["Event"] = "Uygulama içi oyun"
     game.headers["Site"] = f"local://play/{live['id']}"
-    game.headers["Date"] = time.strftime("%Y.%m.%d")
+    created = str(live.get("created_at") or "")
+    game.headers["Date"] = created[:10].replace("-", ".") if len(created) >= 10 else time.strftime("%Y.%m.%d")
+    if len(created) >= 19:
+        game.headers["UTCDate"] = created[:10].replace("-", ".")
+        game.headers["UTCTime"] = created[11:19]
     game.headers["White"] = player_name if user == "white" else engine_name
     game.headers["Black"] = engine_name if user == "white" else player_name
     game.headers["Result"] = live.get("result") or "*"
+    # Elo basliklari: istihbarattaki guc farki analizi ve gecmis profil bunlara dayanir.
+    engine_elo = live.get("engine_elo")
+    elo_key_user, elo_key_engine = ("WhiteElo", "BlackElo") if user == "white" else ("BlackElo", "WhiteElo")
+    if engine_elo:
+        game.headers[elo_key_engine] = str(engine_elo)
+    if rating:
+        game.headers[elo_key_user] = str(rating)
     if live.get("base_ms"):
         game.headers["TimeControl"] = f"{live['base_ms'] // 1000}+{(live.get('inc_ms') or 0) // 1000}"
     else:
@@ -494,6 +590,14 @@ def _pgn_for(live: dict[str, Any], player_name: str) -> chess.pgn.Game:
         if index < len(times) and times[index].get("clock") is not None:
             node.set_clock(max(0, times[index]["clock"]) / 1000.0)
     return game
+
+
+@router.get("/{live_id}/pgn")
+def live_pgn(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
+    live = _get_live(pid, live_id)
+    player = db().get_player(pid)
+    game = _pgn_for(live, player["name"], player["rating_estimate"])
+    return {"pgn": str(game)}
 
 
 @router.post("/{live_id}/finish")
@@ -517,7 +621,7 @@ def finish(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
                                   turn_started=None)
         live = database.get_live_game(live_id, pid)
     player = database.get_player(pid)
-    game = _pgn_for(live, player["name"])
+    game = _pgn_for(live, player["name"], player["rating_estimate"])
     user_color = chess.WHITE if live["user_color"] == "white" else chess.BLACK
     job = manager.create(pid, "finish", f"Oyun analizi · {len(moves)} yarım hamle", source=str(live_id))
 
@@ -532,9 +636,22 @@ def finish(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
             hinted_plies=live.get("hints") or [],
         )
         database.update_live_game(live_id, game_id=game_id)
+        # Oyun sonrasi istihbarat dongusu: gunluk anlik goruntu + bu oyundan bulmaca.
+        follow: dict[str, Any] = {}
+        try:
+            from profiling.diagnose import auto_snapshot
+            follow["snapshot"] = auto_snapshot(database, pid)
+        except Exception:  # noqa: BLE001 - analiz sonucu yine doner
+            log.exception("otomatik anlik goruntu")
+        try:
+            j.message = "Hatalarından bulmaca çıkarılıyor…"
+            gen = puzzles_mod.generate(database, pid, limit=4, last_games=1, profile="standard", stop=j.stop)
+            follow["puzzles"] = gen.get("added", 0)
+        except Exception:  # noqa: BLE001
+            log.exception("oyun sonrasi bulmaca")
         stats = report.stats_for(user_color)
         return {"game_id": game_id, "accuracy": round(stats.accuracy, 1), "acpl": round(stats.acpl),
-                "summary": analyzer.quick_eval_summary(report, user_color),
+                "summary": analyzer.quick_eval_summary(report, user_color), "follow": follow,
                 "message": f"Analiz tamam: isabet %{stats.accuracy:.1f}."}
 
     manager.run(job, work, serial_key="analysis")
