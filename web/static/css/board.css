@@ -18,12 +18,20 @@
 .bd-sq.dark { background: var(--sq-d); }
 
 /* koordinatlar */
-.bd-files, .bd-ranks { display: none; font: 500 11px/1 var(--f-mono); color: var(--ink-3); }
+.bd-files, .bd-ranks { display: none; font: 600 12px/1 var(--f-mono); color: var(--ink-2); }
 .coords-outside .bd-files { display: grid; grid-column: 2; grid-row: 2; grid-template-columns: repeat(8, 1fr);
   width: var(--bd-size); text-align: center; padding-top: 4px; }
 .coords-outside .bd-ranks { display: grid; grid-column: 1; grid-row: 1; grid-template-rows: repeat(8, 1fr);
   height: var(--bd-size); align-items: center; text-align: center; }
-.coords-inside .bd-sq[data-sq^="a"]::before, .coords-inside .bd-sq[data-sq$="1"]::after { z-index: 1; }
+.bd-sq .co {
+  display: none; position: absolute; z-index: 1; pointer-events: none; user-select: none;
+  font: 600 max(9px, calc(var(--bd-size, 400px) / 38))/1 var(--f-mono);
+}
+.coords-inside .bd-sq .co { display: block; }
+.bd-sq .co-r { left: 4%; top: 4%; }
+.bd-sq .co-f { right: 5%; bottom: 3%; }
+.bd-sq.light .co { color: var(--coord-l); }
+.bd-sq.dark .co { color: var(--coord-d); }
 
 /* vurgular (::before = dolgu) */
 .bd-sq::before { content: ""; position: absolute; inset: 0; pointer-events: none; }

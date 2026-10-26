@@ -12,15 +12,11 @@ import { stampIn } from "../ui/motion.js";
 import { radar } from "../charts/radar.js";
 import { miniBoard } from "../board/extras.js";
 import { keyScope, sheet, emptyState, skeleton, sparkline, fmtSan } from "./common.js";
+import { ctiBlock } from "./intel.js";
 
 let keys = null;
 let el = null;
 let drawerClose = null;
-
-const DIM_HUE = {
-  opening: 210, tactics_offense: 190, tactics_defense: 160, attack: 10, defense: 130, positional: 45,
-  conversion: 280, endgame: 320, initiative: 25, time: 90,
-};
 
 export async function mount(root, args, query) {
   el = root;
@@ -59,7 +55,6 @@ async function render(query) {
   }
   el.replaceChildren();
   const { profile, diagnosis } = data;
-  const meta = store.get("meta") || {};
   el.append(head(f, profile));
   if (!profile.games) {
     el.append(emptyState("Dosya boş", "Profil, oyunlarındaki her hamlenin motor analizinden kurulur. İlk oyunu oyna ya da geçmiş oyunlarını aktar.", [
@@ -70,6 +65,11 @@ async function render(query) {
   const ghost = previousScores(history.series, profile.saved_at);
   el.append(
     top(profile, diagnosis, ghost),
+    h("div.section-title", { id: "istihbarat" }, h("h2", {}, "Siber tehdit istihbaratı katmanı"), h("div.line"),
+      h("button.btn.sm.primary", { onclick: () => navigate("istihbarat") }, icon("radar", "sm"), "Tam istihbarat raporu")),
+    (profile.intel_bluf || []).length ? sheet("BLUF", [h("ol.bluf-list", { style: { fontSize: "15px", lineHeight: "24px" } },
+      profile.intel_bluf.map((l) => h("li", {}, l)))], { cls: "home-intel" }) : null,
+    ctiBlock(profile.cti),
     h("div.section-title", {}, h("h2", {}, "Brifingler"), h("div.line"), h("span.small.faint", {}, `${diagnosis.findings.length} bulgu`)),
     findings(diagnosis),
     diagnosis.closed_cases?.length ? closedCases(diagnosis.closed_cases) : null,
@@ -79,15 +79,12 @@ async function render(query) {
     h("div.grid.cols-2", {}, phases(profile), motifs(profile)),
     h("div.section-title", { id: "kor" }, h("h2", {}, "Kör nokta haritası"), h("div.line")),
     h("div.grid.cols-2", {}, heat(profile), openings(profile)),
-    h("div.section-title", {}, h("h2", {}, "Siber tehdit istihbaratı katmanı"), h("div.line"),
-      h("span.small.faint", {}, "Aynı veri, analist diliyle. Satranç skorlarına karışmaz.")),
-    cti(profile, meta),
     trends(history.series, profile),
   );
   keys.key("s", () => saveSnapshot(f), "Anlık görüntü kaydet");
   if (query.kaydet) { replaceQuery({ kaydet: null }); saveSnapshot(f); }
   if (query.boyut) openDimension(query.boyut);
-  if (query.bolum === "kor") setTimeout(() => document.getElementById("kor")?.scrollIntoView({ behavior: "smooth" }), 200);
+  if (query.bolum) setTimeout(() => document.getElementById(query.bolum)?.scrollIntoView({ behavior: "smooth" }), 200);
 }
 
 function head(f, profile) {
@@ -336,28 +333,6 @@ function openings(profile) {
   h("p.small.faint", { style: { marginTop: "8px" } }, "Kitap: teoriden ortalama kaçıncı hamlede çıkıldığı.")]);
 }
 
-// ---------------------------------------------------------------- CTI
-
-function cti(profile, meta) {
-  const dims = meta.cti_dimensions || {};
-  const chessNames = Object.fromEntries(Object.entries(meta.dimensions || {}).map(([k, d]) => [k, d.short]));
-  return h("div.cti-grid.stagger", {}, Object.entries(profile.cti || {}).map(([key, m]) => {
-    const d = dims[key] || {};
-    const band = bandOf(m.score);
-    const sources = d.sources || [];
-    return h("section.sheet.cti-card", {},
-      h("div.micro", {}, m.name),
-      h("div.row", { style: { margin: "8px 0", alignItems: "baseline" } }, h(`span.score.band-${band.key}`, {}, m.score === null ? "—" : num(m.score, 0)),
-        h("span.faint.small", {}, `${band.label} · ${estimative(m.confidence)}`)),
-      h("div.ribbons", {}, sources.map(([dim, w]) => h("span", { style: { width: `${w * 100}%`, background: `oklch(0.66 0.12 ${DIM_HUE[dim] ?? 200})` },
-        title: `${chessNames[dim] || dim} · %${Math.round(w * 100)}` }))),
-      h("div.ribbon-legend", {}, sources.map(([dim, w]) => h("span", {}, h("i", { style: { background: `oklch(0.66 0.12 ${DIM_HUE[dim] ?? 200})` } }),
-        `${chessNames[dim] || dim} %${Math.round(w * 100)}`))),
-      h("p.small", { style: { marginTop: "8px" } }, m.verdict || ""),
-      d.analyst_note ? h("p.small.faint", {}, d.analyst_note) : null);
-  }));
-}
-
 // ---------------------------------------------------------------- trendler
 
 function trends(series, profile) {
@@ -387,7 +362,7 @@ async function openDimension(key) {
   const m = data.metric;
   if (!m) return;
   const band = bandOf(m.score);
-  const meta = store.get("meta")?.dimensions?.[key] || {};
+  const meta = store.get("meta")?.dimensions?.[key] || store.get("meta")?.cti_dimensions?.[key] || {};
   const history = (data.history || []).filter((p) => p.score !== null);
   const drawer = h("aside.drawer", { role: "dialog", "aria-label": m.name },
     h("div.row.between", {}, h("span.micro", {}, "Boyut"), h("button.icon-btn", { onclick: closeDrawer, "aria-label": "Kapat" }, icon("close", "sm"))),

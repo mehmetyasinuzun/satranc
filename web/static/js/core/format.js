@@ -128,10 +128,9 @@ export function interval(days) {
   return `${Math.round(days / 30)} ay sonra`;
 }
 
-/** Guven -> istihbarat tahmin dili. */
+/** Analitik guven etiketi (olasilik terimi degil; ICD 203'te iki ayri eksen). */
 export function estimative(conf) {
   if (conf === null || conf === undefined) return "veri yok";
-  if (conf >= 0.9) return "neredeyse kesin";
   if (conf >= 0.7) return "yüksek güven";
   if (conf >= 0.4) return "orta güven";
   return "düşük güven";

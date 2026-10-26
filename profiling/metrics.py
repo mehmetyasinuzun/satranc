@@ -30,6 +30,7 @@ from typing import Any, Callable, Iterable, Optional, Sequence
 
 from core import config
 from core.skills import CTI_DIMENSIONS, DIMENSIONS
+from core.turkish import pct_case
 from profiling.db import Database
 
 BANDS: tuple[tuple[float, str, str], ...] = (
@@ -92,9 +93,7 @@ def shrink(raw: float, games: int) -> float:
 
 
 def estimative(confidence: float) -> str:
-    """Istihbarat tahmin dili."""
-    if confidence >= 0.9:
-        return "neredeyse kesin"
+    """Analitik guven etiketi (ICD 203: guven, olasiliktan ayri bir eksendir)."""
     if confidence >= 0.7:
         return "yüksek güven"
     if confidence >= CONFIDENCE_LOW:
@@ -120,14 +119,15 @@ class MetricResult:
     verdict: str = ""
     trend: Optional[float] = None
     layer: str = "chess"
+    band_override: Optional[tuple[str, str]] = None
 
     @property
     def band_key(self) -> str:
-        return band(self.score)[0]
+        return self.band_override[0] if self.band_override and self.score is not None else band(self.score)[0]
 
     @property
     def band_label(self) -> str:
-        return band(self.score)[1]
+        return self.band_override[1] if self.band_override and self.score is not None else band(self.score)[1]
 
     @property
     def reliable(self) -> bool:
@@ -166,6 +166,7 @@ class ProfileSnapshot:
     openings: list[dict[str, Any]] = field(default_factory=list)
     motifs: dict[str, Any] = field(default_factory=dict)
     blindspots: dict[str, Any] = field(default_factory=dict)
+    intel: dict[str, Any] = field(default_factory=dict)
     overall: Optional[float] = None
     accuracy: Optional[float] = None
     acpl: Optional[float] = None
@@ -187,6 +188,7 @@ class ProfileSnapshot:
             "openings": self.openings,
             "motifs": self.motifs,
             "blindspots": self.blindspots,
+            "intel_bluf": self.intel.get("bluf", []),
             "saved_at": self.saved_at,
             "low_data": self.games < int(FULL_CONFIDENCE_GAMES * 0.75),
         }
@@ -556,10 +558,13 @@ def _initiative(ctx: Context) -> Measure:
     sound = [m for m in sacrifices if not _is_error(m)]
     gambit_games: list[Game] = []
     for game in ctx.games:
-        early = [m for m in game.moves if m.get("ply", 99) <= 24]
+        early = sorted((m for m in game.moves if m.get("ply", 99) <= 24), key=lambda m: m["ply"])
         # Kullanici erken asamada materyal geride oynadiysa gambit kendisinindir.
-        if early and min((m.get("material_diff") or 0) for m in early) <= -80 and \
-                any(m.get("is_book") for m in early):
+        # material_diff hamleden ONCE olculur; tek hamlelik acik bir degis-tokusun
+        # ortasidir. Gambit sayilmasi icin acik iki ardisik kendi hamlesinde surmeli.
+        sustained = any((a.get("material_diff") or 0) <= -80 and (b.get("material_diff") or 0) <= -80
+                        for a, b in zip(early, early[1:]))
+        if sustained and any(m.get("is_book") for m in early):
             gambit_games.append(game)
     deltas = []
     for game in gambit_games:
@@ -575,7 +580,7 @@ def _initiative(ctx: Context) -> Measure:
     raw = _mean(parts) if parts else None
     return Measure(
         raw, len(sacrifices) + len(gambit_games),
-        ctx.games_with(sacrifices) + len(gambit_games),
+        len({int(m["game_id"]) for m in sacrifices} | {g.id for g in gambit_games}),
         {
             "sacrifices": len(sacrifices),
             "sound_sacrifices": len(sound),
@@ -662,148 +667,159 @@ def compute_chess_metrics(moves: Sequence[dict[str, Any]]) -> dict[str, MetricRe
 # ---------------------------------------------------------------------------
 
 
-def learning_index(moves: Sequence[dict[str, Any]]) -> tuple[Optional[float], dict[str, Any]]:
-    """Izin verilen motiflerin zaman icinde azalip azalmadigi (0-100, 50 = degisim yok).
-
-    Motifler **tum donemdeki** toplam sikliga gore secilir (erken yariya gore
-    degil); boylece ortalamaya donus yanliligi olusmaz. Degisim olmayan bir
-    oyuncu beklenen olarak 50 alir.
-    """
-    ctx = Context(moves)
-    ordered = sorted(ctx.games, key=lambda g: (str(g.moves[0].get("game_date") or ""), g.id))
-    if len(ordered) < 8:
-        return None, {"note": "Öğrenme ölçümü için en az 8 oyun gerekiyor.", "games": len(ordered),
-                      "tracked_motifs": []}
-    half = len(ordered) // 2
-    early, late = ordered[:half], ordered[half:]
-    early_moves = sum(len(g.moves) for g in early) or 1
-    late_moves = sum(len(g.moves) for g in late) or 1
-
-    def counts(games: list[Game]) -> Counter:
-        c: Counter = Counter()
-        for g in games:
-            for m in g.moves:
-                for mo in (m.get("motifs_allowed") or [])[:1]:
-                    c[mo.get("key")] += 1
-        return c
-
-    ec, lc = counts(early), counts(late)
-    total = ec + lc
-    labels = {mo.get("key"): mo.get("label", mo.get("key"))
-              for m in moves for mo in (m.get("motifs_allowed") or [])}
-    tracked = []
-    num = den = 0.0
-    for key, n in total.most_common():
-        if n < 4:
-            continue
-        er = ec[key] / early_moves * 100.0
-        lr = lc[key] / late_moves * 100.0
-        num += er - lr
-        den += er + lr
-        tracked.append({"key": key, "label": labels.get(key, key), "early": ec[key], "late": lc[key],
-                        "early_per_100": round(er, 2), "late_per_100": round(lr, 2),
-                        "persisted": lr >= 0.8 * er})
-    if den <= 0 or sum(total.values()) < 6:
-        return None, {"note": "İzlenecek kadar tekrarlayan motif yok.", "games": len(ordered),
-                      "tracked_motifs": tracked}
-    return 50.0 + 50.0 * num / den, {
-        "games": len(ordered), "early_games": len(early), "late_games": len(late),
-        "tracked_motifs": tracked,
-    }
+#: CTI boyutlarinin "tam guven" icin gereken olay sayisi ve asgari olay sayisi.
+CTI_EVENTS = {
+    "adversary_modeling": (60, 15), "threat_triage": (25, 8), "initiative_posture": (150, 40),
+    "risk_calibration": (30, 10), "pattern_recall": (20, 8), "operational_closure": (12, 4),
+}
 
 
 def compute_cti_metrics(chess_metrics: dict[str, MetricResult],
-                        moves: Sequence[dict[str, Any]]) -> dict[str, MetricResult]:
-    ctx = Context(moves)
+                        moves: Sequence[dict[str, Any]],
+                        all_moves: Optional[Sequence[dict[str, Any]]] = None,
+                        report: Optional[dict[str, Any]] = None) -> dict[str, MetricResult]:
+    """CTI boyutlari **dogrudan** olculur; satranc skorlarinin karisimi degildir.
+
+    Her boyut bir olay kumesi (``n``) ve basari sayisi (``k``) uzerine kurulur.
+    Guven olay sayisindan gelir; asgari olay sayisinin altinda skor gosterilir
+    ama guvenilir sayilmaz. Oranlar Wilson %95 araligiyla raporlanir. Yalnizca
+    karar verilmemis pozisyonlar (%10-90) sayilir: karar verilmis pozisyonda
+    hata siniflari zaten tetiklenmez ve orani sisirir.
+    """
+    from profiling import intel as intel_mod
+
+    games = intel_mod._games(all_moves if all_moves is not None else moves)
+    report = report or {}
     results: dict[str, MetricResult] = {}
 
-    def blend(key: str) -> Optional[float]:
-        acc = weight = 0.0
-        for source, w in CTI_DIMENSIONS[key].sources:
-            metric = chess_metrics.get(source)
-            if metric and metric.score is not None:
-                acc += metric.score * w
-                weight += w
-        return acc / weight if weight else None
-
-    def add(key: str, parts: list[Optional[float]], games: int, samples: int,
-            detail: dict[str, Any], verdict: str) -> None:
+    def add(key: str, raw: Optional[float], k: int, n: int, games_used: int, detail: dict[str, Any],
+            verdict: str, band_override: Optional[tuple[str, str]] = None, shrunk: bool = True) -> None:
         spec = CTI_DIMENSIONS[key]
-        values = [p for p in parts if p is not None]
-        score = statistics.fmean(values) if values else None
+        full, minimum = CTI_EVENTS[key]
+        score = None
+        if raw is not None:
+            score = shrink(raw, games_used) if shrunk else raw
+        confidence = min(1.0, n / full)
+        if n < minimum:
+            confidence *= 0.5
+        lo, hi = intel_mod.wilson(k, n)
         results[key] = MetricResult(
-            key=key, name=spec.name, short=spec.name.split("/")[0].strip(),
-            score=score, samples=samples, games=games,
-            confidence=min(1.0, games / FULL_CONFIDENCE_GAMES),
-            detail={**detail, "analyst_note": spec.analyst_note, "description": spec.description,
-                    "sources": [[s, w] for s, w in spec.sources]},
-            verdict=verdict, layer="cti",
+            key=key, name=spec.name, short=spec.short, score=score, samples=n, games=games_used,
+            confidence=confidence,
+            detail={**detail, "k": k, "n": n, "rate": round(k / n, 3) if n else None,
+                    "ci": [round(lo, 3), round(hi, 3)], "raw_score": round(raw, 1) if raw is not None else None,
+                    "measure": spec.measure, "analyst_note": spec.analyst_note, "description": spec.description,
+                    "enough": n >= minimum},
+            verdict=verdict, layer="cti", band_override=band_override,
         )
 
-    under = [m for m in ctx.moves if m.get("was_under_threat")]
-    fumbles = sum(1 for m in under if _is_bad(m))
-    handling = (1.0 - fumbles / len(under)) if len(under) >= 10 else None
+    live = [(g, m) for g in games for m in g.user if intel_mod._live(m) and not intel_mod._book(m)]
+    base_bad = sum(1 for _, m in live if intel_mod._bad(m))
+    base_rate = base_bad / len(live) if live else 0.0
+
+    # -- rakip modelleme: rakibin kurdugu tehdide dogru cevap (tespit duyarliligi)
+    threats = [(g, m) for g, m in live
+               if (g.opp_threatened(m) or m.get("was_under_threat")) and not m.get("is_recapture")
+               and not intel_mod._sound_sacrifice(m)]
+    handled = sum(1 for _, m in threats if not intel_mod._bad(m) and not m.get("left_threat"))
     add("adversary_modeling",
-        [blend("adversary_modeling"), handling * 100.0 if handling is not None else None],
-        ctx.game_count, len(under),
-        {"moves_under_threat": len(under), "mishandled": fumbles,
-         "threat_handling_rate": round(handling, 3) if handling is not None else None},
-        f"Tehdit altındaki {len(under)} hamlenin {fumbles} tanesinde tehdidi yanlış değerlendirdin."
-        if under else "Tehdit altında yeterli örnek yok.")
+        rate_score(handled, len(threats), target=0.85) if len(threats) else None,
+        handled, len(threats), len({g.id for g, _ in threats}),
+        {"threats": len(threats), "handled": handled, "left_standing": sum(1 for _, m in threats if m.get("left_threat")),
+         "bad_under_threat": sum(1 for _, m in threats if intel_mod._bad(m))},
+        f"Rakibin tehdit kurduğu {len(threats)} karar anının {handled} tanesinde tehdidi doğru karşıladın "
+        f"(tehdit bırakmadan ve hata yapmadan)." if threats else "Rakip tehdidi altında yeterli karar anı yok.")
 
-    multi = [m for m in ctx.moves if m.get("multi_threat")]
-    multi_fumbles = sum(1 for m in multi if _is_bad(m))
-    multi_rate = (1.0 - multi_fumbles / len(multi)) if len(multi) >= 6 else None
+    # -- tehdit onceliklendirme: coklu tehdit altinda dogru secim
+    multi = [(g, m) for g, m in live if m.get("multi_threat") and not m.get("is_recapture")]
+    multi_ok = sum(1 for _, m in multi if not intel_mod._bad(m) and not m.get("left_threat"))
     add("threat_triage",
-        [blend("threat_triage"), multi_rate * 100.0 if multi_rate is not None else None],
-        ctx.games_with(multi) or ctx.game_count, len(multi),
-        {"multi_threat_moves": len(multi), "mishandled": multi_fumbles},
-        f"Çoklu tehdit altındaki {len(multi)} hamlenin {multi_fumbles} tanesinde yanlış önceliği seçtin."
-        if multi else "Çoklu tehdit örneği az.")
+        rate_score(multi_ok, len(multi), target=0.8) if len(multi) else None,
+        multi_ok, len(multi), len({g.id for g, _ in multi}),
+        {"multi_threat_moves": len(multi), "handled": multi_ok},
+        f"Birden fazla tehdidin aynı anda olduğu {len(multi)} karar anının {multi_ok} tanesinde "
+        f"doğru önceliği seçtin." if multi else "Çoklu tehdit altında karar anı yok.")
 
-    postures = Counter(str(m.get("posture")) for m in ctx.moves)
-    total = sum(postures.values()) or 1
-    proactive = postures["proactive"] + postures["counter"]
-    share = proactive / total
+    # -- proaktif durus: hacim + kalite (saldirirken hata orani tabana gore)
+    proactive = [m for _, m in live if m.get("created_threat")]
+    pro_bad = sum(1 for m in proactive if intel_mod._bad(m))
+    share = len(proactive) / len(live) if live else 0.0
+    pro_rate = pro_bad / len(proactive) if proactive else 0.0
+    share_score = min(100.0, share / 0.30 * 100.0)
+    quality_score = max(0.0, min(100.0, 50.0 + 50.0 * (base_rate - pro_rate) / max(base_rate, 0.05)))
     add("initiative_posture",
-        [blend("initiative_posture"), max(0.0, min(100.0, share / 0.40 * 80.0)) if ctx.moves else None],
-        ctx.game_count, len(ctx.moves),
-        {"proactive": postures["proactive"], "reactive": postures["reactive"],
-         "counter": postures["counter"], "neutral": postures["neutral"],
-         "proactive_share": round(share, 3), "reactive_share": round(postures["reactive"] / total, 3)},
-        f"Hamlelerinin %{share * 100:.0f}'ı tehdit kuruyor, %{postures['reactive'] / total * 100:.0f}'ı "
-        f"yalnızca tepki veriyor.")
+        (share_score + quality_score) / 2.0 if live else None,
+        len(proactive) - pro_bad, len(live), len({g.id for g, _ in live}),
+        {"proactive_moves": len(proactive), "live_moves": len(live), "proactive_share": round(share, 3),
+         "proactive_bad_rate": round(pro_rate, 3), "base_bad_rate": round(base_rate, 3),
+         "share_score": round(share_score, 1), "quality_score": round(quality_score, 1)},
+        f"Karar anlarındaki hamlelerinin {pct_case(share * 100, 'poss')} tehdit kuruyor; saldırırken hata oranın "
+        f"%{pro_rate * 100:.0f} (genel %{base_rate * 100:.0f})."
+        + (" Saldırı hamlelerinde daha çok hata yapıyorsun: inisiyatif kalitesiz." if pro_rate > base_rate * 1.2 else ""))
 
-    critical = [m for m in ctx.moves if m.get("is_critical")]
-    hits = sum(1 for m in critical if m.get("best_uci") == m.get("uci"))
-    sacs = [m for m in ctx.moves if (m.get("sacrifice_loss") or 0) >= 150
+    # -- baski altinda karar: kritik anlarda dogru hamle (+ bilincli fedalarin sagligi)
+    critical = [m for _, m in live if m.get("is_critical")]
+    crit_ok = sum(1 for m in critical if float(m.get("wp_loss") or 0) <= 5.0)
+    sacs = [m for g in games for m in g.user if (m.get("sacrifice_loss") or 0) >= 150
             and (m.get("is_check") or m.get("created_threat"))]
-    sound = sum(1 for m in sacs if not _is_error(m))
-    risk_parts = [blend("risk_calibration")]
-    if len(critical) >= 6:
-        risk_parts.append(hits / len(critical) * 100.0)
-    if len(sacs) >= 3:
-        risk_parts.append(rate_score(sound, len(sacs), 0.6))
-    add("risk_calibration", risk_parts, ctx.games_with(critical + sacs), len(critical) + len(sacs),
-        {"critical_decisions": len(critical), "critical_correct": hits,
-         "sacrifices": len(sacs), "sound_sacrifices": sound},
-        f"Kritik karar anlarının {hits}/{len(critical)}'inde doğru seçimi yaptın"
-        + (f"; bilinçli fedaların {sound}/{len(sacs)}'i sağlamdı." if sacs else "."))
+    sound = sum(1 for m in sacs if not intel_mod._err(m))
+    k_rc, n_rc = crit_ok + sound, len(critical) + len(sacs)
+    add("risk_calibration",
+        rate_score(k_rc, n_rc, target=0.7) if n_rc else None,
+        k_rc, n_rc, len({int(m["game_id"]) for m in critical + sacs}),
+        {"critical_decisions": len(critical), "critical_correct": crit_ok, "sacrifices": len(sacs),
+         "sound_sacrifices": sound},
+        f"Tek doğru hamlenin olduğu {len(critical)} kritik anın {crit_ok} tanesinde doğruyu buldun"
+        + (f"; bilinçli {len(sacs)} fedanın {sound} tanesi sağlamdı." if sacs else "."))
 
-    recall, detail = learning_index(moves)
-    tracked = detail.get("tracked_motifs") or []
-    persisting = [t for t in tracked if t["persisted"]]
-    add("pattern_recall", [recall, blend("pattern_recall") if recall is None else None],
-        detail.get("games", ctx.game_count), sum(t["early"] + t["late"] for t in tracked),
-        {**detail, "persisting_motifs": len(persisting)},
-        (f"Sık düştüğün {len(tracked)} motif tipinden {len(persisting)} tanesi son oyunlarda da "
-         f"aynı sıklıkta sürüyor." if tracked else detail.get("note", "")))
+    # -- oruntu hafizasi: seni yenen TTP'lerin zaman icinde azalip azalmadigi (50 = degisim yok)
+    ttp = report.get("ttps") or intel_mod.ttps(games)
+    rows = [r for r in ttp["rows"] if r["count"] >= 3]
+    num = sum(r["early_per_100"] - r["late_per_100"] for r in rows)
+    den = sum(r["early_per_100"] + r["late_per_100"] for r in rows)
+    events = sum(r["count"] for r in rows)
+    # Az olayda uc deger olusmasin: etki, olay sayisi 20'ye ulasana kadar 50'ye dogru cekilir.
+    recall = 50.0 + 50.0 * (num / den) * min(1.0, events / 20.0) if den > 0 and len(games) >= 6 else None
+    band_o = None
+    if recall is not None:
+        band_o = ("solid", "iyileşiyor") if recall >= 60 else ("average", "değişim yok") if recall > 40 else \
+            ("weak", "kötüleşiyor")
+    new = [r for r in rows if r["status"] == "new"]
+    closing = [r for r in rows if r["status"] == "closing"]
+    persistent = [r for r in rows if r["status"] == "persistent"]
+    parts = []
+    if closing:
+        parts.append(f"kapanan: {', '.join(r['label'] for r in closing)}")
+    if persistent:
+        parts.append(f"süren: {', '.join(r['label'] for r in persistent)}")
+    if new:
+        parts.append(f"yeni ortaya çıkan: {', '.join(r['label'] for r in new)}")
+    add("pattern_recall", recall, events - sum(r["late"] for r in rows), events, len(games),
+        {"tracked_motifs": [{"key": r["key"], "label": r["label"], "early": r["early"], "late": r["late"],
+                             "early_per_100": r["early_per_100"], "late_per_100": r["late_per_100"],
+                             "status": r["status"], "persisted": r["status"] == "persistent"} for r in rows],
+         "new": len(new), "closing": len(closing), "persistent": len(persistent)},
+        ("TTP durumu — " + "; ".join(parts) + "." if parts else
+         "Tekrarlayan bir hasım tekniği yok (en az 3 olay gerekiyor).") if rows else
+        "Seni yenen tekniklerden hiçbiri 3 kez tekrarlamadı.",
+        band_override=band_o, shrunk=False)
 
-    conv = chess_metrics.get("conversion")
-    add("operational_closure", [blend("operational_closure")],
-        conv.games if conv else 0, conv.samples if conv else 0,
-        {"conversion_detail": conv.detail if conv else {}},
-        conv.verdict if conv else "Dönüştürme verisi yok.")
+    # -- harekati sonuclandirma: %80+ ustunluge ulasilan oyunlarda alinan puan
+    reached = []
+    for g in games:
+        user = g.user
+        if any(float(a.get("wp_before") or 0) >= 80 and float(b.get("wp_before") or 0) >= 80
+               for a, b in zip(user, user[1:])) and g.score is not None:
+            reached.append(g)
+    points = sum(float(g.score) for g in reached)
+    thrown = [g.id for g in reached if float(g.score) < 1.0]
+    add("operational_closure",
+        rate_score(points, len(reached), target=0.85) if reached else None,
+        int(points), len(reached), len(reached),
+        {"winning_games": len(reached), "points": points, "thrown_game_ids": thrown},
+        f"Kazanan konuma (%80+, iki hamle üst üste) geçtiğin {len(reached)} oyunda {points:g} puan aldın"
+        + (f"; {len(thrown)} oyun elden kaçtı." if thrown else ".") if reached else
+        "Henüz kazanan konuma geçilen oyun yok.")
     return results
 
 
@@ -907,9 +923,16 @@ def filter_key(window: Optional[int], speed: Optional[str], color: Optional[str]
 
 def build_profile(db: Database, player_id: int, window: Optional[int] = None,
                   speed: Optional[str] = None, color: Optional[str] = None,
-                  save: bool = False, moves: Optional[list[dict[str, Any]]] = None) -> ProfileSnapshot:
+                  save: bool = False, moves: Optional[list[dict[str, Any]]] = None,
+                  all_moves: Optional[list[dict[str, Any]]] = None) -> ProfileSnapshot:
+    """``all_moves`` rakip hamlelerini de icerir (istihbarat katmani icin)."""
+    from profiling import intel as intel_mod
+
+    if all_moves is None:
+        all_moves = db.user_moves(player_id, last_games=window, speed=speed, color=color,
+                                  include_opponent=True)
     if moves is None:
-        moves = db.user_moves(player_id, last_games=window, speed=speed, color=color)
+        moves = [m for m in all_moves if m.get("is_user")]
     key = filter_key(window, speed, color)
     snapshot = ProfileSnapshot(
         player_id=player_id,
@@ -922,7 +945,8 @@ def build_profile(db: Database, player_id: int, window: Optional[int] = None,
         return snapshot
 
     snapshot.chess = compute_chess_metrics(moves)
-    snapshot.cti = compute_cti_metrics(snapshot.chess, moves)
+    snapshot.intel = intel_mod.build(all_moves if all_moves is not None else moves)
+    snapshot.cti = compute_cti_metrics(snapshot.chess, moves, all_moves, snapshot.intel)
     snapshot.phases = phase_breakdown(moves)
     snapshot.openings = db.opening_breakdown(player_id, color=color, last_games=window, speed=speed)
     snapshot.motifs = motif_summary(moves)

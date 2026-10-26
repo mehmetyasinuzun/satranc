@@ -478,6 +478,16 @@ def diagnose(
             actions=actions,
             trend=metric.trend,
         )
+        if metric.key == "positional":
+            # Atif kapsami dusukse "pozisyonel" hukmu kismen nedeni bulunamayan
+            # hatalardan olusur; bunu acikca soyle ve siddeti bir kademe hafiflet.
+            att = (snapshot.intel or {}).get("attribution") or {}
+            if att.get("bad_moves") and att.get("coverage", 1.0) < 0.75:
+                finding.evidence.append(
+                    f"Dikkat: ciddi hataların {att['unattributed']}/{att['bad_moves']} tanesine belirli bir neden "
+                    "atanamadı ve bu boyuta yazıldı; hüküm temkinli okunmalı.")
+                if finding.severity == "critical":
+                    finding.severity = "high"
         if moves is not None:
             finding.examples = _examples_for(moves, metric.key, used_examples)
         result.findings.append(finding)
@@ -595,7 +605,9 @@ def full_report(
     """Profil + teshis birlikte; hamleler tek sefer yuklenir."""
     from profiling.metrics import build_profile
 
-    moves = db.user_moves(player_id, last_games=window, speed=speed, color=color)
+    all_moves = db.user_moves(player_id, last_games=window, speed=speed, color=color,
+                              include_opponent=True)
+    moves = [m for m in all_moves if m.get("is_user")]
     snapshot = build_profile(db, player_id, window=window, speed=speed, color=color,
-                             save=save, moves=moves)
+                             save=save, moves=moves, all_moves=all_moves)
     return snapshot, diagnose(snapshot, db=db, moves=moves)

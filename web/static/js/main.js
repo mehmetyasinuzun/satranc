@@ -91,6 +91,7 @@ function installGlobalKeys() {
   hotkeys.add("global", "g k", go("kesif"), "Keşif");
   hotkeys.add("global", "g t", go("aktar"), "Aktar");
   hotkeys.add("global", "g d", go("dosya"), "Analist dosyası");
+  hotkeys.add("global", "g i", go("istihbarat"), "İstihbarat raporu");
   hotkeys.add("global", "g s", go("ayarlar"), "Ayarlar");
   hotkeys.add("global", "m", () => toast(toggleMute() ? "Ses kapalı · M" : "Ses açık · M", "info"), "Sesi aç/kapa");
   hotkeys.add("global", "D", () => cycleTheme(), "Temayı değiştir");

@@ -90,9 +90,8 @@ def meta() -> dict[str, Any]:
         "dimensions": {k: {"name": d.name, "short": d.short, "description": d.description,
                            "remedy": d.remedy, "remedy_label": REMEDIES.get(d.remedy)}
                        for k, d in DIMENSIONS.items()},
-        "cti_dimensions": {k: {"name": d.name, "description": d.description,
-                               "analyst_note": d.analyst_note,
-                               "sources": [[s, w] for s, w in d.sources]}
+        "cti_dimensions": {k: {"name": d.name, "short": d.short, "description": d.description,
+                               "measure": d.measure, "analyst_note": d.analyst_note}
                            for k, d in CTI_DIMENSIONS.items()},
         "classes": {cls.value: {"symbol": m[0], "label": m[1], "error": m[2]}
                     for cls, m in CLASS_META.items()},

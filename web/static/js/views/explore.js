@@ -46,7 +46,7 @@ export async function mount(root, args, query) {
       h("hr.rule"), ui.lines]),
     sheet("Teori", [ui.theory]),
     sheet("Durum tablosu", [ui.table]),
-    sheet("İstihbarat katmanları", [ui.layers]),
+    sheet("Tahta katmanları", [ui.layers]),
     sheet("Pozisyon", [
       h("div.fen-row", {}, ui.fen, h("button.btn", { onclick: () => loadFen(ui.fen.value.trim()) }, "Yükle")),
       h("div.trail", { style: { marginTop: "10px" } }, ui.trail),

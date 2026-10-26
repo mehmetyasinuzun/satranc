@@ -43,6 +43,7 @@ export async function mount(el) {
   const active = state.active_games || [];
   if (active.length) el.appendChild(resumeBanner(active[0]));
   el.appendChild(brief(player, profile, diagnosis));
+  if ((profile.intel_bluf || []).length && profile.games) el.appendChild(intelBrief(profile.intel_bluf));
   if (!profile.games) {
     el.appendChild(firstSteps());
     return;
@@ -61,6 +62,16 @@ export async function mount(el) {
 
 export function unmount() {
   keys?.dispose();
+}
+
+function intelBrief(lines) {
+  return sheet("İstihbarat değerlendirmesi · BLUF", [
+    h("ol", {}, lines.map((line) => h("li", {}, line))),
+    h("div.row", { style: { marginTop: "10px" } },
+      h("button.btn.sm.primary", { onclick: () => navigate("istihbarat") }, icon("radar", "sm"), "Tam rapor", h("span.kbd", {}, "G I")),
+      h("button.btn.sm", { onclick: () => navigate("istihbarat", [], { bolum: "ttps" }) }, "TTP kataloğu"),
+      h("button.btn.sm", { onclick: () => navigate("istihbarat", [], { bolum: "ach" }) }, "Neden kaybediyorum?")),
+  ], { cls: "home-intel appear" });
 }
 
 function resumeBanner(live) {

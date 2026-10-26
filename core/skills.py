@@ -121,74 +121,80 @@ DIMENSIONS: dict[str, Dimension] = {
 
 @dataclass(frozen=True, slots=True)
 class CtiDimension:
-    """Satranc verisinin istihbarat analizi diline cevrilmis hali."""
+    """Ayni oyunlardan dogrudan olculen istihbarat analizi becerisi.
+
+    ``measure`` olcumun tam tanimidir (arayuzde "nasil olculuyor" olarak gosterilir).
+    ``sources`` artik bos: CTI skorlari satranc skorlarinin karisimi degildir.
+    """
 
     key: str
     name: str
+    short: str
     description: str
-    #: Hangi satranc boyutlarindan beslenir (anahtar -> agirlik).
-    sources: tuple[tuple[str, float], ...]
+    measure: str
     analyst_note: str
+    sources: tuple[tuple[str, float], ...] = ()
 
 
 CTI_DIMENSIONS: dict[str, CtiDimension] = {
     "adversary_modeling": CtiDimension(
         key="adversary_modeling",
         name="Rakip modelleme / tehdit öngörüsü",
-        description="Karşı tarafın bir sonraki hamlesini hesaba katma oranı. "
-                    "Rakip ciddi bir tehdit kurduğunda bunu fark edip "
-                    "etmediğin ölçülür.",
-        sources=(("tactics_defense", 0.7), ("positional", 0.3)),
-        analyst_note="Düşük skor, kendi planına odaklanıp karşı tarafın "
-                     "niyetini okumayı ihmal etmek anlamına gelir; istihbarat "
-                     "analizinde en sık görülen hata tipi.",
+        short="Tehdit tespiti",
+        description="Rakip bir tehdit kurduğunda bunu fark edip doğru karşılama oranı (tespit duyarlılığı).",
+        measure="Olay: rakibin bir önceki hamlesi tehdit kurdu ya da şah/korumasız taş baskısı var; "
+                "karar verilmemiş pozisyon, geri alma ve bilinçli feda hariç. Başarı: tehdit "
+                "bırakılmadı ve hata yapılmadı. %85 başarı = 80 puan.",
+        analyst_note="Düşük skor, kendi planına odaklanıp karşı tarafın niyetini okumayı ihmal "
+                     "etmek anlamına gelir; istihbarat analizinde en sık görülen hata tipi.",
     ),
     "threat_triage": CtiDimension(
         key="threat_triage",
         name="Tehdit önceliklendirme",
-        description="Aynı anda birden fazla tehdit varken doğru olanı ele alma "
-                    "becerisi.",
-        sources=(("tactics_defense", 0.5), ("defense", 0.5)),
-        analyst_note="Çoklu tehdit altında yanlış önceliği seçmek, kaynağı "
-                     "yanlış yere harcamakla aynıdır.",
+        short="Önceliklendirme",
+        description="Aynı anda birden fazla tehdit varken doğru olanı ele alma becerisi.",
+        measure="Olay: aynı anda birden fazla tehdit altında karar anı. Başarı: hata yok ve tehdit "
+                "bırakılmadı. %80 başarı = 80 puan.",
+        analyst_note="Çoklu tehdit altında yanlış önceliği seçmek, kaynağı yanlış yere harcamakla aynıdır.",
     ),
     "initiative_posture": CtiDimension(
         key="initiative_posture",
         name="Proaktif duruş",
-        description="Kendi planını yürütme ile yalnızca tepki verme arasındaki "
-                    "denge. Reaktif oyun oranı yüksekse inisiyatif karşı tarafta.",
-        sources=(("attack", 0.6), ("initiative", 0.4)),
-        analyst_note="Sürekli reaktif kalmak, tehdit avcılığı yerine olay "
-                     "müdahalesine sıkışmak demektir.",
+        short="Proaktif duruş",
+        description="Kendi planını yürütme oranı ve saldırırken karar kalitesi.",
+        measure="Yarısı hacim: karar anlarında tehdit kuran hamle payı (%30 = tam). Yarısı kalite: "
+                "saldırı hamlelerindeki hata oranının genel hata oranına göre farkı.",
+        analyst_note="Sürekli reaktif kalmak, tehdit avcılığı yerine olay müdahalesine sıkışmak "
+                     "demektir; ama kalitesiz proaktiflik de gürültü üretir.",
     ),
     "risk_calibration": CtiDimension(
         key="risk_calibration",
-        name="Risk kalibrasyonu",
-        description="Keskin, geri dönüşü olmayan hamlelerin ne kadarının "
-                    "gerçekten işe yaradığı. Hem aşırı temkinlilik hem aşırı "
-                    "risk düşük skor üretir.",
-        sources=(("initiative", 0.5), ("tactics_offense", 0.5)),
-        analyst_note="Kalibrasyon bozukluğu, düşük güvenli bulguları yüksek "
-                     "güvenle raporlamaya benzer.",
+        name="Baskı altında karar",
+        short="Kritik kararlar",
+        description="Tek doğru hamlenin olduğu kritik anlarda doğruyu bulma ve bilinçli fedaların sağlamlığı.",
+        measure="Olay: kritik an (en iyi hamle ile ikincisi arasında ≥15 puan) ya da şah/tehditli feda. "
+                "Başarı: kritik anda en çok 5 puan kayıp; fedada hata olmaması. %70 başarı = 80 puan.",
+        analyst_note="Kritik anda yanlış karar, zaman baskısında yanlış önceliklendirilmiş bir olay "
+                     "müdahalesine benzer: maliyeti en yüksek hatalar buradadır.",
     ),
     "pattern_recall": CtiDimension(
         key="pattern_recall",
         name="Örüntü hafızası",
-        description="Aynı hatanın tekrar edilme oranı. Daha önce görülen bir "
-                    "motife yeniden düşmek bu skoru düşürür.",
-        sources=(("tactics_defense", 0.4), ("opening", 0.3),
-                 ("tactics_offense", 0.3)),
-        analyst_note="Tekrarlayan hata, kurumsal hafızanın çalışmadığının "
-                     "göstergesidir; ders çıkarılmamış demektir.",
+        short="Örüntü hafızası",
+        description="Seni yenen hasım tekniklerinin (TTP) zamanla azalıp azalmadığı. 50 = değişim yok.",
+        measure="Oyunlar tarih sırasıyla ikiye bölünür; en az 3 kez görülen her TTP için erken ve geç "
+                "dönemde 100 hamle başına sıklık karşılaştırılır. 50 üstü iyileşme, altı kötüleşme.",
+        analyst_note="Tekrarlayan hata, kurumsal hafızanın çalışmadığının göstergesidir; ders "
+                     "çıkarılmamış demektir.",
     ),
     "operational_closure": CtiDimension(
         key="operational_closure",
         name="Harekâtı sonuçlandırma",
-        description="Üstünlüğü sonuca çevirme oranı. Kazanan pozisyonu "
-                    "kaybetmek veya berabere bırakmak bu skoru düşürür.",
-        sources=(("conversion", 0.7), ("endgame", 0.3)),
-        analyst_note="Bulguyu tespit edip aksiyona dönüştürememek ile aynıdır: "
-                     "analiz doğru, kapanış eksik.",
+        short="Sonuçlandırma",
+        description="Kazanan konuma geçilen oyunları sonuca çevirme oranı.",
+        measure="Olay: iki hamle üst üste %80+ kazanma şansına ulaşılan oyun. Başarı: alınan puan "
+                "(galibiyet 1, beraberlik 0,5). %85 = 80 puan.",
+        analyst_note="Bulguyu tespit edip aksiyona dönüştürememek ile aynıdır: analiz doğru, kapanış eksik.",
     ),
 }
 

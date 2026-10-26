@@ -190,7 +190,7 @@ async function mountReview(gameId, query) {
     h("button.icon-btn", { onclick: () => go(moves.length), "aria-label": "Sona" }, icon("last", "sm")),
     h("span.sep"),
     h("button.icon-btn", { onclick: () => stage.flip(), "aria-label": "Tahtayı çevir" }, icon("flip", "sm")),
-    h("button.icon-btn", { onclick: (e) => layersMenu(e.currentTarget), "aria-label": "İstihbarat katmanları" }, icon("layers", "sm")));
+    h("button.icon-btn", { onclick: (e) => layersMenu(e.currentTarget), "aria-label": "Tahta katmanları" }, icon("layers", "sm")));
   boardCol.append(controls, graphBox,
     h("div.graph-legend", {},
       h("span", {}, h("i", { style: { background: "var(--dost)" } }), "inisiyatif"),
@@ -223,8 +223,10 @@ async function mountReview(gameId, query) {
   const note = h("div.note");
   const list = moveList({ startPly, onPick: (i) => go(i) });
   const jobBox = h("div");
+  const report = h("div.op-report", {}, h("div.skel.w80"), h("div.skel.w60"));
   panel.append(
     sheet("Karne", [pair, h("div", { style: { marginTop: "10px" } }, ledger)]),
+    sheet("Operasyon raporu", [report], { right: h("button.pill-link", { onclick: () => navigate("istihbarat") }, "Genel rapor", icon("next", "sm")) }),
     sheet("Hamle notu", [note], { right: h("span.small.faint", { id: "rv-depth" }) }),
     sheet("Kayıt", [list.el], { right: h("span.small.faint", {}, `${moves.length} yarım hamle`) }),
     jobBox);
@@ -240,6 +242,7 @@ async function mountReview(gameId, query) {
   graph.set({ curve: data.eval_curve, moves, userColor, bookExit: game.book_exit_ply, turning,
     perspective: setting("evalView") === "white" ? "white" : "self", startPly: 0 });
 
+  loadReport(gameId, report, moves);
   rv = { gameId, data, moves, stage, board, list, graph, note, cursor: 0, startPly, layers: [...(setting("layers")?.review || [])],
     intel: null, briefBar, jobBox, turning, userColor, exercise: null, showBest: true };
 
@@ -271,6 +274,30 @@ async function mountReview(gameId, query) {
   }
   go(Math.max(0, Math.min(moves.length, startAt)), { sound: false, initial: true });
   if (query.mod === "tekrar") startExercises();
+}
+
+async function loadReport(gameId, box, moves) {
+  let r;
+  try {
+    r = await api.get(`/api/games/${gameId}/intel`);
+  } catch { box.replaceChildren(h("p.small.faint", {}, "Rapor üretilemedi.")); return; }
+  if (!r?.bluf) { box.replaceChildren(); return; }
+  const stampText = { win: "LEHİMİZE", loss: "HASIM LEHİNE", draw: "BERABERE", open: "SÜRÜYOR" }[r.outcome];
+  const stamp = h(`span.stamp.small${r.outcome === "win" ? ".onay" : r.outcome === "loss" ? "" : ".dim"}`, {}, stampText);
+  const idxOf = (ply) => moves.findIndex((m) => m.ply === ply) + 1;
+  const stages = r.chain ? [["breach", "Kırılma"], ["exploit", "İstismar"], ["spread", "Yayılma"], ["impact", "Etki"], ["loss", "Sonuç"]] : [];
+  box.replaceChildren(
+    h("div.row.between", { style: { marginBottom: "6px" } }, stamp, h("span.cf.c-low", {}, "DÜŞÜK GÜVEN · TEK OYUN")),
+    h("ol.bluf-lines", {}, r.bluf.map((line) => h("li", {}, line))),
+    r.chain ? h("div.row.tight", { style: { marginTop: "8px", gap: "6px" } },
+      h("span.micro", {}, "Zincir"),
+      h("span.kc-dots", {}, stages.map(([k, label]) => h(`i${r.chain.stages[k] ? ".on" : ""}`, { title: label }))),
+      h("button.pill-link", { onclick: () => go(idxOf(r.chain.ply)) }, `Kırılma anına git · ${plyLabel(r.chain.ply)}${fmtSan(r.chain.san)}`)) : null,
+    r.ttp_hits?.length ? h("div.chips", { style: { marginTop: "8px" } }, r.ttp_hits.map((t) =>
+      h("button.chip.hasim", { onclick: () => go(idxOf(t.ply)) }, `${t.labels[0]} · ${plyLabel(t.ply)}${fmtSan(t.san)}`))) : null,
+    h("div.small.faint", { style: { marginTop: "8px" } },
+      `Ciddi hata ${r.stats.bad_moves} · uyarılı ${r.stats.warned_bad} · rakip cezalandırdı ${r.exploitation.opponent_exploits.k}/${r.exploitation.opponent_exploits.n}`
+      + ` · sen cezalandırdın ${r.exploitation.you_exploit.k}/${r.exploitation.you_exploit.n}`));
 }
 
 function fenAt(i) {
@@ -422,7 +449,7 @@ const LAYERS = [
 function layersMenu(anchor) {
   popover(anchor, (box) => {
     box.classList.add("layers-pop");
-    box.appendChild(h("div.micro", { style: { padding: "4px 14px 8px" } }, "İstihbarat katmanları"));
+    box.appendChild(h("div.micro", { style: { padding: "4px 14px 8px" } }, "Tahta katmanları"));
     for (const [key, label, kbd] of LAYERS) {
       const item = h("button.item", { role: "menuitemcheckbox", "aria-checked": String(rv.layers.includes(key)),
         onclick: () => { toggleLayer(key); item.setAttribute("aria-checked", String(rv.layers.includes(key))); } },

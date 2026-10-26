@@ -13,7 +13,8 @@ import { sound, applyVolume, toggleMute } from "./ui/sound.js";
 const NAV = [
   ["pano", "Pano", "pano"], ["oyna", "Oyna", "oyna"], ["analiz", "Analiz", "analiz"],
   ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
-  ["kesif", "Keşif", "kesif"], ["aktar", "Aktar", "aktar"], ["dosya", "Dosya", "dosya"],
+  ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"], ["dosya", "Dosya", "dosya"],
+  ["aktar", "Aktar", "aktar"],
 ];
 
 export function applyTheme() {
@@ -218,6 +219,9 @@ export function openPalette() {
     out.push({ group: "Eylem", label: "Bulmaca çöz", run: () => navigate("bulmaca") });
     out.push({ group: "Eylem", label: "Bulmaca üret (20)", run: () => navigate("bulmaca", [], { uret: "20" }) });
     out.push({ group: "Eylem", label: "Anlık görüntü kaydet", run: () => navigate("dosya", [], { kaydet: "1" }) });
+    out.push({ group: "İstihbarat", label: "TTP kataloğu", run: () => navigate("istihbarat", [], { bolum: "ttps" }) });
+    out.push({ group: "İstihbarat", label: "Öncü göstergeler", run: () => navigate("istihbarat", [], { bolum: "indicators" }) });
+    out.push({ group: "İstihbarat", label: "Rakip hipotezler (ACH)", run: () => navigate("istihbarat", [], { bolum: "ach" }) });
     out.push({ group: "Eylem", label: "Temayı değiştir", hint: "⇧D", run: cycleTheme });
     out.push({ group: "Eylem", label: "Sesi aç/kapa", hint: "M", run: () => { toggleMute(); refreshStrip(); } });
     out.push({ group: "Eylem", label: "Kısayollar", hint: "?", run: openShortcuts });

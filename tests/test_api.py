@@ -203,6 +203,24 @@ def test_cache_headers_and_frontend_modules(client):
     assert "max-age" in client.get("/static/pieces/wK.svg").headers["cache-control"]
     # Yonlendiricinin yukledigi her gorunum modulu sunuluyor olmali.
     for view in ("home", "play", "review", "puzzles", "repertoire", "explore", "import", "dossier",
-                 "settings", "onboarding", "common"):
+                 "settings", "onboarding", "common", "intel"):
         assert client.get(f"/static/js/views/{view}.js").status_code == 200, view
     assert client.get("/static/css/views.css").status_code == 200
+
+
+
+def test_intel_report_and_game_report(client, profile):
+    r = client.get("/api/profile/intel", headers=ph(profile))
+    assert r.status_code == 200, r.text
+    data = r.json()
+    intel = data["intel"]
+    assert intel["games"] >= 1 and intel["bluf"]
+    for section in ("indicators", "exploitation", "chains", "ttps", "attribution", "ach", "sensors"):
+        assert section in intel, section
+    # CTI boyutlari dogrudan olcum: olay sayisi ve aralik tasir, satranc karisimi degil.
+    for metric in data["cti"].values():
+        assert {"k", "n", "ci", "measure"} <= set(metric["detail"])
+        assert metric["confidence_label"] in ("düşük güven", "orta güven", "yüksek güven")
+    gid = next(iter(data["games"]))
+    g = client.get(f"/api/games/{gid}/intel", headers=ph(profile)).json()
+    assert g["bluf"] and g["outcome"] in ("win", "loss", "draw", "open")

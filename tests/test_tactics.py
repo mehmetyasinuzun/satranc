@@ -144,3 +144,23 @@ def test_phase_uses_fen_not_move_stack():
     board = chess.Board("r2q1rk1/pp2bppp/2n1bn2/2pp4/3P4/2PBPN2/PP1N1PPP/R2QR1K1 w - - 4 20")
     board.push(chess.Move.from_uci("h2h3"))
     assert detect_phase(board)[0] == "middlegame"
+
+
+
+def test_turkish_percentage_suffixes():
+    from core.turkish import pct_case
+    assert pct_case(79, "acc") == "%79'unu"
+    assert pct_case(52, "acc") == "%52'sini"
+    assert pct_case(30, "loc") == "%30'unda"
+    assert pct_case(6, "poss") == "%6'sı"
+    assert pct_case(100, "acc") == "%100'ünü"
+
+
+def test_intel_statistics_helpers():
+    from profiling.intel import confidence_level, likelihood_term, prob_greater, wilson
+    lo, hi = wilson(5, 13)
+    assert 0.15 < lo < 0.2 and 0.6 < hi < 0.7
+    assert prob_greater(27, 34, 12, 23) > 0.95
+    assert likelihood_term(0.5) == "yaklaşık eşit olasılıkla"
+    assert confidence_level(3, 50) == "low" and confidence_level(40, 200) == "high"
+    assert confidence_level(40, 200, coverage=0.5) == "medium"

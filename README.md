@@ -42,14 +42,22 @@ boyutlara karşılık gelir:
 
 ### CTI katmanı
 
-Aynı veri, istihbarat analizi diliyle — ayrı panelde, karışmaz:
+Satranç skorlarının yeniden adlandırılması değil; aynı oyunlardan **doğrudan**
+ölçülür. Her skor bir olay kümesine (k/n) dayanır, Wilson %95 aralığıyla
+verilir ve güven, oyun sayısından değil olay sayısından gelir:
 
-- **Rakip modelleme / tehdit öngörüsü** — karşı tarafın hamlesini hesaba katma
-- **Tehdit önceliklendirme** — çoklu tehdit altında doğru olanı seçme
-- **Proaktif duruş** — kendi planını yürütme vs yalnızca tepki verme
-- **Risk kalibrasyonu** — keskin kararların ne kadarı işe yarıyor
-- **Örüntü hafızası** — erken oyunlardaki hatalar sonradan düzeldi mi
-- **Harekâtı sonuçlandırma** — üstünlüğü sonuca çevirme
+- **Rakip modelleme / tehdit tespiti** — rakip tehdit kurduğunda doğru karşılama oranı
+- **Tehdit önceliklendirme** — birden fazla tehdit altında doğru seçim
+- **Proaktif duruş** — tehdit kuran hamle payı + saldırırken karar kalitesi
+- **Baskı altında karar** — tek doğru hamleli kritik anlar ve bilinçli fedalar
+- **Örüntü hafızası** — seni yenen hasım tekniklerinin (TTP) zamanla azalıp azalmadığı (50 = değişim yok)
+- **Harekâtı sonuçlandırma** — %80+ üstünlüğe geçilen oyunlarda alınan puan
+
+Bunların üstünde **İstihbarat** ekranı yargı üretir (`profiling/intel.py`):
+öncü göstergeler, istismar dengesi, saldırı zinciri, TTP kataloğu, ACH matrisi,
+sensör/atıf kapsamı ve bunlardan kurallarla kurulan BLUF. Yargılar ICD 203
+tarzında iki eksenlidir: *olasılık* ("muhtemelen", "kuvvetle muhtemel"…) ve
+*güven* (düşük / orta / yüksek).
 
 ---
 
@@ -92,6 +100,7 @@ kendi verine karışmaz.
 | **Repertuar** | Açılış ara (Türkçe adlar da: "İtalyan", "Kraliçe Gambiti"), motorla hat çıkar, hat haritası, kart tekrarı |
 | **Keşif** | Analiz masası: iki tarafı oyna, çoklu motor hattı, teori, durum tablosu, "bu pozisyonu oyna" |
 | **Aktar** | Lichess / Chess.com / PGN (sürükle-bırak ya da yapıştır) + iş kuyruğu |
+| **İstihbarat** | Oyunlarından CTI ürünü: BLUF, temel yargılar (KY-n; olasılık + güven iki ayrı eksen), öncü göstergeler (hangi koşullar hatalarından önce geliyor, Wilson aralıklı), istismar dengesi, saldırı zinciri (kırılma → istismar → yayılma → etki → sonuç), TTP kataloğu (yeni / süren / kapanan), rakip hipotezler matrisi (ACH), sensör ve atıf kapsamı. Her oyunun incelemesinde ayrıca bir "operasyon raporu" vardır |
 | **Dosya** | Analist dosyası: beceri pusulası, bulgular (örnek pozisyonlarla), plan, evreler, motifler, kör noktalar, açılışlar, CTI katmanı, gelişim |
 
 Kısayollar: `⌘K` komut paleti, `?` tüm kısayollar, `g o` / `g a` / `g b`…

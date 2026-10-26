@@ -126,3 +126,46 @@ def decimal(value: float, digits: int = 1) -> str:
 def upper(text: str) -> str:
     """Turkce buyuk harf ('i' -> 'İ')."""
     return text.replace("i", "İ").replace("ı", "I").upper()
+
+
+# ---------------------------------------------------------------------------
+# Yuzde ekleri: "%79'unu", "%52'sinde", "%30'una"
+# ---------------------------------------------------------------------------
+
+#: Sayinin okunusundaki son kelime -> (sesliyle bitiyor mu, son sesli).
+_ONES = {0: ("sıfır", "ı"), 1: ("bir", "i"), 2: ("iki", "i"), 3: ("üç", "ü"), 4: ("dört", "ö"),
+         5: ("beş", "e"), 6: ("altı", "ı"), 7: ("yedi", "i"), 8: ("sekiz", "i"), 9: ("dokuz", "u")}
+_TENS = {1: ("on", "o"), 2: ("yirmi", "i"), 3: ("otuz", "u"), 4: ("kırk", "ı"), 5: ("elli", "i"),
+         6: ("altmış", "ı"), 7: ("yetmiş", "i"), 8: ("seksen", "e"), 9: ("doksan", "a")}
+_HIGH = {"a": "ı", "ı": "ı", "o": "u", "u": "u", "e": "i", "i": "i", "ö": "ü", "ü": "ü"}
+_LOW = {"a": "a", "ı": "a", "o": "a", "u": "a", "e": "e", "i": "e", "ö": "e", "ü": "e"}
+
+
+def _last_word(n: int) -> tuple[str, str]:
+    n = abs(int(n))
+    if n == 0:
+        return _ONES[0]
+    if n % 1000 == 0:
+        return ("bin", "i")
+    if n % 100 == 0:
+        return ("yüz", "ü")
+    if n % 10 == 0:
+        return _TENS[(n // 10) % 10]
+    return _ONES[n % 10]
+
+
+def pct_case(value: float, case: str = "acc") -> str:
+    """Yuzdeyi iyelik + hal ekiyle yazar ("yuzde yetmis dokuzunu").
+
+    ``case``: ``poss`` (%79'u), ``acc`` (%79'unu), ``loc`` (%79'unda), ``dat`` (%79'una),
+    ``abl`` (%79'undan).
+    """
+    n = round(float(value))
+    word, vowel = _last_word(n)
+    ends_vowel = word[-1] in "aıoueiöü"
+    i = _HIGH[vowel]
+    a = _LOW[vowel]
+    poss = ("s" + i) if ends_vowel else i
+    suffix = {"poss": poss, "acc": poss + "n" + i, "loc": poss + "nd" + a,
+              "dat": poss + "n" + a, "abl": poss + "nd" + a + "n"}[case]
+    return f"%{n}'{suffix}"

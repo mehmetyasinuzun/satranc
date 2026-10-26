@@ -101,6 +101,23 @@ def get_game(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     }
 
 
+@router.get("/{game_id}/intel")
+def game_intel(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
+    """Tek oyunun operasyon raporu (istihbarat diliyle)."""
+    from profiling import intel as intel_mod
+
+    row = _get_game(pid, game_id)
+    game = dict(row)
+    moves = []
+    for m in db().get_game_moves(game_id):
+        m = dict(m)
+        m.update({"user_score": game.get("user_score"), "book_exit_ply": game.get("book_exit_ply"),
+                  "game_date": game.get("played_at") or game.get("analyzed_at"), "opp_elo": game.get("opp_elo"),
+                  "user_elo": game.get("user_elo"), "base_sec": game.get("base_sec")})
+        moves.append(m)
+    return intel_mod.game_report(moves)
+
+
 @router.delete("/{game_id}")
 def delete_game(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     if not db().delete_game(game_id, pid):

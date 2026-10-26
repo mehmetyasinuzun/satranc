@@ -185,6 +185,10 @@ export class Board {
       const sq = `${FILES[f]}${r + 1}`;
       cell.dataset.sq = sq;
       cell.className = `bd-sq ${(f + r) % 2 === 0 ? "dark" : "light"}`;
+      // Ic koordinatlar: sol sutunda rakam, alt sirada harf (dar tahtada dis cerceve yerine).
+      cell.replaceChildren(...[...cell.children].filter((el) => !el.classList.contains("co")));
+      if (x === 0) cell.appendChild(h("span.co.co-r", { "aria-hidden": "true" }, String(r + 1)));
+      if (y === 7) cell.appendChild(h("span.co.co-f", { "aria-hidden": "true" }, FILES[f]));
       this.cells[sq] = cell;
     });
     const files = this.orientation === "white" ? FILES : [...FILES].reverse().join("");
