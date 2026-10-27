@@ -191,7 +191,7 @@ def export_pgn(game_id: int, annotated: bool = True, pid: int = Depends(player_i
             if move["is_error"] or move["class"] in ("brilliant", "great"):
                 parts.append(move["comment"])
             node.comment = " ".join(p for p in [node.comment, *parts] if p)
-        game.headers["Annotator"] = "Satranç Analiz (Stockfish)"
+        game.headers["Annotator"] = "Satranç Analizi (Stockfish)"
     exporter = chess.pgn.StringExporter(headers=True, variations=True, comments=True)
     return game.accept(exporter)
 

@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable, Optional, Sequence
 
 import chess
+from core.openings_tr import tr_opening
 
 from core.engine import EnginePool, cp_for, cp_to_wp, engine_available, interactive_pool
 from core.openings import book
@@ -198,7 +199,7 @@ def cards_from_lines(lines: Iterable[RepertoireLine], color: chess.Color) -> lis
                         "expected_san": board.san(move),
                         "line_san": _format_line(san_so_far),
                         "line_uci": " ".join(m.uci() for m in line.moves[:index]),
-                        "ply": index + 1, "eco": line.eco, "opening_name": line.name,
+                        "ply": index + 1, "eco": line.eco, "opening_name": tr_opening(line.name),
                         "line_key": line.key,
                     }
             san_so_far.append(board.san(move))
@@ -263,15 +264,15 @@ def build_from_query(db: Database, player_id: int, query: str, color: str,
         for u in uci:
             board.push(chess.Move.from_uci(u))
         entry = book().lookup(board)
-        return build(db, player_id, list(uci), color, name or (entry.family if entry else query),
+        return build(db, player_id, list(uci), color, name or (tr_opening(entry.family) if entry else query),
                      max_depth, opponent_branches, max_lines, use_engine,
-                     eco=entry.eco if entry else None, root_name=entry.name if entry else query)
+                     eco=entry.eco if entry else None, root_name=tr_opening(entry.name) if entry else query)
     matches = book().search(query, limit=1)
     if not matches:
         return {"error": f"'{query}' ile eşleşen açılış bulunamadı.", "cards": 0}
     entry = matches[0]
-    return build(db, player_id, list(entry.uci), color, name or entry.family, max_depth,
-                 opponent_branches, max_lines, use_engine, eco=entry.eco, root_name=entry.name)
+    return build(db, player_id, list(entry.uci), color, name or tr_opening(entry.family), max_depth,
+                 opponent_branches, max_lines, use_engine, eco=entry.eco, root_name=tr_opening(entry.name))
 
 
 def build_from_history(db: Database, player_id: int, color: str, top_n: int = 2,
@@ -346,8 +347,8 @@ def check_card(card: dict[str, Any], uci: str) -> dict[str, Any]:
     if played.uci() in alternatives:
         alt = alternatives[played.uci()]
         return {"correct": False, "played_san": played_san, "expected_san": card.get("expected_san"),
-                "book_alternative": alt.name,
-                "message": f"{played_san} de teorik ({alt.name}) ama bu repertuarda "
+                "book_alternative": tr_opening(alt.name),
+                "message": f"{played_san} de teorik ({tr_opening(alt.name)}) ama bu repertuarda "
                            f"{card.get('expected_san')} oynuyorsun."}
     return {"correct": False, "played_san": played_san, "expected_san": card.get("expected_san"),
             "message": f"{played_san} teori dışı. Bu pozisyonda {card.get('expected_san')} oynanır."}
@@ -359,7 +360,7 @@ def card_to_api(card: dict[str, Any], reveal: bool = False) -> dict[str, Any]:
         "id": card["id"], "repertoire_id": card.get("repertoire_id"), "fen": card["fen"],
         "side_to_move": "white" if board.turn == chess.WHITE else "black",
         "line_san": card.get("line_san") or "başlangıç", "line_uci": card.get("line_uci") or "",
-        "ply": card.get("ply"), "eco": card.get("eco"), "opening_name": card.get("opening_name"),
+        "ply": card.get("ply"), "eco": card.get("eco"), "opening_name": tr_opening(card.get("opening_name")),
         "prompt": "Bu pozisyonda repertuarındaki hamle nedir?",
         "reps": card.get("reps"), "lapses": card.get("lapses"),
         "times_shown": card.get("times_shown"), "times_solved": card.get("times_solved"),

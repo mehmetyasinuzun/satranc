@@ -14,6 +14,7 @@ oyun gerekiyor" uyarisi verilir.
 from __future__ import annotations
 
 from core.turkish import decimal
+from core.openings_tr import tr_opening
 
 from dataclasses import dataclass, field
 from typing import Any, Optional, Sequence
@@ -221,9 +222,9 @@ def _recommendation_for(key: str, metric: MetricResult) -> tuple[str, list[Train
     elif key == "tactics_offense":
         top = list((d.get("top_missed_motifs") or {}).keys())
         text = (
-            "Kazanç fırsatlarını görmeyi çalışman gerekiyor. Her hamleden önce "
-            "alınabilir taş / şah çekme / çifte saldırı taramasını alışkanlık "
-            "haline getir."
+            "Kazanç fırsatlarını görme alıştırması yapmalısın. Her hamleden önce "
+            "alınabilir taş, şah çekme ve çifte saldırı taraması yapmayı alışkanlık "
+            "hâline getir."
             + (f" Özellikle şu motifler: {', '.join(top[:3])}." if top else "")
         )
         actions.append(TrainingAction(
@@ -276,11 +277,11 @@ def _recommendation_for(key: str, metric: MetricResult) -> tuple[str, list[Train
         text = (
             f"Kazanan pozisyonları kazanca çevirme oranın "
             f"%{(rate or 0) * 100:.0f}. Avantajlıyken taktik aramayı bırakıp "
-            f"basitleştir: taş değiş, tehdidi sil, piyonu ilerlet. "
-            f"Oyunu geliştirme sıkıntısı burada görünüyor."
+            f"sadeleştir: taş değiş, tehdidi sil, piyonu ilerlet. "
+            f"Kazanılmış oyunu elden kaçırma sorunu burada ortaya çıkıyor."
         )
         actions.append(TrainingAction(
-            "puzzles", "Dönüştürme pozisyonlarını çöz",
+            "puzzles", "Kazanılmış pozisyonları bitirme çalışması",
             {"skill": "conversion"},
         ))
         if d.get("thrown_game_ids"):
@@ -375,7 +376,8 @@ def _opening_findings(snapshot: ProfileSnapshot) -> list[Finding]:
             continue
         if score >= 0.40:
             continue
-        family = row.get("family") or "?"
+        family_en = row.get("family") or "?"
+        family = tr_opening(family_en)
         color = "beyazla" if row.get("user_color") == "white" else "siyahla"
         acpl = row.get("acpl") or 0
         book = row.get("book_exit") or 0
@@ -402,12 +404,12 @@ def _opening_findings(snapshot: ProfileSnapshot) -> list[Finding]:
                     TrainingAction(
                         "repertoire",
                         f"{family} repertuarı kur",
-                        {"query": family, "color": row.get("user_color")},
+                        {"query": family_en, "color": row.get("user_color")},
                     ),
                     TrainingAction(
                         "play",
                         f"{family} ile motora karşı oyna",
-                        {"mode": "opening", "query": family},
+                        {"mode": "opening", "query": family_en},
                     ),
                 ],
             )

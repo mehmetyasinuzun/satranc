@@ -46,24 +46,6 @@ const SUGGESTED = {
 
 const LEVEL = { kolay: "Başlangıç dostu", orta: "Orta", keskin: "Keskin" };
 
-// Varyant adlari: ozel adlar korunur, genel sozcukler Turkcelesir.
-const VAR_WORDS = [
-  [/^Modern Variations$/, "Modern varyantlar"], [/^Main Line$/, "Ana hat"], [/^Open$/, "Açık"], [/^Closed$/, "Kapalı"],
-  [/^Exchange Variation$/, "Değişim varyantı"], [/^Advance Variation$/, "İlerleme varyantı"],
-  [/^Classical Variation$/, "Klasik varyant"], [/^Normal Variation$/, "Normal varyant"],
-  [/ Gambit Accepted$/, " gambiti (kabul)"], [/ Gambit Declined$/, " gambiti (ret)"], [/ Gambit$/, " gambiti"],
-  [/ Variation$/, " varyantı"], [/ Defense$/, " savunması"], [/ Attack$/, " saldırısı"], [/ System$/, " sistemi"], [/ Line$/, " hattı"],
-];
-const VAR_NAMES = { "Two Knights": "İki At", "Four Knights": "Dört At", "Three Knights": "Üç At", Hungarian: "Macar",
-  Russian: "Rus", English: "İngiliz", French: "Fransız", Dutch: "Hollanda", Scotch: "İskoç", Italian: "İtalyan",
-  Spanish: "İspanyol", Old: "Eski", Indian: "Hint", "King's": "Şah", "Queen's": "Vezir", Accelerated: "Hızlandırılmış" };
-export function trVariation(text) {
-  let out = String(text || "").split(",")[0].trim();
-  for (const [re, rep] of VAR_WORDS) out = out.replace(re, rep);
-  for (const [en, tr] of Object.entries(VAR_NAMES)) out = out.replace(new RegExp(`\\b${en}\\b`, "g"), tr);
-  return out;
-}
-
 const startsWith = (uci, base) => base.every((m, i) => uci[i] === m);
 const sideOf = (uci) => (uci.length % 2 === 1 ? "white" : "black");
 
@@ -90,11 +72,11 @@ export function createOpeningPicker({ side, onSide, onChange }) {
   }
 
   function fromBook(item) {
-    const family = String(item.name || "").split(":")[0];
-    const variation = String(item.name || "").split(":")[1];
-    const tr = trName(family) + (variation ? ` · ${trVariation(variation)}` : "");
-    return { uci: item.uci, base: item.uci, family, eco: item.eco || "", side: item.side || sideOf(item.uci), name: tr,
-      line: item.line || sanLine(item.uci) };
+    // Sunucu adi Turkce verir ("İtalyan Oyunu: Giuoco Piano"); aile anahtari Ingilizce kalir.
+    const [head, variation] = String(item.name || "").split(":");
+    const family = String(item.name_en || item.name || "").split(":")[0].split(",")[0].trim();
+    return { uci: item.uci, base: item.uci, family, eco: item.eco || "", side: item.side || sideOf(item.uci),
+      name: head.trim() + (variation ? ` · ${variation.trim()}` : ""), line: item.line || sanLine(item.uci) };
   }
 
   // ------------------------------------------------------------ secim yapilmis: hedef paneli
@@ -107,7 +89,7 @@ export function createOpeningPicker({ side, onSide, onChange }) {
       const uci = v ? v.uci : g.base;
       const baseName = g.name.split(" · ")[0];
       st.goal = { ...g, uci, eco: v ? v.eco : g.baseEco || g.eco, baseEco: g.baseEco || g.eco,
-        name: v ? `${baseName} · ${trVariation(v.variation)}` : baseName, line: sanLine(uci) };
+        name: v ? `${baseName} · ${v.variation}` : baseName, line: sanLine(uci) };
       sound.tick();
       onChange?.(st.goal);
       render({ swap: true });
@@ -123,7 +105,7 @@ export function createOpeningPicker({ side, onSide, onChange }) {
           h("div.chips", {},
             h("button.chip", { "aria-pressed": String(isBase), onclick: () => pickVar(null) }, "Ana hat"),
             vars.map((v) => h("button.chip", { "aria-pressed": String(g.uci.join() === v.uci.join()), title: v.name,
-              onclick: () => pickVar(v) }, trVariation(v.variation))))) : null,
+              onclick: () => pickVar(v) }, v.variation)))) : null,
         h("p.small.faint.op-goal-note", {}, "Motor bu hattı oynar, sen kendi hamlelerini bulursun. Hat bitince oyun serbest devam eder."),
         h("button.btn.sm.ghost", { onclick: () => choose(null) }, icon("back", "sm"), "Başka açılış seç")));
     if (lock) lockOn(panel);
@@ -180,8 +162,8 @@ export function createOpeningPicker({ side, onSide, onChange }) {
       const all = h("details.op-all", { open: st.all, ontoggle: (e) => { st.all = e.currentTarget.open; } },
         h("summary", {}, `Tüm açılışlar · ${catalog ? fams.length : "…"}`),
         h("div.op-list", {}, fams.map((f) => h("button.op-row", {
-          onclick: () => choose(fromBook({ name: f.family, uci: f.root.uci, eco: f.eco })) },
-        h("span.eco", {}, f.eco), h("span.op-row-name", {}, trName(f.family)), h("span.line", {}, `${f.count} hat · ${sanLine(f.root.uci)}`)))));
+          onclick: () => choose(fromBook({ name: f.title, name_en: f.family, uci: f.root.uci, eco: f.eco })) },
+        h("span.eco", {}, f.eco), h("span.op-row-name", {}, f.title), h("span.line", {}, `${f.count} hat · ${sanLine(f.root.uci)}`)))));
       body.replaceChildren(
         mine.length ? h("div.op-mine", {}, h("div.micro", {}, "Repertuarından"),
           h("div.chips", {}, mine.slice(0, 6).map((r) => h("button.chip", { onclick: () => fromRepertoire(r) }, icon("repertuar", "sm"), r.name)))) : null,
@@ -215,30 +197,6 @@ export function createOpeningPicker({ side, onSide, onChange }) {
     setSide(next) { const s = next === "black" ? "black" : "white"; if (s === st.side || st.goal) return; st.side = s; render(); },
     setGoal(goal) { st.goal = goal ? { base: goal.uci, ...goal } : null; render(); },
   };
-}
-
-const TR_NAMES = {
-  "Sicilian Defense": "Sicilya Savunması", "French Defense": "Fransız Savunması", "Caro-Kann Defense": "Caro-Kann Savunması",
-  "Italian Game": "İtalyan Oyunu", "Ruy Lopez": "İspanyol Açılışı (Ruy Lopez)", "Queen's Gambit Declined": "Vezir Gambiti (kabul edilmemiş)",
-  "Queen's Gambit Accepted": "Vezir Gambiti (kabul)", "Slav Defense": "Slav Savunması", "Semi-Slav Defense": "Yarı Slav Savunması",
-  "King's Indian Defense": "Şah Hint Savunması", "Nimzo-Indian Defense": "Nimzo-Hint Savunması", "Queen's Indian Defense": "Vezir Hint Savunması",
-  "English Opening": "İngiliz Açılışı", "Scandinavian Defense": "İskandinav Savunması", "Pirc Defense": "Pirc Savunması",
-  "Alekhine Defense": "Aljehin Savunması", "Dutch Defense": "Hollanda Savunması", "Grünfeld Defense": "Grünfeld Savunması",
-  "Catalan Opening": "Katalan Açılışı", "Scotch Game": "İskoç Oyunu", "Petrov's Defense": "Petrov (Rus) Savunması",
-  "Vienna Game": "Viyana Oyunu", "King's Gambit Accepted": "Şah Gambiti (kabul)", "King's Gambit Declined": "Şah Gambiti (reddedilmiş)",
-  "Benoni Defense": "Benoni Savunması", "Modern Defense": "Modern Savunma", "Zukertort Opening": "Zukertort (Réti) Açılışı",
-  "Bird Opening": "Bird Açılışı", "Four Knights Game": "Dört At Oyunu", "Philidor Defense": "Philidor Savunması",
-  "Queen's Pawn Game": "Vezir Piyonu Oyunu", "Indian Defense": "Hint Savunması", "Bishop's Opening": "Fil Açılışı",
-  "Three Knights Opening": "Üç At Açılışı", "Center Game": "Merkez Oyunu", "Danish Gambit": "Danimarka Gambiti",
-  "Englund Gambit": "Englund Gambiti", "Budapest Defense": "Budapeşte Savunması", "Old Indian Defense": "Eski Hint Savunması",
-  "Bogo-Indian Defense": "Bogo-Hint Savunması", "Tarrasch Defense": "Tarrasch Savunması", "Owen Defense": "Owen Savunması",
-  "Nimzowitsch Defense": "Nimzowitsch Savunması", "Polish Opening": "Polonya Açılışı", "Van Geet Opening": "Van Geet Açılışı",
-  "Elephant Gambit": "Fil Gambiti", "Latvian Gambit": "Letonya Gambiti", "Rat Defense": "Rat Savunması",
-  "Blackmar-Diemer Gambit": "Blackmar-Diemer Gambiti", "Trompowsky Attack": "Trompowsky Saldırısı", "Richter-Veresov Attack": "Richter-Veresov Saldırısı",
-};
-
-export function trName(family) {
-  return TR_NAMES[family] || family;
 }
 
 export function sanLine(uci) {

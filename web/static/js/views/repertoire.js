@@ -278,7 +278,7 @@ async function nextCard() {
     dr.panel.replaceChildren(sheet("Tekrar", [
       h("p.prose", {}, dr.done ? `Oturum tamam: ${dr.done} kartın ${dr.correct} tanesini bildin.` : data.message),
       data.next_due_at ? h("p.small.faint", {}, `Sıradaki kart ${relTime(data.next_due_at)}.`) : null,
-      h("button.btn.primary", { onclick: () => navigate("repertuar") }, "Doktrine dön")]));
+      h("button.btn.primary", { onclick: () => navigate("repertuar") }, "Repertuara dön")]));
     if (dr.done) sound.win();
     return;
   }

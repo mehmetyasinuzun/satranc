@@ -6,6 +6,8 @@ from typing import Any, Optional
 
 import chess
 from fastapi import APIRouter, Depends, HTTPException, Query
+
+from core.openings_tr import tr_opening
 from pydantic import BaseModel, Field
 
 from ingest import pipeline
@@ -172,7 +174,18 @@ def opening_catalog(min_variations: int = Query(default=3, ge=1, le=50)) -> dict
 
 @router.get("/repertoire")
 def list_repertoires(pid: int = Depends(player_id)) -> dict[str, Any]:
-    return {"repertoires": db().list_repertoires(pid)}
+    return {"repertoires": [_tr_rep(r) for r in db().list_repertoires(pid)]}
+
+
+def _tr_rep(rep: Any) -> dict[str, Any]:
+    """Eski kayitlardaki Ingilizce repertuar adlari okunurken Turkcelesir."""
+    data = dict(rep)
+    data["name"] = tr_opening(data.get("name"))
+    if data.get("notes"):
+        data["notes"] = tr_opening(data["notes"])
+    if data.get("opening_name"):
+        data["opening_name"] = tr_opening(data["opening_name"])
+    return data
 
 
 @router.post("/repertoire")
@@ -208,7 +221,7 @@ def repertoire_lines(repertoire_id: int, pid: int = Depends(player_id)) -> dict[
     rep = db().get_repertoire(repertoire_id, pid)
     if rep is None:
         raise HTTPException(404, "Repertuar bulunamadı.")
-    return {"repertoire": rep, "lines": repertoire_mod.lines_of(db(), repertoire_id, pid)}
+    return {"repertoire": _tr_rep(rep), "lines": repertoire_mod.lines_of(db(), repertoire_id, pid)}
 
 
 @router.get("/repertoire/drill/next")
@@ -243,7 +256,7 @@ def answer_drill(card_id: int, payload: AnswerRequest, pid: int = Depends(player
                                       ms_spent=payload.ms_spent, skill="opening")
     return {"result": result, "schedule": schedule.to_dict() if recorded else None, "recorded": recorded,
             "expected": {"uci": card["expected_uci"], "san": card["expected_san"]},
-            "context": {"line_san": card.get("line_san"), "opening_name": card.get("opening_name"),
+            "context": {"line_san": card.get("line_san"), "opening_name": tr_opening(card.get("opening_name")),
                         "eco": card.get("eco")}}
 
 

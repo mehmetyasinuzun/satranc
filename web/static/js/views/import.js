@@ -15,7 +15,7 @@ let el = null;
 let watchers = [];
 let poll = null;
 
-const SPEEDS = [["bullet", "Bullet"], ["blitz", "Blitz"], ["rapid", "Rapid"], ["classical", "Klasik"]];
+const SPEEDS = [["bullet", "Kurşun"], ["blitz", "Yıldırım"], ["rapid", "Hızlı"], ["classical", "Klasik"]];
 
 export async function mount(root, args, query) {
   el = root;

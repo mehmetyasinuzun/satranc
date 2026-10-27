@@ -466,12 +466,12 @@ def attribution(games: list[GameView]) -> dict[str, Any]:
 
 HYPOTHESES = (
     ("H1", "Taktik körlük", "İlk kırılma rakibe taktik vermekten (izin verilen motif / mat)."),
-    ("H2", "Üstünlüğü bitirememe", "Oyunda kazanma şansın %80'i geçti ama oyun alınamadı."),
+    ("H2", "Kazanılmış oyunu bitirememe", "Kazanma şansın %80'i geçti ama oyunu alamadın."),
     ("H3", "Açılış kırılması", "İlk kırılma teoriden çıkıştan sonraki 5 hamle içinde."),
     ("H4", "Zincirleme hata", "İlk hatadan sonraki 3 hamlede yeni hata geldi."),
     ("H5", "Süre baskısı", "Kırılma anında kalan süre başlangıcın %15'inin altında."),
     ("H6", "Güç farkı", "Rakip senden en az 200 puan güçlü."),
-    ("H7", "Konumsal sürüklenme", "Kaybın yarısından fazlası taktik olmayan hamlelerden."),
+    ("H7", "Plansız oyun", "Kaybın yarısından fazlası taktik olmayan hamlelerden geliyor."),
 )
 
 
@@ -679,7 +679,7 @@ def judgments(report: dict[str, Any]) -> list[dict[str, Any]]:
         if abs(gap) >= 0.1:
             better = gap > 0
             out.append(_judgment(
-                "", "İstismar dengesi",
+                "", "Hata cezalandırma dengesi",
                 (f"Rakiplerin açık yakalamada senden üstün: senin ciddi hatalarının {_pa(oe['rate'], 'acc')} "
                  f"bir sonraki hamlede cezalandırdılar, sen onlarınkinin yalnızca {_pa(ye['rate'], 'acc')}. "
                  "Hasmın hatasını yakalamak (fırsat tespiti) en net gelişim alanın."
@@ -821,7 +821,7 @@ def game_report(moves: Sequence[dict[str, Any]]) -> dict[str, Any]:
     outcome = "win" if g.score == 1 else "loss" if g.score == 0 else "draw" if g.score is not None else "open"
     peak = max((float(m.get("wp_before") or 0) for m in user), default=0)
     lines: list[str] = []
-    verdict = {"win": "Harekât lehine kapandı.", "loss": "Harekât hasım lehine kapandı.",
+    verdict = {"win": "Harekât senin lehine kapandı.", "loss": "Harekât hasım lehine kapandı.",
                "draw": "Harekât berabere kapandı.", "open": "Harekât sürüyor."}[outcome]
     if chain:
         lines.append(f"{verdict} İlk kırılma {PHASE_TR.get(chain['phase'], '')} {chain['san']} "

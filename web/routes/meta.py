@@ -111,10 +111,10 @@ def meta() -> dict[str, Any]:
                          "ms_per_ply": p.ms_per_ply} for k, p in engine.PROFILES.items()},
         "time_controls": [
             {"key": "none", "label": "Süresiz", "base": None, "inc": 0},
-            {"key": "3+2", "label": "3+2 blitz", "base": 180, "inc": 2},
-            {"key": "5+3", "label": "5+3 blitz", "base": 300, "inc": 3},
-            {"key": "10+5", "label": "10+5 rapid", "base": 600, "inc": 5},
-            {"key": "15+10", "label": "15+10 rapid", "base": 900, "inc": 10},
+            {"key": "3+2", "label": "3+2 yıldırım", "base": 180, "inc": 2},
+            {"key": "5+3", "label": "5+3 yıldırım", "base": 300, "inc": 3},
+            {"key": "10+5", "label": "10+5 hızlı", "base": 600, "inc": 5},
+            {"key": "15+10", "label": "15+10 hızlı", "base": 900, "inc": 10},
             {"key": "30+0", "label": "30+0 klasik", "base": 1800, "inc": 0},
         ],
     }

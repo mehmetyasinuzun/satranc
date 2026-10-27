@@ -6,6 +6,7 @@ import json
 from typing import Any, Optional
 
 import chess
+from core.openings_tr import tr_opening
 
 from core import intel as intel_mod
 from core.annotate import CLASS_META, MoveClass, render_comment
@@ -134,4 +135,6 @@ def game_row(row: Any) -> dict[str, Any]:
         if data.get(key) is not None:
             data[key] = round(float(data[key]), 1)
     data["assisted"] = bool(data.get("assisted"))
+    data["opening_name"] = tr_opening(data.get("opening_name"))
+    data["opening_family"] = tr_opening(data.get("opening_family"))
     return data

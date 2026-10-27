@@ -251,6 +251,11 @@ Denetleyiciyi elle açmak için sunucu çalışırken
 - **Hareket:** süreler token'dan (`--t-*`); tek seferlik hareket 1,2 sn'yi geçmez;
   sonsuz döngü yalnızca yükleme/düşünme göstergelerinde. "Hareketi azalt" her
   animasyonu kapatır.
+- **Dil:** arayüz metni çeviri kokmayan, günlük Türkçe. Açılış adları kitapta
+  İngilizce saklanır (arama ve gruplama anahtarı), kullanıcıya `core/openings_tr.py`
+  üzerinden Türkçe gider ("Sicilya Savunması: Najdorf Varyantı"); özel adlar
+  (Najdorf, London, Giuoco Piano) olduğu gibi kalır. Hız türleri: kurşun, yıldırım,
+  hızlı, klasik.
 - **Esneklik:** 360 px'ten geniş ekrana kadar yatay kayma yok. Dar ekranda alt
   çubukta dört ana bölüm ve "Diğer" kalır, dokunma hedefleri en az ~32 px.
 

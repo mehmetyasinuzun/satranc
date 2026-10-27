@@ -21,6 +21,7 @@ from functools import lru_cache
 from typing import Iterable, Iterator, Optional, Sequence
 
 import chess
+from .openings_tr import tr_opening, tr_variation
 import chess.pgn
 
 DATA_DIR = os.path.join(
@@ -72,11 +73,14 @@ class OpeningEntry:
         return None
 
     def to_dict(self) -> dict[str, object]:
+        # Kullaniciya giden ad Turkce; arama ve kitap eslesmesi icin Ingilizcesi ayrica tasinir.
         return {
             "eco": self.eco,
-            "name": self.name,
-            "family": self.family,
-            "variation": self.variation,
+            "name": tr_opening(self.name),
+            "name_en": self.name,
+            "family": tr_opening(self.family),
+            "family_en": self.family,
+            "variation": tr_variation(self.variation),
             "ply": self.ply,
         }
 
@@ -398,9 +402,10 @@ class OpeningBook:
                 picked.append(e)
                 if len(picked) >= per_family:
                     break
-            out.append({"family": family, "eco": root.eco, "count": len(entries),
-                        "root": {"name": root.name, "uci": list(root.uci), "ply": root.ply},
-                        "variations": [{"name": e.name, "variation": e.variation, "eco": e.eco,
+            out.append({"family": family, "title": tr_opening(family), "eco": root.eco, "count": len(entries),
+                        "root": {"name": tr_opening(root.name), "name_en": root.name, "uci": list(root.uci), "ply": root.ply},
+                        "variations": [{"name": tr_opening(e.name), "name_en": e.name,
+                                        "variation": tr_variation(e.variation), "eco": e.eco,
                                         "uci": list(e.uci), "ply": e.ply,
                                         "depth": prefixes.get(tuple(e.uci), 1)} for e in picked]})
         out.sort(key=lambda f: -int(f["count"]))  # type: ignore[arg-type]

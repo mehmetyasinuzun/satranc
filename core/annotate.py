@@ -22,6 +22,7 @@ from enum import Enum
 from typing import Any, Mapping, Optional
 
 import chess
+from .openings_tr import tr_opening
 
 from . import config, tactics
 from . import exchange as ex
@@ -585,7 +586,7 @@ def render_comment(move: Any, viewer: str = "self") -> str:
         gap = float(_get(move, "second_best_gap") or cause.get("gap") or 0)
         parts.append(f"Kritik an: ikinci en iyi seçenek {gap:.0f} puan daha kötüydü.")
     elif cls == MoveClass.BOOK and _get(move, "opening_name"):
-        parts.append(f"Teori: {_get(move, 'opening_name')}.")
+        parts.append(f"Teori: {tr_opening(_get(move, 'opening_name'))}.")
 
     if not is_error and cls != MoveClass.BOOK:
         played = [_motif_dict(m) for m in (cause.get("played") or [])]

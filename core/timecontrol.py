@@ -15,10 +15,10 @@ _CORR = re.compile(r"^\s*\d+/(\d+)\s*$")
 
 #: Arayuzde ve filtrelerde kullanilan hiz sozlugu.
 SPEEDS: dict[str, str] = {
-    "ultrabullet": "Ultra bullet",
-    "bullet": "Bullet",
-    "blitz": "Blitz",
-    "rapid": "Rapid",
+    "ultrabullet": "Ultra kurşun",
+    "bullet": "Kurşun",
+    "blitz": "Yıldırım",
+    "rapid": "Hızlı",
     "classical": "Klasik",
     "correspondence": "Yazışmalı",
     "untimed": "Süresiz",

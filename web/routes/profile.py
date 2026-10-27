@@ -6,6 +6,8 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from core.openings_tr import tr_opening
+
 from core.skills import CTI_DIMENSIONS, DIMENSIONS
 from profiling import diagnose as diagnose_mod
 from profiling.metrics import filter_key
@@ -70,7 +72,7 @@ def intel_report(
                 "id": g["id"], "codename": g["codename"], "user_color": g["user_color"],
                 "opponent": g["black"] if g["user_color"] == "white" else g["white"],
                 "opp_elo": g.get("opp_elo"), "played_at": g.get("played_at"), "user_score": g.get("user_score"),
-                "opening_name": g.get("opening_name"), "curve_small": g.get("curve_small"),
+                "opening_name": tr_opening(g.get("opening_name")), "curve_small": g.get("curve_small"),
             }
     return {"intel": report, "cti": {k: v.to_dict() for k, v in snapshot.cti.items()},
             "games": games, "profile": {"games": snapshot.games, "user_moves": snapshot.user_moves}}

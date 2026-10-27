@@ -412,7 +412,7 @@ def analyze_game(
             ply=ply,
             phase=phase,
             is_book=in_book and index + 1 < exit_ply + 2,
-            opening_name=entry.name if entry else (opening_dict or {}).get("name"),
+            opening_name=entry.name if entry else (opening_dict or {}).get("name_en") or (opening_dict or {}).get("name"),
             features_before=features_before,
             clock_ms=int(clocks[index] * 1000) if clocks[index] is not None else None,
             time_spent_ms=spent[index],

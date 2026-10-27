@@ -84,10 +84,10 @@ DIMENSIONS: dict[str, Dimension] = {
     ),
     "conversion": Dimension(
         key="conversion",
-        name="Avantajı dönüştürme",
-        short="Dönüştürme",
-        description="Kazanan pozisyonu kazanca çevirme. Oyunu geliştirmede "
-                    "yetersizlik en çok burada görünür.",
+        name="Kazanılmış oyunu bitirme",
+        short="Bitirme",
+        description="Kazanılmış pozisyonu galibiyete çevirme. Oyunu elden kaçırma "
+                    "sorunu en çok burada görünür.",
         remedy="conversion_drill",
     ),
     "endgame": Dimension(
@@ -229,7 +229,7 @@ REMEDIES: dict[str, str] = {
     "attack_drill": "Saldırı pozisyonları: şah avını sonuca götürme",
     "defense_drill": "Savunma pozisyonları: en iyi direnci bulma",
     "positional_study": "Pozisyonel plan çalışması: yapısal karar noktaları",
-    "conversion_drill": "Dönüştürme pozisyonları: kazananı kazanmak",
+    "conversion_drill": "Bitirme pozisyonları: kazanılmış oyunu kazanmak",
     "endgame_drill": "Final tekniği pozisyonları",
     "gambit_drill": "Gambit ve inisiyatif pozisyonları",
     "time_discipline": "Zaman disiplini: faz bazlı saat dağılımı",

@@ -3,6 +3,7 @@
 // brifing modu (donum noktalarinda otomatik tur) ve "dogrusunu bul" alistirmasi.
 
 import { h, icon, badge, liveProse } from "../ui/dom.js";
+import { fold, translateQuery } from "../core/fold.js";
 import { api, qs } from "../core/api.js";
 import { store, setting, saveSetting, remember, recall } from "../core/store.js";
 import { navigate, replaceQuery } from "../core/router.js";
@@ -97,7 +98,11 @@ async function mountArchive(query) {
     if (!append) listEl.replaceChildren(h("div.skel.w80"), h("div.skel.w60"), h("div.skel.w80"));
     let data;
     try {
-      data = await api.get(`/api/games${qs({ limit: 30, offset, ...filters })}`, { key: "archive" });
+      // Acilis adlari Turkce gorunur ama Ingilizce saklanir: sorgu bir acilis sozcugu iceriyorsa cevrilir,
+      // rakip adi gibi serbest metin oldugu gibi gider.
+      const translated = translateQuery(filters.search);
+      const search = translated !== fold(filters.search) ? translated : filters.search;
+      data = await api.get(`/api/games${qs({ limit: 30, offset, ...filters, search })}`, { key: "archive" });
     } catch (e) {
       if (e.name !== "AbortError") listEl.replaceChildren(h("p.faint", {}, e.message));
       return;
@@ -119,7 +124,7 @@ async function mountArchive(query) {
       opCode(g.codename),
       h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Rakip"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`,
         g.assisted ? h("span.chip", { style: { marginLeft: "6px", height: "18px" } }, "yardımlı") : null),
-      h("div.sub", {}, `${g.opening_name || "Açılış bilinmiyor"} · ${SOURCE_LABEL[g.source] || g.source} · ${g.time_control || "—"}`)),
+      h("div.sub", {}, `${g.opening_name || "Açılış bilinmiyor"} · ${SOURCE_LABEL[g.source] || g.source} · ${!g.time_control || g.time_control === "-" ? "süresiz" : g.time_control}`)),
       h("span.meta.hide-md", {}, dateShort(g.played_at) || relTime(g.analyzed_at)),
       h("span.hide-md", {}, sparkline(curveToWp(g.curve_small, g.user_color), { width: 92 })),
       resultBadge(g.user_score),

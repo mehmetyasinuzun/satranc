@@ -24,6 +24,15 @@ const SYNONYMS = {
   nimzo: "nimzo", grunfeld: "grunfeld", pirc: "pirc", alehin: "alekhine", aljehin: "alekhine",
   modern: "modern", ters: "reversed", rus: "russian", petrov: "petrov", viyana: "vienna", evans: "evans",
   macar: "hungarian", lehce: "polish", hollandali: "dutch", benoni: "benoni", budapeste: "budapest",
+  // Arayuz artik Turkce ad gosterdigi icin kullanici Turkce yazar; kitap Ingilizce arar.
+  reddi: "declined", kabulu: "accepted", kabul: "accepted", yari: "semi", degisim: "exchange", kapali: "closed",
+  acik: "open", klasik: "classical", ilerleme: "advance", fianketto: "fianchetto", kanat: "wing", merkez: "center",
+  ana: "main", hat: "line", hatti: "line", oyunu: "game", oyun: "game", piyonu: "pawn", piyon: "pawn", fil: "bishop",
+  kale: "rook", ters: "reversed", hizlandirilmis: "accelerated", simetrik: "symmetrical", sakin: "quiet",
+  cek: "czech", avusturya: "austrian", isvec: "swedish", leton: "latvian", letonya: "latvian", danimarka: "danish",
+  polonya: "polish", alman: "german", yunan: "greek", irlanda: "irish", portekiz: "portuguese", kirpi: "hedgehog",
+  zehirli: "poisoned", geciktirilmis: "deferred", dort: "four", karsi: "counter", eski: "old", yeni: "new",
+  iki: "two", uc: "three", at: "knight", sah: "king", kirmizi: "red", ejderha: "dragon", ejder: "dragon",
 };
 
 export function translateQuery(text) {
