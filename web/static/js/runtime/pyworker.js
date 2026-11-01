@@ -8,7 +8,7 @@ let ring = null;
 let taskTimer = null;
 let flushTimer = null;
 
-const progress = (text) => postMessage({ t: "progress", text });
+const progress = (text, ratio) => postMessage({ t: "progress", text, ratio });
 
 const host = {
   poll(timeoutMs) {
@@ -74,11 +74,11 @@ function call(name, ...args) {
   }
 }
 
-async function init({ ring: shared, db, cores }) {
+async function init({ ring: shared, db, cores, mobile }) {
   ring = new RingReader(shared);
-  progress("Python çalışma ortamı indiriliyor…");
+  progress("Python çalışma ortamı indiriliyor…", 0.05);
   const py = await loadPyodide({ indexURL: "/py/" });
-  progress("Analiz modülleri yükleniyor…");
+  progress("Analiz modülleri yükleniyor…", 0.55);
   await py.loadPackage(PACKAGES, { messageCallback: () => {} });
   const bundle = await fetch("/py/app.tar.gz", { cache: "no-cache" });
   if (!bundle.ok) throw new Error(`Uygulama paketi alınamadı (HTTP ${bundle.status}).`);
@@ -86,10 +86,10 @@ async function init({ ring: shared, db, cores }) {
   py.FS.mkdirTree("/data");
   if (db) py.FS.writeFile("/data/satranc.db", new Uint8Array(db));
   py.registerJsModule("satranc_host", host);
-  progress("Uygulama başlatılıyor…");
+  progress("Uygulama başlatılıyor…", 0.85);
   py.runPython("import sys; sys.path.insert(0, '/app')");
   browser = py.pyimport("web.browser");
-  browser.boot(cores);
+  browser.boot(cores, mobile);
   postMessage({ t: "ready" });
 }
 

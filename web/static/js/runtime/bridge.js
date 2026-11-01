@@ -20,18 +20,24 @@ const pending = new Map();
 const engines = new Map();
 let flushTimer = null;
 
-function status(text, detail = "") {
+function status(text, detail = "", ratio = null) {
   if (ready) return;
   const main = document.getElementById("main");
   if (!main || (main.firstElementChild && !main.querySelector("[data-runtime-status]"))) return;
-  main.innerHTML = "";
-  const view = document.createElement("div");
-  view.className = "view";
-  view.dataset.runtimeStatus = "";
-  view.innerHTML = '<div class="empty"><p class="prose"></p><p class="small faint"></p></div>';
+  let view = main.querySelector("[data-runtime-status]");
+  if (!view) {
+    view = document.createElement("div");
+    view.className = "view";
+    view.dataset.runtimeStatus = "";
+    view.setAttribute("role", "status");
+    view.innerHTML = '<div class="empty"><p class="prose"></p><progress max="1" hidden></progress><p class="small faint"></p></div>';
+    main.append(view);
+  }
   view.querySelector(".prose").textContent = text;
   view.querySelector(".small").textContent = detail;
-  main.append(view);
+  const bar = view.querySelector("progress");
+  bar.hidden = ratio === null;
+  if (ratio !== null) bar.value = ratio;
 }
 
 function clearStatus() {
@@ -106,7 +112,7 @@ function holdTabLock() {
       status("Uygulama başka bir sekmede açık.",
         "Veriler tek sekmede tutulur; diğer sekmeyi kapatınca bu sekme kendiliğinden açılır.");
       navigator.locks.request("satranc-veri", () => {
-        status("Analiz çekirdeği yükleniyor…");
+        status("Motor hazırlanıyor…", "", 0);
         return hold();
       });
       return null;
@@ -176,7 +182,7 @@ function onWorkerMessage(event) {
       saveDatabase(msg.data);
       break;
     case "progress":
-      status(msg.text);
+      status("Motor hazırlanıyor…", msg.text, msg.ratio ?? null);
       break;
     case "ready":
       ready = true;
@@ -206,7 +212,7 @@ async function start() {
   if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
     throw new Error("Tarayıcı paylaşılan belleğe izin vermiyor (cross-origin isolation kapalı).");
   }
-  status("Analiz çekirdeği yükleniyor…");
+  status("Motor hazırlanıyor…", "Bağlantı kuruluyor…", 0);
   await holdTabLock();
   navigator.storage?.persist?.().catch(() => {});
   const db = await loadDatabase();
@@ -216,7 +222,8 @@ async function start() {
   worker.onmessage = onWorkerMessage;
   worker.onerror = (event) => fail(new Error(event.message || "Çalışma ortamı başlatılamadı."));
   const cores = Math.max(1, navigator.hardwareConcurrency || 2);
-  worker.postMessage({ t: "init", ring: shared, db, cores }, db ? [db] : []);
+  const mobile = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  worker.postMessage({ t: "init", ring: shared, db, cores, mobile }, db ? [db] : []);
 }
 
 export function bridgeFetch(path, { method = "GET", headers = {}, body, signal } = {}) {

@@ -138,25 +138,31 @@ def _patch_runtime() -> None:
     _http_transport()
 
 
-def _write_config(cores: int) -> str:
+def _write_config(cores: int, mobile: bool) -> str:
     path = "/data/browser.toml"
-    batch = max(1, min(3, cores - 2))
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(
-            "[engine]\n"
-            f"batch_engines = {batch}\n"
-            "interactive_engines = 2\n"
-            "interactive_threads = 1\n"
-            "hash_mb = 16\n"
+    batch = max(1, min(2 if mobile else 4, cores - 1))
+    text = (
+        "[engine]\n"
+        f"batch_engines = {batch}\n"
+        "interactive_engines = 2\n"
+        "interactive_threads = 1\n"
+        "hash_mb = 16\n"
+    )
+    if mobile:
+        text += (
+            "[analysis.profiles.standard]\ndepth = 16\nmovetime_ms = 250\nms_per_ply = 270\n"
+            "[analysis.profiles.deep]\ndepth = 20\nmovetime_ms = 800\nms_per_ply = 820\n"
         )
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
     return path
 
 
-def boot(cores: int) -> None:
+def boot(cores: int, mobile: bool = False) -> None:
     global _backend, _app
     os.environ["SATRANC_RUNTIME"] = "browser"
     os.environ["SATRANC_DB"] = DB_PATH
-    os.environ["SATRANC_CONFIG"] = _write_config(int(cores))
+    os.environ["SATRANC_CONFIG"] = _write_config(int(cores), bool(mobile))
     _patch_runtime()
 
     from core import engine, openings

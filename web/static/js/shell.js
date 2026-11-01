@@ -53,7 +53,7 @@ export function buildShell() {
     h("button.rail-more", { type: "button", "aria-haspopup": "dialog", "aria-label": "Diğer bölümler",
       onclick: (e) => moreSheet(e.currentTarget) }, h("span.more-ic", {}, icon("layers")), h("span.more-label", {}, "Diğer")),
   );
-  rail.addEventListener("click", (e) => {
+  if (!shellBuilt) rail.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-view]");
     if (!a) return;
     e.preventDefault();
@@ -68,9 +68,13 @@ export function buildShell() {
       h("span.wordmark.wordmark-full", {}, "Durum Odası")),
     h("div.strip-live"));
   refreshStrip();
+  if (shellBuilt) return;
+  shellBuilt = true;
   store.on("net", refreshStrip);
   document.addEventListener("route:active", syncMore);
 }
+
+let shellBuilt = false;
 
 export function refreshStrip() {
   const strip = document.getElementById("strip");

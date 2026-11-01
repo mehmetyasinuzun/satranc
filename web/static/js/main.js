@@ -13,6 +13,7 @@ import { browserRuntime } from "./runtime/bridge.js";
 async function boot() {
   applyTheme();
   paintGrain();
+  if (browserRuntime) buildShell();
   let meta;
   let state;
   try {

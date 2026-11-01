@@ -19,13 +19,31 @@ const CHESS = {
 };
 const ENGINE_FILES = ["stockfish-19-lite-single.js", "stockfish-19-lite-single.wasm"];
 const APP_SOURCES = ["core", "ingest", "profiling", "training", "web", "data/openings", "data/demo"];
-const HEADERS = `/*
+const CONNECT = ["https://lichess.org", "https://api.chess.com", "https://tablebase.lichess.ovh", "https://explorer.lichess.ovh"];
+
+const headers = (scriptHashes) => {
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'wasm-unsafe-eval' ${scriptHashes.map((h) => `'sha256-${h}'`).join(" ")}`.trim(),
+    "worker-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src 'self' ${CONNECT.join(" ")}`,
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+  return `/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Resource-Policy: same-origin
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lichess.org https://api.chess.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: ${csp}
 
 /static/fonts/*
   Cache-Control: public, max-age=604800
@@ -33,6 +51,7 @@ const HEADERS = `/*
 /static/pieces/*
   Cache-Control: public, max-age=604800
 `;
+};
 
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
@@ -150,10 +169,13 @@ function copyFrontend() {
     filter: (path) => !relative(join(ROOT, "web", "static"), path).startsWith("qa"),
   });
   const index = readFileSync(join(ROOT, "web", "static", "index.html"), "utf8")
+    .replace(/\r\n?/g, "\n")
     .replace("<head>", '<head>\n<meta name="satranc-runtime" content="browser">');
   writeFileSync(join(DIST, "index.html"), index);
   rmSync(join(DIST, "static", "index.html"));
   cpSync(join(ROOT, "web", "static", "img", "favicon.svg"), join(DIST, "favicon.svg"));
+  return [...index.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map((m) => createHash("sha256").update(m[1]).digest("base64"));
 }
 
 function copyEngine() {
@@ -173,11 +195,11 @@ function checkSizes() {
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
-copyFrontend();
+const scriptHashes = copyFrontend();
 copyEngine();
 await vendorPyodide();
 await buildAppBundle();
-writeFileSync(join(DIST, "_headers"), HEADERS);
+writeFileSync(join(DIST, "_headers"), headers(scriptHashes));
 writeFileSync(join(DIST, ".assetsignore"), "*.map\n");
 checkSizes();
 const files = walk(DIST);
