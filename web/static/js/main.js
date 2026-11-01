@@ -13,7 +13,10 @@ import { browserRuntime } from "./runtime/bridge.js";
 async function boot() {
   applyTheme();
   paintGrain();
-  if (browserRuntime) buildShell();
+  if (browserRuntime) {
+    buildShell();
+    import("./runtime/pwa.js").then(({ registerServiceWorker }) => registerServiceWorker());
+  }
   let meta;
   let state;
   try {

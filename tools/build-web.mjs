@@ -45,6 +45,9 @@ const headers = (scriptHashes) => {
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Content-Security-Policy: ${csp}
 
+/sw.js
+  Cache-Control: no-cache
+
 /static/fonts/*
   Cache-Control: public, max-age=604800
 
@@ -170,7 +173,9 @@ function copyFrontend() {
   });
   const index = readFileSync(join(ROOT, "web", "static", "index.html"), "utf8")
     .replace(/\r\n?/g, "\n")
-    .replace("<head>", '<head>\n<meta name="satranc-runtime" content="browser">');
+    .replace("<head>", '<head>\n<meta name="satranc-runtime" content="browser">')
+    .replace("</head>", '<link rel="manifest" href="/manifest.webmanifest">\n<meta name="theme-color" content="#0A0E13">\n'
+      + '<link rel="apple-touch-icon" href="/icons/icon-192.png">\n</head>');
   writeFileSync(join(DIST, "index.html"), index);
   rmSync(join(DIST, "static", "index.html"));
   cpSync(join(ROOT, "web", "static", "img", "favicon.svg"), join(DIST, "favicon.svg"));
@@ -186,6 +191,23 @@ function copyEngine() {
   cpSync(join(source, "Copying.txt"), join(out, "Copying.txt"));
 }
 
+function writeServiceWorker() {
+  const pwa = join(ROOT, "web", "pwa");
+  cpSync(join(pwa, "manifest.webmanifest"), join(DIST, "manifest.webmanifest"));
+  cpSync(join(pwa, "icons"), join(DIST, "icons"), { recursive: true });
+  const entries = walk(DIST)
+    .map((path) => relative(DIST, path).split(sep).join("/"))
+    .filter((name) => !["_headers", ".assetsignore", "sw.js"].includes(name) && !name.endsWith(".map"))
+    .sort()
+    .map((name) => [name === "index.html" ? "/" : `/${name}`, sha256(readFileSync(join(DIST, name))).slice(0, 16)]);
+  const version = sha256(JSON.stringify(entries)).slice(0, 12);
+  const source = readFileSync(join(pwa, "sw.js"), "utf8")
+    .replace('"__VERSION__"', JSON.stringify(version))
+    .replace("__FILES__", JSON.stringify(entries));
+  writeFileSync(join(DIST, "sw.js"), source);
+  return version;
+}
+
 function checkSizes() {
   for (const path of walk(DIST)) {
     const size = statSync(path).size;
@@ -199,9 +221,10 @@ const scriptHashes = copyFrontend();
 copyEngine();
 await vendorPyodide();
 await buildAppBundle();
+const version = writeServiceWorker();
 writeFileSync(join(DIST, "_headers"), headers(scriptHashes));
 writeFileSync(join(DIST, ".assetsignore"), "*.map\n");
 checkSizes();
 const files = walk(DIST);
 const total = files.reduce((sum, path) => sum + statSync(path).size, 0);
-console.log(`dist hazir: ${files.length} dosya, ${(total / 1048576).toFixed(1)} MiB`);
+console.log(`dist hazir: ${files.length} dosya, ${(total / 1048576).toFixed(1)} MiB, surum ${version}`);
