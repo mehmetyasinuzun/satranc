@@ -74,6 +74,23 @@ python3.12 -m venv .venv
 
 Stockfish başka bir yerdeyse: `export STOCKFISH_PATH=/yol/stockfish`
 
+### Tarayıcı sürümü (sunucusuz)
+
+Aynı Python kodu [Pyodide](https://pyodide.org) ile bir Web Worker'da, Stockfish 19 (lite, WASM) ayrı Worker'larda çalışır; veri tarayıcıda (IndexedDB) kalır. Yayın: https://satranc.mehmetyasinuzun.com.tr
+
+```bash
+npm ci
+npm run build      # dist/ : arayüz, Pyodide, paketler, uygulama paketi, motor, _headers
+npm run smoke      # Node içinde uçtan uca deneme (gerçek Pyodide + WASM motor)
+npx wrangler dev   # dist/'i COOP/COEP başlıklarıyla yerelde sunar
+```
+
+- `web/browser.py` FastAPI uygulamasını Worker içinde doğrudan çağırır; arka plan işleri sırayla çalışır, motor beklerken gelen istekler yanıtlanır.
+- `core/wasm_engine.py` UCI istemcisidir; `core.engine.use_backend` ile alt süreç yerine geçer.
+- Python tarafı motoru eşzamanlı beklediği için `SharedArrayBuffer` gerekir; site `Cross-Origin-Opener-Policy`/`Cross-Origin-Embedder-Policy` ile sunulur.
+- Ayarlar → Veri: yedeği indir / yedekten yükle (tek SQLite dosyası).
+- `main`'e her gönderimde Cloudflare Workers otomatik derler ve yayınlar (`wrangler.jsonc`).
+
 ---
 
 ## Kullanım
