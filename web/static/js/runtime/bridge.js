@@ -50,11 +50,15 @@ function openStore() {
 async function loadDatabase() {
   try {
     const store = await openStore();
-    return await new Promise((resolve, reject) => {
-      const req = store.transaction(DB_STORE).objectStore(DB_STORE).get(DB_KEY);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => reject(req.error);
-    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const req = store.transaction(DB_STORE).objectStore(DB_STORE).get(DB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } finally {
+      store.close();
+    }
   } catch (error) {
     console.warn("[satranc] kayıtlı veri okunamadı:", error);
     return null;
@@ -177,7 +181,7 @@ function onWorkerMessage(event) {
     case "ready":
       ready = true;
       clearStatus();
-      for (const text of backlog.splice(0)) send(text);
+      for (const item of backlog.splice(0)) send(item);
       break;
     case "fatal":
       fail(new Error(msg.message));
@@ -192,8 +196,9 @@ function fail(error) {
   backlog.length = 0;
 }
 
-function send(text) {
-  if (writer.fits(text)) push(KIND.REQUEST, 0, text);
+function send([text, raw]) {
+  if (raw) worker.postMessage({ t: "req", req: text, body: raw }, [raw]);
+  else if (writer.fits(text)) push(KIND.REQUEST, 0, text);
   else worker.postMessage({ t: "req", req: text });
 }
 
@@ -223,13 +228,27 @@ export function bridgeFetch(path, { method = "GET", headers = {}, body, signal }
   }
   if (failure) return Promise.reject(failure);
   const id = nextId++;
-  const text = JSON.stringify({ id, method, path, headers, body: body ?? null });
+  const raw = body instanceof ArrayBuffer ? body.slice(0) : null;
+  const text = JSON.stringify({ id, method, path, headers, body: raw || body == null ? null : body });
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
     signal?.addEventListener("abort", () => {
       if (pending.delete(id)) reject(new DOMException("İstek iptal edildi.", "AbortError"));
     }, { once: true });
-    if (ready) send(text);
-    else backlog.push(text);
+    if (ready) send([text, raw]);
+    else backlog.push([text, raw]);
   });
+}
+
+export async function whenSaved() {
+  while (saving) await saving.catch(() => {});
+}
+
+export async function storageStatus() {
+  if (!navigator.storage?.persisted) return { supported: false, persisted: false };
+  return { supported: true, persisted: await navigator.storage.persisted() };
+}
+
+export async function requestPersistentStorage() {
+  return navigator.storage?.persist ? navigator.storage.persist() : false;
 }

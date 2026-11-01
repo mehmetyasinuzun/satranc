@@ -58,7 +58,7 @@ async function startRuntime(db) {
     engine_spawn: (id) => relay.postMessage({ t: "spawn", id }),
     engine_send: (id, line) => relay.postMessage({ t: "cmd", id, line }),
     engine_kill: (id) => relay.postMessage({ t: "kill", id }),
-    respond: (id, status, headers, body) => state.responses.set(id, { status, body }),
+    respond: (id, status, headers, body) => state.responses.set(id, { status, body: body.slice() }),
     persist: (bytes) => { state.persisted = bytes.slice(); },
     persist_later: () => {},
     schedule: () => {},
@@ -73,13 +73,16 @@ async function startRuntime(db) {
     const id = state.nextId++;
     const headers = { "X-Satranc": "1", Accept: "application/json" };
     if (profile) headers["X-Profile-Id"] = String(profile);
-    if (body !== undefined) headers["Content-Type"] = "application/json";
-    browser.service(JSON.stringify({ id, method, path, headers, body: body === undefined ? null : JSON.stringify(body) }));
+    const raw = body instanceof Uint8Array ? body : null;
+    if (body !== undefined) headers["Content-Type"] = raw ? "application/octet-stream" : "application/json";
+    const text = JSON.stringify({ id, method, path, headers, body: raw || body === undefined ? null : JSON.stringify(body) });
+    if (raw) browser.service(text, raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+    else browser.service(text);
     const res = state.responses.get(id);
     if (!res) throw new Error(`${method} ${path}: yanıt yok`);
-    let data = res.body;
-    try { data = JSON.parse(res.body); } catch {}
-    return { status: res.status, data };
+    let data = new TextDecoder().decode(res.body);
+    try { data = JSON.parse(data); } catch {}
+    return { status: res.status, data, bytes: res.body };
   };
   const drain = () => { while (browser.run_task()) {} browser.flush(); };
   return { call, drain, state, close: () => relay.terminate() };
@@ -135,6 +138,14 @@ async function main() {
   r = rt.call("GET", "/api/profile", undefined, pid);
   check(r.status === 200 && r.data.profile.games === 2, "oyuncu profili");
 
+  const found = rt.call("GET", "/api/repertoire/search?q=Italian", undefined, pid).data.results;
+  r = rt.call("POST", "/api/repertoire", { uci: found[0].uci, color: "white", max_depth: 8 }, pid);
+  check(r.status === 200 && r.data.cards > 0, `repertuar kuruldu (${r.data.cards} kart)`);
+
+  r = rt.call("GET", "/api/backup", undefined, pid);
+  const backup = r.bytes;
+  check(r.status === 200 && new TextDecoder().decode(backup.slice(0, 15)) === "SQLite format 3", `yedek indirildi (${backup.length} bayt)`);
+
   rt.drain();
   const bytes = rt.state.persisted;
   check(bytes && new TextDecoder().decode(bytes.slice(0, 15)) === "SQLite format 3", `veritabanı anlık görüntüsü (${bytes?.length} bayt)`);
@@ -145,6 +156,19 @@ async function main() {
   r = rt2.call("GET", "/api/state", undefined, pid);
   check(r.data.needs_onboarding === false && r.data.counts.games === 2, "profil ve oyunlar yeniden yüklendi");
   rt2.close();
+
+  console.log("3. boş tarayıcıya yedekten yükleme");
+  const rt3 = await startRuntime(null);
+  r = rt3.call("GET", "/api/state");
+  check(r.data.needs_onboarding === true, "boş başladı");
+  r = rt3.call("POST", "/api/backup/restore", new TextEncoder().encode("bozuk dosya".repeat(20)));
+  check(r.status === 400, "geçersiz dosya reddedildi");
+  r = rt3.call("POST", "/api/backup/restore", backup);
+  check(r.status === 200 && r.data.games === 2, "yedek yüklendi");
+  check(rt3.state.persisted && rt3.state.persisted.length > 0, "yükleme hemen kalıcı kaydedildi");
+  r = rt3.call("GET", "/api/state", undefined, pid);
+  check(r.data.counts.games === 2 && r.data.counts.repertoires === 1, "profil, oyunlar ve repertuar geri geldi");
+  rt3.close();
   console.log("duman testi geçti");
   process.exit(0);
 }

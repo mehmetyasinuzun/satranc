@@ -24,7 +24,8 @@ const host = {
     postMessage({ t: "kill", id });
   },
   respond(id, status, headers, body) {
-    postMessage({ t: "res", id, status, headers, body });
+    const copy = body.slice();
+    postMessage({ t: "res", id, status, headers, body: copy.buffer }, [copy.buffer]);
   },
   persist(bytes) {
     const copy = bytes.slice();
@@ -105,5 +106,5 @@ self.onmessage = async (event) => {
   }
   if (!browser) return;
   if (msg.t === "poke") call("service");
-  else if (msg.t === "req") call("service", msg.req);
+  else if (msg.t === "req") call("service", msg.req, msg.body);
 };

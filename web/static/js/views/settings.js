@@ -4,11 +4,12 @@ import { h, icon, monoTile } from "../ui/dom.js";
 import { api } from "../core/api.js";
 import { store, setting, saveSetting } from "../core/store.js";
 import { navigate } from "../core/router.js";
-import { hueOf, monogram } from "../core/format.js";
+import { hueOf, monogram, dateShort, relTime } from "../core/format.js";
 import { toast, confirm } from "../ui/overlays.js";
 import { sound, applyVolume } from "../ui/sound.js";
 import { applyTheme } from "../shell.js";
 import { keyScope, sheet } from "./common.js";
+import { browserRuntime, requestPersistentStorage, storageStatus, whenSaved } from "../runtime/bridge.js";
 
 let keys = null;
 
@@ -146,10 +147,78 @@ function soundSheet() {
   ]);
 }
 
+function storageRow() {
+  const state = h("span.chip", {}, "…");
+  const action = h("button.btn.sm", { hidden: true, onclick: async () => {
+    const granted = await requestPersistentStorage();
+    toast(granted ? "Kalıcı depolama açıldı." : "Tarayıcı kalıcı depolamaya şimdilik izin vermedi; düzenli yedek al.", granted ? "success" : "info");
+    paint();
+  } }, "Kalıcı yap");
+  const paint = async () => {
+    const { supported, persisted } = await storageStatus();
+    state.className = `chip ${persisted ? "onay" : "dikkat"}`;
+    state.textContent = !supported ? "DESTEK YOK" : persisted ? "AÇIK" : "KAPALI";
+    action.hidden = !supported || persisted;
+  };
+  paint();
+  return row("Kalıcı depolama", "Açıkken tarayıcı yer darlığında bile bu siteyi silmez. Kapalıysa yedek almayı ihmal etme.",
+    h("div.row", {}, state, action));
+}
+
+function backupRows() {
+  const last = h("span.faint", {}, "Son yedek: …");
+  const paint = async () => {
+    try {
+      const info = await api.get("/api/backup/info");
+      last.textContent = info.last_backup ? `Son yedek: ${dateShort(info.last_backup)} (${relTime(info.last_backup)})` : "Henüz yedek alınmadı.";
+    } catch { last.textContent = ""; }
+  };
+  paint();
+  const download = h("button.btn.sm", { onclick: async () => {
+    try {
+      const { blob, name } = await api.blob("/api/backup");
+      const a = h("a", { href: URL.createObjectURL(blob), download: name || "satranc-yedek.sqlite" });
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast("Yedek indirildi.", "success");
+      paint();
+    } catch (e) { toast(e.message, "error"); }
+  } }, icon("download", "sm"), "Yedeği indir");
+  const picker = h("input", { type: "file", accept: ".sqlite,.db,application/vnd.sqlite3,application/x-sqlite3", hidden: true });
+  picker.addEventListener("change", async () => {
+    const file = picker.files?.[0];
+    picker.value = "";
+    if (!file) return;
+    const buffer = await file.arrayBuffer();
+    const header = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(16, buffer.byteLength)));
+    if (header !== "SQLite format 3\u0000") { toast("Bu dosya bir SQLite yedeği değil.", "error"); return; }
+    if (!(await confirm("Yedekten yükle", `${file.name} yüklenecek. Şu anki tüm profiller, oyunlar, bulmacalar ve repertuarlar bu yedektekilerle değiştirilir.`,
+      { ok: "Üzerine yaz ve yükle", danger: true }))) return;
+    try {
+      const result = await api.upload("/api/backup/restore", buffer);
+      if (browserRuntime) await whenSaved();
+      toast(`Yedek yüklendi: ${result.players} profil, ${result.games} oyun.`, "success");
+      try { localStorage.removeItem("satranc.lastProfile"); } catch { /* */ }
+      setTimeout(() => { location.hash = "#/"; location.reload(); }, 600);
+    } catch (e) { toast(e.message, "error"); }
+  });
+  return [
+    row("Yedek", h("span", {}, "Tüm profiller ve verilerin tek bir SQLite dosyası olarak. ", last),
+      download),
+    row("Yedekten yükle", "Daha önce indirdiğin .sqlite yedeğini geri yükler; mevcut verinin yerine geçer.",
+      h("div", {}, picker, h("button.btn.sm", { onclick: () => picker.click() }, "Dosya seç"))),
+  ];
+}
+
 function dataSheet(profile) {
   return sheet("Veri", [
-    row("Gizlilik", "Tüm oyunlar, analizler ve profil bu bilgisayardaki SQLite dosyasında. Dışarıya yalnızca Lichess/Chess.com aktarımı bağlanır.",
+    row("Gizlilik", browserRuntime
+      ? "Tüm oyunlar, analizler ve profil yalnızca bu tarayıcıda saklanır; sunucuya gönderilmez. Dışarıya yalnızca Lichess/Chess.com aktarımı bağlanır."
+      : "Tüm oyunlar, analizler ve profil bu bilgisayardaki SQLite dosyasında. Dışarıya yalnızca Lichess/Chess.com aktarımı bağlanır.",
       h("span.chip.onay", {}, "YEREL")),
+    browserRuntime ? storageRow() : null,
+    ...backupRows(),
     row("Demo profili", "Örnek oyunlarla kurulan profil; kendi verine karışmaz.", h("button.btn.sm", { onclick: async () => {
       if (!(await confirm("Demo'yu sıfırla", "Demo profili silinip örnek oyunlardan yeniden kurulur.", { ok: "Sıfırla" }))) return;
       try {

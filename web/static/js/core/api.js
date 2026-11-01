@@ -26,7 +26,10 @@ async function request(method, path, body, opts = {}) {
   if (profile?.id) headers["X-Profile-Id"] = String(profile.id);
   if (method !== "GET") headers["X-Satranc"] = "1";
   let payload;
-  if (body !== undefined) {
+  if (body instanceof ArrayBuffer) {
+    headers["Content-Type"] = "application/octet-stream";
+    payload = body;
+  } else if (body !== undefined) {
     headers["Content-Type"] = "application/json";
     payload = JSON.stringify(body);
   }
@@ -67,6 +70,12 @@ export const api = {
   patch: (path, body = {}, opts) => request("PATCH", path, body, opts),
   del: (path, opts) => request("DELETE", path, undefined, opts),
   text: async (path) => (await request("GET", path, undefined, { raw: true })).text(),
+  blob: async (path) => {
+    const response = await request("GET", path, undefined, { raw: true });
+    if (!response.ok) throw new ApiError(response.status, `HTTP ${response.status}`);
+    return { blob: await response.blob(), name: /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "")?.[1] };
+  },
+  upload: (path, buffer, opts) => request("POST", path, buffer, opts),
 };
 
 export function qs(params) {

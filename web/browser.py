@@ -23,6 +23,7 @@ log = logging.getLogger("satranc.browser")
 
 _tasks: deque[threading.Thread] = deque()
 _requests: deque[str] = deque()
+_bodies: dict[int, bytes] = {}
 _state = {"depth": 0, "in_task": False, "changes": -1, "persisted": 0.0}
 _backend = None
 _app = None
@@ -177,7 +178,7 @@ def boot(cores: int) -> None:
     _app = app
     openings.book()
     threading.Thread(target=lambda: engine.interactive_pool().warm(1), daemon=True).start()
-    _state["changes"] = _connection().total_changes
+    _state["changes"] = (_connection().total_changes, 0)
 
 
 def _connection():
@@ -243,19 +244,23 @@ def _call_app(method: str, target: str, headers: dict[str, str], body: bytes) ->
 def _handle(text: str) -> None:
     request = json.loads(text)
     headers = {str(k): str(v) for k, v in (request.get("headers") or {}).items()}
+    raw = _bodies.pop(request["id"], None)
     body = request.get("body")
+    method = (request.get("method") or "GET").upper()
     _state["depth"] += 1
     try:
         status, out_headers, payload = _call_app(
-            request.get("method") or "GET", request["path"], headers,
-            body.encode("utf-8") if isinstance(body, str) else b"")
+            method, request["path"], headers,
+            raw if raw is not None else body.encode("utf-8") if isinstance(body, str) else b"")
     except Exception as exc:  # noqa: BLE001
         log.error("istek basarisiz %s:\n%s", request.get("path"), traceback.format_exc())
         status, out_headers = 500, [("content-type", "application/json")]
         payload = json.dumps({"detail": f"Uygulama hatası: {exc}"}).encode()
     finally:
         _state["depth"] -= 1
-    host.respond(request["id"], status, json.dumps(out_headers), payload.decode("utf-8", "replace"))
+    if method != "GET" and _state["depth"] == 0 and not _state["in_task"]:
+        _persist()
+    host.respond(request["id"], status, json.dumps(out_headers), to_js(payload))
 
 
 def _serve_pending() -> None:
@@ -265,20 +270,24 @@ def _serve_pending() -> None:
 
 
 def _persist(throttle: float = 0.0) -> None:
-    conn = _connection()
-    changes = conn.total_changes
-    if changes == _state["changes"] or conn.in_transaction:
+    from profiling.db import get_db
+    database = get_db()
+    conn = database._conn()
+    marker = (conn.total_changes, database.generation)
+    if marker == _state["changes"] or conn.in_transaction:
         return
     if time.monotonic() - _state["persisted"] < throttle:
         host.persist_later(int(throttle * 1000))
         return
-    host.persist(to_js(conn.serialize()))
-    _state["changes"] = changes
+    host.persist(to_js(database.snapshot()))
+    _state["changes"] = marker
     _state["persisted"] = time.monotonic()
 
 
-def service(request: Optional[str] = None) -> None:
+def service(request: Optional[str] = None, body: Any = None) -> None:
     if request is not None:
+        if body is not None:
+            _bodies[json.loads(request)["id"]] = body.to_bytes()
         _requests.append(request)
     _backend.pump(0)
     _serve_pending()
@@ -295,7 +304,7 @@ def run_task() -> bool:
         finally:
             _state["in_task"] = False
         _serve_pending()
-    _persist(throttle=1.0)
+    _persist()
     return bool(_tasks)
 
 

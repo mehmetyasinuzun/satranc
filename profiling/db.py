@@ -28,6 +28,7 @@ import chess
 from core import config
 
 SCHEMA_VERSION = 3
+SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -390,6 +391,7 @@ class Database:
         self._init_lock = threading.Lock()
         self._write_lock = threading.RLock()
         self._initialised = False
+        self.generation = 0
         self.init()
 
     # -- baglanti ---------------------------------------------------------
@@ -429,6 +431,51 @@ class Database:
     def execute(self, sql: str, params: Sequence[Any] = ()) -> sqlite3.Cursor:
         with self.tx() as conn:
             return conn.execute(sql, list(params))
+
+    def snapshot(self) -> bytes:
+        with self._write_lock:
+            return self._conn().serialize()
+
+    def get_meta(self, key: str) -> Optional[str]:
+        row = self.query_one("SELECT value FROM meta WHERE key=?", (key,))
+        return str(row["value"]) if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        self.execute("INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)", (key, value))
+
+    def restore(self, data: bytes) -> dict[str, int]:
+        if len(data) < 100 or data[:16] != SQLITE_HEADER:
+            raise ValueError("Bu dosya bir SQLite yedeği değil.")
+        image = bytearray(data)
+        if image[18:20] == b"\x02\x02":
+            image[18:20] = b"\x01\x01"
+        source = sqlite3.connect(":memory:")
+        try:
+            try:
+                source.deserialize(bytes(image))
+                tables = {r[0] for r in source.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                row = source.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()                     if "meta" in tables else None
+                if source.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise ValueError("Yedek dosyası bozuk.")
+            except sqlite3.DatabaseError as exc:
+                raise ValueError(f"Yedek okunamadı: {exc}") from exc
+            if row is None or not {"players", "games", "puzzles", "repertoires"} <= tables:
+                raise ValueError("Bu dosya bu uygulamanın yedeği değil.")
+            version = int(row[0])
+            if version > SCHEMA_VERSION:
+                raise ValueError(f"Yedek daha yeni bir sürümden (şema {version}); önce uygulamayı güncelle.")
+            with self._write_lock:
+                source.backup(self._conn())
+                self._initialised = False
+                self.init()
+            self.generation += 1
+        finally:
+            source.close()
+        return {
+            "players": int(self.query_one("SELECT COUNT(*) AS n FROM players")["n"]),
+            "games": int(self.query_one("SELECT COUNT(*) AS n FROM games")["n"]),
+            "schema_version": version,
+        }
 
     def init(self) -> None:
         with self._init_lock:

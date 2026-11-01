@@ -21,7 +21,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from core import engine, openings
 from ingest.sources import SourceError
 from web.deps import security_middleware
-from web.routes import explore, games, jobs, meta, path, play, profile, training
+from web.routes import backup, explore, games, jobs, meta, path, play, profile, training
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -56,7 +56,7 @@ if os.environ.get("SATRANC_RUNTIME") != "browser":
     app.middleware("http")(security_middleware)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-for module in (meta, games, profile, training, play, explore, jobs, path):
+for module in (meta, games, profile, training, play, explore, jobs, path, backup):
     app.include_router(module.router)
 
 
