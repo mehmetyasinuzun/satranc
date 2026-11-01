@@ -82,6 +82,10 @@ DEFAULTS: dict[str, Any] = {
         "new_per_day": 20,
         "relearn_minutes": 10,
     },
+    "tablebase": {
+        "enabled": True,
+        "max_probes_per_game": 24,
+    },
 }
 
 _lock = threading.Lock()

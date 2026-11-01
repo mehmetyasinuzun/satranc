@@ -256,6 +256,12 @@ CREATE TABLE IF NOT EXISTS puzzle_rejects (
     origin    TEXT NOT NULL,
     PRIMARY KEY (player_id, game_id, ply, origin)
 );
+
+CREATE TABLE IF NOT EXISTS tablebase_cache (
+    fen        TEXT PRIMARY KEY,
+    data       TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+);
 """
 
 #: Surum -> eklenecek sutunlar (tablo, sutun, tanim). Var olan sutun atlanir.
@@ -442,6 +448,14 @@ class Database:
 
     def set_meta(self, key: str, value: str) -> None:
         self.execute("INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)", (key, value))
+
+    def tablebase_get(self, fen: str) -> Optional[str]:
+        row = self.query_one("SELECT data FROM tablebase_cache WHERE fen=?", (fen,))
+        return str(row["data"]) if row else None
+
+    def tablebase_put(self, fen: str, data: str) -> None:
+        self.execute("INSERT OR REPLACE INTO tablebase_cache(fen, data, fetched_at) VALUES (?, ?, ?)",
+                     (fen, data, utcnow()))
 
     def restore(self, data: bytes) -> dict[str, int]:
         if len(data) < 100 or data[:16] != SQLITE_HEADER:

@@ -20,7 +20,7 @@ from typing import Callable, Iterable, Optional, Sequence
 import chess
 import chess.pgn
 
-from . import config, timecontrol
+from . import config, tablebase, timecontrol
 from . import features as feat
 from . import openings
 from .turkish import decimal
@@ -380,6 +380,8 @@ def analyze_game(
                 evals[i] = evaluation
             report.refined_plies = len(order)
             report.profile_name = f"{prof.name}+{target.name}"
+    if tablebase.correct_evals(boards, evals, prof):
+        report.profile_name = f"{report.profile_name}+tablo"
     report.eval_curve = [e.cp_white for e in evals]
 
     # -- acilis ----------------------------------------------------------

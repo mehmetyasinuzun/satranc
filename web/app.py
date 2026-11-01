@@ -18,8 +18,9 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from core import engine, openings
+from core import engine, openings, tablebase
 from ingest.sources import SourceError
+from profiling.db import get_db
 from web.deps import security_middleware
 from web.routes import backup, explore, games, jobs, meta, path, play, profile, training
 
@@ -50,6 +51,8 @@ async def lifespan(app: FastAPI):
         job.cancel()
     engine.close_shared_pool()
 
+
+tablebase.use_store(get_db)
 
 app = FastAPI(title="Satranç Analiz ve Antrenman", version=meta.VERSION, lifespan=lifespan)
 if os.environ.get("SATRANC_RUNTIME") != "browser":

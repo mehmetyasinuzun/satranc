@@ -30,7 +30,8 @@ export async function mount(root, args, query) {
   const stage = boardStage(boardCol, { orientation: "white", interactive: true, evalbar: true });
   const ui = {
     evalFig: h("div.figure.xl", {}, "—"), evalSub: h("div.small.faint"), engineStatus: h("div.engine-status"),
-    lines: h("div.lines-list"), theory: h("div"), table: h("div"), layers: h("div.chips"), trail: h("div.trail"),
+    lines: h("div.lines-list"), tablebase: h("div", { hidden: true, style: { marginTop: "10px" } }),
+    theory: h("div"), table: h("div"), layers: h("div.chips"), trail: h("div.trail"),
     fen: h("input", { type: "text", spellcheck: "false", "aria-label": "FEN" }),
     planHost: h("div"), planSide: "turn",
   };
@@ -56,7 +57,7 @@ export async function mount(root, args, query) {
   }
   panel.append(
     sheet("Motor", [h("div.row.between", {}, h("div", {}, ui.evalFig, ui.evalSub), profileSeg), ui.engineStatus,
-      h("hr.rule"), ui.lines]),
+      h("hr.rule"), ui.lines, ui.tablebase]),
     planSheet(),
     sheet("Teori", [ui.theory]),
     sheet("Durum tablosu", [ui.table]),
@@ -153,6 +154,18 @@ function render(data) {
       }, `${k === 0 ? plyLabel(b.ply + 1) : ""}${fmtSan(san)}`))),
       line.motifs?.length ? h("div.motif-chips", {}, line.motifs.map((m) => h("span.chip.alt", { title: m.detail }, m.label))) : null))));
   if (!data.lines.length) ui.lines.replaceChildren(h("p.faint", {}, b.is_game_over ? "Oyun bitti." : "Hat yok."));
+  const tb = data.tablebase;
+  ui.tablebase.hidden = !tb;
+  if (tb) {
+    const tone = { win: "onay", loss: "dikkat", draw: "alt" }[tb.category] || "alt";
+    ui.tablebase.replaceChildren(
+      h("div.row", {}, h(`span.chip.${tone}`, {}, tb.label.toLocaleUpperCase("tr")),
+        tb.dtm ? h("span.small.faint", {}, `mata ${Math.ceil(Math.abs(tb.dtm) / 2)} hamle`) : null,
+        h("span.small.faint", {}, `${tb.pieces} taş · ${tb.source}`)),
+      tb.moves.length ? h("div.chips", { style: { marginTop: "6px" } }, tb.moves.map((m) => h("button.chip", {
+        title: m.label, onclick: () => apply(m.uci),
+      }, `${fmtSan(m.san)} · ${m.label}`))) : null);
+  }
   board.setArrows(bestArrow());
   // teori
   ui.theory.replaceChildren(

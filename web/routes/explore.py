@@ -8,7 +8,7 @@ import chess
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from core import analyzer, features, openings, strategy, tactics
+from core import analyzer, features, openings, strategy, tablebase, tactics
 from core.engine import cp_to_wp, format_cp, interactive_pool
 from web.presenters import board_state
 
@@ -71,6 +71,7 @@ def payload(board: chess.Board, profile: str, multipv: int = 3,
         "wp": round(evaluation.wp_pov(board.turn), 1),
         "depth": evaluation.depth, "lines": lines,
         "opening": entry.to_dict() if entry else None,
+        "tablebase": tablebase.summary(board),
         "book_continuations": [{"san": c.san, "uci": c.uci, "name": c.name, "popularity": c.popularity}
                                for c in openings.book().continuations(board)[:8]],
         "features": {
