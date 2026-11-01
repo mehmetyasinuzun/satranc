@@ -52,8 +52,19 @@ MATE_STEP = 10
 MATE_THRESHOLD = MATE_BASE - 100 * MATE_STEP
 
 
+_backend = None
+
+
+def use_backend(backend) -> None:
+    global _backend
+    _backend = backend
+    close_shared_pool()
+
+
 def find_engine() -> str:
     """Stockfish calistirilabilirinin yolunu bulur."""
+    if _backend is not None:
+        return _backend.name
     configured = config.get("engine.path") or os.environ.get("STOCKFISH_PATH")
     if configured and os.path.isfile(configured) and os.access(configured, os.X_OK):
         return configured
@@ -356,7 +367,10 @@ class EnginePool:
     # -- yasam dongusu ----------------------------------------------------
 
     def _spawn(self) -> chess.engine.SimpleEngine:
-        engine = chess.engine.SimpleEngine.popen_uci(self.path)
+        if _backend is not None:
+            engine = _backend.open()
+        else:
+            engine = chess.engine.SimpleEngine.popen_uci(self.path)
         options: dict[str, object] = {}
         available = engine.options
         if "Threads" in available:
@@ -459,46 +473,15 @@ class EnginePool:
     ) -> PositionEval:
         """Tek pozisyonu degerlendirir."""
         prof = profile if isinstance(profile, AnalysisProfile) else get_profile(profile)
-        result = PositionEval(
-            fen=board.fen(), turn=board.turn, depth=prof.depth, profile=prof.name
-        )
-        if board.is_game_over(claim_draw=False):
-            result.lines = [_terminal_line(board)]
+        result, count = prepare_eval(board, prof, multipv, root_moves)
+        if count == 0:
             return result
-        if not board.is_valid():
-            raise ValueError("Geçersiz pozisyon.")
-
-        legal_count = board.legal_moves.count()
-        wanted = multipv if multipv is not None else prof.multipv
-        count = max(1, min(wanted, legal_count if not root_moves else len(root_moves)))
         with self.acquire() as engine:
             infos = engine.analyse(
                 board, prof.limit, multipv=count,
                 root_moves=list(root_moves) if root_moves else None,
             )
-        if isinstance(infos, dict):
-            infos = [infos]
-        lines: list[EngineLine] = []
-        for idx, info in enumerate(infos):
-            score = info.get("score")
-            if score is None:
-                continue
-            pv = list(info.get("pv") or [])
-            lines.append(
-                EngineLine(
-                    rank=int(info.get("multipv", idx + 1)),
-                    cp_white=white_cp(score),
-                    pv=pv,
-                    depth=int(info.get("depth", prof.depth)),
-                    mate=score.pov(chess.WHITE).mate(),
-                )
-            )
-            result.nodes += int(info.get("nodes", 0) or 0)
-        lines.sort(key=lambda ln: ln.rank)
-        result.lines = lines
-        if lines:
-            result.depth = lines[0].depth
-        return result
+        return fill_eval(result, infos, prof)
 
     def evaluate_many(
         self,
@@ -513,6 +496,8 @@ class EnginePool:
         n = len(boards)
         if n == 0:
             return []
+        if _backend is not None and hasattr(_backend, "evaluate_many"):
+            return _backend.evaluate_many(self, boards, prof, progress=progress, stop=stop)
         results: list[Optional[PositionEval]] = [None] * n
         worker_count = max(1, min(workers or self.size, self.size, n))
         index = iter(range(n))
@@ -589,6 +574,51 @@ class EnginePool:
                 reset = {k: v for k, v in _RESET_OPTIONS.items() if k in engine.options}
                 if reset:
                     engine.configure(reset)
+
+
+def prepare_eval(
+    board: chess.Board,
+    prof: AnalysisProfile,
+    multipv: Optional[int] = None,
+    root_moves: Optional[Sequence[chess.Move]] = None,
+) -> tuple[PositionEval, int]:
+    result = PositionEval(
+        fen=board.fen(), turn=board.turn, depth=prof.depth, profile=prof.name
+    )
+    if board.is_game_over(claim_draw=False):
+        result.lines = [_terminal_line(board)]
+        return result, 0
+    if not board.is_valid():
+        raise ValueError("Geçersiz pozisyon.")
+    legal_count = board.legal_moves.count()
+    wanted = multipv if multipv is not None else prof.multipv
+    return result, max(1, min(wanted, legal_count if not root_moves else len(root_moves)))
+
+
+def fill_eval(result: PositionEval, infos, prof: AnalysisProfile) -> PositionEval:
+    if isinstance(infos, dict):
+        infos = [infos]
+    lines: list[EngineLine] = []
+    for idx, info in enumerate(infos):
+        score = info.get("score")
+        if score is None:
+            continue
+        pv = list(info.get("pv") or [])
+        lines.append(
+            EngineLine(
+                rank=int(info.get("multipv", idx + 1)),
+                cp_white=white_cp(score),
+                pv=pv,
+                depth=int(info.get("depth", prof.depth)),
+                mate=score.pov(chess.WHITE).mate(),
+            )
+        )
+        result.nodes += int(info.get("nodes", 0) or 0)
+    lines.sort(key=lambda ln: ln.rank)
+    result.lines = lines
+    if lines:
+        result.depth = lines[0].depth
+    return result
 
 
 def _terminal_line(board: chess.Board) -> EngineLine:

@@ -17,3 +17,9 @@ data/ui-snapshots/
 
 # Sistem
 .DS_Store
+
+# Tarayici surumu derlemesi
+node_modules/
+dist/
+.cache/
+.wrangler/

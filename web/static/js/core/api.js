@@ -5,6 +5,9 @@
 // - Baglanti kopunca ustel geri cekilmeyle yeniden dener ve durumu yayinlar.
 
 import { store } from "./store.js";
+import { browserRuntime, bridgeFetch } from "../runtime/bridge.js";
+
+const transport = browserRuntime ? bridgeFetch : (path, init) => fetch(path, init);
 
 export class ApiError extends Error {
   constructor(status, detail, body) {
@@ -36,7 +39,7 @@ async function request(method, path, body, opts = {}) {
   }
   let response;
   try {
-    response = await fetch(path, { method, headers, body: payload, signal });
+    response = await transport(path, { method, headers, body: payload, signal });
   } catch (error) {
     if (error.name === "AbortError") throw error;
     markOffline();
@@ -99,7 +102,7 @@ function scheduleRetry() {
   clearTimeout(retryTimer);
   retryTimer = setTimeout(async () => {
     try {
-      await fetch("/api/meta", { method: "GET" });
+      await transport("/api/meta", { method: "GET" });
       markOnline();
       store.set("reconnected", Date.now());
     } catch {

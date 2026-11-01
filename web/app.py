@@ -52,8 +52,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Satranç Analiz ve Antrenman", version=meta.VERSION, lifespan=lifespan)
-app.middleware("http")(security_middleware)
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if os.environ.get("SATRANC_RUNTIME") != "browser":
+    app.middleware("http")(security_middleware)
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 for module in (meta, games, profile, training, play, explore, jobs, path):
     app.include_router(module.router)

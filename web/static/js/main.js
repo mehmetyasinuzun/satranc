@@ -7,6 +7,8 @@ import { hotkeys } from "./core/hotkeys.js";
 import { buildShell, refreshStrip, openPalette, openShortcuts, applyTheme, cycleTheme } from "./shell.js";
 import { toggleMute, applyVolume } from "./ui/sound.js";
 import { toast } from "./ui/overlays.js";
+import { h } from "./ui/dom.js";
+import { browserRuntime } from "./runtime/bridge.js";
 
 async function boot() {
   applyTheme();
@@ -16,6 +18,11 @@ async function boot() {
   try {
     [meta, state] = await Promise.all([api.get("/api/meta"), api.get("/api/state")]);
   } catch (error) {
+    if (browserRuntime) {
+      document.getElementById("main").replaceChildren(h("div.view", null, h("div.empty", null,
+        h("p.prose", null, "Analiz çekirdeği başlatılamadı."), h("p.small.faint", null, error.message))));
+      return;
+    }
     document.getElementById("main").innerHTML =
       `<div class="view"><div class="empty"><p class="prose">Sunucuya ulaşılamadı.</p>
        <p class="small faint">Sunucuyu başlat: <span class="mono">./run.sh</span></p></div></div>`;

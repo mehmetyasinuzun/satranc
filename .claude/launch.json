@@ -6,6 +6,12 @@
       "runtimeExecutable": ".venv/bin/python",
       "runtimeArgs": ["-m", "uvicorn", "web.app:app", "--host", "127.0.0.1", "--port", "8733"],
       "port": 8733
+    },
+    {
+      "name": "satranc-tarayici",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["wrangler", "dev", "--port", "8788", "--ip", "127.0.0.1"],
+      "port": 8788
     }
   ]
 }

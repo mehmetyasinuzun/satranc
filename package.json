@@ -1,0 +1,14 @@
+{
+  "name": "satranc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build-web.mjs",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "devDependencies": {
+    "pyodide": "314.0.7",
+    "stockfish": "19.0.1",
+    "wrangler": "^4"
+  }
+}
