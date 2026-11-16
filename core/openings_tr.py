@@ -213,7 +213,7 @@ _WORDS: dict[str, str] = {
     "Classical": "Klasik", "Modern": "Modern", "Closed": "Kapalı", "Open": "Açık", "Exchange": "Değişim",
     "Fianchetto": "Fianketto", "Normal": "Normal", "Orthodox": "Ortodoks", "Advance": "İlerleme",
     "Symmetrical": "Simetrik", "Accelerated": "Hızlandırılmış", "Quiet": "Sakin", "Traditional": "Geleneksel",
-    "Positional": "Konumsal", "Central": "Merkez", "Center": "Merkez", "Retreat": "Geri Çekilme",
+    "Positional": "Pozisyonel", "Central": "Merkez", "Center": "Merkez", "Retreat": "Geri Çekilme",
     "Double": "Çifte", "Wing": "Kanat", "Old": "Eski", "New": "Yeni", "Knight": "At", "Knights": "At",
     "Bishop": "Fil", "Pawn": "Piyon", "Pawns": "Piyon", "Rook": "Kale", "Queen": "Vezir", "King": "Şah",
     "Deferred": "Geciktirilmiş", "Delayed": "Geciktirilmiş", "Early": "Erken", "Late": "Geç",

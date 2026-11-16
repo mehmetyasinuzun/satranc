@@ -145,7 +145,7 @@ function renderPanel() {
   pz.panel.replaceChildren(
     sheet(null, [
       h("div.team-head", {}, icon(red ? "shield" : "target"), h("span.team", {}, red ? "Kırmızı takım · savunma" : "Mavi takım · saldırı"),
-        h("span.grow"), pz.streakNow ? h("span.streak", {}, `${pz.streakNow} gün seri`) : null),
+        h("span.grow"), pz.streakNow ? h("span.streak", {}, `${pz.streakNow} günlük seri`) : null),
       h("div.small.faint", { style: { margin: "4px 0 10px" } },
         red ? "Kendi oyununda sana karşı oynanmış bir taktik." : "Kendi oyununda kaçırdığın bir kazanç."),
       h("p.prompt", {}, red ? `Düşmanın yerindesin: ${p.side_to_move === "white" ? "Beyaz" : "Siyah"} oynar. Sana karşı oynanan taktiği bul.`

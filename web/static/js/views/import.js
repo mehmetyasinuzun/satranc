@@ -29,7 +29,7 @@ export async function mount(root, args, query) {
       platformChannel("lichess", "Lichess", "li", player.lichess_username, "lichess.org genel API'si — yalnızca herkese açık oyunlar okunur.", jobsBox),
       platformChannel("chesscom", "Chess.com", "c.", player.chesscom_username, "api.chess.com aylık arşivleri — yalnızca herkese açık oyunlar.", jobsBox),
       pgnChannel(jobsBox)),
-    h("div.section-title", {}, h("h2", {}, "İş kuyruğu"), h("div.line")),
+    h("div.section-title", {}, h("h2", {}, "İşlem kuyruğu"), h("div.line")),
     jobsBox);
   if (query.kanal) setTimeout(() => el.querySelector(`[data-channel="${query.kanal}"] input, [data-channel="${query.kanal}"] textarea`)?.focus(), 80);
   await loadJobs(jobsBox);
@@ -154,7 +154,7 @@ async function loadJobs(box) {
   let jobs = [];
   try { jobs = (await api.get("/api/jobs")).jobs; } catch { return; }
   if (!jobs.length && !box.childElementCount) {
-    box.replaceChildren(h("p.small.faint", {}, "Kuyruk boş. Her aktarılan oyun önce hızlı taranır, şüpheli anlar bir kademe derin incelenir."));
+    box.replaceChildren(h("p.small.faint", {}, "Kuyruk boş. Her aktarılan oyun önce hızlı taranır, şüpheli anlar bir kademe daha derin incelenir."));
     return;
   }
   if (box.firstElementChild?.tagName === "P") box.replaceChildren();

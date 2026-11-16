@@ -75,7 +75,7 @@ export function unmount() {
 }
 
 function intelBrief(lines) {
-  return sheet("İstihbarat değerlendirmesi · BLUF", [
+  return sheet("İstihbarat değerlendirmesi · ana bulgular", [
     h("ol", {}, lines.map((line) => h("li", {}, line))),
     h("div.row", { style: { marginTop: "10px" } },
       h("button.btn.sm.primary", { onclick: () => navigate("istihbarat") }, icon("radar", "sm"), "Tam rapor", h("span.kbd", {}, "G I")),
@@ -130,7 +130,7 @@ function attentionRow(active, c, cases, state) {
       "Devam et", () => navigate("oyna", [String(free.id)]), "dost"));
   }
   if (cases?.due) items.push(attentionItem("vaka", `${cases.due} vaka tekrar bekliyor`, "Daha önce sorulan konular: hatırlıyor musun?", "Vakaya git", () => navigate("vaka"), "dikkat"));
-  else items.push(attentionItem("vaka", "Vaka masası açık", "Tehdit gruplarının kayıtlarından sorular: doğru ve hızlı cevap sefer puanı getirir.", "Soru çöz", () => navigate("vaka"), "alt"));
+  else items.push(attentionItem("vaka", "Vaka masası açık", "Tehdit gruplarının kayıtlarından sorular: doğru ve hızlı cevap istihbarat puanı getirir.", "Soru çöz", () => navigate("vaka"), "alt"));
   const counts = state.counts || {};
   if (counts.puzzles?.due) items.push(attentionItem("bulmaca", `${counts.puzzles.due} bulmaca tekrarı`, "Kendi hatalarından çıkan pozisyonlar.", "Çöz", () => navigate("bulmaca"), "dikkat"));
   if (counts.drill_due) items.push(attentionItem("repertuar", `${counts.drill_due} repertuar kartı`, "Açılış hatlarını aralıklı tekrarla.", "Tekrarla", () => navigate("repertuar", [], { mod: "tekrar" }), "dikkat"));
@@ -225,7 +225,7 @@ function tasks(diagnosis, state) {
         h("div.why", {}, `Bugün ${today.drill?.reviews || 0} kart tekrarlandı.`)),
       done ? h("span") : h("button.btn.sm", { onclick: () => navigate("repertuar", [], { mod: "tekrar" }) }, "Tekrarla")));
   }
-  return sheet("Bugünün görevleri", rows.length ? rows : [h("p.faint", {}, "Plan için biraz daha veri gerekiyor.")],
+  return sheet("Bugünün çalışması", rows.length ? rows : [h("p.faint", {}, "Plan için biraz daha veri gerekiyor.")],
     { right: h("button.pill-link", { onclick: () => navigate("dosya") }, "Tam plan", icon("next", "sm")) });
 }
 
@@ -238,7 +238,7 @@ function blindspots(profile) {
       const sq = `${f}${r}`;
       const s = squares[sq];
       const dark = ("abcdefgh".indexOf(f) + r) % 2 === 1;
-      const cell = h("i", { title: s ? `${sq}: ${s.count} hata, ${num(s.wp_loss, 0)} puan` : sq });
+      const cell = h("i", { title: s ? `${sq}: ${s.count} hata · hata başına ortalama %${num(s.wp_loss / s.count, 0)} kayıp` : sq });
       cell.style.background = s
         ? `color-mix(in srgb, var(--hasim) ${Math.round(25 + 75 * (s.wp_loss / maxLoss))}%, var(--bg-3))`
         : dark ? "var(--bg-3)" : "var(--bg-2)";
@@ -250,11 +250,11 @@ function blindspots(profile) {
   return sheet("Kör noktalar", [
     h("div.row", { style: { alignItems: "flex-start", gap: "18px", flexWrap: "nowrap" } }, grid,
       h("div", { style: { flex: 1, minWidth: 0 } },
-        h("div.micro", { style: { marginBottom: "6px" } }, "En pahalı kareler"),
+        h("div.micro", { style: { marginBottom: "6px" } }, "En çok kaybettiren kareler"),
         top.length ? top.map(([sq, s]) => h("div.row.between", { style: { padding: "3px 0" } },
-          h("span.mono", {}, sq), h("span.faint.small", {}, `${s.count} hata · ${num(s.wp_loss, 0)} puan`)))
+          h("span.mono", {}, sq), h("span.faint.small", {}, `${s.count} hata · hata başına ortalama %${num(s.wp_loss / s.count, 0)}`)))
           : h("div.faint.small", {}, "Belirgin bir kare yok."),
-        h("div.micro", { style: { margin: "12px 0 6px" } }, "Sık kaçan motifler"),
+        h("div.micro", { style: { margin: "12px 0 6px" } }, "En çok kaçırdığın taktikler"),
         worst.length ? h("div.chips", {}, worst.map((w) => h("span.chip.hasim", {}, `${w.label} · ${w.count}`)))
           : h("div.faint.small", {}, "Taktik motif kaydı yok."))),
   ], { right: h("button.pill-link", { onclick: () => navigate("dosya", [], { bolum: "kor" }) }, "Ayrıntı", icon("next", "sm")) });

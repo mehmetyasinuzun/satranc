@@ -104,7 +104,7 @@ export function scan(target, { clocks = [], label = null, sound: withSound = tru
 
 // ---------------------------------------------------------------- 2. sonuc ve puan
 
-const VERDICT = { hit: ["onay", "İsabet"], near: ["dikkat", "Yakın"], miss: ["hasim", "Iska"] };
+const VERDICT = { hit: ["onay", "Tam isabet"], near: ["dikkat", "Yakın"], miss: ["hasim", "Tutmadı"] };
 const VERDICT_PATH = {
   hit: "M5 10.5 8.5 14 15 6.5",
   near: "M4 10h12",

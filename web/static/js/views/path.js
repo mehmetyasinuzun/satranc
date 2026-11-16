@@ -336,7 +336,7 @@ function showPlan() {
   ls.planner = createPlanner({
     board: ls.board,
     load: () => api.post("/api/analyze/plan", { fen: last.fen_after, color: lesson.side, engine: true }),
-    note: "Önce Birlikte düşünelim ile kendin bul; sonra planlara bak.",
+    note: "Önce “Birlikte düşünelim” ile kendin bul; sonra planlara bak.",
     onCoachDone: async () => {
       try {
         const res = await api.post(`/api/path/${lesson.key}/progress`, { step: "plan" });

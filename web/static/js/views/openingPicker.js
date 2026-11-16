@@ -24,9 +24,9 @@ const SUGGESTED = {
     { tr: "İspanyol Açılışı", family: "Ruy Lopez", eco: "C60", uci: "e2e4 e7e5 g1f3 b8c6 f1b5", level: "orta",
       idea: "Fil b5'ten c6 atına baskı kurar; e5'i uzun vadede zayıflatır." },
     { tr: "Vezir Gambiti", family: "Queen's Gambit", eco: "D06", uci: "d2d4 d7d5 c2c4", level: "orta",
-      idea: "c-piyonunu teklif edip merkezi ister. Sağlam, konumsal oyun." },
+      idea: "c-piyonunu teklif edip merkezi ister. Sağlam, pozisyonel oyun." },
     { tr: "İngiliz Açılışı", family: "English Opening", eco: "A10", uci: "c2c4", level: "orta",
-      idea: "Kanattan merkeze. Esnek, yavaş kurulum; düşmanı kendi bilgisinden çıkarır." },
+      idea: "Kanattan merkeze. Esnek, yavaş kurulum; düşmanı ezberinin dışına çıkarır." },
   ],
   black: [
     { tr: "Caro-Kann Savunması", family: "Caro-Kann Defense", eco: "B12", uci: "e2e4 c7c6 d2d4 d7d5", level: "kolay", vs: "1.e4",
@@ -44,7 +44,7 @@ const SUGGESTED = {
   ],
 };
 
-const LEVEL = { kolay: "Başlangıç dostu", orta: "Orta", keskin: "Keskin" };
+const LEVEL = { kolay: "Yeni başlayana uygun", orta: "Orta", keskin: "Keskin" };
 
 const startsWith = (uci, base) => base.every((m, i) => uci[i] === m);
 const sideOf = (uci) => (uci.length % 2 === 1 ? "white" : "black");

@@ -57,7 +57,7 @@ _SHOT_MOTIFS = {"fork", "skewer", "pin", "discovered_attack", "double_attack",
                 "trapped_piece", "mate_threat", "back_rank", "promotion"}
 
 GRADES = ("exact", "candidate", "miss")
-GRADE_LABELS = {"exact": "tam isabet", "candidate": "aday", "miss": "ıska"}
+GRADE_LABELS = {"exact": "tam isabet", "candidate": "yakın", "miss": "tutmadı"}
 
 REASON_TEXT = {
     "mate": "Düşmanın tek hamlede mat imkânı var. Hangi hamleyi oynayacağını tahmin et.",
@@ -404,7 +404,7 @@ def score_move(
             text = f"Motorun ilk tercihi de {pred_san} idi; düşman ise {act_san} oynadı."
         else:
             points = max(50, 80 - 5 * (rank - 2) - int(round(loss or 0)) * 2)
-            text = f"{pred_san} motorun {rank}. adayıydı; düşman {act_san} oynadı. Doğru yöne bakmışsın."
+            text = f"{pred_san} motorun {rank}. tercihiydi; düşman {act_san} oynadı. Doğru yöne bakmışsın."
         break
 
     idea = _same_idea(board, predicted, actual)
@@ -414,7 +414,7 @@ def score_move(
         if idea == "same_target" and predicted.from_square == actual.from_square:
             text = f"Aynı fikir: {pred_san} bekledin; düşman terfide başka bir taş seçti: {act_san}."
         elif idea == "same_target":
-            text = (f"Aynı fikir: {pred_san} bekledin; düşman de {sq_dat(actual.to_square)} geldi, "
+            text = (f"Aynı fikir: {pred_san} bekledin; düşman da {sq_dat(actual.to_square)} geldi, "
                     f"yalnızca başka bir {PIECE[board.piece_type_at(actual.from_square)]} ile: {act_san}.")
         else:
             text = f"Aynı hedef: {pred_san} bekledin, düşman {sq_acc(actual.to_square)} {act_san} ile aldı."
@@ -425,7 +425,7 @@ def score_move(
         return {**result, "grade": "miss", "points": 10,
                 "text": f"Doğru taşı seçtin ama hedef farklı: {pred_san} bekledin, düşman {act_san} oynadı."}
     return {**result, "grade": "miss", "points": 0,
-            "text": f"Iska: {pred_san} bekledin, düşman {act_san} oynadı."}
+            "text": f"Tutmadı: {pred_san} bekledin, düşman {act_san} oynadı."}
 
 
 # ---------------------------------------------------------------------------
@@ -561,7 +561,7 @@ def summary(records: Iterable[dict]) -> dict:
     if not n:
         text = "Henüz notlanmış tahmin yok."
     else:
-        text = (f"{n} tahminin {hits} tanesi isabetli (tam ya da aday): oran %{round(hit['rate'] * 100)}, "
+        text = (f"{n} tahminin {hits} tanesi isabetli (tam isabet ya da yakın): oran %{round(hit['rate'] * 100)}, "
                 f"%95 aralık %{round(hit['low'] * 100)}–%{round(hit['high'] * 100)}.")
         if n < 10:
             text += " Örneklem küçük; aralık bu yüzden geniş."

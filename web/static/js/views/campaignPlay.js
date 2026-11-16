@@ -141,7 +141,7 @@ export function createCampaignPlay({ liveId, hooks }) {
         const deltaEl = h("b.mono.ps-cp-delta", {}, "0");
         const balEl = h("b.mono", {}, String(r.balance - (res.delta || 0)));
         const block = h("div.ps-cp-outcome", {},
-          h("div.ps-cp-points", {}, h("span.small", {}, "Sefer puanı"), deltaEl,
+          h("div.ps-cp-points", {}, h("span.small", {}, "İstihbarat puanı"), deltaEl,
             h("span.small.faint", {}, "· bakiye"), balEl),
           unlocked.length ? h("ul.ps-cp-unlocked", {}, unlocked.map((u) => h("li", {}, icon("check", "sm"),
             u.type === "region" ? `Yeni bölge açıldı: ${u.name || u.key}` : `Yeni görev açıldı: ${u.title || u.key}`))) : null);

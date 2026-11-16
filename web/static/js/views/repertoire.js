@@ -243,7 +243,7 @@ async function mountDetail(id) {
             onclick: (e) => { e.stopPropagation(); navigate("oyna", [], { hat: line.plies.map((p) => p.uci).join(" "), ad: rep.name, satir: line.line_san, renk: rep.color }); } },
           icon("oyna", "sm")))))]),
       h("aside.panel", {}, sheet("Önizleme", [preview]),
-        sheet("Nasıl çalışır", [h("p.small.faint", {}, "Her kart senin hamle sıran olan bir pozisyon. Doğru bildikçe aralık uzar (1 gün → 3 → 8 → …). Yanlışta kart 10 dakika sonra geri gelir. 3+ tekrar ve 21+ gün aralıktaki kartlar ezberlenmiş sayılır.")]))));
+        sheet("Nasıl çalışır", [h("p.small.faint", {}, "Her kart, hamle sırasının sende olduğu bir pozisyon. Doğru bildikçe aralık uzar (1 gün → 3 → 8 → …). Yanlışta kart 10 dakika sonra geri gelir. 3+ tekrar ve 21+ gün aralıktaki kartlar ezberlenmiş sayılır.")]))));
   if (lines.length) showLine(lines[0]);
 }
 

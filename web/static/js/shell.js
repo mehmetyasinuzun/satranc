@@ -286,7 +286,7 @@ export function openPalette() {
     out.push({ group: "Eylem", label: "Yeni oyun: Siyah · 1700", run: () => navigate("oyna", [], { yeni: "1", renk: "black" }) });
     out.push({ group: "Eylem", label: "Bulmaca çöz", run: () => navigate("bulmaca") });
     out.push({ group: "Eylem", label: "Bulmaca üret (20)", run: () => navigate("bulmaca", [], { uret: "20" }) });
-    out.push({ group: "Eylem", label: "Anlık görüntü kaydet", run: () => navigate("dosya", [], { kaydet: "1" }) });
+    out.push({ group: "Eylem", label: "Bugünkü durumu kaydet", run: () => navigate("dosya", [], { kaydet: "1" }) });
     out.push({ group: "İstihbarat", label: "TTP kataloğu", run: () => navigate("istihbarat", [], { bolum: "ttps" }) });
     out.push({ group: "İstihbarat", label: "Öncü göstergeler", run: () => navigate("istihbarat", [], { bolum: "indicators" }) });
     out.push({ group: "İstihbarat", label: "Rakip hipotezler (ACH)", run: () => navigate("istihbarat", [], { bolum: "ach" }) });

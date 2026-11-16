@@ -67,7 +67,7 @@ async function render(query) {
     top(profile, diagnosis, ghost),
     h("div.section-title", { id: "istihbarat" }, h("h2", {}, "Siber tehdit istihbaratı katmanı"), h("div.line"),
       h("button.btn.sm.primary", { onclick: () => navigate("istihbarat") }, icon("radar", "sm"), "Tam istihbarat raporu")),
-    (profile.intel_bluf || []).length ? sheet("BLUF", [h("ol.bluf-list", { style: { fontSize: "15px", lineHeight: "24px" } },
+    (profile.intel_bluf || []).length ? sheet("Ana bulgular", [h("ol.bluf-list", { style: { fontSize: "15px", lineHeight: "24px" } },
       profile.intel_bluf.map((l) => h("li", {}, l)))], { cls: "home-intel" }) : null,
     ctiBlock(profile.cti),
     h("div.section-title", {}, h("h2", {}, "Brifingler"), h("div.line"), h("span.small.faint", {}, `${diagnosis.findings.length} bulgu`)),
@@ -81,7 +81,7 @@ async function render(query) {
     h("div.grid.cols-2", {}, heat(profile), openings(profile)),
     trends(history.series, profile),
   );
-  keys.key("s", () => saveSnapshot(f), "Anlık görüntü kaydet");
+  keys.key("s", () => saveSnapshot(f), "Bugünkü durumu kaydet");
   if (query.kaydet) { replaceQuery({ kaydet: null }); saveSnapshot(f); }
   if (query.boyut) openDimension(query.boyut);
   if (query.bolum) setTimeout(() => document.getElementById(query.bolum)?.scrollIntoView({ behavior: "smooth" }), 200);
@@ -105,7 +105,7 @@ function head(f, profile) {
     seg([["", "Tümü"], [20, "Son 20"], [50, "Son 50"]], f.window, "pencere"),
     seg([["", "İki renk"], ["white", "Beyaz"], ["black", "Siyah"]], f.color, "renk"),
     speed,
-    h("button.btn.primary", { onclick: () => saveSnapshot(f) }, icon("stamp", "sm"), "Anlık görüntü kaydet", h("span.kbd", {}, "S")));
+    h("button.btn.primary", { onclick: () => saveSnapshot(f) }, icon("stamp", "sm"), "Bugünkü durumu kaydet", h("span.kbd", {}, "S")));
 }
 
 function currentQuery(f) {
@@ -131,7 +131,7 @@ async function saveSnapshot(f) {
     document.body.appendChild(stamp);
     stampIn(stamp);
     setTimeout(() => stamp.remove(), 1600);
-    toast(`Anlık görüntü kaydedildi · ${dateShort(res.saved_at)}`, "success");
+    toast(`Durum kaydedildi · ${dateShort(res.saved_at)}`, "success");
     update([], currentQuery(f));
   } catch (e) { toast(e.message, "error"); }
 }
@@ -213,7 +213,7 @@ function example(x) {
     onkeydown: (e) => { if (e.key === "Enter") navigate("analiz", [String(x.game_id)], { ply: idxFromPly(x) }); } },
   miniBoard(x.fen, { size: 150, orientation: x.color || "white", move: x.uci, best: x.best_uci }),
   h("div.mv", {}, h("span.cls-blunder", {}, `${plyLabel(x.ply)}${fmtSan(x.san)}`), x.best_san ? h("span.faint", {}, `→ ${fmtSan(x.best_san)}`) : null),
-  h("div.small.faint", {}, `−${num(x.wp_loss, 0)} puan`));
+  h("div.small.faint", {}, `kazanma şansı −%${num(x.wp_loss, 0)}`));
   card.addEventListener("mouseenter", (e) => { if (x.comment) showTip(e.clientX, e.clientY, x.comment); });
   card.addEventListener("mousemove", (e) => { if (x.comment) showTip(e.clientX, e.clientY, x.comment); });
   card.addEventListener("mouseleave", hideTip);
@@ -300,7 +300,7 @@ function heat(profile) {
       const sq = `${f}${r}`;
       const s = squares[sq];
       const dark = ("abcdefgh".indexOf(f) + r) % 2 === 1;
-      const cell = h(`div.c${s ? ".has" : ""}`, { title: s ? `${sq}: ${s.count} hata · ${num(s.wp_loss, 0)} puan · ${s.games} oyun` : sq });
+      const cell = h(`div.c${s ? ".has" : ""}`, { title: s ? `${sq}: ${s.count} hata · hata başına ortalama %${num(s.wp_loss / s.count, 0)} kayıp · ${s.games} oyun` : sq });
       cell.style.background = s ? `color-mix(in srgb, var(--hasim) ${Math.round(20 + 80 * (s.wp_loss / max))}%, var(--bg-2))`
         : dark ? "var(--bg-3)" : "var(--bg-2)";
       if (s) cell.addEventListener("click", () => {
@@ -312,8 +312,8 @@ function heat(profile) {
   }
   grid.appendChild(h("div"));
   for (const f of "abcdefgh") grid.appendChild(h("div.lbl", {}, f));
-  return sheet("Hataların düştüğü kareler", [
-    h("p.small.faint", {}, "Kare, hatalı hamlenin sonucunda kaybın yaşandığı yer: koruyamadığın ya da göremediğin kareler."),
+  return sheet("En çok kaybettiren kareler", [
+    h("p.small.faint", {}, "Hatalı hamlelerinin kaybettirdiği kareler: koruyamadığın ya da göremediğin yerler."),
     grid, detail]);
 }
 
@@ -339,7 +339,7 @@ function trends(series, profile) {
   const entries = Object.entries(series || {}).filter(([, pts]) => pts.filter((p) => p.score !== null).length >= 2);
   if (!entries.length) {
     return h("div", {}, h("div.section-title", {}, h("h2", {}, "Gelişim"), h("div.line")),
-      h("p.small.faint", {}, "Gelişim çizgileri, en az iki anlık görüntüden sonra çizilir. Her 5–10 oyunda bir kaydet."));
+      h("p.small.faint", {}, "Gelişim çizgileri en az iki kayıttan sonra çizilir. Her 5–10 oyunda bir kaydet."));
   }
   return h("div", {}, h("div.section-title", {}, h("h2", {}, "Gelişim"), h("div.line")),
     h("div.cti-grid", {}, entries.map(([dim, pts]) => {

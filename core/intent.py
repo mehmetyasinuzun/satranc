@@ -432,7 +432,7 @@ def _long_options(board: chess.Board, us: chess.Color, s: dict[str, Any],
     diff = feat.simple_material(board, us) - feat.simple_material(board, them)
     if diff >= 2 and npm > 6:
         out.append(_item(
-            side, "long", "simplify", "Değiş-tokuşla oyun sonuna geç", 50 + 6 * min(diff, 5),
+            side, "long", "simplify", "Değiş tokuşla oyun sonuna geç", 50 + 6 * min(diff, 5),
             [f"Materyalde {diff} piyon öndesin; taşlar azaldıkça bu üstünlük belirleyici olur."],
             ["Eşit değerli taşları değiş: piyonları değil taşları azalt.",
              "Düşmanın karşı oyununu taşıyan taşı (çoğu zaman vezirini) değişimle oyundan çıkar."],
@@ -870,7 +870,7 @@ def still_valid(board: chess.Board, us: Any, declared: dict[str, Any]) -> dict[s
 
     if kind == "space":
         if feat.non_pawn_material(board) <= 12:
-            return _verdict(False, "Oyun sonuna gelindi; artık alan değil şah ve piyon aktifliği önemli.")
+            return _verdict(False, "Oyun sonuna gelindi; artık alan değil, şahın ve piyonların etkinliği önemli.")
         return _verdict(True, "Orta oyun sürüyor.")
 
     return _verdict(True, "Plan sürüyor.")

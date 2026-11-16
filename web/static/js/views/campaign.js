@@ -337,7 +337,7 @@ async function renderBriefing(key) {
   if (caseData?.case && !caseData.answered && !caseData.case.answered) {
     caseCard = createCaseCard({ question: caseData.case, onAnswered: (r) => { if (r.balance !== undefined) { balance = r.balance; drawBalance(); } } });
     caseSlot.append(sheet("Brifing sorusu (isteğe bağlı)", [
-      h("p.small.faint", {}, "Düşmanı tanıdığını göster: doğru ve hızlı cevap sefer puanı kazandırır. Cevaplamadan da başlayabilirsin."),
+      h("p.small.faint", {}, "Düşmanı tanıdığını göster: doğru ve hızlı cevap istihbarat puanı kazandırır. Cevaplamadan da başlayabilirsin."),
       caseCard.el]));
   } else if (caseData?.case) {
     caseSlot.append(sheet("Brifing sorusu", [h("p.small.faint", {}, "Bu görevin sorusunu daha önce cevapladın.")]));

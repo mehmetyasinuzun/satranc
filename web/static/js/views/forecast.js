@@ -12,8 +12,8 @@ import { setting } from "../core/store.js";
 
 const GRADE = {
   exact: { label: "Tam isabet", cls: "fc-exact" },
-  candidate: { label: "Aday", cls: "fc-candidate" },
-  miss: { label: "Iska", cls: "fc-miss" },
+  candidate: { label: "Yakın", cls: "fc-candidate" },
+  miss: { label: "Tutmadı", cls: "fc-miss" },
 };
 
 const fmt = (text) => sanFmt(text, setting("notation"));
@@ -114,7 +114,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     const targets = legalTargets(from);
     if (targets && !targets.includes(sq)) {
       board.flash(sq, "bad");
-      hint(`${sq} bu taş için yasal bir hedef değil.`);
+      hint(`Bu taş ${sq} karesine gidemez.`);
       return;
     }
     const piece = map[from];
@@ -254,7 +254,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
         !plies && result.actual_san ? h("p.small", {}, "Oynanan: ", h("b.mono", {}, fmt(result.actual_san))) : null,
         // Sefer oyunlarinda tahmin sefer puanini da degistirir.
         intel ? h(`p.small.fc-intel.${result.intel_delta >= 0 ? "fc-intel-up" : "fc-intel-down"}`, {},
-          `Sefer puanı ${result.intel_delta > 0 ? "+" : ""}${result.intel_delta} · bakiye `, balance) : null,
+          `İstihbarat puanı ${result.intel_delta > 0 ? "+" : ""}${result.intel_delta} · bakiye `, balance) : null,
         h("div.fc-actions", {}, h("button.btn.sm.ghost", { onclick: () => close() }, icon("close", "sm"), "Kapat"))),
     );
     // Sonuc karti yukselir, kenarinda hukmun rengi akar (fx.reveal; kendi sesiyle); puan sayar.

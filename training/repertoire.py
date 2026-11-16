@@ -348,7 +348,7 @@ def check_card(card: dict[str, Any], uci: str) -> dict[str, Any]:
         alt = alternatives[played.uci()]
         return {"correct": False, "played_san": played_san, "expected_san": card.get("expected_san"),
                 "book_alternative": tr_opening(alt.name),
-                "message": f"{played_san} de teorik ({tr_opening(alt.name)}) ama bu repertuarda "
+                "message": f"{played_san} hamlesi de teorik ({tr_opening(alt.name)}) ama bu repertuarda "
                            f"{card.get('expected_san')} oynuyorsun."}
     return {"correct": False, "played_san": played_san, "expected_san": card.get("expected_san"),
             "message": f"{played_san} teori dışı. Bu pozisyonda {card.get('expected_san')} oynanır."}

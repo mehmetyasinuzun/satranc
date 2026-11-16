@@ -70,7 +70,7 @@ def compensation(board_after_capture: chess.Board, us: chess.Color, capture: che
         out.append(f"hareket alanı +{mob}")
     taker = b.piece_at(capture.to_square)
     if taker and taker.piece_type == chess.QUEEN:
-        out.append("düşman veziri malzeme için oyundan çekiliyor (tempo kazanırsın)")
+        out.append("düşman veziri materyal için oyundan çekiliyor (tempo kazanırsın)")
     elif taker and chess.square_file(capture.to_square) in (0, 7):
         out.append(f"düşman {PIECE_TR[taker.piece_type]} tahtanın kenarına çekiliyor")
     probe = b.copy(stack=False)

@@ -97,7 +97,7 @@ def test_exact_candidate_and_miss_are_distinct():
     assert second["grade"] == "candidate" and second["rank"] == 3 and second["points"] < cand["points"]
     miss = fc.score_move(board, "a7a6", "e7e5", lines=lines)
     assert miss["grade"] == "miss" and miss["points"] == 0
-    assert "Iska" in miss["text"]
+    assert "Tutmadı" in miss["text"]
 
 
 def test_candidate_far_behind_best_is_not_a_candidate():

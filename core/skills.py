@@ -70,7 +70,7 @@ DIMENSIONS: dict[str, Dimension] = {
         key="defense",
         name="Savunma direnci",
         short="Savunma",
-        description="Dezavantajlı pozisyonda en iyi direnci gösterme, "
+        description="Geride olduğun pozisyonda en iyi direnci gösterme, "
                     "kötü durumu daha da kötüleştirmeme.",
         remedy="defense_drill",
     ),
@@ -94,7 +94,7 @@ DIMENSIONS: dict[str, Dimension] = {
         key="endgame",
         name="Final tekniği",
         short="Final",
-        description="Az taşlı pozisyonlarda doğru plan, şah aktivasyonu, "
+        description="Az taşlı pozisyonlarda doğru plan, şahı oyuna sokma, "
                     "piyon yarışı ve teorik bilgi.",
         remedy="endgame_drill",
     ),
@@ -111,7 +111,7 @@ DIMENSIONS: dict[str, Dimension] = {
         key="time",
         name="Zaman yönetimi",
         short="Zaman",
-        description="Hangi fazda saat yaktığını ve zaman baskısı altında "
+        description="Oyunun hangi evresinde saat harcadığını ve zaman baskısı altında "
                     "hata oranındaki artışı ölçer.",
         remedy="time_discipline",
         min_samples=8,
@@ -143,7 +143,7 @@ CTI_DIMENSIONS: dict[str, CtiDimension] = {
         short="Tehdit tespiti",
         description="Düşman bir tehdit kurduğunda bunu fark edip doğru karşılama oranı (tespit duyarlılığı).",
         measure="Olay: düşmanın bir önceki hamlesi tehdit kurdu ya da şah/korumasız taş baskısı var; "
-                "karar verilmemiş pozisyon, geri alma ve bilinçli feda hariç. Başarı: tehdit "
+                "sonucu belli olmamış pozisyon, geri alma ve bilinçli feda hariç. Başarı: tehdit "
                 "bırakılmadı ve hata yapılmadı. %85 başarı = 80 puan.",
         analyst_note="Düşük skor, kendi planına odaklanıp karşı tarafın niyetini okumayı ihmal "
                      "etmek anlamına gelir; istihbarat analizinde en sık görülen hata tipi.",
@@ -172,10 +172,10 @@ CTI_DIMENSIONS: dict[str, CtiDimension] = {
         name="Baskı altında karar",
         short="Kritik kararlar",
         description="Tek doğru hamlenin olduğu kritik anlarda doğruyu bulma ve bilinçli fedaların sağlamlığı.",
-        measure="Olay: kritik an (en iyi hamle ile ikincisi arasında ≥15 puan) ya da şah/tehditli feda. "
-                "Başarı: kritik anda en çok 5 puan kayıp; fedada hata olmaması. %70 başarı = 80 puan.",
+        measure="Olay: kritik an (en iyi hamle ile ikincisi arasında kazanma şansında ≥%15 fark) ya da şah/tehditli feda. "
+                "Başarı: kritik anda kazanma şansında en çok %5 kayıp; fedada hata olmaması. %70 başarı = 80 puan.",
         analyst_note="Kritik anda yanlış karar, zaman baskısında yanlış önceliklendirilmiş bir olay "
-                     "müdahalesine benzer: maliyeti en yüksek hatalar buradadır.",
+                     "müdahalesine benzer: en çok kaybettiren hatalar burada.",
     ),
     "pattern_recall": CtiDimension(
         key="pattern_recall",
@@ -194,7 +194,7 @@ CTI_DIMENSIONS: dict[str, CtiDimension] = {
         description="Kazanan konuma geçilen oyunları sonuca çevirme oranı.",
         measure="Olay: iki hamle üst üste %80+ kazanma şansına ulaşılan oyun. Başarı: alınan puan "
                 "(galibiyet 1, beraberlik 0,5). %85 = 80 puan.",
-        analyst_note="Bulguyu tespit edip aksiyona dönüştürememek ile aynıdır: analiz doğru, kapanış eksik.",
+        analyst_note="Bulguyu tespit edip harekete geçirememekle aynıdır: analiz doğru, kapanış eksik.",
     ),
 }
 
@@ -232,7 +232,7 @@ REMEDIES: dict[str, str] = {
     "conversion_drill": "Bitirme pozisyonları: kazanılmış oyunu kazanmak",
     "endgame_drill": "Final tekniği pozisyonları",
     "gambit_drill": "Gambit ve inisiyatif pozisyonları",
-    "time_discipline": "Zaman disiplini: faz bazlı saat dağılımı",
+    "time_discipline": "Zaman disiplini: evrelere göre saat dağılımı",
 }
 
 

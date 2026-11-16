@@ -558,7 +558,7 @@ def render_comment(move: Any, viewer: str = "self") -> str:
     if kind == "positional":
         reasons = [r["text"] for r in (cause.get("reasons") or [])][:2]
         if reasons:
-            parts.append(f"Taktik bir kayıp yok; konumsal olarak {join_and(reasons)}.")
+            parts.append(f"Taktik bir kayıp yok; pozisyonel olarak {join_and(reasons)}.")
         else:
             parts.append("Tek bir taktik motife indirgenemiyor; motorun gösterdiği plan belirgin biçimde daha güçlü."
                          if is_error and cls == MoveClass.BLUNDER else
@@ -584,7 +584,7 @@ def render_comment(move: Any, viewer: str = "self") -> str:
         ))
     elif cls == MoveClass.GREAT:
         gap = float(_get(move, "second_best_gap") or cause.get("gap") or 0)
-        parts.append(f"Kritik an: ikinci en iyi seçenek {gap:.0f} puan daha kötüydü.")
+        parts.append(f"Kritik an: ikinci en iyi hamle kazanma şansında %{gap:.0f} geride kalıyordu.")
     elif cls == MoveClass.BOOK and _get(move, "opening_name"):
         parts.append(f"Teori: {tr_opening(_get(move, 'opening_name'))}.")
 

@@ -207,7 +207,7 @@ def _conditions(has_clock: bool) -> list[tuple[str, str, Condition]]:
     conds: list[tuple[str, str, Condition]] = [
         ("critical", "Tek doğru hamlenin olduğu kritik an",
          lambda g, m: bool(m.get("is_critical"))),
-        ("narrow", "Seçeneklerin dar olduğu pozisyon (2. en iyi ≥10 puan geride)",
+        ("narrow", "Seçeneklerin dar olduğu pozisyon (ikinci en iyi hamle ≥%10 geride)",
          lambda g, m: (m.get("second_best_gap") or 0) >= 10),
         ("opp_threat", "Düşman bir önceki hamlede tehdit kurdu",
          lambda g, m: g.opp_threatened(m)),
@@ -278,7 +278,7 @@ def indicators(games: list[GameView]) -> dict[str, Any]:
     order = {"indicator": 0, "weak_signal": 1, "inconclusive": 2, "protective": 3}
     rows.sort(key=lambda r: (order[r["status"]], -(r["lift"] or 0)))
     return {"base": _rate(base_k, base_n), "rows": rows, "has_clock": has_clock,
-            "note": "Yalnızca karar verilmemiş (%10–90) ve kitap dışı hamleler; 'kötü' = hata veya ciddi hata."}
+            "note": "Yalnızca sonucu belli olmamış (kazanma şansı %10–90) ve kitap dışı hamleler; 'kötü' = hata veya ciddi hata."}
 
 
 # ---------------------------------------------------------------------------
@@ -470,7 +470,7 @@ HYPOTHESES = (
     ("H3", "Açılış kırılması", "İlk kırılma teoriden çıkıştan sonraki 5 hamle içinde."),
     ("H4", "Zincirleme hata", "İlk hatadan sonraki 3 hamlede yeni hata geldi."),
     ("H5", "Süre baskısı", "Kırılma anında kalan süre başlangıcın %15'inin altında."),
-    ("H6", "Güç farkı", "Düşman senden en az 200 puan güçlü."),
+    ("H6", "Güç farkı", "Düşmanın Elo'su seninkinden en az 200 yüksek."),
     ("H7", "Plansız oyun", "Kaybın yarısından fazlası taktik olmayan hamlelerden geliyor."),
 )
 
@@ -682,7 +682,7 @@ def judgments(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "", "Hata cezalandırma dengesi",
                 (f"Düşmanların açık yakalamada senden üstün: senin ciddi hatalarının {_pa(oe['rate'], 'acc')} "
                  f"bir sonraki hamlede cezalandırdılar, sen onlarınkinin yalnızca {_pa(ye['rate'], 'acc')}. "
-                 "Hasmın hatasını yakalamak (fırsat tespiti) en net gelişim alanın."
+                 "Düşmanın hatasını yakalamak (fırsat tespiti) en net gelişim alanın."
                  if better else
                  f"Düşmanın açıklarını iyi değerlendiriyorsun: onların hatalarının {_pa(ye['rate'], 'acc')} cezalandırdın, "
                  f"onlar seninkinin {_pa(oe['rate'], 'acc')}."),
@@ -835,7 +835,7 @@ def game_report(moves: Sequence[dict[str, Any]]) -> dict[str, Any]:
     else:
         lines.append(f"{verdict} Dengede ya da öndeyken yapılmış ciddi bir hata yok.")
     if outcome in ("loss", "draw") and peak >= 80:
-        lines.append(f"Oyunda kazanma şansın %{peak:.0f}'e çıktı ama sonuca çevrilmedi.")
+        lines.append(f"Oyunda kazanma şansın en yüksek %{peak:.0f} oldu ama sonuca çevrilmedi.")
     lines.append(f"{len(user)} hamlede {created} tehdit kuruldu, {left} hamlede tehdit karşılanmadan bırakıldı.")
     return {
         "game_id": g.id, "outcome": outcome, "bluf": lines, "chain": chain,

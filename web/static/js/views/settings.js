@@ -120,7 +120,7 @@ function boardSheet() {
 
 function playSheet() {
   return sheet("Oyun", [
-    row("Ön-hamle", "Motor düşünürken hamleni sıraya al.", toggle("premove", "Ön-hamleye izin ver")),
+    row("Ön hamle", "Motor düşünürken hamleni sıraya al.", toggle("premove", "Ön hamleye izin ver")),
     row("Otomatik analiz", "Oyun bitince her hamle Stockfish ile incelenir.", toggle("autoAnalyze", "Oyun bitince analiz et")),
     row("Keşif derinliği", "", seg("analysisProfile", [["scan", "Hızlı"], ["standard", "Standart"], ["deep", "Derin"]])),
   ]);
@@ -222,7 +222,7 @@ function dataSheet(profile) {
     browserRuntime ? storageRow() : null,
     ...backupRows(),
     row("Demo profili", "Örnek oyunlarla kurulan profil; kendi verine karışmaz.", h("button.btn.sm", { onclick: async () => {
-      if (!(await confirm("Demo'yu sıfırla", "Demo profili silinip örnek oyunlardan yeniden kurulur.", { ok: "Sıfırla" }))) return;
+      if (!(await confirm("Demoyu sıfırla", "Demo profili silinip örnek oyunlardan yeniden kurulur.", { ok: "Sıfırla" }))) return;
       try {
         await api.post("/api/profiles/demo/reset");
         toast("Demo profili yeniden kuruluyor (arka planda).", "info");

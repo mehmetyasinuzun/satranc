@@ -39,6 +39,7 @@ from core.engine import (
     shared_pool,
 )
 from core.skills import MOTIF_TO_DIMENSION
+from core.turkish import decimal
 from core.tactics import MOTIF_LABELS
 from profiling.db import Database
 
@@ -359,14 +360,14 @@ def check_move(puzzle: dict[str, Any], uci: str, step: int = 0,
     if loss <= ALTERNATIVE_TOLERANCE and best_wp >= 55.0:
         return {"correct": True, "done": True, "reason": "alternative", "played_san": played_san,
                 "loss": round(loss, 1),
-                "message": f"{played_san} de kazanıyor — beklenen {puzzle.get('solution_san')} "
-                           f"ama bu hamle kazancı koruyor ({loss:.1f} puan fark)."}
+                "message": f"{played_san} hamlesi de kazanıyor — beklenen {puzzle.get('solution_san')} "
+                           f"ama bu hamle de kazancı koruyor (kazanma şansında %{decimal(loss, 1)} fark)."}
     expected_san = None
     if expected_uci:
         expected_san = board.san(chess.Move.from_uci(expected_uci))
     return {"correct": False, "done": True, "reason": "worse", "played_san": played_san,
             "loss": round(loss, 1), "expected_san": expected_san,
-            "message": f"{played_san} çözüm değil: {loss:.0f} puan kaybettiriyor. "
+            "message": f"{played_san} çözüm değil: kazanma şansını %{loss:.0f} düşürüyor. "
                        f"Doğrusu {expected_san}."}
 
 

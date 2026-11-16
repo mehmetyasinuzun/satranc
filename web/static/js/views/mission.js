@@ -18,7 +18,7 @@ import { adversaryBrief } from "./adversaryPicker.js";
 import * as fx from "../ui/fx.js";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-const GRADE_TR = { exact: "Tam isabet", candidate: "Aday", miss: "Iska", skip: "Geçildi" };
+const GRADE_TR = { exact: "Tam isabet", candidate: "Yakın", miss: "Tutmadı", skip: "Geçildi" };
 const pc = (rate) => `%${Math.round((Number(rate) || 0) * 100)}`;
 
 /** Sonucun oyuncu gozunden karsiligi: win | loss | draw | open. */
@@ -410,7 +410,7 @@ export function missionReport(summary, actor = null) {
       h("section.ms-rep-block", {},
         h("div.micro", {}, "Düşmanı okuma"),
         f.n ? h("div.ms-rep-figure", {}, h("b.figure", {}, pc(hit.rate)),
-          h("span.small", {}, `${hit.k}/${hit.n} tahmin isabetli (tam ya da aday) · %95 aralık ${pc(hit.low)}–${pc(hit.high)}`)) : null,
+          h("span.small", {}, `${hit.k}/${hit.n} tahmin isabetli (tam isabet ya da yakın) · %95 aralık ${pc(hit.low)}–${pc(hit.high)}`)) : null,
         h("p.small", {}, f.n ? `Tahmin başına ortalama puan: ${num(f.points, 1)}.${f.skipped ? ` Geçtiğin soru: ${f.skipped}.` : ""}`
           : f.skipped ? `Sorulan ${f.skipped} soruyu da geçtin; isabet oranı hesaplanmadı.` : "Bu oyunda tahmin sorulmadı."),
         records.length ? h("ol.ms-rep-list", {}, records.map(forecastRow)) : null),

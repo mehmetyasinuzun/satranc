@@ -137,7 +137,7 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
         out.append(f"Teoriden kendin çıktığın {d.get('games_user_left_book', 0)} oyunda ortalama "
                    f"{d.get('avg_book_depth_moves', 0):.0f} hamle kitaptasın.")
         out.append(f"Kitap sonrası {d.get('out_of_book_moves', 0)} açılış hamlesinde ortalama "
-                   f"{decimal(d.get('avg_wp_loss_out_of_book', 0), 1)} puan kayıp, "
+                   f"kazanma şansında %{decimal(d.get('avg_wp_loss_out_of_book', 0), 1)} kayıp, "
                    f"{d.get('blunders', 0)} ciddi hata.")
     elif key == "tactics_offense":
         out.append(f"{d.get('missed_tactics', 0)} kazançlı taktik kaçırdın "
@@ -161,7 +161,7 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
                    f"göre {d.get('points_vs_expected', 0):+.1f} puan.")
         out.append(f"Saldırı hamlelerinde ortalama {d.get('avg_cp_loss_while_attacking', 0):.0f} cp kayıp.")
     elif key == "defense":
-        out.append(f"Dezavantajlı {d.get('moves_while_worse', 0)} hamlede ortalama "
+        out.append(f"Geride olduğun {d.get('moves_while_worse', 0)} hamlede ortalama "
                    f"{d.get('avg_cp_loss_while_worse', 0):.0f} cp ek kayıp.")
         if d.get("losing_games"):
             out.append(f"Kötü duruma düştüğün {d['losing_games']} oyunda beklentiye göre "
@@ -177,8 +177,8 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
         out.append(f"Beklenen {decimal(d.get('expected_points', 0), 1)} puandan {decimal(d.get('points', 0), 1)} "
                    f"puan aldın; kazanan konumda hamle başına {d.get('avg_cp_loss_while_winning', 0):.0f} cp kayıp.")
     elif key == "endgame":
-        out.append(f"Karar verilmemiş finallerdeki {d.get('endgame_moves', 0)} hamlede ortalama "
-                   f"{decimal(d.get('avg_wp_loss', 0), 1)} puan kayıp, {d.get('blunders', 0)} ciddi hata.")
+        out.append(f"Sonucu belli olmamış finallerdeki {d.get('endgame_moves', 0)} hamlede ortalama "
+                   f"kazanma şansında %{decimal(d.get('avg_wp_loss', 0), 1)} kayıp, {d.get('blunders', 0)} ciddi hata.")
     elif key == "initiative":
         if d.get("sacrifices"):
             out.append(f"Bilinçli {d['sacrifices']} fedanın {d.get('sound_sacrifices', 0)} tanesi sağlamdı.")
@@ -291,7 +291,7 @@ def _recommendation_for(key: str, metric: MetricResult) -> tuple[str, list[Train
             ))
     elif key == "endgame":
         text = (
-            "Final tekniği zayıf. Şahı aktif kullanma, geçer piyon hesabı ve "
+            "Final tekniği zayıf. Şahı etkin kullanma, geçer piyon hesabı ve "
             "temel teorik finalleri (kale+piyon, piyon yarışı) çalış."
         )
         actions.append(TrainingAction(
@@ -313,7 +313,7 @@ def _recommendation_for(key: str, metric: MetricResult) -> tuple[str, list[Train
             "kritik orta oyun kararlarına sakla."
         )
         actions.append(TrainingAction(
-            "repertoire", "Açılışı otomatikleştir (zaman kazandırır)", {},
+            "repertoire", "Açılışı ezberle, saatte zaman kazan", {},
         ))
     else:
         text = remedy_label
@@ -396,8 +396,8 @@ def _opening_findings(snapshot: ProfileSnapshot) -> list[Finding]:
                 ],
                 recommendation=(
                     f"{family} hattını ya 10 hamle (20 yarım hamle) derinliğe kadar düzgün "
-                    f"öğren ya da repertuarından çıkar. Yarım bilinen açılış "
-                    f"en pahalı açılıştır."
+                    f"öğren ya da repertuarından çıkar. Yarım bilinen bir açılış, hiç bilinmeyen "
+                    f"bir açılıştan daha çok oyun kaybettirir."
                 ),
                 remedy="repertoire",
                 actions=[
@@ -586,7 +586,7 @@ def _build_plan(
             "params": {"games": 10},
             "why": (
                 "Skorların değişip değişmediğini görmek için yeni veri "
-                "gerekiyor; her ölçüm anlık görüntü olarak kaydedilir."
+                "gerekiyor; her ölçüm ayrı bir kayıt olarak saklanır."
             ),
         }
     )

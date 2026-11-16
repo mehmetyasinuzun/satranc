@@ -415,7 +415,7 @@ def forecast_points(database: Any, live: dict[str, Any], result: Optional[dict[s
     table = config()["economy"]["forecast"]
     if grade not in table or not table[grade]:
         return None
-    label = {"exact": "tam isabet", "candidate": "aday", "miss": "ıska"}.get(grade, grade)
+    label = {"exact": "tam isabet", "candidate": "yakın", "miss": "tutmadı"}.get(grade, grade)
     what = "Hat tahmini" if result.get("kind") == "line" else "Tahmin"
     return post(database, int(live["player_id"]), int(table[grade]), f"{what}: {label}", "forecast",
                 mission_key=live["campaign_mission"], live_id=int(live["id"]))

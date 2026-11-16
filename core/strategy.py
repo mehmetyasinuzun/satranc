@@ -477,7 +477,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
              + (", şah bölgesine yakın" if best["near_king"] else "") + "."]
             + ([f"Diğer zayıf kareler: {', '.join(h['square'] for h in hl[1:4])}."] if len(hl) > 1 else []),
             ([r["text"]] if r else ["Bu kareye bir at ya da fil yerleştirecek rotayı hazırla."])
-            + (["Kare zaten senin taşında: değiş-tokuşla vermeden tut."] if best["occupied_by_us"] else []),
+            + (["Kare zaten senin taşında: değiş tokuşla kaptırmadan tut."] if best["occupied_by_us"] else []),
             [{"circle": h["square"], "kind": "dost"} for h in hl[:3]] + ([{"path": r["path"], "kind": "dost"}] if r else [])))
 
     wp_rows = [w for w in tg["weak_pawns"]]
@@ -517,7 +517,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
         if restricted:
             steps.append("Kısıtlı taşın kalan kaçış karesini de kontrol altına al; taşa saldırmadan önce hapset.")
         if net:
-            steps.append("Kaçış karelerini piyon ya da hafif taşla tut, sonra şahlı hatları aç.")
+            steps.append("Kaçış karelerini piyon ya da hafif taşla tut, sonra şaha giden hatları aç.")
         if tg["overloaded"]:
             steps.append("Aşırı yüklenmiş savunucunun tuttuğu ikinci hedefe baskı ekle: ikisini birden koruyamaz.")
         if tg["pinned"]:

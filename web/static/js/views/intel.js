@@ -137,7 +137,7 @@ function header(f, data) {
 function blufBlock(intel) {
   return h("section.brief.intel-bluf.appear", {},
     h("div", {},
-      h("div.dateline", {}, h("span.classif", {}, "ÖZET · BLUF"), h("span.micro", {}, "Değerlendirme özeti · en güçlü üç yargı")),
+      h("div.dateline", {}, h("span.classif", {}, "ÖZET"), h("span.micro", {}, "Değerlendirme özeti · en güçlü üç yargı")),
       h("ol.bluf-list", {}, intel.bluf.map((line) => h("li", {}, line))),
       h("div.small.faint", { style: { marginTop: "10px" } },
         "Okuma: olasılık, iddianın doğru olma ihtimalidir; dayanak, kaç olaya dayandığıdır (az veri: yargı yeni oyunlarla değişebilir).")));
@@ -180,7 +180,7 @@ function dossierBlock(items, games) {
       h("div.row.between.small", {}, h("span", {}, `${d.wins} zafer · ${d.draws} berabere · ${d.losses} yenilgi`),
         d.your_accuracy != null ? h("span.faint", {}, `isabetin %${Math.round(d.your_accuracy)}`) : null),
       h("dl.kv.actor-kv", {},
-        h("dt", {}, "İmza teknik"), h("dd", {}, d.signature || "—"),
+        h("dt", {}, "İmza tekniği"), h("dd", {}, d.signature || "—"),
         h("dt", {}, "Kırılma"), h("dd", {}, d.breach_phase ? `çoğunlukla ${PHASE_TR[d.breach_phase] || d.breach_phase}` : "—"),
         h("dt", {}, "Seni cezalandırıyor"), h("dd", {}, d.exploits_you.n ? `%${Math.round((d.exploits_you.rate || 0) * 100)} (${d.exploits_you.k}/${d.exploits_you.n})` : "—"),
         h("dt", {}, "Sen onu cezalandırıyorsun"), h("dd", {}, d.you_exploit.n ? `%${Math.round((d.you_exploit.rate || 0) * 100)} (${d.you_exploit.k}/${d.you_exploit.n})` : "—")),
@@ -230,7 +230,7 @@ function exploitationBlock(exp) {
   const missed = exp.missed_punishments || [];
   return sheet(null, [
     h("div.ex-grid", {},
-      side("Düşman seni cezalandırdı", oe, "hasim", "Senin ciddi hatandan sonra düşmanın en çok 5 puan kaybettiren cevabı."),
+      side("Düşman seni cezalandırdı", oe, "hasim", "Senin ciddi hatandan sonra düşmanın, kazanma şansını en çok %5 düşüren cevabı."),
       side("Sen düşmanı cezalandırdın", ye, "dost", "Düşmanın ciddi hatasından sonra senin doğru cevabın.")),
     h("p.small", { style: { marginTop: "10px" } }, `Fark: ${exp.likelihood} düşman lehine · ${CONF[exp.confidence][0].toLocaleLowerCase("tr-TR")}`),
     missed.length ? h("div", {}, h("div.micro", { style: { margin: "12px 0 6px" } }, "Kaçırdığın cezalandırmalar"),
@@ -378,7 +378,7 @@ function methodBlock(intel) {
           "muhtemelen %55–80", "kuvvetle muhtemel %80–95", "neredeyse kesin > %95"].map((t) => h("li", {}, t)))),
       h("div", {}, h("b", {}, "Güven"),
         h("p.small", {}, "Olay sayısına ve atıf kapsamına dayanır (oyun sayısına değil): 5'ten az olay ya da 15'ten az gözlem düşük; 15'ten az olay ya da 40'tan az gözlem orta; üstü yüksek. Atıf kapsamı %70'in altındaysa bir kademe düşer."),
-        h("p.small", {}, "Oranlar Wilson %95 aralığıyla verilir. Yalnızca karar verilmemiş pozisyonlar (kazanma şansı %10–90) ve kitap dışı hamleler sayılır."))),
+        h("p.small", {}, "Oranlar Wilson %95 aralığıyla verilir. Yalnızca sonucu belli olmamış pozisyonlar (kazanma şansı %10–90) ve kitap dışı hamleler sayılır."))),
     h("p.small.faint", {}, `${intel.games} oyun, ${intel.user_moves} hamle. Hiçbir yargı dil modeliyle üretilmez; her cümle ölçülen sayılardan şablonla kurulur.`));
 }
 

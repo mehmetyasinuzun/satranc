@@ -126,7 +126,7 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
           h("div.small", {}, r.correct
             ? `${r.points} puan (taban ${r.base}, hız bonusu +${r.speed_bonus})`
             : `${r.points} puan (yanlış cevap cezası)`,
-          r.intel_delta ? ` · sefer puanı ${r.intel_delta > 0 ? "+" : ""}${r.intel_delta}${r.balance !== undefined ? ` (bakiye ${r.balance})` : ""}` : "",
+          r.intel_delta ? ` · istihbarat puanı ${r.intel_delta > 0 ? "+" : ""}${r.intel_delta}${r.balance !== undefined ? ` (bakiye ${r.balance})` : ""}` : "",
           r.intel_capped ? " · bugünkü vaka puanı sınırına ulaştın" : "")),
       h("div.cs-score", { "aria-hidden": "true" }, pointsEl, h("span.small.faint", {}, "puan")));
     result.replaceChildren(
@@ -182,7 +182,7 @@ async function render(query) {
   const sessionLine = h("p.small.faint.cs-session");
   const drawSession = () => {
     sessionLine.textContent = session.n
-      ? `Bu oturum: ${session.n} soru, ${session.correct} doğru, ${session.points} puan${session.intel ? `, sefer puanı ${session.intel > 0 ? "+" : ""}${session.intel}` : ""}.`
+      ? `Bu oturum: ${session.n} soru, ${session.correct} doğru, ${session.points} puan${session.intel ? `, istihbarat puanı ${session.intel > 0 ? "+" : ""}${session.intel}` : ""}.`
       : "Bu oturumda henüz soru cevaplamadın.";
   };
   drawSession();

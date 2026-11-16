@@ -73,7 +73,7 @@ AXIS_LABELS: dict[str, str] = {
     "restriction": "kısıtlama",
     "simplify": "sadeleştirme",
     "space": "alan kazanma",
-    "activity": "taş aktifliği",
+    "activity": "taş etkinliği",
 }
 
 #: Varsayilan pay: en iyi hamleye gore en fazla bu kadar kazanma olasiligi (%) feda edilir.
@@ -314,7 +314,7 @@ PROFILES: dict[str, dict[str, Any]] = {
     },
     "simplifier": {
         "label": "Sadeleştirici",
-        "description": "Fırsat bulunca taşları değiştirir, oyunu sakin bir oyunsonuna taşır.",
+        "description": "Fırsat bulunca taşları değiştirir, oyunu sakin bir oyun sonuna taşır.",
         "weights": normalize({"simplify": 1.0}),
     },
     "maneuverer": {
@@ -700,7 +700,7 @@ def choose(board: chess.Board, lines: Any, weights: Optional[Mapping[str, float]
     if not pool:
         pool = [best]
     if len(pool) == 1 or not any(w.values()):
-        why = ("Payın içinde tek aday vardı; motorun en iyisi oynandı." if len(pool) == 1
+        why = ("Kabul payının içinde tek aday vardı; motorun en iyisi oynandı." if len(pool) == 1
                else "Belirgin tarz yok; motorun en iyisi oynandı.")
         return result(best, {}, 0.0, len(pool), why)
 
@@ -713,7 +713,7 @@ def choose(board: chess.Board, lines: Any, weights: Optional[Mapping[str, float]
                   + (f" ({join_and([AXIS_LABELS[a] for a in lead])})." if lead else "."))
     elif lead:
         reason = (f"{san} {join_and([AXIS_LABELS[a] for a in lead])} bakımından öne çıktığı için seçildi; "
-                  f"en iyi hamleye göre maliyeti %{decimal(cost, 1)} kazanma şansı.")
+                  f"en iyi hamleye göre kazanma şansını %{decimal(cost, 1)} düşürüyor.")
     else:
         reason = f"{san} payın içindeki adaylar arasında sıralamayla seçildi."
     return result(pick, scores, style, len(pool), reason)
@@ -741,7 +741,7 @@ def choose_anchored(board: chess.Board, anchor: chess.Move | str, lines: Any,
     if isinstance(anchor, str):
         anchor = chess.Move.from_uci(anchor)
     if not board.is_legal(anchor):
-        raise ValueError(f"Çapa hamlesi bu pozisyonda yasal değil: {anchor.uci()}")
+        raise ValueError(f"Seviyesine uygun hamle bu pozisyonda yasal değil: {anchor.uci()}")
     cands = _candidates(board, lines)
     ref = next((c for c in cands if c["move"] == anchor), None)
     w = normalize(weights)
@@ -759,9 +759,9 @@ def choose_anchored(board: chess.Board, anchor: chess.Move | str, lines: Any,
 
     if ref is None:
         return result({"move": anchor, "rank": None, "wp": 0.0}, {}, 0.0, 1,
-                      "Çapa hamlesinin değeri ölçülmemiş; güç seviyesinin hamlesi oynandı.")
+                      "Seviyesine uygun hamlenin değeri ölçülmemiş; o hamle oynandı.")
     if ref["cp"] >= MATE_THRESHOLD:
-        return result(ref, {}, 0.0, 1, "Çapa zorunlu mat; tarz devre dışı.")
+        return result(ref, {}, 0.0, 1, "Seviyesine uygun hamle zorunlu mat; tarz devre dışı.")
     ref_mated = ref["cp"] <= -MATE_THRESHOLD
     pool = [c for c in cands
             if abs(c["wp"] - ref["wp"]) <= margin + 1e-9
@@ -775,8 +775,8 @@ def choose_anchored(board: chess.Board, anchor: chess.Move | str, lines: Any,
     if ref not in pool:
         pool.append(ref)
     if len(pool) == 1 or not any(w.values()):
-        why = ("Çapaya yakın değerde başka aday yoktu; güç seviyesinin hamlesi oynandı."
-               if len(pool) == 1 else "Belirgin tarz yok; güç seviyesinin hamlesi oynandı.")
+        why = ("Seviyesine uygun hamleye yakın değerde başka aday yoktu; o hamle oynandı."
+               if len(pool) == 1 else "Belirgin tarz yok; seviyesine uygun hamle oynandı.")
         return result(ref, {}, 0.0, len(pool), why)
 
     pick, scores, style = _pick(board, pool, ref["wp"], w, margin, seed, bal)
@@ -784,14 +784,14 @@ def choose_anchored(board: chess.Board, anchor: chess.Move | str, lines: Any,
     lead = _lead_axes(w, scores)
     drift = pick["wp"] - ref["wp"]
     if pick["move"] == anchor:
-        reason = (f"{san} güç seviyesinin hamlesi ve tarza da en uygun aday"
+        reason = (f"{san} hem seviyesine uygun hamle hem tarzına en uygun aday"
                   + (f" ({join_and([AXIS_LABELS[a] for a in lead])})." if lead else "."))
     elif lead:
         sign = "+" if drift >= 0 else "−"
         reason = (f"{san} {join_and([AXIS_LABELS[a] for a in lead])} bakımından öne çıktığı için seçildi; "
-                  f"güç seviyesinin hamlesine göre fark {sign}%{decimal(abs(drift), 1)} kazanma şansı.")
+                  f"seviyesine uygun hamleye göre kazanma şansı farkı {sign}%{decimal(abs(drift), 1)}.")
     else:
-        reason = f"{san} çapaya yakın adaylar arasında sıralamayla seçildi."
+        reason = f"{san}, seviyesine uygun hamleye yakın adaylar arasından tarzına göre seçildi."
     return result(pick, scores, style, len(pool), reason)
 
 

@@ -278,7 +278,7 @@ def answer_exercise(game_id: int, ply: int, payload: ReviewAnswer,
         "loss": round(loss, 1),
         "comment": move["comment"],
         "message": ("Doğru — oyunda bunu bulamamıştın." if played == best else
-                    f"{board.san(played)} de iyi — motorun ilk tercihi {move['best_san']}." if correct else
-                    f"{board.san(played)} yetmiyor ({loss:.0f} puan). Doğrusu {move['best_san']}. "
+                    f"{board.san(played)} hamlesi de iyi — motorun ilk tercihi {move['best_san']}." if correct else
+                    f"{board.san(played)} yetmiyor (kazanma şansında %{loss:.0f} kayıp). Doğrusu {move['best_san']}. "
                     f"Bu pozisyon doğrulanırsa bulmaca kuyruğuna eklenecek."),
     }

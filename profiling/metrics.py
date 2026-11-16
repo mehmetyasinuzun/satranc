@@ -307,7 +307,7 @@ def _opening(ctx: Context) -> Measure:
     opening = [m for m in ctx.moves if m.get("phase") == "opening"]
     out_of_book = [m for m in opening if not m.get("is_book")]
     if not out_of_book:
-        return Measure(None, 0, 0, {}, "Açılış fazında teoriden çıkılan hamle yok.")
+        return Measure(None, 0, 0, {}, "Açılış evresinde teoriden çıkılan hamle yok.")
     loss = _mean(m["wp_loss"] for m in out_of_book) or 0.0
     # Kitap derinligi yalnizca teoriden ilk cikan kullaniciysa sayilir.
     depths = []
@@ -332,7 +332,7 @@ def _opening(ctx: Context) -> Measure:
             "blunders": sum(1 for m in out_of_book if m.get("class") == "blunder"),
         },
         f"Teoriden kendin çıktığın oyunlarda ortalama {depth:.0f} hamle kitaptasın; "
-        f"teori sonrası açılış hamlelerinde ortalama kayıp {decimal(loss, 1)} puan.",
+        f"teori sonrası açılış hamlelerinde kazanma şansında ortalama %{decimal(loss, 1)} kayıp.",
     )
 
 
@@ -442,7 +442,7 @@ def _attack(ctx: Context) -> Measure:
 def _defense(ctx: Context) -> Measure:
     worse = [m for m in ctx.moves if 3.0 <= (m.get("wp_before") or 50) <= 35.0]
     if not worse:
-        return Measure(None, 0, 0, {}, "Henüz dezavantajlı pozisyon örneği yok.")
+        return Measure(None, 0, 0, {}, "Henüz geride olduğun bir pozisyon örneği yok.")
     quality = decay_score(_mean(_cp_loss(m) for m in worse) or 0.0, half=80.0)
     deltas: list[float] = []
     for game in ctx.games:
@@ -463,7 +463,7 @@ def _defense(ctx: Context) -> Measure:
         },
         f"Kötü duruma düştüğün {len(deltas)} oyunun {saved} tanesinde beklenenden "
         f"fazla puan kurtardın." if deltas else
-        "Dezavantajlı pozisyonlardaki hamle kalitesi ölçüldü.",
+        "Geride olduğun pozisyonlardaki hamle kalitesi ölçüldü.",
     )
 
 
@@ -485,7 +485,7 @@ def _positional(ctx: Context) -> Measure:
             "rate_per_100_quiet_moves": round(rate, 2),
             "top_reasons": dict(reasons.most_common(4)),
         },
-        f"Sessiz hamlelerinin %{decimal(rate, 1)}'inde taktik olmayan bir değer kaybı var"
+        f"Sessiz hamlelerinde %{decimal(rate, 1)} oranında taktik olmayan bir değer kaybı var"
         + (f"; en sık: {next(iter(reasons))}." if reasons else "."),
     )
 
@@ -507,7 +507,7 @@ def _conversion(ctx: Context) -> Measure:
             if game.score < 1.0:
                 thrown.append(game.id)
     if not moves_after:
-        return Measure(None, 0, 0, {}, "Henüz belirgin kazanç avantajı yakalamadın.")
+        return Measure(None, 0, 0, {}, "Henüz belirgin bir üstünlük yakalamadın.")
     quality = decay_score(_mean(_cp_loss(m) for m in moves_after) or 0.0, half=60.0)
     raw = quality
     if len(points) >= 3:
@@ -547,7 +547,7 @@ def _endgame(ctx: Context) -> Measure:
             "errors": sum(1 for m in moves if _is_error(m)),
             "blunders": sum(1 for m in moves if m.get("class") == "blunder"),
         },
-        f"Karar verilmemiş finallerde hamle başına ortalama {decimal(loss, 1)} puan kayıp.",
+        f"Sonucu belli olmamış finallerde hamle başına kazanma şansında ortalama %{decimal(loss, 1)} kayıp.",
     )
 
 
@@ -755,7 +755,7 @@ def compute_cti_metrics(chess_metrics: dict[str, MetricResult],
          "share_score": round(share_score, 1), "quality_score": round(quality_score, 1)},
         f"Karar anlarındaki hamlelerinin {pct_case(share * 100, 'poss')} tehdit kuruyor; saldırırken hata oranın "
         f"%{pro_rate * 100:.0f} (genel %{base_rate * 100:.0f})."
-        + (" Saldırı hamlelerinde daha çok hata yapıyorsun: inisiyatif kalitesiz." if pro_rate > base_rate * 1.2 else ""))
+        + (" Saldırı hamlelerinde daha çok hata yapıyorsun: saldırılarının niteliği düşük." if pro_rate > base_rate * 1.2 else ""))
 
     # -- baski altinda karar: kritik anlarda dogru hamle (+ bilincli fedalarin sagligi)
     critical = [m for _, m in live if m.get("is_critical")]

@@ -183,7 +183,7 @@ async function mountSetup(query) {
   const start = h("button.btn.primary.lg.wide", { onclick: () => (form.mode === "mission" ? brief() : begin()) },
     startLabel, h("span.kbd", {}, "⏎"));
   const fenNote = form.fen ? h("div.notice.warn", {}, icon("pin", "sm"),
-    h("div", {}, "Özel pozisyondan başlıyor. Bu oyun yardımlı sayılır ve profil ölçümüne katılmaz.")) : null;
+    h("div", {}, "Özel bir pozisyondan başlıyor. Bu oyun yardımlı sayılır ve profil ölçümüne katılmaz.")) : null;
 
   function refresh() {
     const s = list[form.strength] || {};
@@ -433,7 +433,7 @@ async function mountGame(liveId) {
   keys.key("escape", () => {
     if (ctx?.browsing !== null && ctx?.browsing !== undefined) { browse(null); return; }
     if (ctx?.premove) { ctx.premove = null; board.clearPremove(); }
-  }, "Ön-hamleyi iptal et · incelemeden çık");
+  }, "Ön hamleyi iptal et · incelemeden çık");
   keys.key("arrowleft", () => browse((ctx.browsing ?? ctx.state.san.length) - 1), "Önceki hamle (inceleme)");
   keys.key("arrowright", () => browse((ctx.browsing ?? ctx.state.san.length) + 1), "Sonraki hamle (inceleme)");
 
@@ -573,7 +573,7 @@ function applyState(state, { initial = false, animate: anim = true, engineMove =
   ui.list.render(state.san.map((san) => ({ san })), { animateLast: !initial });
   document.getElementById("move-count").textContent = `${state.san.length} yarım hamle`;
   document.getElementById("turn-label").textContent = state.status !== "active" ? "Oyun bitti"
-    : mine ? "Sıra sende" : asking ? "Tahmin sırası sende" : "Motor düşünüyor";
+    : mine ? "Sıra sende" : asking ? "Tahmin sırası sende" : "Düşman düşünüyor";
   drawBand(state);
   const last = state.san[state.san.length - 1];
   document.getElementById("cmd-last").textContent = last
@@ -589,7 +589,7 @@ function applyState(state, { initial = false, animate: anim = true, engineMove =
   if (initial && !ui.feedback.childNodes.length) {
     ui.feedback.replaceChildren(h("p.msg.faint", {}, state.status !== "active" ? "Oyun bitti."
       : mine ? "Hamleni yap. Sürükle-bırak, tıkla-tıkla ya da klavye (oklar + Enter)."
-        : asking ? PREDICT_NOTE : "Motor düşünüyor…"));
+        : asking ? PREDICT_NOTE : "Düşman düşünüyor…"));
   }
   ui.otSlot.replaceChildren(overtimeBanner(state) || "");
   ctx.mission?.onState(state);
@@ -771,7 +771,7 @@ async function onUserMove(uci) {
   ctx.enginePlate.setThinking(true);
   ctx.userPlate.setTurn(false);
   ctx.enginePlate.setTurn(true);
-  document.getElementById("turn-label").textContent = "Motor düşünüyor";
+  document.getElementById("turn-label").textContent = "Düşman düşünüyor";
   drawBand(ctx.state, { thinking: true });
   if (setting("premove") && ctx.state.mode !== "mission") board.enablePremove(ctx.state.user_color);
   const started = performance.now();

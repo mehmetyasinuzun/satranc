@@ -87,7 +87,7 @@ def list_jobs(pid: int = Depends(player_id)) -> dict[str, Any]:
 def get_job(job_id: str, pid: int = Depends(player_id)) -> dict[str, Any]:
     job = pipeline.job_manager().get(job_id)
     if job is None or job.player_id != pid:
-        raise HTTPException(404, "İş bulunamadı.")
+        raise HTTPException(404, "İşlem bulunamadı.")
     return job.to_dict()
 
 
@@ -95,6 +95,6 @@ def get_job(job_id: str, pid: int = Depends(player_id)) -> dict[str, Any]:
 def cancel_job(job_id: str, pid: int = Depends(player_id)) -> dict[str, Any]:
     job = pipeline.job_manager().get(job_id)
     if job is None or job.player_id != pid:
-        raise HTTPException(404, "İş bulunamadı.")
+        raise HTTPException(404, "İşlem bulunamadı.")
     job.cancel()
     return job.to_dict()

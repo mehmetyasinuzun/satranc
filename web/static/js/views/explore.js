@@ -169,7 +169,7 @@ function render(data) {
   board.setArrows(bestArrow());
   // teori
   ui.theory.replaceChildren(
-    data.opening ? h("div", { style: { marginBottom: "8px" } }, h("span.micro", {}, data.opening.eco), " ", h("b", {}, data.opening.name)) : h("p.small.faint", {}, "Bu pozisyon kitapta adlandırılmamış."),
+    data.opening ? h("div", { style: { marginBottom: "8px" } }, h("span.micro", {}, data.opening.eco), " ", h("b", {}, data.opening.name)) : h("p.small.faint", {}, "Bu pozisyonun kitapta bir adı yok."),
     data.book_continuations.length ? h("div.chips", {}, data.book_continuations.map((c) => h("button.chip", {
       title: c.name || "", onclick: () => apply(c.uci) }, fmtSan(c.san)))) : h("p.small.faint", {}, "Kitap burada bitiyor."));
   // durum tablosu

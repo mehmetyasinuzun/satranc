@@ -328,10 +328,10 @@ export function followJob(job, { card = null, onDone = null, onError = null, toa
       if (toastDone && next.result?.message) toast(next.result.message, "success");
       onDone?.(next);
     } else if (next.status === "error") {
-      toast(next.error || "İş başarısız oldu.", "error");
+      toast(next.error || "İşlem tamamlanamadı.", "error");
       onError?.(next);
     } else if (next.status === "cancelled") {
-      toast("İş durduruldu.", "info");
+      toast("İşlem durduruldu.", "info");
       onError?.(next);
     }
   });
