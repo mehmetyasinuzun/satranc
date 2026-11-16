@@ -6,6 +6,9 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
+const MIDDLE = "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 8";
+const BACK_RANK = "4r1k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"; // 1.Ra2 sonra siyahin Re1# imkani
+const MATE_IN_ONE = "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"; // Ra8#
 const ring = await import(pathToFileURL(join(ROOT, "web", "static", "js", "runtime", "ring.js")));
 
 if (!isMainThread && workerData.role === "engine") {
@@ -85,7 +88,9 @@ async function startRuntime(db) {
     return { status: res.status, data, bytes: res.body };
   };
   const drain = () => { while (browser.run_task()) {} browser.flush(); };
-  return { call, drain, state, close: () => relay.terminate() };
+  // py: yalnizca duman testinin saat/sema ayarlari icin (uygulama bunu kullanmaz).
+  const python = (code) => py.runPython(code);
+  return { call, drain, state, python, close: () => relay.terminate() };
 }
 
 function check(condition, message) {
@@ -169,6 +174,180 @@ async function main() {
   r = rt3.call("GET", "/api/state", undefined, pid);
   check(r.data.counts.games === 2 && r.data.counts.repertoires === 1, "profil, oyunlar ve repertuar geri geldi");
   rt3.close();
+
+  await newFeatures();
   console.log("duman testi geçti");
   process.exit(0);
+}
+
+
+function timed(fn) {
+  const t = Date.now();
+  const out = fn();
+  return [out, Date.now() - t];
+}
+
+function median(values) {
+  const v = [...values].sort((a, b) => a - b);
+  return v[Math.floor(v.length / 2)];
+}
+
+async function newFeatures() {
+  console.log("4. yeni özellikler: boş tarayıcı veritabanı");
+  const rt = await startRuntime(null);
+  check(rt.python("from profiling.db import get_db, SCHEMA_VERSION; get_db().get_meta('schema_version')") ===
+        String(rt.python("SCHEMA_VERSION")), `şema sürümü ${rt.python("SCHEMA_VERSION")}`);
+  let r = rt.call("POST", "/api/profiles", { name: "Görev Testi", rating_estimate: 1500 });
+  const pid = r.data.profile.id;
+
+  // Dusman kadrosu: paketten yuklenen veri
+  r = rt.call("GET", "/api/adversaries?limit=500");
+  check(r.status === 200 && r.data.total >= 184, `düşman kadrosu: ${r.data.total} kayıt`);
+  r = rt.call("GET", "/api/adversaries/Fancy Bear");
+  check(r.status === 200 && r.data.id === "G0007" && r.data.group.name === "APT28", `takma ad: Fancy Bear -> ${r.data.id} (${r.data.source})`);
+  r = rt.call("GET", "/api/adversaries/G0007/style");
+  check(r.status === 200 && r.data.label && r.data.neutral === false, `tarz: ${r.data.label}`);
+  r = rt.call("GET", "/api/adversaries/yok-boyle-biri");
+  check(r.status === 404, "bilinmeyen düşman 404");
+
+  // Dusman tarzinda motor cevabi (tek is parcacikli lite motor, multipv 6)
+  const styled = [];
+  const plain = [];
+  let lastStyle = null;
+  for (let i = 0; i < 3; i++) {
+    r = rt.call("POST", "/api/play/new", { color: "white", elo: 1500, movetime_ms: 300, start_fen: MIDDLE, adversary: "G0008" }, pid);
+    if (i === 0) check(r.status === 200 && r.data.adversary?.id === "G0008", `düşmanlı oyun: ${r.data.adversary?.name} (${r.data.adversary?.style_label})`);
+    let ms;
+    [r, ms] = timed(() => rt.call("POST", `/api/play/${r.data.live_id}/move`, { uci: "a2a3" }, pid));
+    styled.push(ms);
+    lastStyle = r.data.engine_style;
+    check(r.status === 200 && r.data.engine_move && lastStyle?.anchor_uci && ["style", "engine"].includes(r.data.engine_source),
+          `tarzlı cevap: ${r.data.engine_move} (çapa ${lastStyle?.anchor_uci}, ${r.data.engine_source}, ${ms} ms)`);
+    r = rt.call("POST", "/api/play/new", { color: "white", elo: 1500, movetime_ms: 300, start_fen: MIDDLE }, pid);
+    [r, ms] = timed(() => rt.call("POST", `/api/play/${r.data.live_id}/move`, { uci: "a2a3" }, pid));
+    plain.push(ms);
+  }
+  check(true, `süre: tarzlı cevap ortanca ${median(styled)} ms, düz cevap ${median(plain)} ms (fark ${median(styled) - median(plain)} ms)`);
+
+  // Gorev kipi: tahmin sorusu, cevap yeniden acilistan sonra
+  r = rt.call("POST", "/api/play/new", { color: "white", elo: null, movetime_ms: 200, mode: "mission", start_fen: BACK_RANK }, pid);
+  const forecastLid = r.data.live_id;
+  r = rt.call("POST", `/api/play/${forecastLid}/move`, { uci: "a1a2" }, pid);
+  check(r.status === 200 && r.data.mission?.forecast_pending?.reason === "mate" && r.data.engine_move === null,
+        `tahmin sorusu: ${r.data.mission?.forecast_pending?.reason}, motor bekliyor`);
+  r = rt.call("POST", `/api/play/${forecastLid}/move`, { uci: "g1f1" }, pid);
+  check(r.status === 409, "soru beklerken hamle reddedildi");
+
+  // Alarm: tek hamlede mat konumu
+  const alarmNew = [];
+  const quietNew = [];
+  for (let i = 0; i < 3; i++) {
+    let ms;
+    [r, ms] = timed(() => rt.call("POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 100, mode: "mission", start_fen: MIDDLE }, pid));
+    alarmNew.push(ms);
+    [r, ms] = timed(() => rt.call("POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 100, start_fen: MIDDLE }, pid));
+    quietNew.push(ms);
+  }
+  r = rt.call("POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 100, mode: "mission", start_fen: MATE_IN_ONE }, pid);
+  check(r.status === 200 && r.data.alarm?.kind === "mate" && r.data.alarm.remaining_ms > 0, `alarm: ${r.data.alarm?.text}`);
+  r = rt.call("POST", `/api/play/${r.data.live_id}/move`, { uci: "a1a8" }, pid);
+  check(r.data.alarm_result?.solved === true && r.data.alarm_result.intel_delta > 0, `alarm çözüldü: ${r.data.alarm_result?.explanation} (+${r.data.alarm_result?.intel_delta})`);
+  check(true, `süre: alarm taraması ortanca ${median(alarmNew) - median(quietNew)} ms (görev ${median(alarmNew)} ms, düz ${median(quietNew)} ms)`);
+
+  // Sefer: durum, ilk gorev, satin alma, kazanilan gorev, eksik tasli savunma
+  r = rt.call("GET", "/api/campaign", undefined, pid);
+  check(r.status === 200 && r.data.regions[0].key === "tr" && r.data.current === "tr-01-g1041", `sefer: ${r.data.regions.length} bölge, bakiye ${r.data.balance}`);
+  let balance = r.data.balance;
+  const home = r.data.regions[0].missions;
+  r = rt.call("POST", `/api/campaign/missions/${home[0].key}/start`, {}, pid);
+  const exercise = r.data.live_id;
+  check(r.status === 200 && r.data.campaign?.kind === "tatbikat" && r.data.adversary?.id === "G1041", `görev başladı: ${r.data.campaign?.title}`);
+  r = rt.call("POST", "/api/campaign/purchase", { item: "hint", live_id: exercise }, pid);
+  check(r.status === 200 && r.data.balance === balance - 8 && r.data.effect.uci, `ipucu satın alındı: ${r.data.effect.san}, bakiye ${r.data.balance}`);
+  balance = r.data.balance;
+  r = rt.call("POST", "/api/campaign/purchase", { item: "time", live_id: exercise }, pid);
+  check(r.status === 200 && r.data.balance === balance - 5, `ek süre: +${r.data.effect.seconds} sn, bakiye ${r.data.balance}`);
+  rt.python(`from profiling.db import get_db; get_db().update_live_game(${exercise}, black_ms=0)`);
+  r = rt.call("POST", `/api/play/${exercise}/move`, { uci: "e2e4" }, pid);
+  if (r.data.mission?.forecast_pending) r = rt.call("POST", `/api/play/${exercise}/forecast`, { skip: true }, pid);
+  check(r.data.engine_flagged === true && r.data.campaign?.result?.outcome === "win", "düşmanın süresi bitti: görev kazanıldı");
+  r = rt.call("GET", `/api/campaign/result/${exercise}`, undefined, pid);
+  check(r.status === 200 && r.data.result.delta > 0 && r.data.result.unlocked.some((u) => u.key === home[1].key),
+        `sonuç kaydedildi: +${r.data.result.delta}, açılan ${r.data.result.unlocked.map((u) => u.key).join(", ")}`);
+  r = rt.call("POST", `/api/campaign/missions/${home[1].key}/start`, {}, pid);
+  const removed = home[1].handicap.removed[0];
+  const startBoard = r.data.fens[0].split(" ")[0];
+  check(r.status === 200 && r.data.user_color === "black" && r.data.uci.length === 1 && r.data.start_fen &&
+        !startBoard.startsWith("rnbqkbnr/pppppppp"),
+        `savunma eksik taşla başladı: ${removed.piece} (${removed.square}), düşman ilk hamleyi yaptı`);
+  r = rt.call("GET", `/api/campaign/missions/${home[1].key}/case`, undefined, pid);
+  check(r.status === 200 && (r.data.case === null || r.data.case.params.pool[0] === home[1].adversary), `brifing vakası: ${r.data.case ? r.data.case.kind_tr : "yok"}`);
+
+  // Vaka sorusu
+  r = rt.call("GET", "/api/cases/next", undefined, pid);
+  check(r.status === 200 && r.data.case.options.length > 1, `vaka: ${r.data.case.kind_tr} (${r.data.case.options.length} seçenek)`);
+  const question = r.data.case;
+  r = rt.call("POST", "/api/cases/answer", { question, choice: question.options[0].id }, pid);
+  check(r.status === 200 && typeof r.data.correct === "boolean" && (r.data.correct ? r.data.intel_delta > 0 : r.data.intel_delta < 0),
+        `vaka cevaplandı: ${r.data.correct ? "doğru" : "yanlış"} (${r.data.points} puan, istihbarat ${r.data.intel_delta})`);
+  r = rt.call("POST", "/api/cases/answer", { question, choice: question.options[0].id }, pid);
+  check(r.status === 409, "aynı vaka ikinci kez cevaplanamaz");
+
+  // Sure bitti, suresiz devam
+  r = rt.call("POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 80, base_sec: 60 }, pid);
+  const timeout = r.data.live_id;
+  rt.python(`from profiling.db import get_db; get_db().update_live_game(${timeout}, turn_started=str(${Date.now() - 600000}))`);
+  r = rt.call("POST", `/api/play/${timeout}/flag`, undefined, pid);
+  check(r.data.termination === "Süre bitti" && r.data.can_continue === true, `süre bitti: ${r.data.result}`);
+  r = rt.call("POST", `/api/play/${timeout}/continue`, undefined, pid);
+  check(r.data.status === "active" && r.data.overtime === true && r.data.clocks === null, "süresiz devam açıldı");
+  r = rt.call("POST", `/api/play/${timeout}/move`, { uci: "e2e4" }, pid);
+  check(r.status === 200 && r.data.result === "0-1" && r.data.engine_move, `uzatmada oynandı, resmi sonuç ${r.data.result}`);
+
+  rt.drain();
+  const snapshot = rt.state.persisted;
+  rt.close();
+
+  console.log("5. yeniden açılış: bekleyen tahmin");
+  const rt2 = await startRuntime(snapshot);
+  r = rt2.call("GET", `/api/play/${forecastLid}`, undefined, pid);
+  check(r.data.mission?.forecast_pending?.reason === "mate" && r.data.uci.length === 1, "bekleyen tahmin sorusu geri geldi");
+  r = rt2.call("POST", `/api/play/${forecastLid}/forecast`, { uci: "e8e1" }, pid);
+  check(r.data.forecast_result?.grade === "exact" && r.data.engine_move === "e8e1", `tahmin notlandı: ${r.data.forecast_result?.grade}`);
+  r = rt2.call("GET", "/api/campaign", undefined, pid);
+  check(r.data.regions[0].missions[0].status === "won", "sefer ilerlemesi kalıcı");
+  rt2.close();
+
+  console.log("6. eski şemalı yedek yeni sürüme yükleniyor");
+  const rt3 = await startRuntime(null);
+  const oldRaw = rt3.python(`
+import sqlite3, tempfile, os
+from profiling import db as pdb
+path = os.path.join(tempfile.mkdtemp(), "eski.db")
+conn = sqlite3.connect(path)
+conn.executescript(pdb.BASE_SCHEMA.split("CREATE TABLE IF NOT EXISTS campaign_progress")[0])
+for version, columns in pdb.MIGRATIONS:
+    if version > 3:
+        continue
+    for table, column, definition in columns:
+        if column not in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+conn.execute("INSERT INTO meta(key, value) VALUES ('schema_version', '3')")
+conn.execute("INSERT INTO players(name, created_at, slug) VALUES ('Eski Yedek', '2026-01-01', 'eski-yedek')")
+conn.execute("INSERT INTO live_games(player_id, created_at, user_color, moves_uci, status) VALUES (1, '2026-01-01', 'white', 'e2e4 e7e5', 'active')")
+conn.commit(); conn.close()
+open(path, "rb").read()
+`);
+  const old = oldRaw.toJs ? oldRaw.toJs() : oldRaw;
+  r = rt3.call("POST", "/api/backup/restore", new Uint8Array(old));
+  check(r.status === 200 && r.data.schema_version === 3, `şema 3 yedeği yüklendi (${old.length} bayt)`);
+  check(rt3.python("from profiling.db import get_db; get_db().get_meta('schema_version')") === String(rt3.python("from profiling.db import SCHEMA_VERSION; SCHEMA_VERSION")),
+        "yüklenen yedek güncel şemaya yükseltildi");
+  r = rt3.call("GET", "/api/play/active", undefined, 1);
+  check(r.status === 200 && r.data.games.length === 1, "eski yedekteki yarım oyun duruyor");
+  r = rt3.call("GET", "/api/campaign", undefined, 1);
+  check(r.status === 200 && r.data.balance === 20, "eski profil seferi açabiliyor");
+  r = rt3.call("GET", `/api/play/${r.data.active.length ? r.data.active[0].live_id : 1}`, undefined, 1);
+  check(r.status === 200 && r.data.uci.length >= 2, "eski oyun yeni durum alanlarıyla açılıyor");
+  rt3.close();
 }
