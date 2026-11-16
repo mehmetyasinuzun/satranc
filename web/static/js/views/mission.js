@@ -16,6 +16,7 @@ import { renderMatrix } from "./matrix.js";
 import { renderOpeningTree } from "./openingTree.js";
 import { sheet, fmtSan } from "./common.js";
 import { adversaryBrief } from "./adversaryPicker.js";
+import * as fx from "../ui/fx.js";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const GRADE_TR = { exact: "Tam isabet", candidate: "Aday", miss: "Iska", skip: "Geçildi" };
@@ -73,6 +74,8 @@ export function openBriefing({ orders, title, fen = null, orientation = "white",
     h("aside.preview", {}, boardSlot, caption, sheet("Görev özeti", [facts]), actorSlot, start, back));
   const before = title.textContent;
   orders.replaceWith(el);
+  // Brifing bir dosya gibi acilir: serit akar, bolumler sirayla gelir.
+  const opening = fx.dossier(el, { kind: "hasim" });
   title.textContent = "Görev brifingi";
   // Odak baslat dugmesinde ama sayfa basa doner: dar ekranda harita ve dosya once okunur.
   setTimeout(() => { start.focus({ preventScroll: true }); el.scrollIntoView({ block: "start", behavior: "instant" }); }, 60);
@@ -80,6 +83,7 @@ export function openBriefing({ orders, title, fen = null, orientation = "white",
   function close() {
     if (!open) return;
     open = false;
+    opening.cancel();
     el.replaceWith(orders);
     title.textContent = before;
     onClose?.();
@@ -124,8 +128,8 @@ export function createMission({ liveId, board, hooks }) {
 
   const fc = createForecast({
     board, extraShapes: () => hooks.guides(),
-    onSubmit: ({ uci, line }) => send(line ? { line } : { uci }),
-    onSkip: () => send({ skip: true }),
+    onSubmit: ({ uci, line }) => { endScan(); send(line ? { line } : { uci }); },
+    onSkip: () => { endScan(); send({ skip: true }); },
   });
   const intent = createIntent({ board, onDeclare: declare, onRedeclare: () => loadOptions() });
   // Panel kendi "Kapat" dugmesiyle de kapanir: tahta boyutu her acilip kapanmada yeniden ayarlanir.
@@ -153,6 +157,15 @@ export function createMission({ liveId, board, hooks }) {
   treeSheet.hidden = true;
 
   // ---------------------------------------------------------------- tahmin
+
+  // Dusmani okuma ani: tahtanin uzerinden tarama gecer, iki saat de donar (fx.scan).
+  let scanning = null;
+  function startScan() {
+    scanning?.cancel();
+    const target = hooks.root.querySelector(".bd-wrap") || board.root;
+    scanning = fx.scan(target, { clocks: [...hooks.root.querySelectorAll(".nameplate .clock")] });
+  }
+  function endScan() { scanning?.end(); scanning = null; }
 
   async function send(body) {
     if (!current) return;
@@ -312,9 +325,11 @@ export function createMission({ liveId, board, hooks }) {
     if (pending && (!fc.active || current?.index !== pending.index)) {
       current = pending;
       fc.ask(pending);
+      startScan();
     } else if (!pending && fc.active) {
       current = null;
       fc.close();
+      endScan();
     }
     hooks.root.classList.toggle("ms-paused", !!pending);
     pauseNote.hidden = !pending;
@@ -330,6 +345,7 @@ export function createMission({ liveId, board, hooks }) {
     else { treeSheet.hidden = true; treeAt = -1; }
     if (!active) {
       if (fc.active) fc.close();
+      endScan();
       // Biten oyunda plan beyani sunulmaz: secenekler kapanir, olcum gorev raporunda.
       intentSheet.remove();
       planLine.hidden = true;
@@ -349,9 +365,11 @@ export function createMission({ liveId, board, hooks }) {
     /** Hamle yanitinda tamamlanan hat tahmini varsa notu gosterilir. */
     onReply(next) { if (next.forecast_line_result) { fc.reveal(next.forecast_line_result); layout(); } },
     get blocking() { return fc.active; },
+    /** Durum bandindaki "Planlari gor" dugmesi. */
+    declare() { loadOptions(); },
     turnLabel(state) { return state.status === "active" && state.mission?.forecast_pending ? "Düşmanı oku" : null; },
     setMatrix(matrix) { report?.setMatrix(matrix); },
-    destroy() { dead = true; watch.disconnect(); fc.destroy(); intent.destroy(); hooks.root.classList.remove("ms-paused", "ms-compact"); },
+    destroy() { dead = true; scanning?.cancel(); watch.disconnect(); fc.destroy(); intent.destroy(); hooks.root.classList.remove("ms-paused", "ms-compact"); },
   };
 }
 

@@ -6,9 +6,9 @@
 import { h, icon } from "../ui/dom.js";
 import { api, qs } from "../core/api.js";
 import { navigate } from "../core/router.js";
-import { sound } from "../ui/sound.js";
 import { toast } from "../ui/overlays.js";
 import { keyScope, sheet, emptyState, skeleton } from "./common.js";
+import * as fx from "../ui/fx.js";
 
 let keys = null;
 let el = null;
@@ -62,6 +62,10 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
   let done = false;
   const time = h("b.cs-time.mono", { role: "timer", "aria-live": "off" }, "0:00");
   const bonus = h("span.small.faint");
+  // Sakin bir sayac: hiz bonusu yavasca erir (kirmizi degil, panik yok).
+  const fuse = h("i");
+  const bonusBar = h("span.cs-fuse", { "aria-hidden": "true" }, fuse);
+  const effects = [];
   const options = (question.options || []).map((o, i) => h("button.cs-option", {
     type: "button", "data-id": o.id, onclick: () => answer(o.id),
   }, h("span.cs-key.mono", { "aria-hidden": "true" }, String(i + 1)), h("span", {}, o.label)));
@@ -70,16 +74,22 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
     h("div.cs-head", {}, h("span.adv-kind", {}, question.kind_tr || "Vaka"),
       h("span.small.faint", {}, `Zorluk ${question.difficulty || 1}/3`),
       h("span.grow"), icon("clock", "sm"), time, bonus),
+    bonusBar,
     h("p.cs-prompt", {}, question.prompt),
-    question.clues?.length ? h("ul.cs-clues", {}, question.clues.map((c) => h("li", {},
-      c.type === "actor" && c.value ? h("button.linklike", { onclick: () => navigate("dusmanlar", [c.value]) }, c.label) : c.label))) : null,
+    question.clues?.length ? h("div.cs-evidence", {}, h("div.micro", {}, "Kanıtlar"),
+      h("ol.cs-clues", {}, question.clues.map((c, i) => h("li", {},
+        h("span.cs-ev-no.mono", { "aria-hidden": "true" }, `K${i + 1}`),
+        h("span", {}, c.type === "actor" && c.value ? h("button.linklike", { onclick: () => navigate("dusmanlar", [c.value]) }, c.label) : c.label))))) : null,
     h("div.cs-options", { role: "group", "aria-label": "Seçenekler" }, options),
     result);
 
+  const maxBonus = bonusNow(question.difficulty, 0) || 1;
   const tick = () => {
     const ms = performance.now() - started;
     time.textContent = clock(ms);
-    bonus.textContent = `· hız bonusu şu an +${bonusNow(question.difficulty, ms)}`;
+    const b = bonusNow(question.difficulty, ms);
+    bonus.textContent = `· hız bonusu şu an +${b}`;
+    fuse.style.transform = `scaleX(${(b / maxBonus).toFixed(3)})`;
   };
   tick();
   timer = setInterval(tick, 1000);
@@ -99,24 +109,29 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
       return;
     }
     bonus.textContent = "";
+    bonusBar.classList.add("spent");
     time.textContent = clock(r.elapsed_ms ?? performance.now() - started);
     for (const b of options) {
       if (b.dataset.id === r.answer?.id) b.classList.add("cs-right");
       else if (b.dataset.id === r.chosen?.id) b.classList.add("cs-wrong");
     }
-    if (r.correct) sound.correct(1); else sound.wrong();
+    // Ses fx.reveal'dan gelir (isabet / iska).
     const ex = r.explanation || {};
     const others = Object.entries(ex.others || {}).filter(([id]) => id !== r.chosen?.id);
     const label = (id) => (question.options || []).find((o) => o.id === id)?.label || id;
-    result.replaceChildren(
-      h(`div.notice.${r.correct ? "good" : "bad"}`, {}, icon(r.correct ? "check" : "close", "sm"),
+    const pointsEl = h("b.cs-points.mono", {}, "0");
+    const verdict = h(`div.notice.cs-verdict.${r.correct ? "good" : "bad"}`, {}, icon(r.correct ? "check" : "close", "sm"),
         h("div", {},
           h("div.msg", {}, r.correct ? `Doğru: ${r.answer?.label}` : `Yanlış. Doğru cevap: ${r.answer?.label}`),
           h("div.small", {}, r.correct
             ? `${r.points} puan (taban ${r.base}, hız bonusu +${r.speed_bonus})`
             : `${r.points} puan (yanlış cevap cezası)`,
           r.intel_delta ? ` · sefer puanı ${r.intel_delta > 0 ? "+" : ""}${r.intel_delta}${r.balance !== undefined ? ` (bakiye ${r.balance})` : ""}` : "",
-          r.intel_capped ? " · bugünkü vaka puanı sınırına ulaştın" : ""))),
+          r.intel_capped ? " · bugünkü vaka puanı sınırına ulaştın" : "")),
+      h("div.cs-score", { "aria-hidden": "true" }, pointsEl, h("span.small.faint", {}, "puan")));
+    result.replaceChildren(
+      verdict,
+      h("div.cs-debrief", {}, h("div.micro.cs-debrief-h", {}, "Değerlendirme"),
       ex.answer_fits?.length ? h("div.cs-why", {}, h("div.micro", {}, `Neden ${r.answer?.label}`), bullets(ex.answer_fits)) : null,
       !r.correct && ex.chosen_ruled_out?.length
         ? h("div.cs-why", {}, h("div.micro", {}, `Senin seçimin (${r.chosen?.label}) neden uymuyor`), bullets(ex.chosen_ruled_out)) : null,
@@ -125,16 +140,19 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
       ex.note ? h("p.small.faint", {}, ex.note) : null,
       ex.sources?.length ? h("p.small.cs-sources", {}, "Kaynaklar: ", ex.sources.map((s, i) => [i ? ", " : "",
         h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.name)])) : null,
-      r.card?.next_in ? h("p.small.faint", {}, `Bu konu ${r.card.next_in} yeniden sorulacak.`) : null,
+      r.card?.next_in ? h("p.small.faint", {}, `Bu konu ${r.card.next_in} yeniden sorulacak.`) : null),
       onNext ? h("button.btn.primary.cs-next", { onclick: () => onNext() }, nextLabel || "Sıradaki soru", h("span.kbd", {}, "⏎")) : null);
     result.querySelector(".cs-next")?.focus();
+    effects.push(fx.reveal(verdict, r.correct ? "hit" : "miss", { label: null }));
+    effects.push(fx.countTo(pointsEl, r.points || 0, { from: 0, delta: false, sound: false }));
+    if (r.balance !== undefined) document.dispatchEvent(new CustomEvent("balance:changed", { detail: r.balance }));
     onAnswered?.(r);
   }
 
   return {
     el: el_,
     get done() { return done; },
-    destroy() { clearInterval(timer); },
+    destroy() { clearInterval(timer); effects.forEach((e) => e.cancel()); },
   };
 }
 

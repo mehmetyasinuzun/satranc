@@ -53,7 +53,7 @@ export const SCENARIOS = [
   {
     name: "Sefer: brifing ve görev", view: "sefer", widths: [360, 1440],
     async run(doc, expect, win) {
-      expect(await until(() => doc.querySelector(".cp-node.cp-home"), 6000), "Haritada üs (Türkiye) görünmüyor");
+      expect(await until(() => doc.querySelector(".tm-node.home"), 6000), "Haritada üs (Türkiye) görünmüyor");
       expect(doc.querySelector(".cp-balance"), "Bakiye görünmüyor");
       const go = await until(() => [...doc.querySelectorAll(".cp-current button")].find((b) => /Brifinge geç/.test(b.textContent)));
       expect(go, "Sıradaki görev kartında 'Brifinge geç' yok");
@@ -81,9 +81,10 @@ export const SCENARIOS = [
       expect(game.alarm, "Mat konumunda alarm kurulmadı (sunucu)");
       win.location.hash = `#/oyna/${game.live_id}`;
       const banner = await until(() => doc.querySelector(".al:not([hidden])"), 6000);
-      expect(banner && /\d:\d\d/.test(banner.querySelector(".al-time")?.textContent || ""), "Alarm şeridi ya da geri sayım görünmüyor");
+      expect(banner && /^\d+$/.test(banner.querySelector(".fx-ring-num")?.textContent || ""), "Alarm şeridi ya da geri sayım halkası görünmüyor");
       const bd = doc.querySelector(".bd")?.getBoundingClientRect();
       expect(bd && banner.getBoundingClientRect().bottom <= bd.top + 1, "Alarm şeridi tahtanın üstüne biniyor");
+      expect(doc.querySelector(".play-layout")?.dataset.state === "alarm", "Oyun ekranı alarm durumuna geçmedi");
       await auditHere(doc, expect, "Alarm");
       await call(win, "DELETE", `/api/play/${game.live_id}`);
     },
@@ -155,16 +156,22 @@ export const SCENARIOS = [
       const panel = await until(() => doc.querySelector(".fc:not([hidden])"), 6000);
       expect(panel, "Bekleyen tahmin sorusu ekranda açılmadı");
       expect(doc.querySelector(".ms-pause:not([hidden])"), "Tahmin sırasında 'Saatler durdu' notu yok");
-      expect(/Düşmanı oku/.test(doc.getElementById("cmd-turn")?.textContent || ""), "Komuta şeridi tahmin sırasını söylemiyor");
+      expect(/Düşmanı oku/.test(doc.getElementById("cmd-turn")?.textContent || ""), "Durum bandı tahmin sırasını söylemiyor");
+      expect(doc.querySelector(".play-layout")?.dataset.state === "read", "Oyun ekranı 'düşmanı oku' durumunda değil");
+      expect(doc.querySelectorAll(".nameplate .clock.fx-frozen").length >= 1 || !doc.querySelector(".nameplate .clock:not(.hidden)"),
+        "Tahmin sırasında saatler donmuş görünmüyor");
       await auditHere(doc, expect, "Tahmin sorusu");
       [...panel.querySelectorAll("button")].find((b) => b.textContent.trim() === "Geç")?.click();
-      expect(await until(() => doc.querySelector(".fc[hidden]") && /Sıra sende/.test(doc.getElementById("cmd-turn")?.textContent || ""), 10000),
+      // Tahmin gecilince sira oyuncuya doner: bant "Sıra sende" ya da (teori disinda) "Planını beyan et" der.
+      expect(await until(() => doc.querySelector(".fc[hidden]") && ["mine", "plan"].includes(doc.querySelector(".play-layout")?.dataset.state), 10000),
         "Tahmin geçilince oyun sürmedi");
       await call(win, "POST", `/api/play/${game.live_id}/resign`);
       win.location.hash = "#/pano";
       await until(() => doc.querySelector(".view-pano, #main .view:not(.view-oyna)"), 3000);
       win.location.hash = `#/oyna/${game.live_id}`;
       expect(await until(() => doc.querySelector(".ms-report .ms-rep-list li"), 6000), "Görev raporu ya da tahmin kaydı görünmüyor");
+      expect(doc.querySelector(".play-layout")?.dataset.state === "over", "Oyun ekranı 'oyun bitti' durumunda değil");
+      expect(await until(() => doc.querySelector(".endcard .fx-seal"), 4000), "Görev sonucu mühürle basılmadı");
       await auditHere(doc, expect, "Görev raporu");
     },
   },

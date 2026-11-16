@@ -8,11 +8,13 @@ import { api, qs } from "../core/api.js";
 import { navigate, replaceQuery, href } from "../core/router.js";
 import { modal } from "../ui/overlays.js";
 import { keyScope, sheet, emptyState, skeleton } from "./common.js";
+import * as fx from "../ui/fx.js";
 
 let keys = null;
 let el = null;
 let roster = null;       // tum kisa kayitlar (bir kez yuklenir)
 let countries = null;
+let opening = null;      // dosya acilis efekti (iptal edilebilir)
 
 const UNKNOWN = "bilinmiyor";
 const STATE_KINDS = new Set(["state-intelligence-unit", "state-cyber-command"]);
@@ -28,11 +30,17 @@ export async function mount(root, args, query) {
 }
 
 export async function update(args, query) {
+  opening?.cancel();
   el.replaceChildren();
   await render(args, query);
 }
 
-export function unmount() { keys?.dispose(); }
+export function unmount() { keys?.dispose(); opening?.cancel(); }
+
+/** Kayitta olmayan alan: ozur metni degil, durust bir bosluk. */
+function blank(label = "kayıtta yok") {
+  return h("span.adv-blank", {}, label);
+}
 
 async function render(args, query) {
   if (args[0]) await renderDossier(args[0]);
@@ -98,7 +106,7 @@ async function renderList(query) {
 
   const search = h("input", { type: "search", value: f.q, placeholder: "Ad, takma ad ya da kimlik (ör. Charming Kitten)",
     "aria-label": "Düşman ara" });
-  const results = h("div.adv-grid", { "aria-live": "polite" });
+  const results = h("div.adv-results", { "aria-live": "polite" });
   const count = h("span.small.faint");
   const kindSeg = h("div.seg", { role: "group", "aria-label": "Tür" },
     [["", "Tümü"], ["attack", "ATT&CK grupları"], ["state", "Devlet birimleri"]].map(([value, label]) =>
@@ -127,8 +135,20 @@ async function renderList(query) {
     if (f.kind === "state") list = list.filter((a) => STATE_KINDS.has(a.kind));
     if (f.dossier) list = list.filter((a) => a.has_dossier);
     count.textContent = `${list.length} düşman`;
-    results.replaceChildren(...(list.length ? list.map((a) => card(a, f.q))
-      : [h("p.faint", {}, "Bu süzgeçlerle eşleşen düşman yok.")]));
+    if (!list.length) { results.replaceChildren(h("p.faint", {}, "Bu süzgeçlerle eşleşen düşman yok.")); return; }
+    // Arama ya da ulke secilmemisse liste atfedilen ulkeye gore kumelenir: bir bakista kim nerede.
+    if (f.q || f.country) { results.replaceChildren(h("div.adv-grid", {}, list.map((a) => card(a, f.q)))); return; }
+    const groups = new Map();
+    for (const a of list) {
+      const key = a.country || "unknown";
+      if (!groups.has(key)) groups.set(key, { code: a.country, name: a.country_tr || "Atıf yok", items: [] });
+      groups.get(key).items.push(a);
+    }
+    const ordered = [...groups.values()].sort((x, y) => (!x.code) - (!y.code) || y.items.length - x.items.length);
+    results.replaceChildren(...ordered.map((g) => h("section.adv-group", { "aria-label": `${g.name}: ${g.items.length} düşman` },
+      h("h2.adv-group-h", {}, h(`span.adv-cc${g.code ? "" : ".none"}`, { "aria-hidden": "true" }, g.code || "—"),
+        h("span", {}, g.code ? `Atıf: ${g.name}` : "Atıf yok: kaynak bir ülkeye bağlamıyor"), h("span.mono.faint", {}, String(g.items.length))),
+      h("div.adv-grid", {}, g.items.map((a) => card(a, f.q))))));
   }
 
   let timer = null;
@@ -157,12 +177,12 @@ function card(a, q = "") {
   // Arama takma adla eslestiyse hangi adla bulundugu yazar (APT35 -> Magic Hound gibi).
   const term = lower(q).trim();
   const matched = term && !lower(a.name).includes(term) ? (a.aliases || []).find((x) => lower(x).includes(term)) : null;
-  return h("a.adv-card", { href: href("dusmanlar", [a.id]) },
-  h("div.adv-card-head", {}, h("b.adv-name", {}, a.name), kindTag(a.kind, a.kind_tr)),
+  return h(`a.adv-card${STATE_KINDS.has(a.kind) ? ".adv-card-state" : ""}`, { href: href("dusmanlar", [a.id]) },
+  h("div.adv-card-head", {}, h("b.adv-name", {}, a.name), STATE_KINDS.has(a.kind) ? kindTag(a.kind, a.kind_tr) : null),
   matched ? h("div.small", {}, "Takma adı: ", h("b", {}, matched)) : null,
   h("div.adv-meta", {},
-    h("span", {}, a.country_tr || UNKNOWN),
-    h("span", {}, a.active_since ? sinceYear(a.active_since) : "başlangıç bilinmiyor"),
+    h("span", {}, a.country_tr ? `Atıf: ${a.country_tr}` : "Atıf yok"),
+    a.active_since ? h("span", {}, sinceYear(a.active_since)) : null,
     a.technique_count ? h("span", {}, `${a.technique_count} teknik`) : null),
   aliases.length ? h("div.adv-aliases.small.faint", {}, aliases.join(" · ") + ((a.aliases || []).length > 3 ? " …" : "")) : null,
   a.has_dossier ? h("span.chip.onay.adv-tr", {}, "Türkçe dosya") : null);
@@ -194,16 +214,18 @@ function cites(list, sourceUrl) {
 }
 
 function statements(items, sourceUrl, render = (s) => s.text) {
-  if (!items?.length) return h("p.adv-unknown-text", {}, UNKNOWN);
+  if (!items?.length) return h("p", {}, blank());
   return h("ul.adv-statements", {}, items.map((s) => h("li", {}, h("span", {}, render(s)), cites(s.cite, sourceUrl))));
 }
 
+let sectionNo = 0;
 function section(title, ...body) {
-  return h("section.adv-section", {}, h("h2.adv-h", {}, title), ...body);
+  sectionNo += 1;
+  return h("section.adv-section", {}, h("h2.adv-h", {}, h("span.adv-no.mono", { "aria-hidden": "true" }, `§${sectionNo}`), title), ...body);
 }
 
 function field(label, value) {
-  return [h("dt", {}, label), h("dd", {}, value === null || value === undefined || value === "" ? h("span.adv-unknown-text", {}, UNKNOWN) : value)];
+  return [h("dt", {}, label), h("dd", {}, value === null || value === undefined || value === "" ? blank() : value)];
 }
 
 async function renderDossier(id) {
@@ -250,19 +272,21 @@ async function renderDossier(id) {
   const playBtn = h("button.btn.primary", { onclick: () => navigate("oyna", [], { dusman: d.id, yeni: "1" }) },
     icon("oyna", "sm"), "Bu düşmana karşı oyna");
 
-  el.append(
-    h("div.adv-back", {}, h("button.btn.ghost.sm", { onclick: () => navigate("dusmanlar") }, icon("back", "sm"), "Düşmanlar")),
-    h("div.view-head.adv-head", {},
-      h("h1.view-title", { lang: "en" }, g.name || d.id),
-      kindTag(d.kind, d.kind_tr),
-      h("span.mono.faint", {}, d.id),
-      h("span.grow"),
-      playBtn),
-    STATE_KINDS.has(d.kind)
+  sectionNo = 0;
+  const state = STATE_KINDS.has(d.kind);
+  const doc = h("article.adv-doc", { "aria-label": `${g.name || d.id} dosyası` },
+    h("header.adv-doc-band", {},
+      h("span", {}, state ? "Açık kaynak · devlet birimi dosyası" : "Açık kaynak · tehdit grubu dosyası"),
+      h("span.mono", {}, `Dosya ${d.id}`),
+      h("span", {}, dos ? "Türkçe dosya" : "Türkçe dosya henüz yazılmadı")),
+    h("div.adv-stamps", {},
+      h(`span.adv-stamp${g.country ? "" : ".none"}`, {}, h("small", {}, "Atıf"), h("b", {}, g.country_tr || "yok")),
+      country?.matched ? h("span.adv-stamp.quote", {}, h("small", {}, "Kaynaktaki ifade"), h("b", { lang: "en" }, wordingQuote(country))) : null,
+      h("span.adv-stamp.kind", {}, h("small", {}, "Tür"), h("b", {}, d.kind_tr || "kayıtta yok"))),
+    state
       ? h("div.notice", {}, icon("pin", "sm"), h("div", {}, "Bu bir devlet birimi; MITRE ATT&CK grup kataloğunda yer almaz. Bilgiler açık kaynak haberlerden derlenmiştir."))
       : null,
-    h("div.adv-layout", {},
-      h("div.adv-main", {},
+    h("div.adv-main", {},
         summarySection(d, sourceUrl),
         section("Hedefler", targetsBlock(dos, ex, sourceUrl)),
         dos?.mission?.length ? section("Amaç", statements(dos.mission, sourceUrl)) : null,
@@ -271,7 +295,17 @@ async function renderDossier(id) {
         section("İmza teknikleri", signatureBlock(dos, techniques, sourceUrl)),
         section("Yazılım", softwareBlock(facts)),
         dos?.relations?.length ? section("İlişkiler", statements(dos.relations, sourceUrl, (r) => r.text || r.name)) : null,
-        section("Kaynaklar", sourcesBlock(sources, actor))),
+        section("Kaynaklar", sourcesBlock(sources, actor))));
+  el.append(
+    h("div.adv-back", {}, h("button.btn.ghost.sm", { onclick: () => navigate("dusmanlar") }, icon("back", "sm"), "Düşmanlar")),
+    h("div.view-head.adv-head", {},
+      h("h1.view-title", { lang: "en" }, g.name || d.id),
+      kindTag(d.kind, d.kind_tr),
+      h("span.mono.faint", {}, d.id),
+      h("span.grow"),
+      playBtn),
+    h("div.adv-layout", {},
+      doc,
       h("aside.adv-side", {},
         sheet("Künye", [h("dl.kv.adv-kv", {},
           field("Tür", d.kind_tr),
@@ -283,6 +317,7 @@ async function renderDossier(id) {
         styleSheet(style),
         h("p.small.faint", {}, "Grup verisi MITRE ATT&CK'ten türetilmiştir. ",
           h("button.linklike", { onclick: () => showAttribution() }, "Atıf ve lisans metni")))));
+  opening = fx.dossier(doc, { kind: state ? "dikkat" : "hasim", sound: false });
   keys.key("escape", () => navigate("dusmanlar"), "Düşman listesine dön");
 }
 
@@ -293,17 +328,17 @@ function summarySection(d, sourceUrl) {
   if (d.actor?.summary_tr) return section("Özet", h("p.prose", {}, d.actor.summary_tr));
   if (d.facts?.description_en) {
     return section("Özet",
-      h("div.notice.warn", {}, icon("doc", "sm"), h("div", {}, "Bu grup için henüz Türkçe dosya yok. Aşağıdaki metin MITRE ATT&CK'in İngilizce açıklamasıdır.")),
+      h("p.small.faint", {}, "Kaynak metin: MITRE ATT&CK açıklaması (İngilizce)."),
       h("blockquote.adv-quote", { lang: "en" }, d.facts.description_en));
   }
-  return section("Özet", h("p.adv-unknown-text", {}, UNKNOWN));
+  return section("Özet", h("p", {}, blank()));
 }
 
 function targetsBlock(dos, ex, sourceUrl) {
   if (dos?.targets?.length) return statements(dos.targets, sourceUrl);
   const values = [...(ex.targets || []), ...(ex.sectors || [])].map((t) => t.value || t.matched).filter(Boolean);
   const uniq = [...new Set(values)];
-  if (!uniq.length) return h("p.adv-unknown-text", {}, UNKNOWN);
+  if (!uniq.length) return h("p", {}, blank());
   return h("div", {}, h("p.small.faint", {}, "ATT&CK açıklamasından çıkarılan hedefler (İngilizce):"),
     h("div.chips", {}, uniq.map((v) => h("span.chip", { lang: "en" }, v))));
 }
@@ -317,7 +352,7 @@ function historyBlock(dos, actor, sourceUrl) {
         f.source_url ? h("a", { href: f.source_url, target: "_blank", rel: "noopener noreferrer" }, f.source_name || "bağlantı") : f.source_name || UNKNOWN,
         f.published ? ` · ${f.published}` : ""))));
   }
-  return h("p.adv-unknown-text", {}, UNKNOWN);
+  return h("p", {}, blank());
 }
 
 function operationsBlock(dos, facts, sourceUrl) {
@@ -327,7 +362,7 @@ function operationsBlock(dos, facts, sourceUrl) {
   if (facts?.campaigns?.length) {
     return h("ul.adv-statements", {}, facts.campaigns.map((c) => h("li", { lang: "en" }, [c.id, c.name].filter(Boolean).join(" · "))));
   }
-  return h("p.adv-unknown-text", {}, UNKNOWN);
+  return h("p", {}, blank());
 }
 
 function signatureBlock(dos, techniques, sourceUrl) {
@@ -336,20 +371,19 @@ function signatureBlock(dos, techniques, sourceUrl) {
     ? h("ul.adv-statements", {}, dos.signature_techniques.map((t) => h("li", {},
       h("div", {}, h("a.mono", { href: url(t.id), target: "_blank", rel: "noopener noreferrer" }, t.id), " ", h("b", { lang: "en" }, t.name)),
       t.why ? h("span", {}, t.why) : null, cites(t.cite, sourceUrl))))
-    : dos ? h("p.small.faint", {}, "Türkçe dosyada seçilmiş imza tekniği yok.")
-      : h("p.adv-unknown-text", {}, `Seçilmiş imza tekniği: ${UNKNOWN}`);
+    : h("p", {}, blank("seçilmiş imza tekniği kayıtta yok"));
   const all = techniques.length
     ? h("details.adv-all", {}, h("summary", {}, `ATT&CK'te kayıtlı tüm teknikler (${techniques.length})`),
       h("ul.adv-techs", {}, techniques.map((t) => h("li", {},
         h("a.mono", { href: t.url, target: "_blank", rel: "noopener noreferrer" }, t.id), " ",
         h("span", { lang: "en" }, t.parent_name ? `${t.parent_name}: ${t.name}` : t.name)))))
-    : h("p.adv-unknown-text", {}, `Kayıtlı teknik: ${UNKNOWN}`);
+    : h("p", {}, blank("kayıtlı teknik yok"));
   return h("div", {}, sig, all);
 }
 
 function softwareBlock(facts) {
   const list = facts?.software || [];
-  if (!list.length) return h("p.adv-unknown-text", {}, UNKNOWN);
+  if (!list.length) return h("p", {}, blank());
   return h("div.chips", {}, list.map((s) => h("span.chip", { title: SOFTWARE_TR[s.type] || s.type || "" },
     h("span", { lang: "en" }, s.name), h("span.faint", {}, ` · ${SOFTWARE_TR[s.type] || s.type || UNKNOWN}`))));
 }
@@ -359,7 +393,7 @@ function sourcesBlock(sources, actor) {
   if (!list.length && actor?.facts?.length) {
     for (const f of actor.facts) if (f.source_url) list.push({ name: f.source_name, url: f.source_url, title: f.published || "" });
   }
-  if (!list.length) return h("p.adv-unknown-text", {}, UNKNOWN);
+  if (!list.length) return h("p", {}, blank());
   return h("ol.adv-sources", {}, list.map((s) => h("li", {},
     s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, s.name || s.url) : h("span", { lang: "en" }, s.name),
     s.title ? h("span.small.faint", { lang: "en" }, ` · ${s.title}`) : null)));
@@ -367,7 +401,7 @@ function sourcesBlock(sources, actor) {
 
 /** Oyun tarzi: etiketi, ekseni ve benzetme notu (dosya ve brifing ortak). */
 export function styleSheet(style, { compact = false } = {}) {
-  if (!style) return sheet("Oyun tarzı", [h("p.adv-unknown-text", {}, UNKNOWN)]);
+  if (!style) return sheet("Oyun tarzı", [h("p", {}, blank())]);
   const axes = (style.describe?.axes || []).filter((a) => a.weight > 0).slice(0, compact ? 3 : 5);
   return sheet("Oyun tarzı", [
     h("div.adv-style-label", {}, h("b", {}, style.label || UNKNOWN), style.neutral ? h("span.small.faint", {}, " · nötr") : null),

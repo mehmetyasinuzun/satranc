@@ -127,8 +127,9 @@ export function nameplate({ name, sub = "", color = "white", engine = false, tag
   const material = h("span.material");
   const think = h("span.think-slot");
   const clockEl = h("div.clock.hidden", { role: "timer", "aria-live": "off" });
-  const el = h("div.nameplate", {}, face,
-    h("div", { style: { display: "flex", flexDirection: "column", gap: "3px", minWidth: 0 } },
+  // np-dost / np-hasim: oyun ekraninda iki tarafin kimligi kenar rengiyle ayrilir (play.css).
+  const el = h(`div.nameplate${tag?.kind ? `.np-${tag.kind}` : ""}`, {}, face,
+    h("div.np-body", {},
       h("div.row.tight", {}, who, tag ? h(`span.tag.${tag.kind || ""}`, {}, tag.text) : null, think),
       h("div.row.tight", {}, meta, material)),
     h("span.spacer"), clockEl);

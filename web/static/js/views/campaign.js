@@ -15,10 +15,15 @@ import { keyScope, sheet, emptyState, skeleton } from "./common.js";
 import { renderOpeningTree } from "./openingTree.js";
 import { adversaryBrief } from "./adversaryPicker.js";
 import { createCaseCard } from "./cases.js";
+import { theatreMap, regionStatusText } from "./theatre.js";
+import { recall, remember } from "../core/store.js";
+import * as fx from "../ui/fx.js";
 
 let keys = null;
 let el = null;
 let caseCard = null;
+let theatre = null;   // { data, map, panel, key } harita gorunurken
+let effects = [];
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const PIECE_TR = { P: "piyon", N: "at", B: "fil", R: "kale", Q: "vezir", K: "şah" };
@@ -32,15 +37,30 @@ export async function mount(root, args) {
 }
 
 export async function update(args) {
-  caseCard?.destroy();
+  // Harita acikken bolge secimi sayfayi yeniden kurmaz: panel yerinde degisir.
+  if (theatre && el.contains(theatre.map.el) && args[0] && !["defter", "gorev"].includes(args[0])) {
+    selectRegion(args[0]);
+    return;
+  }
+  if (theatre && el.contains(theatre.map.el) && !args.length) return;
+  cleanup();
   el.replaceChildren();
   await render(args);
 }
 
-export function unmount() {
-  keys?.dispose();
+function cleanup() {
   caseCard?.destroy();
   caseCard = null;
+  effects.forEach((e) => e?.cancel?.());
+  effects = [];
+  theatre = null;
+  keys?.dispose();
+  keys = keyScope("sefer");
+}
+
+export function unmount() {
+  cleanup();
+  keys?.dispose();
 }
 
 async function render(args) {
@@ -55,8 +75,7 @@ async function render(args) {
     return;
   }
   el.replaceChildren();
-  if (args[0]) renderRegion(data, args[0]);
-  else renderMap(data);
+  renderMap(data, args[0] || null);
 }
 
 // ---------------------------------------------------------------- ortak parcalar
@@ -105,21 +124,6 @@ function kindTag(m) {
 
 // ---------------------------------------------------------------- harita
 
-function regionNode(r, current) {
-  const pct = r.total ? Math.round((r.won / r.total) * 100) : 0;
-  const hasCurrent = r.missions?.some((m) => m.key === current);
-  return h(`a.cp-node.cp-${r.status}${r.kind === "start" ? ".cp-home" : ""}${hasCurrent ? ".cp-now" : ""}`, {
-    href: href("sefer", [r.key]), "aria-label": `${r.name}: ${STATUS_TR[r.status]}, ${r.won}/${r.total} görev`,
-  },
-  h("div.cp-node-head", {},
-    h("b", {}, r.name),
-    h("span.cp-status", {}, r.kind === "start" ? "Üs" : STATUS_TR[r.status])),
-  h("div.cp-progress", { "aria-hidden": "true" }, h("progress", { max: 100, value: pct })),
-  h("div.small", {}, `${r.won}/${r.total} görev${r.groups_beaten ? ` · ${r.groups_beaten} grup yenildi` : ""}`),
-  r.status === "locked" && r.requirement ? h("div.small.faint", {}, icon("lock", "sm"), " ", r.requirement) : null,
-  hasCurrent ? h("div.small.cp-next-tag", {}, "Sıradaki görev burada") : null);
-}
-
 /** Gorev anahtarindan baslik (aktif oyun listesi yalnizca anahtar tasir). */
 export function missionTitle(data, key) {
   const k = key?.key || key;
@@ -132,39 +136,105 @@ function currentMission(data) {
   return null;
 }
 
-function renderMap(data) {
+/** Donuste ne degisti: temizlenen bolgeler ve ilerleyen bolgeler (profil bazli hatira). */
+function changesSinceLastVisit(data) {
+  const seen = recall("sefer.seen", null);
+  const now = Object.fromEntries(data.regions.map((r) => [r.key, { won: r.won, status: r.status }]));
+  remember("sefer.seen", { regions: now, balance: data.balance });
+  if (!seen?.regions) return { cleared: [], advanced: [], balanceFrom: null };
+  const cleared = [];
+  const advanced = [];
+  for (const r of data.regions) {
+    const before = seen.regions[r.key];
+    if (!before) continue;
+    if (r.status === "cleared" && before.status !== "cleared") cleared.push(r.key);
+    if (r.won > before.won) advanced.push(r.key);
+  }
+  return { cleared, advanced, balanceFrom: seen.balance ?? null };
+}
+
+function renderMap(data, selectedKey) {
   const main = data.regions.filter((r) => r.track === "main");
-  const side = data.regions.filter((r) => r.track !== "main");
   const cleared = main.filter((r) => r.status === "cleared").length;
   const now = currentMission(data);
   const active = data.active || [];
+  const initial = selectedKey && data.regions.some((r) => r.key === selectedKey) ? selectedKey
+    : now?.r.key || data.regions[0]?.key;
+  const map = theatreMap(data, { selected: initial, onSelect: (key) => navigate("sefer", [key]) });
+  const panel = h("aside.tm-panel", { "aria-live": "polite" });
+  const balance = balanceChip(data.balance);
+  theatre = { data, map, panel, key: null };
 
   el.append(
     h("div.view-head.cp-head", {},
       h("h1.view-title", {}, "Sefer"),
-      h("span.view-sub", {}, `Üsten başlayıp bölge bölge ilerle: ${cleared}/${main.length} bölge temizlendi.`),
-      h("span.grow"), balanceChip(data.balance)),
+      h("span.view-sub", {}, `Türkiye üssünden dünyaya: ${cleared}/${main.length} bölge temizlendi.`),
+      h("span.grow"), balance),
     active.length ? h("div.resume", {}, icon("oyna"), h("div.grow", {}, h("b", {}, "Süren sefer görevin var"),
       h("div.small.faint", {}, active.map((a) => missionTitle(data, a.mission)).join(", "))),
     h("button.btn.primary", { onclick: () => navigate("oyna", [String(active[0].live_id)]) }, "Göreve dön")) : null,
-    now ? h("section.cp-current", {},
-      h("div.micro", {}, "Sıradaki görev"),
+    now ? h("section.cp-current", { "aria-label": "Sıradaki görev" },
       h("div.cp-current-row", {},
-        h("div.grow", {}, h("b.cp-current-title", {}, now.m.title),
-          h("div.small", {}, `${now.r.name} · `, kindTag(now.m), ` · güç ${strength(now.m)} · ${tc(now.m.time_control)} · ödül +${now.m.reward} puan`)),
+        h("span.cp-current-mark", { "aria-hidden": "true" }, now.r.code || "?"),
+        h("div.grow", {}, h("div.micro", {}, `Sıradaki hedef · ${now.r.name}`), h("b.cp-current-title", {}, now.m.title),
+          h("div.small", {}, kindTag(now.m), ` güç ${strength(now.m)} · ${tc(now.m.time_control)} · ödül +${now.m.reward} puan`)),
         h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", now.m.key]) }, "Brifinge geç", h("span.kbd", {}, "⏎"))))
       : h("p.notice.good", {}, "Açık görev kalmadı: tüm bölgeler temizlendi."),
-    h("section.cp-theatre", { "aria-label": "Sefer haritası" },
-      h("div.micro", {}, "Ana hat"),
-      h("ol.cp-route", {}, main.map((r) => h("li", {}, regionNode(r, data.current)))),
-      h("div.micro.cp-side-title", {}, "Yan cephe"),
-      h("div.cp-side", {}, side.map((r) => h("div", {}, regionNode(r, data.current),
-        r.kind === "unattributed" ? h("p.small.faint", {}, "Kaynak bu grupları hiçbir ülkeye atfetmiyor; burada bir ülke değil, atıfsız gruplar var.") : null)))),
-    h("p.small.faint.cp-legend", {},
-      "Bölge adları, MITRE ATT&CK kayıtlarında grupların ilişkilendirildiği ülkelerdir: bu bir atıftır, ülkenin kendisi düşman değildir. ",
-      h("a", { href: href("vaka") }, "Vaka sorularıyla puan topla"), " · ",
-      h("a", { href: href("sefer", ["defter"]) }, "Puan defteri")));
+    h("div.tm-layout", {},
+      h("section.tm-stage", { "aria-label": "Sefer haritası" },
+        h("div.tm-scroll", {}, map.el),
+        h("ol.tm-list", { "aria-label": "Bölgeler" }, data.regions.map((r) => h("li", {},
+          h(`button.tm-chip.s-${r.status}${r.kind === "start" ? ".home" : ""}`, { type: "button", "data-key": r.key,
+            onclick: () => navigate("sefer", [r.key]) },
+          h("span.mono", {}, r.code || "—"), h("span", {}, r.kind === "start" ? "Üs" : r.name), h("span.mono.faint", {}, `${r.won}/${r.total}`))))),
+        h("div.tm-legend", {},
+          h("span.tm-key.home", {}, "Üs"), h("span.tm-key.open", {}, "Açık"), h("span.tm-key.cleared", {}, "Temizlendi"),
+          h("span.tm-key.locked", {}, "Kilitli"), h("span.tm-key.next", {}, "Sıradaki hedef")),
+        h("p.small.faint.cp-legend", {},
+          "Şematik harita: yön Türkiye üssünden gerçek, uzaklık sıkıştırılmış; sınır çizilmez. Bir bölgenin yeri, ",
+          "MITRE ATT&CK kayıtlarının o grupları hangi ülkeyle ilişkilendirdiğini gösterir: bu bir atıftır, ülkenin kendisi düşman değildir. ",
+          "Atfedilmemiş bir yer değil, hiçbir kaynağın bir ülkeye bağlamadığı grupların havuzudur. ",
+          h("a", { href: href("vaka") }, "Vaka sorularıyla puan topla"), " · ",
+          h("a", { href: href("sefer", ["defter"]) }, "Puan defteri"))),
+      panel));
+  selectRegion(initial, { quiet: true });
+  requestAnimationFrame(() => {
+    const scroller = el.querySelector(".tm-scroll");
+    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+      scroller.scrollLeft = map.center * scroller.scrollWidth - scroller.clientWidth / 2;
+    }
+  });
+  const changes = changesSinceLastVisit(data);
+  effects.push(...map.celebrate(changes));
+  if (changes.balanceFrom !== null && changes.balanceFrom !== data.balance) {
+    const num = balance.querySelector("b");
+    effects.push(fx.countTo(num, data.balance, { from: changes.balanceFrom, sound: false }));
+  }
   if (now) keys.key("enter", () => navigate("sefer", ["gorev", now.m.key]), "Sıradaki görevin brifingi");
+  keys.key("escape", () => { if (theatre?.key !== initial) navigate("sefer"); }, "Haritaya dön");
+}
+
+/** Bolge paneli: haritadan ayrilmadan gorev merdiveni. */
+function selectRegion(key, { quiet = false } = {}) {
+  if (!theatre) return;
+  const r = theatre.data.regions.find((x) => x.key === key);
+  if (!r || theatre.key === key) return;
+  theatre.key = key;
+  theatre.map.select(key);
+  el.querySelectorAll(".tm-chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.key === key)));
+  const p = theatre.panel;
+  p.replaceChildren(
+    h("div.tm-panel-head", {},
+      h(`span.tm-badge.s-${r.status}${r.kind === "start" ? ".home" : ""}`, { "aria-hidden": "true" }, r.code || "?"),
+      h("div.grow", {}, h("h2.tm-panel-title", {}, r.name),
+        h("div.small", {}, h("span.cp-status", {}, regionStatusText(r)), ` · ${r.won}/${r.total} görev`,
+          r.groups_beaten ? ` · ${r.groups_beaten} grup yenildi` : ""))),
+    h("div.cp-progress", { "aria-hidden": "true" }, h("progress", { max: r.total || 1, value: r.won })),
+    h("p.tm-desc", {}, r.description),
+    r.kind === "unattributed" ? h("div.notice", {}, icon("pin", "sm"), h("div", {}, "Kaynak (MITRE ATT&CK) bu grupları hiçbir ülkeye atfetmiyor. Bu bir ülke ya da yer değil, atıfsız grupların toplandığı yan cephedir.")) : null,
+    r.status === "locked" && r.requirement ? h("div.notice.warn", {}, icon("lock", "sm"), h("div", {}, r.requirement)) : null,
+    h("ol.cp-ladder", { "aria-label": `${r.name} görevleri` }, (r.missions || []).map((m) => missionRow(m))));
+  if (!quiet) effects.push(fx.dossier(p, { kind: r.kind === "start" ? "dost" : r.status === "locked" ? "dikkat" : "hasim", stagger: false, sound: false }));
 }
 
 // ---------------------------------------------------------------- bolge
@@ -188,32 +258,11 @@ function missionRow(m) {
           m.wins + m.draws + m.losses ? h("span.faint", {}, `${m.wins} galibiyet · ${m.draws} beraberlik · ${m.losses} yenilgi`) : null),
         h("p.small", {}, m.brief),
         h("p.small.faint", {}, m.attribution)),
-      handicapBoard(m)),
+      m.status === "available" ? handicapBoard(m) : null),
     open ? h("div.cp-m-actions", {},
       h("button.btn.primary.sm", { onclick: () => navigate("sefer", ["gorev", m.key]) }, m.status === "won" ? "Yeniden oyna" : "Brifing"),
       m.status === "won" ? h("span.small.faint", {}, "Tekrar kazanmak ödülün dörtte birini verir.") : null)
       : h("p.small.faint", {}, icon("lock", "sm"), " ", m.requirement || "Kilitli"));
-}
-
-function renderRegion(data, key) {
-  const r = data.regions.find((x) => x.key === key);
-  if (!r) {
-    el.append(emptyState("Bölge bulunamadı", "Bu adla bir sefer bölgesi yok.", [h("button.btn.primary", { onclick: () => navigate("sefer") }, "Haritaya dön")]));
-    return;
-  }
-  el.append(
-    h("div.adv-back", {}, h("button.btn.ghost.sm", { onclick: () => navigate("sefer") }, icon("back", "sm"), "Harita")),
-    h("div.view-head.cp-head", {},
-      h("h1.view-title", {}, r.name),
-      h("span.cp-status", {}, r.kind === "start" ? "Üs" : STATUS_TR[r.status]),
-      h("span.grow"), balanceChip(data.balance)),
-    h("p.prose.cp-region-desc", {}, r.description),
-    r.kind === "unattributed" ? h("div.notice", {}, icon("pin", "sm"), h("div", {}, "Kaynak (MITRE ATT&CK) bu grupları hiçbir ülkeye atfetmiyor. Bu bölge bir ülke değil, atıfsız grupların toplandığı yan cephedir.")) : null,
-    r.status === "locked" && r.requirement ? h("div.notice.warn", {}, icon("lock", "sm"), h("div", {}, r.requirement)) : null,
-    h("p.small.faint", {}, `${r.won}/${r.total} görev kazanıldı · bölgenin kendi grupları: ${r.groups?.length || 0}`,
-      r.visitors?.length ? ` · başka bölgelerden gelen ziyaretçi grup: ${r.visitors.length}` : ""),
-    h("ol.cp-ladder", {}, (r.missions || []).map((m) => missionRow(m))));
-  keys.key("escape", () => navigate("sefer"), "Haritaya dön");
 }
 
 // ---------------------------------------------------------------- brifing

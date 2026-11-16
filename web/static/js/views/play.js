@@ -18,6 +18,8 @@ import { createMission, missionNote, openBriefing, overtimeBanner, overtimeEnd, 
 import { createAdversaryPicker } from "./adversaryPicker.js";
 import { createAlarm } from "./alarm.js";
 import { createCampaignPlay } from "./campaignPlay.js";
+import { createStateBand, stateOf } from "./playState.js";
+import * as fx from "../ui/fx.js";
 import { setEngineThinking } from "../shell.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState } from "./common.js";
 
@@ -49,6 +51,8 @@ export function unmount() {
     ctx.planner?.destroy();
     ctx.mission?.destroy();
     ctx.alarm?.destroy();
+    ctx.fx?.forEach((handle) => handle.cancel());
+    ctx.campaign?.destroy();
     ctx.removeDrawerLayer?.();
     ctx.disposed = true;
     ctx.stage?.board.destroy();
@@ -291,9 +295,14 @@ function scaleFor(list) {
 
 async function mountGame(liveId) {
   let state;
+  // Yuklenirken bos ekran yerine tahta yerinde bir iskelet.
+  const skel = h("div.ps-skel", {}, h("div.skel.ps-skel-band"), h("div.skel.ps-skel-board"));
+  el.append(skel);
   try {
     state = await api.get(`/api/play/${liveId}`);
+    skel.remove();
   } catch (e) {
+    skel.remove();
     el.append(emptyState("Oyun bulunamadı", e.message, [h("button.btn.primary", { onclick: () => navigate("oyna") }, "Yeni görev")]));
     return;
   }
@@ -321,7 +330,7 @@ async function mountGame(liveId) {
 
   const stage = boardStage(boardCol, { orientation: state.user_color, interactive: false, evalbar: false, plates, premove: setting("premove") });
   const board = stage.board;
-  ctx = { liveId, state, stage, board, userPlate, enginePlate, plates, busy: false, hint: null, hintTier: 0, timer: null,
+  ctx = { liveId, state, stage, board, userPlate, enginePlate, plates, busy: false, hint: null, hintTier: 0, timer: null, fx: [],
     premove: null, resignArmed: false, clockBase: null, flagged: false, planner: null, lastEngineArrow: null,
     routeDone: false, mission: null };
 
@@ -330,13 +339,14 @@ async function mountGame(liveId) {
   const feedback = h("div.feedback");
   const route = h("div.route");
   const list = moveList({ startPly: plyOffset(state), onPick: (i) => browse(i) });
-  const hintBtn = h("button.btn.sm", { onclick: () => askHint(), title: "Kademeli ipucu · H" }, icon("hint", "sm"), "İpucu");
-  const planBtn = h("button.btn.sm", { onclick: () => { togglePlanner(); openDrawer(true); }, title: "Harekât planı · P" }, icon("target", "sm"), "Plan");
+  // Dugme yazilari span.lbl icinde: dar ekranda yalniz simge kalir (ad aria-label'da).
+  const hintBtn = h("button.btn.sm", { onclick: () => askHint(), title: "Kademeli ipucu · H", "aria-label": "İpucu" }, icon("hint", "sm"), h("span.lbl", {}, "İpucu"));
+  const planBtn = h("button.btn.sm", { onclick: () => { togglePlanner(); openDrawer(true); }, title: "Harekât planı · P", "aria-label": "Harekât planı" }, icon("target", "sm"), h("span.lbl", {}, "Plan"));
   const planSlot = h("div");
   const takebackBtn = h("button.btn.sm.ghost", { onclick: () => takeback(), title: "Geri al · ⌘Z" }, icon("undo", "sm"));
   const flipBtn = h("button.btn.sm.ghost", { onclick: () => stage.flip(), "aria-label": "Tahtayı çevir", title: "Tahtayı çevir · F" }, icon("flip", "sm"));
-  const resignBtn = h("button.btn.sm.danger", { onclick: () => resign(), style: { minWidth: "96px" }, title: "Terk et (iki kez bas)" }, icon("flag", "sm"), "Terk et");
-  const panelBtn = h("button.btn.sm.ghost", { onclick: () => toggleDrawer(), title: "Kontrol paneli · L" }, icon("layers", "sm"), "Panel");
+  const resignBtn = h("button.btn.sm.danger.ps-resign", { onclick: () => resign(), title: "Terk et (iki kez bas)", "aria-label": "Terk et" }, icon("flag", "sm"), h("span.lbl", {}, "Terk et"));
+  const panelBtn = h("button.btn.sm.ghost", { onclick: () => toggleDrawer(), title: "Kontrol paneli · L", "aria-label": "Kontrol paneli" }, icon("layers", "sm"), h("span.lbl", {}, "Panel"));
   tooltip(takebackBtn, "Geri almak oyunu yardımlı yapar: profil ölçümüne katılmaz.");
   ctx.ui = { statusLine, feedback, route, list, hintBtn, takebackBtn, resignBtn, planBtn, planSlot };
   const routeToggle = h("input", { type: "checkbox", checked: setting("routeArrows") !== false });
@@ -353,10 +363,13 @@ async function mountGame(liveId) {
   // Komuta seridi: oyun sirasinda gereken her sey tahtanin hemen altinda.
   const caption = h("div.cmd-caption", { "aria-live": "polite" });
   const cmdbar = h("div.cmdbar", {},
-    h("div.cmd-state", {}, h("span.cmd-dot"), h("span#cmd-turn", {}, ""), h("span.cmd-last#cmd-last", {}, "")),
+    h("div.cmd-state", {}, h("span.cmd-last#cmd-last", {}, "")),
     caption,
     h("div.cmd-actions", {}, hintBtn, planBtn, takebackBtn, flipBtn, panelBtn, resignBtn));
   boardCol.appendChild(cmdbar);
+  // Durum bandi: "simdi ne yapmali" tek satirda, tahtanin ustunde.
+  ctx.band = createStateBand();
+  boardCol.prepend(ctx.band.el);
   // Suresiz devam seridi (her kipte) ve gorev seridi: odak modunda da gorunur kalsin diye tahtanin altinda.
   ctx.ui.otSlot = h("div.ot-slot");
   boardCol.appendChild(ctx.ui.otSlot);
@@ -407,6 +420,34 @@ async function mountGame(liveId) {
   applyState(state, { initial: true });
   refreshGuides();
   if (state.status !== "active") showEnd(state, { replay: false });
+  // Gorevin ilk ani bir olay: dusmanin plakasi bir kez isaretlenir (dongu yok).
+  else if (state.mode === "mission" && !state.san.length) {
+    ctx.fx.push(fx.attention(enginePlate.el, { kind: "hasim", times: 1 }));
+    ctx.band.set(ctx.band.key, { text: `Görev başladı: düşman ${state.adversary?.name || "Stockfish"}${state.adversary?.country_tr ? ` (${state.adversary.country_tr})` : ""}.` });
+  }
+}
+
+/** Durum bandini oyunun durumuna gore yazar; tahta sutununa data-state konur. */
+function drawBand(state, { thinking = false } = {}) {
+  if (!ctx?.band) return;
+  const mine = userTurn(state);
+  const key = stateOf(state, { mine, thinking });
+  ctx.ui.layout.dataset.state = key;
+  const who = state.adversary?.name || "Düşman";
+  const text = {
+    mine: state.overtime ? "Süresiz devam: hamleni yap." : "Hamleni yap.",
+    read: "Saatler durdu. Düşmanın oynayacağı hamleyi tahtada işaretle ya da tahmini geç.",
+    alarm: state.alarm?.text || "",
+    plan: state.mission?.intent?.due_reason || "Kısa ve uzun vadeli planını seç.",
+    thinking: `${who} hamlesini seçiyor…`,
+    overtime: "Saat yok; resmi sonuç kayıtlı kalır. Hamleni yap.",
+    over: state.overtime && state.overtime_termination ? `Resmi sonuç: ${state.termination || ""} · süresiz devam: ${state.overtime_termination}`
+      : state.termination || "",
+  }[key];
+  const action = key === "plan" && ctx.mission
+    ? h("button.btn.sm.primary", { onclick: () => ctx.mission.declare() }, "Planları gör") : null;
+  // Baslik buyuk harfe cevrilir: dusmanin (Ingilizce) adi ayrinti satirinda kalir ("MAGİC" olmasin).
+  ctx.band.set(key, { text, action });
 }
 
 // ---------------------------------------------------------------- oyun icinde gezinme
@@ -498,6 +539,8 @@ function applyState(state, { initial = false, animate: anim = true, engineMove =
     fen: state.board.fen, legal: mine ? state.board.legal_moves : {}, interactive: mine,
     lastMove: lm ? { from: lm.from, to: lm.to } : null, check: state.board.check_square,
     animate: anim && !initial,
+    // Mat: sah karesi kirmizi kalir, nisan cizgileri ve tahta kenari yanar (tahta mati kendisi ayirt edemez).
+    mate: /^Mat\b/.test(state.status !== "active" ? state.termination || "" : state.overtime_termination || ""),
   });
   const asking = !!(state.status === "active" && state.mission?.forecast_pending);
   if (!mine && !asking && state.status === "active" && setting("premove")) board.enablePremove(state.user_color);
@@ -511,16 +554,10 @@ function applyState(state, { initial = false, animate: anim = true, engineMove =
   document.getElementById("move-count").textContent = `${state.san.length} yarım hamle`;
   document.getElementById("turn-label").textContent = state.status !== "active" ? "Oyun bitti"
     : mine ? "Sıra sende" : asking ? "Tahmin sırası sende" : "Motor düşünüyor";
-  const cmdTurn = document.getElementById("cmd-turn");
-  if (cmdTurn) {
-    cmdTurn.textContent = state.status !== "active" ? "Oyun bitti" : mine ? "Sıra sende"
-      : ctx.mission?.turnLabel(state) || "Düşman düşünüyor";
-    cmdTurn.parentElement.classList.toggle("mine", mine);
-    cmdTurn.parentElement.classList.toggle("theirs", !mine && state.status === "active");
-    const last = state.san[state.san.length - 1];
-    document.getElementById("cmd-last").textContent = last
-      ? `${plyLabel(state.san.length + plyOffset(state))}${fmtSan(last)}` : "";
-  }
+  drawBand(state);
+  const last = state.san[state.san.length - 1];
+  document.getElementById("cmd-last").textContent = last
+    ? `Son hamle ${plyLabel(state.san.length + plyOffset(state))}${fmtSan(last)}` : "";
   const op = document.getElementById("play-opening");
   if (op) op.textContent = state.opening ? `${state.opening.eco} · ${state.opening.name}` : state.in_book ? "" : "Teori dışı";
   if (state.mode === "opening") renderRoute(state);
@@ -553,7 +590,8 @@ function missionHooks(root) {
     guides: () => guideShapes(),
     refreshGuides: () => refreshGuides(),
     openDrawer: () => openDrawer(true),
-    setBusy: (on) => { ctx.busy = on; ctx.enginePlate.setThinking(on); },
+    // Tahmin gonderildi: dusman hamlesini secerken bant da "dusunuyor" der.
+    setBusy: (on) => { ctx.busy = on; ctx.enginePlate.setThinking(on); if (on) drawBand({ ...ctx.state, mission: { ...ctx.state.mission, forecast_pending: null } }, { thinking: true }); },
     browsing: () => ctx.browsing !== null && ctx.browsing !== undefined,
   };
 }
@@ -711,6 +749,7 @@ async function onUserMove(uci) {
   ctx.userPlate.setTurn(false);
   ctx.enginePlate.setTurn(true);
   document.getElementById("turn-label").textContent = "Motor düşünüyor";
+  drawBand(ctx.state, { thinking: true });
   if (setting("premove") && ctx.state.mode !== "mission") board.enablePremove(ctx.state.user_color);
   const started = performance.now();
   let next;
@@ -954,14 +993,18 @@ function showEnd(state, { replay = true } = {}) {
       : "Analiz bitince her hamlen sınıflandırılır ve profiline işlenir."));
   const stampText = { win: "ZAFER", loss: "YENİLGİ", draw: "BERABERE", open: "YARIDA" }[outcome];
   const stampCls = { win: "onay", loss: "", draw: "dim", open: "dim" }[outcome];
-  const stamp = h(`div.stamp${stampCls ? `.${stampCls}` : ""}`, {}, stampText);
+  // Gorev ve sefer sonucu bir olaydir: muhur basilir, satirlar sirayla gelir, puan sayar.
+  const sealed = state.mode === "mission";
+  const sealKind = { win: "onay", loss: "hasim", draw: "dikkat", open: "dikkat" }[outcome];
+  const sealRing = state.campaign ? "Durum Odası · Sefer raporu" : "Durum Odası · Görev raporu";
+  const stamp = sealed ? h("div.ps-seal-host") : h(`div.stamp${stampCls ? `.${stampCls}` : ""}`, {}, stampText);
   const analysisBox = h("div.analysis");
   const reviewBtn = h("button.btn.primary", { onclick: () => startAnalysis(true) }, "Analizi gör");
   // Suren bittiyse oyun ayni konumdan suresiz surdurulebilir; resmi sonuc degismez.
   const continueBtn = state.can_continue ? h("button.btn.primary", { onclick: () => continueUntimed(continueBtn) },
     icon("clock", "sm"), "Süresiz devam et") : null;
   const otLine = overtimeEnd(state);
-  const inner = h("div.inner", {}, stamp,
+  const inner = h(`div.inner${sealed ? ".ps-outcome" : ""}${sealed && replay ? ".ps-seq" : ""}`, {}, stamp,
     h("div.term", {}, state.overtime && otLine ? `Resmi sonuç: ${state.termination || "Süre bitti"}`
       : state.termination || (outcome === "open" ? "Oyun yarıda kaldı" : "")),
     otLine ? h("p.ot-line", {}, otLine) : null,
@@ -992,7 +1035,7 @@ function showEnd(state, { replay = true } = {}) {
     reopen.classList.toggle("show", peek);
   }
   ctx.endCard = { analysisBox, reviewBtn };
-  ctx.campaign?.showResult(inner.querySelector(".row"));
+  ctx.campaign?.showResult(inner.querySelector(".row"), { card: inner, animate: replay });
   keys.key("v", () => togglePeek(), "Sonuç kartını gizle / göster");
   if (replay) {
     // Son hamle ve devrilen sah once gorulsun; sonuc karti 1,8 sn sonra gelir.
@@ -1001,7 +1044,11 @@ function showEnd(state, { replay = true } = {}) {
       card.classList.remove("pending");
       if (outcome === "win") sound.win(); else if (outcome === "loss") sound.loss(); else sound.draw();
     }, REVEAL);
-    setTimeout(() => { sound.stamp(); stampIn(stamp, inner); }, REVEAL + 220);
+    setTimeout(() => {
+      if (!ctx || ctx.disposed) return;
+      if (sealed) ctx.fx.push(longSeal(fx.seal(stamp, { text: stampText, ring: sealRing, kind: sealKind })));
+      else { sound.stamp(); stampIn(stamp, inner); }
+    }, REVEAL + 220);
     // kaybedenin sahi devrilir
     if (outcome === "win" || outcome === "loss") {
       const loserColor = (outcome === "win") === (state.user_color === "white") ? "k" : "K";
@@ -1021,6 +1068,8 @@ function showEnd(state, { replay = true } = {}) {
       }
     }
   }
+  // Yeniden acilan bitmis oyun: muhur sessizce yerinde.
+  if (!replay && sealed) ctx.fx.push(longSeal(fx.seal(stamp, { text: stampText, ring: sealRing, kind: sealKind, sound: false })));
   if (state.game_id && !state.overtime) {
     reviewBtn.textContent = "Analizi gör";
     reviewBtn.onclick = () => navigate("analiz", [String(state.game_id)]);
@@ -1030,6 +1079,12 @@ function showEnd(state, { replay = true } = {}) {
     reviewBtn.disabled = true;
     reviewBtn.textContent = "Analiz için çok kısa";
   }
+}
+
+/** Uzun sonuc sozcugu muhurde tek satira sigsin (play.css .ps-seal-long). */
+function longSeal(handle) {
+  if ((handle.el.querySelector(".fx-seal-text")?.textContent || "").length > 5) handle.el.classList.add("ps-seal-long");
+  return handle;
 }
 
 async function startAnalysis(openWhenDone) {

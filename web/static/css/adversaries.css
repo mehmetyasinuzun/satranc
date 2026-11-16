@@ -96,3 +96,54 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink
   :root:not([data-motion="full"]) .adv-card { transition: none; }
 }
 :root[data-motion="reduced"] .adv-card { transition: none; }
+
+/* ------------------------------------------------------------ gizli dosya gorunumu (P7b-2)
+ * Liste atfedilen ulkeye gore kumelenir; dosya bir belge: bant, damga, numarali bolumler,
+ * belge yazisi (--type-doc), kaynak isaretleri ve durust bosluklar. */
+.adv-results { margin-top: var(--s-4); display: flex; flex-direction: column; gap: var(--s-5); }
+.adv-results > .adv-grid { margin-top: 0; }
+.adv-group-h { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line-2); font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-2); }
+.adv-group .adv-grid { margin-top: 0; }
+.adv-cc { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 5px; border: 1.5px solid var(--hasim);
+  font: 600 var(--fs-xs)/1 var(--f-mono); color: var(--ink-1); letter-spacing: 0; }
+.adv-cc.none { border-style: dashed; border-color: var(--line-3); }
+.adv-card { border-left: 3px solid var(--hasim-line); }
+.adv-card.adv-card-state { border-left-color: var(--alt); }
+.adv-blank { display: inline-block; min-width: 9em; padding: 0 4px 1px; border-bottom: 1px dashed var(--line-3);
+  color: var(--ink-3); font: 500 var(--fs-xs)/1.6 var(--f-mono); letter-spacing: .04em; }
+
+.adv-doc { position: relative; min-width: 0; display: flex; flex-direction: column; gap: var(--s-5);
+  padding: var(--s-5) var(--s-6) var(--s-6); border: 1px solid var(--line-2); border-radius: var(--r-1);
+  background: var(--bg-1); box-shadow: var(--e2); }
+.adv-doc::after { content: ""; position: absolute; right: 10px; bottom: 10px; width: 16px; height: 16px; pointer-events: none;
+  border-right: 2px solid var(--line-3); border-bottom: 2px solid var(--line-3); }
+.adv-doc-band { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-4);
+  padding-bottom: var(--s-2); border-bottom: 1px solid var(--line-2);
+  font: var(--type-label); letter-spacing: var(--ls-stamp); text-transform: uppercase; color: var(--ink-2); }
+.adv-stamps { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.adv-stamp { display: inline-flex; flex-direction: column; gap: 2px; padding: var(--s-1) var(--s-3); border: 2px solid var(--hasim);
+  border-radius: var(--r-1); transform: rotate(-1.5deg); color: var(--ink-1); min-width: 0; max-width: 100%; }
+.adv-stamp small { font: var(--type-label); letter-spacing: var(--ls-stamp); text-transform: uppercase; color: var(--ink-2); }
+.adv-stamp b { font: 600 var(--fs-md)/1.2 var(--f-cond); letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.adv-stamp.quote { border-color: var(--line-3); transform: rotate(1deg); }
+.adv-stamp.quote b { text-transform: none; font: 500 var(--fs-sm)/1.4 var(--f-serif); }
+.adv-stamp.kind { border-color: var(--line-3); transform: none; }
+.adv-stamp.none { border-style: dashed; border-color: var(--line-3); }
+.adv-doc .adv-main { gap: var(--s-6); }
+.adv-doc .adv-h { display: flex; align-items: baseline; gap: var(--s-2); font: var(--type-title); font-size: var(--fs-md);
+  text-transform: uppercase; letter-spacing: .04em; padding-bottom: var(--s-1); border-bottom: 1px solid var(--line-1); margin-bottom: var(--s-3); }
+.adv-no { color: var(--ink-3); font-size: var(--fs-sm); }
+.adv-doc .prose, .adv-doc .adv-statements { font: var(--type-doc); }
+.adv-doc .adv-statements { font-size: var(--fs-base); line-height: 24px; gap: var(--s-3); }
+.adv-doc .adv-cite { font: 500 var(--fs-micro)/1.6 var(--f-mono); letter-spacing: .02em; margin-top: 2px; }
+.adv-doc .adv-cite::before { content: "▸ "; color: var(--ink-3); }
+@media (max-width: 600px) {
+  .adv-doc { padding: var(--s-4) var(--s-3) var(--s-5); }
+}
+/* kunye: dar yan sutunda etiket ustte, deger altta (uzun ifadeler ve takma adlar sigsin) */
+.adv-side .adv-kv { display: flex; flex-direction: column; gap: 2px; }
+.adv-side .adv-kv dt { margin-top: var(--s-2); font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); }
+.adv-side .adv-kv dt:first-child { margin-top: 0; }
+.adv-side .adv-kv dd { margin: 0; }
+.adv-side .chips .chip { display: inline-flex; flex-wrap: wrap; gap: 0 4px; }

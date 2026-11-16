@@ -1,0 +1,126 @@
+/* Oyun ekrani: durum bandi, iki tarafin kimligi, tahta cercevesinin durum rengi, olay sirasi
+ * (muhur, puan, acilanlar), panellerin gelisi ve dar ekran duzeni.
+ * Durumlar (.play-layout[data-state]): mine · read · alarm · plan · thinking · overtime · over.
+ * Renk rolleri: dost (sen), hasim (dusman/tehdit), alt (okuma/donmus saat), dikkat (plan, suresiz), onay (sonuc). */
+
+/* ------------------------------------------------------------ durum bandi */
+.ps-band {
+  --ps-c: var(--dost);
+  order: -3; width: min(100%, max(var(--stage-w, 100%), 480px)); margin: 0 auto var(--s-2);
+  display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-2); border-left: 4px solid var(--ps-c); border-radius: var(--r-2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ps-c) 14%, var(--bg-1)), var(--bg-1) 60%);
+  color: var(--ink-2);
+}
+.ps-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
+  color: var(--ps-c); background: color-mix(in srgb, var(--ps-c) 16%, transparent); border: 1px solid var(--ps-c); }
+.ps-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ps-title { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-1); }
+.ps-detail { font-size: var(--fs-sm); line-height: 1.35; overflow-wrap: anywhere; }
+.ps-detail:empty { display: none; }
+.ps-action:empty { display: none; }
+.ps-band[data-state="mine"] { --ps-c: var(--dost); }
+.ps-band[data-state="read"] { --ps-c: var(--alt); }
+.ps-band[data-state="alarm"] { --ps-c: var(--hasim); }
+.ps-band[data-state="plan"] { --ps-c: var(--dikkat); }
+.ps-band[data-state="thinking"] { --ps-c: var(--line-3); }
+.ps-band[data-state="overtime"] { --ps-c: var(--dikkat); border-left-style: dashed; }
+.ps-band[data-state="over"] { --ps-c: var(--onay); }
+/* alarm durumunda bandin yerini alarm seridi alir (ayni bilgi iki kez durmasin) */
+.play-layout[data-state="alarm"] .ps-band { display: none; }
+/* bant zaten "saatler durdu" ve plan cagrisini tasir */
+.play-layout .ms-pause { display: none; }
+.play-layout[data-state="plan"] .ms-nudge { display: none; }
+
+/* Tahtanin kendi kenar isiklari (sah, mat, temas) board.css'te; durum rengi bantta ve plakalarda. */
+
+/* ------------------------------------------------------------ iki tarafin kimligi */
+.np-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.play-layout .nameplate { border-left: 3px solid transparent; padding-left: var(--s-2); border-radius: var(--r-1);
+  transition: background-color var(--t-panel) var(--e-standard); }
+.play-layout .nameplate.np-hasim { border-left-color: var(--hasim); }
+.play-layout .nameplate.np-dost { border-left-color: var(--dost); }
+.play-layout .nameplate.turn { background: color-mix(in srgb, var(--bg-2) 70%, transparent); }
+.play-layout .nameplate .meta { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------ komuta seridi */
+.play-layout .cmd-state:has(.cmd-last:empty) { display: none; }
+.play-layout .btn { transition: transform var(--t-instant) var(--e-standard), background-color var(--t-fast) var(--e-standard),
+  border-color var(--t-fast) var(--e-standard); }
+.play-layout .btn:active:not(:disabled) { transform: scale(.97); }
+.play-layout .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ps-resign { min-width: 96px; }
+
+/* ------------------------------------------------------------ paneller gelir, ziplamaz */
+@keyframes ps-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ms-strip > :not([hidden]), .ot-slot > *, .play-panel .sheet, .al:not([hidden]) {
+  animation: ps-arrive var(--t-panel) var(--e-decel) both;
+}
+
+/* ------------------------------------------------------------ yukleme iskeleti */
+.ps-skel { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding-top: var(--s-4); }
+.ps-skel-band { width: min(100%, 560px); height: 52px; }
+.ps-skel-board { width: min(100%, 560px); aspect-ratio: 1; height: auto; }
+
+/* ------------------------------------------------------------ alarm seridi (fx.alarm halkasiyla) */
+.play-layout .al { order: -2; border-left-width: 4px; }
+.al-head { display: flex; align-items: center; gap: var(--s-3); }
+.al-ring { flex: none; display: inline-flex; }
+.al-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.al-titles b { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.al-status { color: var(--ink-2); }
+.al-points { font: var(--type-data); display: inline-block; }
+
+/* ------------------------------------------------------------ sonuc: olay sirasi */
+.ps-seal-host { display: flex; justify-content: center; min-height: 128px; margin-bottom: var(--s-3); }
+/* uzun sonuc sozcugu (YENİLGİ, BERABERE) muhrun ic halkasina tek satir sigsin */
+.ps-seal-host .fx-seal.ps-seal-long .fx-seal-text { max-width: 84px; overflow-wrap: normal; white-space: nowrap;
+  font-size: var(--fs-sm); letter-spacing: .02em; }
+.ps-outcome .term { font: var(--type-title); color: var(--ink-1); }
+/* muhurden sonra satirlar sirayla gelir; dugmeler en son (hareket azaltildiysa hepsi aninda) */
+/* kart --t-scan*2 sonra acilir (play.js REVEAL), muhur ardindan --t-stamp surer */
+.ps-seq { --ps-after-seal: calc(var(--t-scan) * 2 + var(--t-stamp)); }
+.ps-seq > :not(.ps-seal-host) { animation: ps-arrive var(--t-view) var(--e-decel) both; }
+.ps-seq > .term { animation-delay: var(--ps-after-seal); }
+.ps-seq > .ot-line { animation-delay: calc(var(--ps-after-seal) + var(--t-fast)); }
+.ps-seq > .ps-cp-outcome { animation-delay: calc(var(--ps-after-seal) + var(--t-base)); }
+.ps-seq > .row { animation-delay: calc(var(--ps-after-seal) + var(--t-panel)); }
+.ps-seq > .analysis, .ps-seq > .peek-btn { animation-delay: calc(var(--ps-after-seal) + var(--t-view)); }
+.ps-cp-outcome { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.ps-cp-points { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; justify-content: center; }
+.ps-cp-points b { font: var(--type-data); display: inline-block; }
+.ps-cp-delta { font: var(--type-title); color: var(--ink-1); }
+.ps-cp-unlocked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1);
+  font-size: var(--fs-sm); color: var(--ink-1); }
+.ps-cp-unlocked li { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--onay); border-radius: var(--r-1); background: var(--onay-wash, var(--bg-2)); }
+
+/* ------------------------------------------------------------ tahmin karti: fx.reveal rozeti icin yer */
+.fc-result { position: relative; }
+.fc-balance { display: inline-block; }
+
+/* ------------------------------------------------------------ dar ekran: tahta, saatler ve eylem birlikte */
+@media (max-width: 600px) {
+  .play-title { display: none; }
+  .ps-band { min-height: 44px; padding: var(--s-1) var(--s-2); gap: var(--s-2); margin-bottom: var(--s-1); }
+  .ps-icon { width: 26px; height: 26px; }
+  .ps-detail { font-size: var(--fs-xs); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .play-layout .cmdbar { padding: var(--s-1) var(--s-2); gap: var(--s-1); }
+  .play-layout .cmd-state, .play-layout .cmd-caption { display: none; }
+  .play-layout .cmd-actions { flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; order: 0; }
+  .play-layout .cmd-actions .btn { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; justify-content: center; }
+  .play-layout .cmd-actions .lbl { display: none; }
+  .ps-resign { min-width: 0; }
+  .play-layout .nameplate { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ms-strip > *, :root:not([data-motion="full"]) .ot-slot > *,
+  :root:not([data-motion="full"]) .play-panel .sheet, :root:not([data-motion="full"]) .al,
+  :root:not([data-motion="full"]) .ps-seq > * { animation: none; }
+  :root:not([data-motion="full"]) .play-layout .btn { transition: none; }
+}
+:root[data-motion="reduced"] .ms-strip > *, :root[data-motion="reduced"] .ot-slot > *,
+:root[data-motion="reduced"] .play-panel .sheet, :root[data-motion="reduced"] .al,
+:root[data-motion="reduced"] .ps-seq > * { animation: none; }
+:root[data-motion="reduced"] .play-layout .btn { transition: none; }

@@ -5,7 +5,8 @@
 
 import { h, icon } from "../ui/dom.js";
 import { sound } from "../ui/sound.js";
-import { animate, countUp, reduced } from "../ui/motion.js";
+import { animate, reduced } from "../ui/motion.js";
+import * as fx from "../ui/fx.js";
 import { san as sanFmt } from "../core/format.js";
 import { setting } from "../core/store.js";
 
@@ -32,6 +33,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
   let map = {};          // tahmin edilen hatta olusan dizilis (yalniz renk denetimi icin)
   let first = "w";
   let phase = "idle";    // idle | asking | waiting | revealed
+  let effects = [];      // acik fx tutamaclari (kapanista iptal)
   let off = null;
 
   // ------------------------------------------------------------ tahta
@@ -143,7 +145,8 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
   function render() {
     if (phase === "asking") {
       body.replaceChildren(
-        h("div.fc-head", {}, icon("target", "sm"), h("span.micro", {}, "Düşmanı oku"),
+        // Durum bandi zaten "Düşmanı oku" diyor; panel sorunun kendisini tasir.
+        h("div.fc-head", {}, icon("target", "sm"), h("span.micro", {}, "Soru"),
           picks.length > 1 ? h("span.fc-count.mono", {}, `${picks.length}/${maxPlies}`) : null),
         h("p.fc-ask", {}, prompt.text),
         picks.length ? h("ol.fc-line", {}, picks.map((p, i) => h(`li.${i % 2 === 0 ? "fc-them" : "fc-us"}`, {},
@@ -236,6 +239,8 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     const actual = result.actual || plies?.[0]?.actual || null;
     draw(actual);
     const points = h("b.fc-points.mono", {}, "0");
+    const intel = result.intel_delta !== undefined && result.intel_delta !== null;
+    const balance = h("b.mono.fc-balance", {}, String(intel ? (result.intel_balance ?? 0) - result.intel_delta : ""));
     body.replaceChildren(
       h(`div.fc-result.${g.cls}`, {},
         h("div.fc-head", {}, h("span.fc-grade", {}, g.label), points, h("span.small.faint", {}, "puan")),
@@ -248,16 +253,19 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
           h("span.fc-mark", {}, (GRADE[p.grade] || GRADE.miss).label)))) : null,
         !plies && result.actual_san ? h("p.small", {}, "Oynanan: ", h("b.mono", {}, fmt(result.actual_san))) : null,
         // Sefer oyunlarinda tahmin sefer puanini da degistirir.
-        result.intel_delta !== undefined && result.intel_delta !== null
-          ? h(`p.small.fc-intel.${result.intel_delta >= 0 ? "fc-intel-up" : "fc-intel-down"}`, {},
-            `Sefer puanı: ${result.intel_delta > 0 ? "+" : ""}${result.intel_delta}`,
-            result.intel_balance !== undefined ? ` · bakiye ${result.intel_balance}` : "") : null,
+        intel ? h(`p.small.fc-intel.${result.intel_delta >= 0 ? "fc-intel-up" : "fc-intel-down"}`, {},
+          `Sefer puanı ${result.intel_delta > 0 ? "+" : ""}${result.intel_delta} · bakiye `, balance) : null,
         h("div.fc-actions", {}, h("button.btn.sm.ghost", { onclick: () => close() }, icon("close", "sm"), "Kapat"))),
     );
-    countUp(points, Number(result.points) || 0);
-    if (result.grade === "exact") sound.correct(1);
-    else if (result.grade === "candidate") sound.tick();
-    else sound.wrong();
+    // Sonuc karti yukselir, kenarinda hukmun rengi akar (fx.reveal; kendi sesiyle); puan sayar.
+    effects.forEach((x) => x.cancel());
+    const card = body.querySelector(".fc-result");
+    const verdict = { exact: "hit", candidate: "near" }[result.grade] || "miss";
+    effects = [fx.reveal(card, verdict, { label: null }),
+      fx.countTo(points, Number(result.points) || 0, { from: 0, delta: false, sound: false })];
+    if (intel && result.intel_balance !== undefined) {
+      effects.push(fx.countTo(balance, result.intel_balance, { from: result.intel_balance - result.intel_delta }));
+    }
   }
 
   return {
@@ -266,6 +274,6 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     reveal,
     close,
     get active() { return phase === "asking" || phase === "waiting"; },
-    destroy() { close(); },
+    destroy() { effects.forEach((x) => x.cancel()); close(); },
   };
 }

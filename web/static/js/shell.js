@@ -10,17 +10,18 @@ import { h, icon, monoTile, brandMark } from "./ui/dom.js";
 import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute } from "./ui/sound.js";
 
+// Once oyunun kendisi (harekat), sonra analiz araclari (masa). Ray ikisini ince bir cizgiyle ayirir.
 const NAV = [
   ["pano", "Pano", "pano"], ["sefer", "Sefer", "sefer"], ["oyna", "Oyna", "oyna"], ["vaka", "Vaka", "vaka"],
+  ["dusmanlar", "Düşmanlar", "dusman"],
   ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
   ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
   ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"],
-  ["dusmanlar", "Düşmanlar", "dusman"], ["dosya", "Dosya", "dosya"],
-  ["aktar", "Aktar", "aktar"],
+  ["dosya", "Dosya", "dosya"], ["aktar", "Aktar", "aktar"],
 ];
-// Dar ekranda alt cubukta yalnizca bunlar durur; gerisi "Diğer" sayfasinda.
-// Sefer oyunun merkezi: dar ekranda alt cubukta durur (Patika "Diğer" sayfasina gecti).
-const PRIMARY = new Set(["pano", "sefer", "oyna", "bulmaca"]);
+const GAME = new Set(["pano", "sefer", "oyna", "vaka", "dusmanlar"]);
+// Dar ekranda alt cubukta oyunun dort ana hedefi durur; Pano sol ustteki isaretten acilir, gerisi "Diğer"de.
+const PRIMARY = new Set(["sefer", "oyna", "vaka", "dusmanlar"]);
 const EXTRA = [...NAV.filter(([v]) => !PRIMARY.has(v)), ["ayarlar", "Ayarlar", "ayarlar"]];
 
 export function applyTheme() {
@@ -49,8 +50,10 @@ export function cycleTheme() {
 export function buildShell() {
   const rail = document.getElementById("rail");
   rail.replaceChildren(
-    ...NAV.map(([view, label, ic]) => h(`a${PRIMARY.has(view) ? "" : ".rail-x"}`, { href: href(view), "data-view": view, title: label },
-      icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }))),
+    ...NAV.flatMap(([view, label, ic], i) => [
+      i && GAME.has(NAV[i - 1][0]) && !GAME.has(view) ? h("div.rail-sep", { role: "separator", "aria-label": "Analiz araçları" }) : null,
+      h(`a${PRIMARY.has(view) ? "" : ".rail-x"}${GAME.has(view) ? ".rail-game" : ""}`, { href: href(view), "data-view": view, title: label },
+        icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }))]),
     h("div.grow"),
     h("a.rail-x", { href: href("ayarlar"), "data-view": "ayarlar", title: "Ayarlar" }, icon("ayarlar"), h("span", {}, "Ayarlar")),
     h("button.rail-more", { type: "button", "aria-haspopup": "dialog", "aria-label": "Diğer bölümler",
@@ -75,9 +78,33 @@ export function buildShell() {
   shellBuilt = true;
   store.on("net", refreshStrip);
   document.addEventListener("route:active", syncMore);
+  document.addEventListener("route:active", loadBalance);
+  // Ekranlar bakiye degisince haber verir (vaka cevabi, sefer satin alma): serit hemen tazelenir.
+  document.addEventListener("balance:changed", (e) => {
+    if (typeof e.detail !== "number" || e.detail === balance) return;
+    balance = e.detail;
+    balanceAt = Date.now();
+    refreshStrip();
+  });
 }
 
 let shellBuilt = false;
+
+// Sefer bakiyesi seritte durur: her gezinmede (en sik 4 sn'de bir) hafif uctan tazelenir.
+let balance = null;
+let balanceAt = 0;
+let balanceProfile = null;
+async function loadBalance() {
+  const profile = store.get("profile");
+  if (!profile) return;
+  if (profile.id !== balanceProfile) { balanceProfile = profile.id; balance = null; balanceAt = 0; }
+  if (Date.now() - balanceAt < 4000) return;
+  balanceAt = Date.now();
+  try {
+    const r = await api.get("/api/campaign/ledger?limit=1");
+    if (r.balance !== balance) { balance = r.balance; refreshStrip(); }
+  } catch { /* sefer yoksa serit bakiyesiz kalir */ }
+}
 
 export function refreshStrip() {
   const strip = document.getElementById("strip");
@@ -116,6 +143,10 @@ export function refreshStrip() {
       h("a", { href: href("bulmaca") }, h("b", {}, counts.puzzles?.due ?? 0), " bulmaca"),
       h("span.faint", {}, "·"),
       h("a", { href: href("repertuar") }, h("b", {}, counts.drill_due ?? 0), " kart")));
+  }
+  if (profile && balance !== null) {
+    items.push(h("a.strip-balance", { href: href("sefer", ["defter"]), title: "Sefer bakiyesi · puan defteri",
+      "aria-label": `Sefer bakiyesi ${balance} puan` }, icon("stamp", "sm"), h("b.mono", {}, String(balance)), h("span.hide-sm", {}, " puan")));
   }
   items.push(
     h("button.search-trigger", { onclick: openPalette, "aria-label": "Ara veya komut" },

@@ -4,10 +4,17 @@
 
 import { h, icon } from "../ui/dom.js";
 import { api } from "../core/api.js";
-import { navigate } from "../core/router.js";
+import { navigate, href } from "../core/router.js";
 import { toast, tooltip } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
-import { balanceChip } from "./campaign.js";
+import * as fx from "../ui/fx.js";
+
+// Bakiye baglantisi (puan defteri). campaign.js'e bagli kalmamak icin burada: oyun ekrani
+// sefer ekranlarinin modullerini yuklemez.
+function balanceChip(balance) {
+  return h("a.cp-balance", { href: href("sefer", ["defter"]), title: "Puan defterini aç" },
+    icon("stamp", "sm"), h("span", {}, "Bakiye "), h("b.mono", {}, String(balance ?? 0)), h("span", {}, " puan"));
+}
 
 /** hooks: { ui (play.js dugmeleri), applyState(state) } */
 export function createCampaignPlay({ liveId, hooks }) {
@@ -22,6 +29,8 @@ export function createCampaignPlay({ liveId, hooks }) {
   tooltip(takebackBtn, "Seferde geri alma yok: her hamle kayda geçer.");
 
   function label(btn, text) {
+    const span = btn.querySelector(".lbl");
+    if (span) { span.textContent = text; return; }
     const last = btn.lastChild;
     if (last?.nodeType === Node.TEXT_NODE) last.textContent = text; else btn.append(text);
   }
@@ -90,8 +99,10 @@ export function createCampaignPlay({ liveId, hooks }) {
     throw new Error("Sefer sonucu henüz hazır değil.");
   }
 
+  const handles = [];
   return {
     el,
+    destroy() { handles.forEach((x) => x.cancel()); },
     onState(state) {
       info = state.campaign || info;
       if (info) balance = info.balance;
@@ -105,7 +116,7 @@ export function createCampaignPlay({ liveId, hooks }) {
     async buyHint() { return (await buy("hint")).effect; },
     async buyPlan() { return (await buy("plan")).effect; },
     /** Oyun sonu: sefer sonucu karti ve sonuc kartina "Sefere don" / "Siradaki gorev". */
-    async showResult(endRow) {
+    async showResult(endRow, { card = null, animate = true } = {}) {
       resultSlot.replaceChildren(h("div.busy-line"));
       const back = h("button.btn", { onclick: () => navigate("sefer") }, icon("back", "sm"), "Sefere dön");
       endRow?.prepend(back);
@@ -125,6 +136,24 @@ export function createCampaignPlay({ liveId, hooks }) {
         endRow?.prepend(h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", next]) }, "Sıradaki görev"));
       }
       const unlocked = res.unlocked || [];
+      // Sonuc kartinda olay sirasi: muhurden sonra puan sayar, acilanlar tek tek gelir.
+      if (card) {
+        const deltaEl = h("b.mono.ps-cp-delta", {}, "0");
+        const balEl = h("b.mono", {}, String(r.balance - (res.delta || 0)));
+        const block = h("div.ps-cp-outcome", {},
+          h("div.ps-cp-points", {}, h("span.small", {}, "Sefer puanı"), deltaEl,
+            h("span.small.faint", {}, "· bakiye"), balEl),
+          unlocked.length ? h("ul.ps-cp-unlocked", {}, unlocked.map((u) => h("li", {}, icon("check", "sm"),
+            u.type === "region" ? `Yeni bölge açıldı: ${u.name || u.key}` : `Yeni görev açıldı: ${u.title || u.key}`))) : null);
+        endRow?.before(block);
+        const run = () => {
+          handles.push(fx.countTo(deltaEl, res.delta || 0, { from: 0, delta: false, format: (n) => `${n > 0 ? "+" : ""}${Math.round(n)}`, sound: animate }));
+          handles.push(fx.countTo(balEl, r.balance, { from: r.balance - (res.delta || 0), delta: false, sound: false }));
+          if (unlocked.length) handles.push(fx.dossier(block.querySelector(".ps-cp-unlocked"), { kind: "dost", sound: animate }));
+        };
+        // Muhur yaklasik 2 sn sonra basilir (play.js); puan ondan sonra sayar.
+        if (animate) setTimeout(run, 2600); else run();
+      }
       resultSlot.replaceChildren(h("section.sheet.cp-result", {},
         h("header.sheet-head", {}, h("div.micro", {}, "Sefer sonucu")),
         h("div.cp-result-head", {},

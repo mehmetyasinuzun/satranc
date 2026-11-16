@@ -92,7 +92,9 @@ function appearanceSheet() {
 }
 
 const BOARDS = [
-  ["kum", "Kum masası", "#CFC3A6", "#8F7B58"],
+  // "kum" ozniteliksiz varsayilandir: artik Harekat masasi. Eski kum renkleri "kumsal" olarak durur.
+  ["kum", "Harekât masası", "#D6DCDD", "#76858B"],
+  ["kumsal", "Kum masası", "#CFC3A6", "#8F7B58"],
   ["harita", "Harita", "#DCE1D5", "#8E9C86"],
   ["gece", "Gece", "#9AA6AD", "#6E7C85"],
   ["murekkep", "Mürekkep", "#E9E6DF", "#B5AFA3"],
