@@ -36,15 +36,16 @@ export async function mount(root, args, query) {
 
 export async function update(args, query, keyChanged) {
   if (!keyChanged) return;
-  unmount();
+  // Oyundan oyuna geciste (rovans, siradaki gorev) odak kipi kapanip acilmaz: kenar cubugu kayip geri gelmez.
+  unmount({ keepFocus: Boolean(args[0]) });
   el.replaceChildren();
   await mount(el, args, query);
 }
 
-export function unmount() {
+export function unmount({ keepFocus = false } = {}) {
   keys?.dispose();
   setEngineThinking(false);
-  document.documentElement.dataset.focus = "";
+  if (!keepFocus) document.documentElement.dataset.focus = "";
   if (ctx) {
     clearInterval(ctx.timer);
     ctx.stopJob?.();
@@ -53,6 +54,7 @@ export function unmount() {
     ctx.alarm?.destroy();
     ctx.fx?.forEach((handle) => handle.cancel());
     ctx.campaign?.destroy();
+    ctx.dropWide?.();
     ctx.removeDrawerLayer?.();
     ctx.disposed = true;
     ctx.stage?.board.destroy();
@@ -325,7 +327,10 @@ async function mountGame(liveId) {
   const title = h("div.view-head.play-title", {},
     h("h1.view-title", {}, state.campaign ? "Sefer görevi" : { opening: "Açılış antrenmanı", mission: "Görev" }[state.mode] || "Operasyon"),
     h("span.view-sub", { id: "play-opening" }, ""));
-  const layout = h("div.split.play-layout", {}, boardCol, panel);
+  // Yan serit: oyunun durumuna gore degisen her sey (bant, alarm, tahmin, plan, harita, puan, rapor).
+  // Tahta sutununda yalniz plakalar, tahta ve komuta seridi durur: hicbir panel tahtayi oynatmaz.
+  const rail = h("section.ps-rail", { "aria-label": "Görev durumu" });
+  const layout = h("div.split.play-layout", {}, boardCol, rail, panel);
   el.append(title, layout);
 
   const stage = boardStage(boardCol, { orientation: state.user_color, interactive: false, evalbar: false, plates, premove: setting("premove") });
@@ -367,25 +372,39 @@ async function mountGame(liveId) {
     caption,
     h("div.cmd-actions", {}, hintBtn, planBtn, takebackBtn, flipBtn, panelBtn, resignBtn));
   boardCol.appendChild(cmdbar);
-  // Durum bandi: "simdi ne yapmali" tek satirda, tahtanin ustunde.
+  // Durum bandi: "simdi ne yapmali". Genis ekranda yan seridin basinda; dar ekranda tahtanin ustunde,
+  // sabit yukseklikte (metni degisince tahta kaymaz).
   ctx.band = createStateBand();
-  boardCol.prepend(ctx.band.el);
-  // Suresiz devam seridi (her kipte) ve gorev seridi: odak modunda da gorunur kalsin diye tahtanin altinda.
+  rail.append(ctx.band.el);
+  // Alarm, suresiz devam, gorev seridi (tahmin, plan, rapor), sefer seridi ve gorev sayfalari yan seritte.
+  if (state.mode === "mission") {
+    ctx.alarm = createAlarm();
+    rail.append(ctx.alarm.el);
+  }
   ctx.ui.otSlot = h("div.ot-slot");
-  boardCol.appendChild(ctx.ui.otSlot);
+  rail.append(ctx.ui.otSlot);
   if (state.mode === "mission") {
     ctx.mission = createMission({ liveId, board, hooks: missionHooks(boardCol) });
-    boardCol.appendChild(ctx.mission.strip);
-    panel.firstChild.after(...ctx.mission.sheets);
-    // Alarm tahtanin ustunde durur (tahtayi ortmez); sefer seridi bakiye ve satin almalari tasir.
-    ctx.alarm = createAlarm();
-    boardCol.prepend(ctx.alarm.el);
+    rail.append(ctx.mission.strip);
   }
   if (state.campaign) {
     ctx.campaign = createCampaignPlay({ liveId, hooks: { ui: ctx.ui, state: () => ctx.state,
       applyState: (s, opts) => applyState(s, opts) } });
-    boardCol.appendChild(ctx.campaign.el);
+    rail.append(ctx.campaign.el);
   }
+  if (ctx.mission) rail.append(...ctx.mission.sheets);
+  const wide = window.matchMedia(WIDE);
+  // Genis ekranda degerlendirme altyazisi da yan seritte (bandin altinda) okunur; komuta seridi tek satir kalir.
+  const bandEl = ctx.band.el;
+  const actions = cmdbar.querySelector(".cmd-actions");
+  const placeBand = () => {
+    if (wide.matches) { if (bandEl.parentNode !== rail) rail.prepend(bandEl); bandEl.after(caption); return; }
+    if (bandEl.parentNode !== boardCol) boardCol.prepend(bandEl);
+    if (caption.parentNode !== cmdbar) cmdbar.insertBefore(caption, actions);
+  };
+  placeBand();
+  wide.addEventListener("change", placeBand);
+  ctx.dropWide = () => wide.removeEventListener("change", placeBand);
   // Not paneline yazilan her geri bildirim, tahtanin altinda kisa bir altyazi olarak da belirir.
   new MutationObserver(() => {
     // Ilk anlamli satir: gambit isareti (♟) gibi tek simgeli satirlar altyaziya tasinmaz.
@@ -399,6 +418,7 @@ async function mountGame(liveId) {
   }).observe(feedback, { childList: true, subtree: true, characterData: true });
   ctx.ui.drawerHost = panel;
   ctx.ui.layout = layout;
+  ctx.ui.rail = rail;
   applyFocus(setting("playFocus") !== false);
 
   board.on("move", (uci) => onUserMove(uci));
@@ -423,7 +443,7 @@ async function mountGame(liveId) {
   // Gorevin ilk ani bir olay: dusmanin plakasi bir kez isaretlenir (dongu yok).
   else if (state.mode === "mission" && !state.san.length) {
     ctx.fx.push(fx.attention(enginePlate.el, { kind: "hasim", times: 1 }));
-    ctx.band.set(ctx.band.key, { text: `Görev başladı: düşman ${state.adversary?.name || "Stockfish"}${state.adversary?.country_tr ? ` (${state.adversary.country_tr})` : ""}.` });
+    if (ctx.band.key === "mine") ctx.band.set(ctx.band.key, { text: `Görev başladı: düşman ${state.adversary?.name || "Stockfish"}${state.adversary?.country_tr ? ` (${state.adversary.country_tr})` : ""}.` });
   }
 }
 
@@ -577,6 +597,9 @@ function applyState(state, { initial = false, animate: anim = true, engineMove =
   ctx.campaign?.onState(state);
   setupClock(state);
 }
+
+/** Iki alanli duzen (tahta + yan serit) bu genislikten itibaren; play.css ile ayni esik. */
+const WIDE = "(min-width: 1100px)";
 
 const PREDICT_NOTE = "Düşman, tahminini yapmanı bekliyor.";
 
@@ -998,7 +1021,8 @@ function showEnd(state, { replay = true } = {}) {
   const sealKind = { win: "onay", loss: "hasim", draw: "dikkat", open: "dikkat" }[outcome];
   const sealRing = state.campaign ? "Durum Odası · Sefer raporu" : "Durum Odası · Görev raporu";
   const stamp = sealed ? h("div.ps-seal-host") : h(`div.stamp${stampCls ? `.${stampCls}` : ""}`, {}, stampText);
-  const analysisBox = h("div.analysis");
+  // Analiz dongusu sonuc kartinda degil yan seritte (gorev raporunun ardinda): kart muhur, sonuc ve eylemlerle sinirli.
+  const analysisBox = h("div.analysis.ps-late");
   const reviewBtn = h("button.btn.primary", { onclick: () => startAnalysis(true) }, "Analizi gör");
   // Suren bittiyse oyun ayni konumdan suresiz surdurulebilir; resmi sonuc degismez.
   const continueBtn = state.can_continue ? h("button.btn.primary", { onclick: () => continueUntimed(continueBtn) },
@@ -1008,7 +1032,7 @@ function showEnd(state, { replay = true } = {}) {
     h("div.term", {}, state.overtime && otLine ? `Resmi sonuç: ${state.termination || "Süre bitti"}`
       : state.termination || (outcome === "open" ? "Oyun yarıda kaldı" : "")),
     otLine ? h("p.ot-line", {}, otLine) : null,
-    state.adversary ? h("p.ot-line", {}, `Düşman: ${state.adversary.name} · ${state.adversary.country_tr || "ülke bilinmiyor"} `,
+    state.adversary ? h("p.ot-line.ps-end-actor", {}, `Düşman: ${state.adversary.name} · ${state.adversary.country_tr || "ülke bilinmiyor"} `,
       h("button.btn.sm.ghost", { onclick: () => navigate("dusmanlar", [state.adversary.id]) }, icon("doc", "sm"), "Dosyasını aç")) : null,
     continueBtn ? h("p.ot-line", {}, "Süren bitti ama oyun bitmedi: aynı konumdan saatsiz sürdürebilirsin. Resmi sonuç kayıtta kalır.") : null,
     h("div.row", {},
@@ -1022,10 +1046,11 @@ function showEnd(state, { replay = true } = {}) {
           await navigator.clipboard.writeText(pgn);
           toast("PGN panoya kopyalandı.", "success");
         } catch (e) { toast(e.message || "Kopyalanamadı.", "error"); }
-      } }, icon("copy", "sm"), "PGN")),
-    analysisBox);
+      } }, icon("copy", "sm"), "PGN")));
+  (ctx.mission?.strip || ui.otSlot).after(analysisBox);
   const peekBtn = h("button.btn.ghost.sm.peek-btn", { onclick: () => togglePeek() }, icon("eye", "sm"), "Tahtayı gör");
-  inner.appendChild(peekBtn);
+  // "Tahtayi gor" eylem satirinda (PGN'in yaninda): kart dar ekranda tahtanin icine sigar.
+  inner.querySelector(".row").appendChild(peekBtn);
   const card = h(`div.endcard${replay ? ".pending" : ""}`, {}, inner);
   const reopen = h("button.btn.sm.endcard-reopen", { onclick: () => togglePeek(false) }, stampText, " · sonucu göster");
   stage.holder.querySelector(".bd").append(card, reopen);

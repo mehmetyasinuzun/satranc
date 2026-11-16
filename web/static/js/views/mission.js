@@ -8,7 +8,6 @@ import { api } from "../core/api.js";
 import { navigate } from "../core/router.js";
 import { num, plyLabel } from "../core/format.js";
 import { toast } from "../ui/overlays.js";
-import { reduced } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { createForecast } from "./forecast.js";
 import { createIntent } from "./intent.js";
@@ -132,9 +131,6 @@ export function createMission({ liveId, board, hooks }) {
     onSkip: () => { endScan(); send({ skip: true }); },
   });
   const intent = createIntent({ board, onDeclare: declare, onRedeclare: () => loadOptions() });
-  // Panel kendi "Kapat" dugmesiyle de kapanir: tahta boyutu her acilip kapanmada yeniden ayarlanir.
-  const watch = new MutationObserver(() => layout());
-  watch.observe(fc.el, { attributes: true, attributeFilter: ["hidden"] });
 
   const pauseNote = h("div.ms-pause", { role: "status", hidden: true }, icon("pause", "sm"),
     h("span", {}, h("b", {}, "Saatler durdu. "), "Tahmin bitene kadar kendi hamlen kapalı."));
@@ -153,7 +149,8 @@ export function createMission({ liveId, board, hooks }) {
     h("button.btn.sm", { onclick: () => loadOptions() }, icon("target", "sm"), "Plan seçeneklerini getir"));
   const intentSheet = sheet(null, [intro, intent.el], { id: "ms-intent" });
   const treeSlot = h("div");
-  const treeSheet = sheet("Açılış haritası", [treeSlot], { id: "ms-tree" });
+  // Baslik harita bileseninin icinde ("Açılış haritası"): sayfa ikinci kez yazmaz.
+  const treeSheet = sheet(null, [treeSlot], { id: "ms-tree" });
   treeSheet.hidden = true;
 
   // ---------------------------------------------------------------- tahmin
@@ -189,14 +186,14 @@ export function createMission({ liveId, board, hooks }) {
     const r = next.forecast_result;
     if (r?.grade && r.grade !== "skip") fc.reveal(r);
     else fc.close();
-    layout();
   }
 
   // ---------------------------------------------------------------- plan
 
   function focusIntent() {
-    hooks.openDrawer();
-    intentSheet.scrollIntoView({ block: "nearest" });
+    // Yalnizca yan seridin kendi kaydirmasi: sayfa (ve tahta) yerinden oynamaz.
+    const rail = intentSheet.closest(".ps-rail");
+    if (rail && rail.scrollHeight > rail.clientHeight) rail.scrollTo({ top: rail.scrollTop + intentSheet.getBoundingClientRect().top - rail.getBoundingClientRect().top, behavior: "instant" });
   }
 
   async function loadOptions() {
@@ -301,22 +298,6 @@ export function createMission({ liveId, board, hooks }) {
   // ---------------------------------------------------------------- durum
 
   /** Tahmin paneli acikken (soru ya da sonuc) tahta kuculur; panel kaydirmadan gorunur. */
-  function layout() {
-    const compact = !fc.el.hidden;
-    if (compact === hooks.root.classList.contains("ms-compact")) return;
-    hooks.root.classList.toggle("ms-compact", compact);
-    board.fit();
-    if (!compact) return;
-    // Ilk cagri yumusak; sonrakiler aninda ("auto" degil: #main'in scroll-behavior'u smooth, yumusak
-    // kaydirma sayfa yuklenirken ya da arka planda yutulabiliyor).
-    // Panel tahtanin ustunde: tahta sutununun basi gorunur alana gelir (soru + tahta birlikte).
-    const reveal = (smooth) => !dead && !fc.el.hidden
-      && hooks.root.scrollIntoView({ block: "start", behavior: smooth && !reduced() ? "smooth" : "instant" });
-    // Sayfa yeni yuklendiyse tahta ve serit yerlesirken boy degisir: yerlesim bitene kadar birkac kez.
-    requestAnimationFrame(() => reveal(true));
-    for (const ms of [500, 1200]) setTimeout(() => reveal(false), ms);
-  }
-
   function onState(state) {
     const m = state.mission;
     if (!m || dead) return;
@@ -333,7 +314,6 @@ export function createMission({ liveId, board, hooks }) {
     }
     hooks.root.classList.toggle("ms-paused", !!pending);
     pauseNote.hidden = !pending;
-    layout();
     syncIntent(m);
     const due = active && m.intent?.due;
     nudge.hidden = !due;
@@ -344,13 +324,16 @@ export function createMission({ liveId, board, hooks }) {
     if (active && state.in_book) loadTree(state);
     else { treeSheet.hidden = true; treeAt = -1; }
     if (!active) {
-      if (fc.active) fc.close();
+      // Oyun bitti: son tahmin sonucu da kalkar (sonuc sirasinda eski kart durmaz).
+      fc.close();
       endScan();
       // Biten oyunda plan beyani sunulmaz: secenekler kapanir, olcum gorev raporunda.
       intentSheet.remove();
       planLine.hidden = true;
       if (m.summary && !report) {
         report = missionReport(m.summary, state.adversary);
+        // Rapor sonuc kartindan (muhur, puan, acilanlar) sonra gelir.
+        report.el.classList.add("ps-late");
         reportSlot.replaceChildren(report.el);
       }
     }
@@ -361,15 +344,15 @@ export function createMission({ liveId, board, hooks }) {
     sheets: [intentSheet, treeSheet],
     onState,
     /** Kullanici hamle yapmadan once: acik kalan tahmin sonucu kapanir. */
-    beforeMove() { if (!fc.active) { fc.close(); layout(); } },
+    beforeMove() { if (!fc.active) fc.close(); },
     /** Hamle yanitinda tamamlanan hat tahmini varsa notu gosterilir. */
-    onReply(next) { if (next.forecast_line_result) { fc.reveal(next.forecast_line_result); layout(); } },
+    onReply(next) { if (next.forecast_line_result) { fc.reveal(next.forecast_line_result); } },
     get blocking() { return fc.active; },
     /** Durum bandindaki "Planlari gor" dugmesi. */
     declare() { loadOptions(); },
     turnLabel(state) { return state.status === "active" && state.mission?.forecast_pending ? "Düşmanı oku" : null; },
     setMatrix(matrix) { report?.setMatrix(matrix); },
-    destroy() { dead = true; scanning?.cancel(); watch.disconnect(); fc.destroy(); intent.destroy(); hooks.root.classList.remove("ms-paused", "ms-compact"); },
+    destroy() { dead = true; scanning?.cancel(); fc.destroy(); intent.destroy(); hooks.root.classList.remove("ms-paused"); },
   };
 }
 

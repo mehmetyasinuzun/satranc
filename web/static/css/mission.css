@@ -8,7 +8,7 @@
 
 .ms-brief .form .prose { margin: 0; }
 
-/* Tahtanin altindaki serit: komuta seridiyle ayni genislikte */
+/* Gorev seridi (play.css'teki yan seritte durur) */
 .ms-strip, .ot-slot { width: min(100%, max(var(--stage-w, 100%), 480px)); margin: 0 auto; display: flex; flex-direction: column;
   gap: var(--s-2); }
 .ms-strip:not(:empty), .ot-slot:not(:empty) { margin-top: var(--s-2); }
@@ -28,13 +28,6 @@
 .ms-last.ms-fit { border-color: var(--onay); color: var(--ink-1); }
 .ms-last.ms-miss { border-color: var(--hasim); color: var(--ink-1); }
 .ms-linenote { margin: 0; color: var(--ink-3); }
-
-/* Tahmin paneli acikken panel tahtanin USTUNE gecer ve tahta kuculur: soru ile tahtanin tamami
- * (dusmanin taslari dahil) ayni ekranda kalir. Odak modu kuralindan sonra yuklenir ve onu ezer. */
-.play-layout .board-col.ms-compact { --bd-max-h: max(280px, calc(100dvh - var(--strip) - 196px - 200px)); }
-.board-col.ms-compact .ms-strip { order: -1; margin: 0 auto var(--s-2); }
-.board-col.ms-compact .ms-nudge, .board-col.ms-compact .ms-plan, .board-col.ms-compact .cmd-caption { display: none; }
-.board-col.ms-compact .cmdbar { width: min(100%, max(var(--stage-w, 100%), 480px)); }
 
 /* Tahmin sirasinda saatler durur: duraklatma gorunur olsun */
 .board-col.ms-paused .nameplate .clock { opacity: .55; outline: 1px dashed var(--alt); outline-offset: 2px; }

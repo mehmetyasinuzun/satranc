@@ -111,7 +111,9 @@ export const SCENARIOS = [
       const banner = await until(() => doc.querySelector(".al:not([hidden])"), 6000);
       expect(banner && /^\d+$/.test(banner.querySelector(".fx-ring-num")?.textContent || ""), "Alarm şeridi ya da geri sayım halkası görünmüyor");
       const bd = doc.querySelector(".bd")?.getBoundingClientRect();
-      expect(bd && banner.getBoundingClientRect().bottom <= bd.top + 1, "Alarm şeridi tahtanın üstüne biniyor");
+      const al = banner.getBoundingClientRect();
+      expect(bd && (al.bottom <= bd.top + 1 || al.top >= bd.bottom - 1 || al.left >= bd.right - 1 || al.right <= bd.left + 1),
+        "Alarm şeridi tahtanın üstüne biniyor");
       expect(doc.querySelector(".play-layout")?.dataset.state === "alarm", "Oyun ekranı alarm durumuna geçmedi");
       await auditHere(doc, expect, "Alarm");
       await call(win, "DELETE", `/api/play/${game.live_id}`);
@@ -201,6 +203,60 @@ export const SCENARIOS = [
       expect(doc.querySelector(".play-layout")?.dataset.state === "over", "Oyun ekranı 'oyun bitti' durumunda değil");
       expect(await until(() => doc.querySelector(".endcard .fx-seal"), 4000), "Görev sonucu mühürle basılmadı");
       await auditHere(doc, expect, "Görev raporu");
+    },
+  },
+  {
+    // Tahta oyun boyunca tek boyut ve tek yerde: tahmin sorusu, cevabi, alarm ve oyun sonu tahtayi oynatmaz.
+    name: "Oyun ekranı: tahta yerinde kalır", view: "pano", widths: [375, 1280],
+    async run(doc, expect, win) {
+      const box = () => {
+        const r = doc.querySelector(".play-layout .bd")?.getBoundingClientRect();
+        return r ? [r.left, r.top, r.width, r.height].map(Math.round).join(",") : "yok";
+      };
+      const state = () => doc.querySelector(".play-layout")?.dataset.state;
+      // Ayni oyunu yeniden acmak icin baska bir oyundan gecilir (panoya donulmez): odak kipi hic kapanmaz,
+      // uygulama kenar cubugu kayma gecisine girmez; olculen fark yalniz oyun ekraninindir.
+      const hop = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission" });
+      const open = async (id, ready) => {
+        win.location.hash = `#/oyna/${hop.live_id}`;
+        await until(() => doc.querySelector(".play-layout .bd") && win.location.hash.endsWith(`/${hop.live_id}`), 6000);
+        await sleep(200);
+        win.location.hash = `#/oyna/${id}`;
+        await until(ready, 8000);
+        // Basliksiz tarayicida olcum yeniden boyutlanmada calisir: tahta kare ve yerlesik olana dek beklenir.
+        win.dispatchEvent(new win.Event("resize"));
+        await until(() => {
+          const r = doc.querySelector(".play-layout .bd")?.getBoundingClientRect();
+          return r && r.height > 0 && Math.abs(r.width - r.height) < 1;
+        }, 4000);
+        // Odak kipine geciste uygulama kenar cubugu kayarak kapanir: kutu iki olcumde ayni kalana dek beklenir.
+        let prev = "";
+        for (let i = 0; i < 20 && box() !== prev; i++) { prev = box(); await sleep(250); }
+        return box();
+      };
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1500, movetime_ms: 300, mode: "mission", start_fen: MISSION_FEN });
+      const base = await open(game.live_id, () => ["mine", "plan"].includes(state()));
+      expect(base !== "yok", "Oyun tahtası görünmüyor");
+      await call(win, "POST", `/api/play/${game.live_id}/move`, { uci: "f1a6" });
+      const asked = await open(game.live_id, () => doc.querySelector(".fc:not([hidden])") && state() === "read");
+      expect(asked === base, `Tahmin sorusu tahtayı oynattı (${base} → ${asked})`);
+      [...doc.querySelectorAll(".fc button")].find((b) => b.textContent.trim() === "Geç")?.click();
+      await until(() => doc.querySelector(".fc[hidden]") && ["mine", "plan"].includes(state()), 10000);
+      await sleep(300);
+      expect(box() === base, `Tahmin kapanınca tahta yer değiştirdi (${base} → ${box()})`);
+      const alarm = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission",
+        start_fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1" });
+      const alarmed = await open(alarm.live_id, () => state() === "alarm");
+      expect(alarmed === base, `Alarm tahtayı oynattı (${base} → ${alarmed})`);
+      await call(win, "DELETE", `/api/play/${alarm.live_id}`);
+      await call(win, "POST", `/api/play/${game.live_id}/resign`);
+      const ended = await open(game.live_id, () => state() === "over" && doc.querySelector(".endcard"));
+      expect(ended === base, `Oyun sonu tahtayı oynattı (${base} → ${ended})`);
+      const row = doc.querySelector(".endcard .row")?.getBoundingClientRect();
+      expect(row && row.top >= 0 && row.bottom <= win.innerHeight, "Oyun sonu eylemleri kaydırmadan görünmüyor");
+      expect(!doc.querySelector(".fc:not([hidden]) .fc-result"), "Oyun bitince eski tahmin sonucu ekranda kaldı");
+      await auditHere(doc, expect, "Oyun sonu");
+      await call(win, "DELETE", `/api/play/${hop.live_id}`);
     },
   },
   {
