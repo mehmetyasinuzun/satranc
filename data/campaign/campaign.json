@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "about": "Sefer ayarlari. Bolgeler ve gruplar core/adversary.py kadrosundan turetilir; burada yalnizca kurallar, sayilar ve metin kaliplari durur. Us bolgesi: tatbikat + us ulkesini hedef aldigi kaynakli gruplara karsi savunmalar.",
+  "start_region": "TR",
+  "min_ladder": 3,
+  "strength": {
+    "main_from": 900,
+    "main_to": 2400,
+    "side_from": 1000,
+    "side_to": 2200,
+    "loss_relief": 75,
+    "max_relief_losses": 4,
+    "floor": 700,
+    "movetime_ms": 300
+  },
+  "difficulty_bands": [
+    1200,
+    1500,
+    1800,
+    2100
+  ],
+  "time_controls": {
+    "1": {
+      "base_sec": 600,
+      "inc_sec": 5
+    },
+    "2": {
+      "base_sec": 600,
+      "inc_sec": 5
+    },
+    "3": {
+      "base_sec": 480,
+      "inc_sec": 3
+    },
+    "4": {
+      "base_sec": 300,
+      "inc_sec": 3
+    },
+    "5": {
+      "base_sec": 300,
+      "inc_sec": 2
+    }
+  },
+  "handicap": {
+    "savunma": {
+      "1": [
+        "P"
+      ],
+      "2": [
+        "P"
+      ],
+      "3": [
+        "P"
+      ],
+      "4": [
+        "N"
+      ],
+      "5": [
+        "N"
+      ]
+    },
+    "saldiri": {
+      "1": [
+        "P"
+      ],
+      "2": [
+        "N"
+      ],
+      "3": [
+        "B"
+      ],
+      "4": [
+        "N",
+        "P"
+      ],
+      "5": [
+        "R"
+      ]
+    },
+    "tatbikat": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": []
+    }
+  },
+  "max_handicap": 5,
+  "economy": {
+    "start_balance": 20,
+    "win": {
+      "1": 15,
+      "2": 20,
+      "3": 25,
+      "4": 30,
+      "5": 35
+    },
+    "repeat_win_share": 0.25,
+    "draw_share": 0.4,
+    "loss": 3,
+    "forecast": {
+      "exact": 3,
+      "candidate": 1,
+      "miss": -2,
+      "skip": 0
+    },
+    "case": {
+      "points_per_intel": 50,
+      "penalty_per_intel": 25,
+      "min_intel": 1,
+      "daily_cap": 30
+    },
+    "prices": {
+      "hint": 8,
+      "plan": 8,
+      "time": 5,
+      "restore": {
+        "P": 6,
+        "N": 12,
+        "B": 12,
+        "R": 18
+      }
+    },
+    "extra_time_sec": 60,
+    "max_time_purchases": 3,
+    "alarm": {
+      "mate1": 4,
+      "mate2": 5,
+      "material": 4,
+      "speed_bonus_max": 3,
+      "speed_half_life_ms": 10000,
+      "miss": -1
+    }
+  },
+  "text": {
+    "region_attributed": "MITRE ATT&CK kayıtlarında bu bölgedeki gruplar {country} ile ilişkilendiriliyor. Bu bir atıftır: hedefin ülkenin halkı değil, grupların operasyonlarıdır.",
+    "region_start": "Üs: Türkiye. Buradaki savunma görevleri, MITRE ATT&CK kayıtlarında Türkiye'deki hedeflere yöneldiği yazan gruplara karşıdır; o gruplar kendi bölgelerinde ayrıca karşına çıkar. ATT&CK'te Türkiye ile ilişkilendirilen grup burada düşman değil, tatbikatta kırmızı takımdır.",
+    "region_unattributed": "Bu gruplar MITRE ATT&CK'te hiçbir ülkeye atfedilmiyor. Burası bir ülke değil; kaynağı belirsiz operasyonların toplandığı ayrı bir cephe.",
+    "savunma_title": "Savunma: {group}",
+    "saldiri_title": "Operasyon: {group}",
+    "final_title": "Bölge operasyonu: {group}",
+    "savunma_brief": "{group} ağına sızmaya çalışıyor. Siyah taşlarla savunmadasın, ilk hamle düşmanın. Saldırı seni hazırlıksız yakaladı; eksik taşların: {missing}.",
+    "saldiri_brief": "{group} altyapısına karşı operasyonu sen başlatıyorsun, beyaz taşlarla. Ön hazırlık düşmana kayıp verdirdi; düşmanın eksik taşları: {missing}.",
+    "attribution": "Atıf: {country} (MITRE ATT&CK açıklamasından).",
+    "unattributed": "Atıf yok: ATT&CK bu grubu hiçbir ülkeye bağlamıyor.",
+    "tatbikat_title": "Tatbikat: {group} tarzında kırmızı takım",
+    "tatbikat_brief": "Bu bir tatbikattır, fethedilecek bir düşman değil. Kırmızı takım, ATT&CK'te Türkiye ile ilişkilendirilen {group} grubunun kayıtlı tekniklerinden türetilen tarzla oynuyor. Taşlar eşit, beyaz sende; savunmadan önce düşmanın düşünme biçimini tanı.",
+    "home_defense_brief": "MITRE ATT&CK kaydına göre {group} Türkiye'deki hedeflere yönelmiş: “{evidence}” Üssü savunuyorsun: siyah taşlar sende, ilk hamle düşmanın. Eksik taşların: {missing}.",
+    "home_final_title": "Üs savunması: {group}"
+  },
+  "alarm": {
+    "min_player_moves_between": 8,
+    "deadline_ms": {
+      "mate1": 30000,
+      "mate2": 45000,
+      "material": 40000
+    },
+    "material_gain": 200,
+    "only_move_gap_wp": 10.0,
+    "pv_plies": 4,
+    "multipv": 2
+  }
+}

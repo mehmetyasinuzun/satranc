@@ -18,7 +18,7 @@ const CHESS = {
   prefix: "chess-1.11.2/chess/",
 };
 const ENGINE_FILES = ["stockfish-19-lite-single.js", "stockfish-19-lite-single.wasm"];
-const APP_SOURCES = ["core", "ingest", "profiling", "training", "web", "data/openings", "data/demo"];
+const APP_SOURCES = ["core", "ingest", "profiling", "training", "web", "data/openings", "data/demo", "data/adversaries", "data/campaign"];
 const CONNECT = ["https://lichess.org", "https://api.chess.com", "https://tablebase.lichess.ovh", "https://explorer.lichess.ovh"];
 
 const headers = (scriptHashes) => {

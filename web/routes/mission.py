@@ -233,6 +233,11 @@ def truncate(live: dict[str, Any], keep: int) -> dict[str, Any]:
     marks = [r for r in live.get("adherence") or [] if int(r.get("index", 0)) < keep]
     if len(marks) != len(live.get("adherence") or []):
         fields["adherence"] = marks
+    if live.get("alarm"):
+        fields["alarm"] = None
+    alarms = [r for r in live.get("alarms") or [] if int(r.get("index", 0)) < keep]
+    if len(alarms) != len(live.get("alarms") or []):
+        fields["alarms"] = alarms
     return fields
 
 
@@ -246,3 +251,123 @@ def summary(live: dict[str, Any], moves_for_matrix: Optional[list[dict[str, Any]
         "adherence": list(live.get("adherence") or []),
         "matrix": matrix.for_game(moves_for_matrix) if moves_for_matrix else None,
     }
+
+
+# ---------------------------------------------------------------- alarm
+#
+# Oyuncunun sirasinda konumda motorla dogrulanmis kazandiran bir an varsa (bir ya da
+# iki hamlede mat, ya da acik materyal kazandiran tek hamle) durum ``alarm`` tasir.
+# Hicbir sey engellenmez; oyuncu oynar, hamlesi ``resolve_alarm`` ile notlanir.
+# Alarm seyrek kalir: iki alarm arasinda en az ``min_player_moves_between`` oyuncu
+# hamlesi. Ayarlar ``data/campaign/campaign.json`` -> ``alarm``.
+
+ALARM_TEXT = {
+    "mate": "Olağan dışı hareket sezildi: düşmanın savunmasında kritik bir açık var. Süre dolmadan değerlendir.",
+    "material": "Olağan dışı hareket sezildi: düşman bir kaynağını korumasız bıraktı. Süre dolmadan değerlendir.",
+}
+ALARM_KIND_TR = {"mate": "Mat fırsatı", "material": "Materyal fırsatı"}
+_VALUES = {chess.PAWN: 100, chess.KNIGHT: 300, chess.BISHOP: 300, chess.ROOK: 500, chess.QUEEN: 900}
+
+
+def _alarm_config() -> dict[str, Any]:
+    from training import campaign
+    return campaign.config()["alarm"]
+
+
+def _material(board: chess.Board, color: chess.Color) -> int:
+    """Hamleyi yapan acisindan materyal farki (cp)."""
+    own = sum(len(board.pieces(p, color)) * v for p, v in _VALUES.items())
+    other = sum(len(board.pieces(p, not color)) * v for p, v in _VALUES.items())
+    return own - other
+
+
+def alarm_due(live: dict[str, Any], board: chess.Board) -> bool:
+    """Alarm aranabilir mi: gorev kipi, oyuncunun sirasi, bekleyen soru/alarm yok, araliga uyuyor."""
+    if not is_mission(live) or live.get("status") != "active" or live.get("alarm"):
+        return False
+    if live.get("forecast_pending") or board.turn != user_color(live) or board.is_game_over():
+        return False
+    history = live.get("alarms") or []
+    if history:
+        since = (len(board.move_stack) - int(history[-1]["index"])) // 2
+        if since < int(_alarm_config()["min_player_moves_between"]):
+            return False
+    return True
+
+
+def detect_alarm(live: dict[str, Any], board: chess.Board, pool: Any, now_ms: int) -> Optional[dict[str, Any]]:
+    """Konumu motorla tarar; kazandiran an varsa alarm kaydi (cozum gizli alanlarda)."""
+    if not alarm_due(live, board):
+        return None
+    cfg = _alarm_config()
+    evaluation = pool.evaluate(board, "scan", multipv=int(cfg["multipv"]))
+    best = evaluation.best
+    if best is None or best.move is None:
+        return None
+    us = board.turn
+    detail, solutions = None, []
+    for line in evaluation.lines:
+        if line.move is not None and line.mate is not None and (line.mate > 0) == (us == chess.WHITE) \
+                and abs(line.mate) <= 2:
+            solutions.append(line.move.uci())
+            detail = detail or f"mate{abs(line.mate)}"
+    if detail is None:
+        if evaluation.gap() < float(cfg["only_move_gap_wp"]):
+            return None
+        probe = board.copy()
+        for move in best.pv[: int(cfg["pv_plies"])]:
+            if not probe.is_legal(move):
+                break
+            probe.push(move)
+        after = _material(probe, us)
+        now = _material(board, us)
+        # Dusmanin az onceki alisini geri almak alarm degildir: taban, son hamleden onceki konum.
+        before = now
+        if board.move_stack:
+            previous = board.copy()
+            previous.pop()
+            before = _material(previous, us)
+        if after - max(now, before) < int(cfg["material_gain"]):
+            return None
+        detail, solutions = "material", [best.move.uci()]
+    kind = "material" if detail == "material" else "mate"
+    return {
+        "kind": kind, "detail": detail, "text": ALARM_TEXT[kind], "kind_tr": ALARM_KIND_TR[kind],
+        "raised_at": now_ms, "deadline_ms": int(cfg["deadline_ms"][detail]),
+        "index": len(board.move_stack), "ply": board.ply(),
+        "solutions": solutions, "best_san": board.san(best.move), "line_san": best.pv_san(board, 4),
+    }
+
+
+def public_alarm(alarm: Optional[dict[str, Any]], now_ms: int) -> Optional[dict[str, Any]]:
+    """Durumda gosterilen alarm: cozum yok, kalan sure sunucu saatine gore."""
+    if not alarm:
+        return None
+    left = int(alarm["raised_at"]) + int(alarm["deadline_ms"]) - now_ms
+    return {"kind": alarm["kind"], "kind_tr": alarm["kind_tr"], "text": alarm["text"],
+            "deadline_ms": alarm["deadline_ms"], "raised_at": alarm["raised_at"],
+            "remaining_ms": max(0, left), "expired": left <= 0, "server_time": now_ms}
+
+
+def resolve_alarm(alarm: dict[str, Any], move: chess.Move, now_ms: int, hinted: bool) -> dict[str, Any]:
+    """Oyuncunun alarm anindaki hamlesi: buldu mu, zamaninda mi, neydi."""
+    from training import campaign
+    elapsed = max(0, now_ms - int(alarm["raised_at"]))
+    solved = move.uci() in alarm["solutions"]
+    in_time = elapsed <= int(alarm["deadline_ms"])
+    delta = 0 if (hinted and solved) else campaign.alarm_intel(alarm["detail"], solved, in_time, elapsed)
+    if alarm["kind"] == "mate":
+        depth = alarm["detail"][-1]
+        what = f"{alarm['best_san']} ile {depth} hamlede mat vardı"
+    else:
+        what = f"{alarm['best_san']} açık materyal kazandırıyordu ({' '.join(alarm['line_san'])})"
+    if solved and in_time:
+        verdict = "Buldun, zamanında."
+    elif solved:
+        verdict = "Buldun ama süre dolmuştu."
+    else:
+        verdict = "Kaçırdın."
+    return {"kind": alarm["kind"], "kind_tr": alarm["kind_tr"], "detail": alarm["detail"], "solved": solved,
+            "in_time": in_time, "elapsed_ms": elapsed, "deadline_ms": alarm["deadline_ms"], "hinted": hinted,
+            "solution_san": alarm["best_san"], "line_san": alarm["line_san"],
+            "explanation": f"{verdict} {what}.", "intel_delta": delta, "index": alarm["index"]}

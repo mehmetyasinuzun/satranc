@@ -27,7 +27,7 @@ import chess
 
 from core import config
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 7
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
@@ -257,6 +257,80 @@ CREATE TABLE IF NOT EXISTS puzzle_rejects (
     PRIMARY KEY (player_id, game_id, ply, origin)
 );
 
+CREATE TABLE IF NOT EXISTS campaign_progress (
+    player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    mission_key TEXT NOT NULL,
+    wins        INTEGER DEFAULT 0,
+    draws       INTEGER DEFAULT 0,
+    losses      INTEGER DEFAULT 0,
+    last_result TEXT,
+    last_live_id INTEGER,
+    updated_at  TEXT,
+    PRIMARY KEY (player_id, mission_key)
+);
+
+CREATE TABLE IF NOT EXISTS campaign_ledger (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    created_at  TEXT NOT NULL,
+    delta       INTEGER NOT NULL,
+    balance     INTEGER NOT NULL CHECK (balance >= 0),
+    reason      TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    mission_key TEXT,
+    live_id     INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS idx_campaign_ledger ON campaign_ledger(player_id, id);
+
+CREATE TABLE IF NOT EXISTS campaign_results (
+    live_id     INTEGER PRIMARY KEY,
+    player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    mission_key TEXT NOT NULL,
+    outcome     TEXT NOT NULL,
+    result      TEXT,
+    termination TEXT,
+    delta       INTEGER DEFAULT 0,
+    unlocked    TEXT,
+    created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS case_cards (
+    player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    card_key  TEXT NOT NULL,
+    due_at    REAL,
+    data      TEXT NOT NULL,
+    PRIMARY KEY (player_id, card_key)
+);
+
+CREATE TABLE IF NOT EXISTS case_issued (
+    player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    question_id TEXT NOT NULL,
+    issued_at   REAL NOT NULL,
+    origin      TEXT,
+    mission_key TEXT,
+    answered    INTEGER DEFAULT 0,
+    PRIMARY KEY (player_id, question_id)
+);
+
+CREATE TABLE IF NOT EXISTS case_results (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id   INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    created_at  REAL NOT NULL,
+    question_id TEXT NOT NULL,
+    kind        TEXT,
+    difficulty  INTEGER,
+    correct     INTEGER NOT NULL,
+    points      INTEGER,
+    intel_delta INTEGER,
+    elapsed_ms  INTEGER,
+    card_key    TEXT,
+    mission_key TEXT,
+    data        TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_case_results ON case_results(player_id, id);
+
 CREATE TABLE IF NOT EXISTS tablebase_cache (
     fen        TEXT PRIMARY KEY,
     data       TEXT NOT NULL,
@@ -309,6 +383,38 @@ MIGRATIONS: list[tuple[int, list[tuple[str, str, str]]]] = [
         ("drill_cards", "line_key", "TEXT"),
         ("puzzles", "skills", "TEXT"),
         ("live_games", "termination", "TEXT"),
+    ]),
+    (4, [
+        # Gorev kipi: bekleyen tahmin sorusu, notlanmis tahminler, acik hat tahmini,
+        # beyan edilen plan ve hamle uyum kayitlari (hepsi JSON).
+        ("live_games", "forecast_pending", "TEXT"),
+        ("live_games", "forecasts", "TEXT"),
+        ("live_games", "forecast_line", "TEXT"),
+        ("live_games", "intent", "TEXT"),
+        ("live_games", "adherence", "TEXT"),
+        # Sure bittikten sonra suresiz devam: resmi sonuc degismez, bu ply'dan
+        # itibaren hamleler profil olcumune girmez.
+        ("live_games", "overtime_ply", "INTEGER"),
+        ("live_games", "overtime_result", "TEXT"),
+        ("live_games", "overtime_termination", "TEXT"),
+        ("games", "overtime_ply", "INTEGER"),
+        ("moves", "overtime", "INTEGER DEFAULT 0"),
+    ]),
+    (5, [
+        # Dusman (tehdit grubu): oyunun karsisindaki aktor ve tarz seciminin
+        # biriken kazanma olasiligi sapmasi (guc capasina geri cekmek icin).
+        ("live_games", "adversary_id", "TEXT"),
+        ("live_games", "style_balance", "REAL DEFAULT 0"),
+        ("games", "adversary_id", "TEXT"),
+    ]),
+    (6, [
+        # Sefer: canli oyunun bagli oldugu gorev (sefer tablolari BASE_SCHEMA'da).
+        ("live_games", "campaign_mission", "TEXT"),
+    ]),
+    (7, [
+        # Alarm: oyuncunun sirasinda motorla dogrulanmis kazandiran an (etkin olan ve gecmisi).
+        ("live_games", "alarm", "TEXT"),
+        ("live_games", "alarms", "TEXT"),
     ]),
 ]
 
@@ -677,11 +783,15 @@ class Database:
         hints_used: int = 0,
         live_id: Optional[int] = None,
         hinted_plies: Sequence[int] = (),
+        overtime_ply: Optional[int] = None,
+        adversary_id: Optional[str] = None,
     ) -> int:
         """Analiz raporunu kaydeder.
 
         ``game_id`` verilirse oyun **yerinde** guncellenir: kimlik degismez,
         bulmacalar ve canli oyun baglantisi korunur, islem atomiktir.
+        ``overtime_ply`` verilirse o ply ve sonrasi (sure bittikten sonra suresiz
+        devam) ``overtime`` isaretlenir; oyun isabeti yalnizca onceki hamlelerden.
         """
         from core import timecontrol
 
@@ -737,13 +847,22 @@ class Database:
             "refined_plies": getattr(report, "refined_plies", 0),
             "hints_used": hints_used,
             "live_id": live_id,
+            "overtime_ply": overtime_ply,
+            "adversary_id": adversary_id,
         }
+        if overtime_ply is not None:
+            timed = [self._move_record(0, player_id, m, user_color, False) for m in user_moves
+                     if m.ply < overtime_ply]
+            if timed:
+                game_values["accuracy"] = sum(r["accuracy"] for r in timed) / len(timed)
+                game_values["acpl"] = sum(r["cp_loss"] for r in timed) / len(timed)
         hinted = set(hinted_plies)
 
         with self.tx() as conn:
             if game_id is not None:
                 keep = {k: v for k, v in game_values.items()
-                        if k not in ("player_id", "source", "source_id", "played_at", "live_id")}
+                        if k not in ("player_id", "source", "source_id", "played_at", "live_id")
+                        and not (k == "adversary_id" and v is None)}
                 conn.execute(
                     f"UPDATE games SET {', '.join(f'{k}=?' for k in keep)} "
                     f"WHERE id=? AND player_id=?",
@@ -761,6 +880,7 @@ class Database:
             rows = []
             for move in report.moves:
                 record = self._move_record(game_id, player_id, move, user_color, move.ply in hinted)
+                record["overtime"] = int(overtime_ply is not None and move.ply >= overtime_ply)
                 rows.append(record)
             if rows:
                 cols = list(rows[0])
@@ -905,14 +1025,14 @@ class Database:
     }
     _BOOL_FIELDS = ("is_book", "is_critical", "is_capture", "is_check", "was_under_threat",
                     "created_threat", "left_threat", "multi_threat", "puzzle_candidate",
-                    "is_user", "in_book", "is_recapture", "hinted")
+                    "is_user", "in_book", "is_recapture", "hinted", "overtime")
 
     @classmethod
     def row_to_move(cls, row: sqlite3.Row) -> dict[str, Any]:
         data = dict(row)
         for key, default in cls._JSON_FIELDS.items():
             if key in data:
-                data[key] = _unjson(data.get(key), default)
+                data[key] = _unjson(data.get(key), [] if isinstance(default, list) else default)
         for key in cls._BOOL_FIELDS:
             if key in data and data[key] is not None:
                 data[key] = bool(data[key])
@@ -940,11 +1060,12 @@ class Database:
         since: Optional[str] = None,
         include_opponent: bool = False,
         include_assisted: bool = False,
+        game_id: Optional[int] = None,
     ) -> list[dict[str, Any]]:
         """Metrik hesaplari icin hamle havuzu.
 
         Pencere (``last_games``) **renk/hiz filtresinden sonra** uygulanir:
-        "son 10 siyah oyunum" anlamina gelir.
+        "son 10 siyah oyunum" anlamina gelir. ``game_id`` tek oyunla sinirlar.
         """
         game_filters: dict[str, Any] = {"color": color, "speed": speed}
         where = _Where().add("m.player_id = ?", player_id)
@@ -963,6 +1084,10 @@ class Database:
             # becerisini gostermez; profile girmez.
             where.add("COALESCE(g.assisted, 0) = 0")
             where.add("COALESCE(m.hinted, 0) = 0")
+            # Sure bittikten sonra suresiz oynanan hamleler de profile girmez.
+            where.add("COALESCE(m.overtime, 0) = 0")
+        if game_id is not None:
+            where.add("m.game_id = ?", game_id)
         if last_games:
             ids = self.recent_game_ids(player_id, last_games, **{k: v for k, v in game_filters.items() if v})
             if not ids:
@@ -1293,20 +1418,27 @@ class Database:
     # -- canli oyunlar ----------------------------------------------------
 
     _LIVE_FIELDS = {"moves_uci", "status", "result", "game_id", "white_ms", "black_ms",
-                    "turn_started", "move_times", "assisted", "hints", "termination"}
+                    "turn_started", "move_times", "assisted", "hints", "termination",
+                    "forecast_pending", "forecasts", "forecast_line", "intent", "adherence",
+                    "overtime_ply", "overtime_result", "overtime_termination", "style_balance",
+                    "campaign_mission", "alarm", "alarms"}
+    #: JSON saklanan alanlar ve okunurken bos degerleri.
+    _LIVE_JSON = {"move_times": [], "hints": [], "forecast_pending": None, "forecasts": [],
+                  "forecast_line": None, "intent": None, "adherence": [], "alarm": None, "alarms": []}
 
     def create_live_game(self, player_id: int, user_color: str, engine_elo: Optional[int],
                          movetime_ms: int, start_fen: Optional[str] = None, mode: str = "free",
                          opening_goal: Optional[str] = None, goal_uci: Optional[str] = None,
                          base_ms: Optional[int] = None, inc_ms: Optional[int] = None,
-                         assisted: bool = False) -> int:
+                         assisted: bool = False, adversary_id: Optional[str] = None) -> int:
         cur = self.execute(
             "INSERT INTO live_games(player_id, created_at, updated_at, user_color, engine_elo, "
             "movetime_ms, start_fen, mode, opening_goal, goal_uci, base_ms, inc_ms, white_ms, "
-            "black_ms, turn_started, move_times, assisted, hints) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "black_ms, turn_started, move_times, assisted, hints, adversary_id, style_balance) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (player_id, utcnow(), utcnow(), user_color, engine_elo, movetime_ms, start_fen, mode,
-             opening_goal, goal_uci, base_ms, inc_ms, base_ms, base_ms, None, "[]", int(assisted), "[]"),
+             opening_goal, goal_uci, base_ms, inc_ms, base_ms, base_ms, None, "[]", int(assisted), "[]",
+             adversary_id, 0.0),
         )
         return int(cur.lastrowid)
 
@@ -1319,8 +1451,8 @@ class Database:
         if row is None:
             return None
         data = dict(row)
-        data["move_times"] = _unjson(data.get("move_times"), [])
-        data["hints"] = _unjson(data.get("hints"), [])
+        for key, default in self._LIVE_JSON.items():
+            data[key] = _unjson(data.get(key), [] if isinstance(default, list) else default)
         return data
 
     def update_live_game(self, live_id: int, **fields: Any) -> None:
@@ -1329,7 +1461,7 @@ class Database:
             return
         sets, params = [], []
         for key, value in items:
-            if key in ("move_times", "hints") and not isinstance(value, str):
+            if key in self._LIVE_JSON and value is not None and not isinstance(value, str):
                 value = _json(value)
             sets.append(f"{key} = ?")
             params.append(value)
@@ -1340,7 +1472,7 @@ class Database:
     def active_live_games(self, player_id: int) -> list[dict[str, Any]]:
         rows = self.query(
             "SELECT id, created_at, updated_at, user_color, engine_elo, movetime_ms, mode, "
-            "opening_goal, moves_uci, base_ms, inc_ms FROM live_games "
+            "opening_goal, moves_uci, base_ms, inc_ms, adversary_id FROM live_games "
             "WHERE player_id = ? AND status = 'active' ORDER BY updated_at DESC LIMIT 10",
             (player_id,),
         )

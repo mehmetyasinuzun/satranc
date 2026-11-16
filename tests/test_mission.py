@@ -392,3 +392,77 @@ def test_version_3_database_opens_under_current_schema(tmp_path):
         assert upgraded.get_live_game(1)["forecasts"] == [{"grade": "skip"}]
     finally:
         upgraded.close()
+
+
+# ---------------------------------------------------------------- alarm
+
+MATE_IN_ONE = "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"          # Ra8#
+QUEEN_HANGS = "rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"  # Nxh4
+
+
+def test_alarm_mate_found_in_time_pays(client, ph):
+    st = new(client, ph, mode="mission", start_fen=MATE_IN_ONE, elo=1320)
+    lid = st["live_id"]
+    alarm = st["alarm"]
+    assert alarm["kind"] == "mate" and "Olağan dışı hareket sezildi" in alarm["text"]
+    assert alarm["deadline_ms"] == 30_000 and 0 < alarm["remaining_ms"] <= 30_000 and alarm["expired"] is False
+    assert "solutions" not in alarm and "best_san" not in alarm  # cevap gizli
+    reloaded = client.get(f"/api/play/{lid}", headers=ph).json()["alarm"]
+    assert reloaded["raised_at"] == alarm["raised_at"] and reloaded["remaining_ms"] <= alarm["remaining_ms"]
+    st = client.post(f"/api/play/{lid}/move", json={"uci": "a1a8"}, headers=ph).json()
+    result = st["alarm_result"]
+    assert result["solved"] is True and result["in_time"] is True and result["detail"] == "mate1"
+    assert result["intel_delta"] >= 4 and "Ra8#" in result["explanation"]
+    assert st["status"] == "finished" and st["alarm"] is None
+
+
+def test_alarm_missed_costs_and_rate_limit(client, ph):
+    st = new(client, ph, mode="mission", start_fen=QUEEN_HANGS, elo=1320)
+    lid = st["live_id"]
+    assert st["alarm"]["kind"] == "material"
+    st = client.post(f"/api/play/{lid}/move", json={"uci": "b1c3"}, headers=ph).json()
+    result = st["alarm_result"]
+    assert result["solved"] is False and result["intel_delta"] == -1 and "Nxh4" in result["explanation"]
+    if st["mission"]["forecast_pending"]:
+        st = client.post(f"/api/play/{lid}/forecast", json={"skip": True}, headers=ph).json()
+    # Iki alarm arka arkaya gelmez: en az 8 oyuncu hamlesi araligi.
+    assert st["alarm"] is None
+    live = pdb.get_db().get_live_game(lid)
+    assert len(live["alarms"]) == 1 and live["alarms"][0]["solved"] is False
+
+    # Geri alma: alarm kaydi silinir, ayni konuma donulunce alarm yeniden kurulur.
+    back = client.post(f"/api/play/{lid}/takeback", headers=ph).json()
+    assert back["uci"] == [] and back["alarm"] and back["alarm"]["kind"] == "material"
+    assert pdb.get_db().get_live_game(lid)["alarms"] == []
+    st = client.post(f"/api/play/{lid}/move", json={"uci": "f3h4"}, headers=ph).json()
+    assert st["alarm_result"]["solved"] is True
+    client.delete(f"/api/play/{lid}", headers=ph)
+
+
+def test_alarm_due_rules():
+    from web.routes import mission as m
+    board = chess.Board(QUEEN_HANGS)
+    live = {"mode": "mission", "status": "active", "user_color": "white", "alarms": []}
+    assert m.alarm_due(live, board)
+    assert not m.alarm_due({**live, "mode": "free"}, board)
+    assert not m.alarm_due({**live, "forecast_pending": {"index": 0}}, board)
+    assert not m.alarm_due({**live, "alarm": {"index": 0}}, board)
+    assert not m.alarm_due({**live, "user_color": "black"}, board)
+    probe = chess.Board()
+    for f in "abcdefgh":  # 16 yari hamle (tekrarsiz): 8 oyuncu hamlesi
+        probe.push_uci(f"{f}2{f}3")
+        probe.push_uci(f"{f}7{f}6")
+    assert not m.alarm_due({**live, "alarms": [{"index": len(probe.move_stack) - 14}]}, probe)
+    assert m.alarm_due({**live, "alarms": [{"index": len(probe.move_stack) - 16}]}, probe)
+
+
+def test_alarm_cleared_on_timeout_continue(client, database, ph):
+    st = new(client, ph, mode="mission", start_fen=QUEEN_HANGS, elo=1320, base_sec=60)
+    lid = st["live_id"]
+    assert st["alarm"]
+    database.update_live_game(lid, turn_started=str(int(time.time() * 1000) - 10 * 60 * 1000))
+    st = client.post(f"/api/play/{lid}/flag", headers=ph).json()
+    assert st["status"] == "finished" and st["alarm"] is None
+    st = client.post(f"/api/play/{lid}/continue", headers=ph).json()
+    assert st["overtime"] is True and st["alarm"] is None
+    client.delete(f"/api/play/{lid}", headers=ph)

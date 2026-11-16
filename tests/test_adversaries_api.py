@@ -274,7 +274,7 @@ def test_version_4_database_upgrades_to_5(tmp_path):
     conn.close()
     upgraded = pdb.Database(str(path))
     try:
-        assert upgraded.get_meta("schema_version") == "5"
+        assert upgraded.get_meta("schema_version") == str(pdb.SCHEMA_VERSION)
         live = upgraded.get_live_game(1)
         assert live["overtime_ply"] == 3 and live["adversary_id"] is None and live["style_balance"] == 0
     finally:
