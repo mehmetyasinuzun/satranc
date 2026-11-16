@@ -39,6 +39,25 @@ for (const [name, k, c] of [
   SPRINGS[name] = supportsLinear ? spring : { easing: "cubic-bezier(.2,.9,.3,1.1)", duration: spring.duration };
 }
 
+// Hareket tokenlari tokens.css'ten bir kez okunur: JS ve CSS ayni sureleri kullanir.
+const tokenCache = new Map();
+
+/** CSS ozel ozelliginin ham degeri (":root"ta tanimli), onbellekli. */
+export function token(name, fallback = "") {
+  if (tokenCache.has(name)) return tokenCache.get(name);
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  if (value) tokenCache.set(name, value);
+  return value;
+}
+
+/** Sure tokeni milisaniye olarak ("190ms" -> 190, ".3s" -> 300). */
+export function tokenMs(name, fallback) {
+  const raw = token(name);
+  const n = parseFloat(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return raw.endsWith("ms") ? n : n * 1000;
+}
+
 export function reduced() {
   const pref = setting("motion");
   if (pref === "reduced") return true;
@@ -61,7 +80,7 @@ export function animate(el, keyframes, options = {}) {
   const spring = options.spring ? SPRINGS[options.spring] : null;
   return el.animate(keyframes, {
     duration: spring ? spring.duration : options.duration ?? 180,
-    easing: spring ? spring.easing : options.easing || "cubic-bezier(.2,0,0,1)",
+    easing: spring ? spring.easing : options.easing || token("--e-standard", "cubic-bezier(.2,0,0,1)"),
     delay: options.delay || 0,
     fill: options.fill || "none",
     composite: options.composite,

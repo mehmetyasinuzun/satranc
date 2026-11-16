@@ -24,7 +24,7 @@ sys.path.insert(0, ROOT)
 
 from tests.test_ui import CHROME  # noqa: E402
 
-VIEWS = "pano,oyna,oyna?acilis=1,patika,analiz,bulmaca,repertuar,kesif,istihbarat,dusmanlar,dusmanlar/G0059,dusmanlar/X0001,dosya,aktar,ayarlar"
+VIEWS = "pano,oyna,oyna?acilis=1,patika,analiz,bulmaca,repertuar,kesif,istihbarat,sefer,sefer/tr,sefer/gorev/tr-01-g1041,sefer/defter,vaka,dusmanlar,dusmanlar/G0059,dusmanlar/X0001,dosya,aktar,ayarlar"
 
 
 def shoot(base: str, profile: str, view: str, width: int, theme: str, out_dir: str) -> str:

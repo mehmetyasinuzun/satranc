@@ -6,7 +6,7 @@
 // Sozlesme: tahta kural bilmez. FEN'i cizer, sunucunun verdigi yasal hamle
 // haritasina gore etkilesime izin verir, olaylari disari bildirir.
 
-import { animate, reduced, speed } from "../ui/motion.js";
+import { animate, reduced, speed, token, tokenMs } from "../ui/motion.js";
 import { svg, h } from "../ui/dom.js";
 import { sqDat, sqLoc, PIECE_TR } from "../core/format.js";
 
@@ -105,6 +105,7 @@ export class Board {
     this.userShapes = [];
     this.layerSvg = null;
     this.premove = null;
+    this.mate = false;
     this.hoverTarget = null;
     this.build();
   }
@@ -138,6 +139,7 @@ export class Board {
       }
       this.grid.appendChild(row);
     }
+    this.grid.appendChild(gridLines());
     this.pieceLayer = h("div.bd-pieces");
     this.overlay = svg("svg", { class: "bd-overlay", viewBox: "0 0 8 8", preserveAspectRatio: "none" });
     this.layerGroup = svg("g", { class: "bd-layers" });
@@ -146,7 +148,9 @@ export class Board {
     this.overlay.append(this.defs(), this.layerGroup, this.arrowGroup, this.userGroup);
     this.ui = h("div.bd-ui");
     this.sweep = h("div.bd-sweep");
-    this.root.append(this.grid, this.pieceLayer, this.overlay, this.sweep, this.ui);
+    this.fxLayer = h("div.bd-fx", { "aria-hidden": "true" });
+    this.alert = h("div.bd-alert", { "aria-hidden": "true" });
+    this.root.append(this.grid, this.pieceLayer, this.overlay, this.fxLayer, this.alert, this.sweep, this.ui);
     this.filesEl = h("div.bd-files");
     this.ranksEl = h("div.bd-ranks");
     c.append(this.ranksEl, this.root, this.filesEl);
@@ -231,17 +235,93 @@ export class Board {
     if (state.legal !== undefined) this.legal = state.legal || {};
     if (state.interactive !== undefined) this.interactive = state.interactive;
     if (state.lastMove !== undefined) this.lastMove = state.lastMove;
+    const prevCheck = this.check;
     if (state.check !== undefined) this.check = state.check;
+    if (state.mate !== undefined) this.mate = !!state.mate;
     if (state.checkers !== undefined) this.checkers = state.checkers || [];
+    let moved = false;
     if (state.fen !== undefined && state.fen !== this.fen) {
       const next = parseFen(state.fen);
-      const animated = state.animate !== false && this.fen && !reduced() && speed() > 0;
+      moved = !!this.fen && state.animate !== false;
+      const animated = moved && !reduced() && speed() > 0;
       this.render(next, animated, state.lastMove);
       this.fen = state.fen;
     }
     if (!state.keepSelection) this.selected = null;
     this.paint();
+    this.drawMate();
+    // Yeni sah: tahta kenari bir kez kirmizi yanar (azaltilmis harekette kare halkasi yeter).
+    if (moved && this.check && this.check !== prevCheck && !this.mate) {
+      animate(this.alert, [{ opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { opacity: 0 }],
+        { duration: tokenMs("--t-ping", 560), easing: token("--e-impact") });
+    }
     return this;
+  }
+
+  /** Mat: sahin karesi kalici kirmizi, satir ve sutun boyunca nisan cizgileri, kenar yanik kalir. */
+  drawMate() {
+    const sq = this.mate ? this.check : null;
+    this.root.classList.toggle("mated", !!sq);
+    if (sq === this.mateSquare) return;
+    this.mateSquare = sq;
+    this.mateLines?.forEach((el) => el.remove());
+    this.mateLines = null;
+    if (!sq) return;
+    const { x, y } = sqXY(sq, this.orientation);
+    const row = h("div.bd-cross-x", { "aria-hidden": "true", style: { top: `${(y + 0.5) * 12.5}%` } });
+    const col = h("div.bd-cross-y", { "aria-hidden": "true", style: { left: `${(x + 0.5) * 12.5}%` } });
+    this.root.append(row, col);
+    this.mateLines = [row, col];
+  }
+
+  /** Mati isaretle (ekranlar oyun sonu durumundan cagirir). */
+  markMate(on = true) { this.mate = on; this.paint(); this.drawMate(); }
+
+  /** Calisan animasyonu iptal eder ve tasin o anki gorunur konumunu dondurur: yeni hareket oradan baslar. */
+  liveTransform(el) {
+    const running = el.getAnimations();
+    if (!running.length) return null;
+    const now = getComputedStyle(el).transform;
+    running.forEach((a) => a.cancel());
+    return now && now !== "none" ? now : null;
+  }
+
+  /** Gecici tahta efekti: biterken kendini siler; hizli oyunda en fazla 6 tane birikir. */
+  fx(el, anim) {
+    this.fxLayer.appendChild(el);
+    while (this.fxLayer.children.length > 6) this.fxLayer.firstChild.remove();
+    if (anim) anim.onfinish = () => el.remove(); else el.remove();
+  }
+
+  fxAt(cls, sq) {
+    const { x, y } = sqXY(sq, this.orientation);
+    const el = h(cls, { style: { transform: `translate(${x * 100}%, ${y * 100}%)` } }, h("i"));
+    return el;
+  }
+
+  /** Alma: hedef kilidi koselerden kareye kapanir ve soner. Seninki alindiysa dusman rengi. */
+  impact(sq, foe, delay) {
+    if (reduced()) return;
+    const el = this.fxAt(`div.bd-impact${foe ? ".foe" : ""}`, sq);
+    const anim = animate(el.firstChild, [
+      { transform: "scale(1.55)", opacity: 0 },
+      { transform: "scale(1)", opacity: 1, offset: 0.55 },
+      { transform: "scale(.94)", opacity: 0 },
+    ], { duration: tokenMs("--t-impact", 260) * speed(), delay, easing: token("--e-impact") });
+    this.fx(el, anim);
+  }
+
+  /** Dusman hamlesi: cikis karesinde solan bir iz birakir, goz nereden geldigini yakalar. */
+  trail(symbol, sq, d) {
+    if (reduced()) return;
+    this.trailEl?.remove();
+    const el = h("img.pc.trail", { src: this.src(symbol), alt: "" });
+    const { x, y } = sqXY(sq, this.orientation);
+    el.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
+    this.pieceLayer.insertBefore(el, this.pieceLayer.firstChild);
+    this.trailEl = el;
+    const anim = animate(el, [{ opacity: 0.4 }, { opacity: 0 }], { duration: d + tokenMs("--t-impact", 260), easing: token("--e-decel") });
+    if (anim) anim.onfinish = () => el.remove(); else el.remove();
   }
 
   setLegal(legal) { this.legal = legal || {}; this.paint(); }
@@ -256,43 +336,67 @@ export class Board {
       this.map = next;
       return;
     }
+    // Sure mesafeyle artar (kisa kayma ~190ms, uzun capraz ~260ms); egri tokenlardan.
+    const near = tokenMs("--t-move", 190);
+    const far = tokenMs("--t-move-far", 260);
+    const glide = token("--e-glide", "cubic-bezier(.25,.8,.25,1)");
+    const bottom = this.orientation === "white" ? "w" : "b";
     const nextPieces = new Map();
+    let lead = null;
     for (const m of moves) {
       const piece = this.pieces.get(m.from);
       if (!piece) continue;
       this.pieces.delete(m.from);
       const from = sqXY(m.from, this.orientation);
       const to = sqXY(m.to, this.orientation);
-      const d = Math.min(240, 110 + 30 * Math.sqrt(dist(m.from, m.to))) * k;
+      const d = (near + (far - near) * Math.min(1, (dist(m.from, m.to) - 1) / 6)) * k;
+      // Kesilebilir: onceki kayma surerken yeni hamle gelirse tas bulundugu yerden devam eder.
+      const start = this.liveTransform(piece.el) || `translate(${from.x * 100}%, ${from.y * 100}%)`;
       piece.el.style.transform = `translate(${to.x * 100}%, ${to.y * 100}%)`;
-      animate(piece.el, [{ transform: `translate(${from.x * 100}%, ${from.y * 100}%)` },
-        { transform: `translate(${to.x * 100}%, ${to.y * 100}%)` }],
-      { duration: d, easing: "cubic-bezier(.22,.9,.3,1)", delay: m.castle ? 30 : 0 });
-      if (m.np !== m.p) {
-        // terfi: gorsel capraz gecis ve kucuk bir "pop"
-        piece.el.src = this.src(m.np);
-        animate(piece.el, [{ scale: 1.12 }, { scale: 1 }], { spring: "lift", delay: d });
-        piece.symbol = m.np;
-      }
+      // Rokta kale, sahin hemen ardindan gelir: iki tas tek hamle olarak okunur.
+      animate(piece.el, [{ transform: start }, { transform: piece.el.style.transform }],
+        { duration: d, easing: glide, delay: m.castle ? 70 * k : 0 });
+      const foe = SYMBOL_COLOR(m.p) !== bottom;
+      if (!m.castle) lead = { to: m.to, d, foe };
+      if (foe && moves.length <= 2 && !m.castle) this.trail(m.p, m.from, d);
+      if (m.np !== m.p) this.promote(piece, m.np, m.to, d);
       nextPieces.set(m.to, piece);
     }
     for (const c of captured) {
       const piece = this.pieces.get(c.sq);
       if (!piece) continue;
       this.pieces.delete(c.sq);
-      const anim = animate(piece.el, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.8 }],
-        { duration: 100, easing: "cubic-bezier(.3,0,.8,.15)", delay: 90 * k, fill: "forwards" });
+      // Alinan tas, saldiran vardigi anda kuculup soner; kare kilitlenir.
+      const at = lead ? lead.d * 0.62 : 0;
+      piece.el.getAnimations().forEach((a) => a.cancel());
+      const anim = animate(piece.el, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.72 }],
+        { duration: tokenMs("--t-impact", 260) * 0.6 * k, easing: token("--e-accel"), delay: at, fill: "forwards" });
       const done = () => piece.el.remove();
       if (anim) anim.onfinish = done; else done();
+      this.impact(c.sq, SYMBOL_COLOR(c.p) === bottom, at);
     }
     for (const [sq, piece] of this.pieces) nextPieces.set(sq, piece);
     for (const a of appeared) {
       const el = this.makePiece(a.p, a.sq);
-      animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+      animate(el, [{ opacity: 0 }, { opacity: 1 }], { duration: tokenMs("--t-fast", 120) });
       nextPieces.set(a.sq, { el, symbol: a.p });
     }
     this.pieces = nextPieces;
     this.map = next;
+  }
+
+  /** Terfi: piyon vardiginda yeni tas belirir, karede asagidan yukari bir tarama cizgisi gecer. */
+  promote(piece, symbol, sq, d) {
+    piece.symbol = symbol;
+    const el = piece.el;
+    const swap = () => { if (el.isConnected) el.src = this.src(symbol); };
+    if (reduced() || !d) { swap(); return; }
+    setTimeout(swap, d);
+    animate(el, [{ scale: 1.18 }, { scale: 1 }], { spring: "lift", delay: d });
+    const scan = this.fxAt("div.bd-promo-scan", sq);
+    const anim = animate(scan.firstChild, [{ transform: "translateY(100%)" }, { transform: "translateY(-100%)" }],
+      { duration: tokenMs("--t-panel", 240) * 1.4, delay: d, easing: token("--e-inout") });
+    this.fx(scan, anim);
   }
 
   placeAll(next, fade = false) {
@@ -316,7 +420,7 @@ export class Board {
   }
 
   makePiece(symbol, sq) {
-    const el = h("img.pc", { src: this.src(symbol), alt: "", draggable: "false" });
+    const el = h(`img.pc.${SYMBOL_COLOR(symbol)}`, { src: this.src(symbol), alt: "", draggable: "false" });
     const { x, y } = sqXY(sq, this.orientation);
     el.style.transform = `translate(${x * 100}%, ${y * 100}%)`;
     this.pieceLayer.appendChild(el);
@@ -326,13 +430,17 @@ export class Board {
   // ------------------------------------------------------------ boyama
 
   paint() {
+    // Son hamle dusmaninsa (alttaki tarafin tasi degilse) kareler "temas" kenari alir.
+    const mover = this.lastMove && this.map[this.lastMove.to];
+    const foeMove = !!mover && SYMBOL_COLOR(mover) !== (this.orientation === "white" ? "w" : "b");
     for (const [sq, cell] of Object.entries(this.cells)) {
-      cell.className = cell.className.replace(/\s(last-from|last-to|selected|target|capture|check|mark-\w+|premove|hover|cursor|flash-\w+)/g, "");
+      cell.className = cell.className.replace(/\s(last-from|last-to|foe|selected|target|capture|check|mate|mark-\w+|premove|hover|cursor|flash-\w+)/g, "");
       const p = this.map[sq];
       let label = `${sq}, ${p ? `${p === p.toUpperCase() ? "beyaz" : "siyah"} ${PIECE_TR[p.toLowerCase()]}` : "boş"}`;
       if (this.lastMove?.from === sq) cell.classList.add("last-from");
       if (this.lastMove?.to === sq) { cell.classList.add("last-to"); label += ", son hamle"; }
-      if (this.check === sq) cell.classList.add("check");
+      if ((this.lastMove?.from === sq || this.lastMove?.to === sq) && foeMove) cell.classList.add("foe");
+      if (this.check === sq) { cell.classList.add(this.mate ? "mate" : "check"); label += this.mate ? ", mat" : ", şah"; }
       if (this.marks[sq]) cell.classList.add(`mark-${this.marks[sq]}`);
       if (this.premove && (this.premove.from === sq || this.premove.to === sq)) cell.classList.add("premove");
       if (this.selected === sq) { cell.classList.add("selected"); label += ", seçili"; }
@@ -611,10 +719,11 @@ export class Board {
     if (reduced()) { this.set({ orientation }); return; }
     this.container.classList.add("rotating");
     const pieces = [...this.pieceLayer.children];
-    const spin = animate(this.root, [{ transform: "rotate(0deg)" }, { transform: "rotate(180deg)" }],
-      { duration: 520, easing: "cubic-bezier(.65,0,.35,1)" });
+    const d = tokenMs("--t-choreo", 480);
+    const ease = token("--e-inout", "cubic-bezier(.65,0,.35,1)");
+    const spin = animate(this.root, [{ transform: "rotate(0deg)" }, { transform: "rotate(180deg)" }], { duration: d, easing: ease });
     for (const el of pieces) {
-      animate(el, [{ rotate: "0deg" }, { rotate: "-180deg" }], { duration: 520, easing: "cubic-bezier(.65,0,.35,1)" });
+      animate(el, [{ rotate: "0deg" }, { rotate: "-180deg" }], { duration: d, easing: ease });
     }
     await spin?.finished;
     this.container.classList.remove("rotating");
@@ -713,6 +822,8 @@ export class Board {
     const piece = this.pieces.get(drag.from);
     if (!piece) return;
     drag.piece = piece;
+    // Kayma suruyorsa tas parmagin altina hemen gelir: animasyon girdiyi bekletmez.
+    piece.el.getAnimations().forEach((a) => a.cancel());
     piece.el.classList.add("dragging");
     piece.el.style.willChange = "transform";
     const ghost = h("img.pc.ghost", { src: piece.el.src, alt: "" });
@@ -984,6 +1095,19 @@ export class Board {
     this.ro?.disconnect();
     this.container.replaceChildren();
   }
+}
+
+/** Cizim masasi izgarasi: kareler arasi kil cizgiler ve kesisim artilari (tek statik SVG). */
+function gridLines() {
+  let lines = "";
+  let crosses = "";
+  for (let i = 1; i < 8; i++) {
+    lines += `M${i},0V8M0,${i}H8`;
+    for (let j = 1; j < 8; j++) crosses += `M${i - 0.13},${j}H${i + 0.13}M${i},${j - 0.13}V${j + 0.13}`;
+  }
+  return svg("svg", { class: "bd-lines", viewBox: "0 0 8 8", preserveAspectRatio: "none", "aria-hidden": "true" },
+    svg("path", { class: "ln", d: lines, "vector-effect": "non-scaling-stroke" }),
+    svg("path", { class: "cr", d: crosses, "vector-effect": "non-scaling-stroke" }));
 }
 
 function reticleShape({ x, y }, color) {

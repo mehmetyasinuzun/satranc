@@ -11,7 +11,7 @@ import { SCENARIOS } from "/static/qa/scenarios.js";
 const params = new URLSearchParams(location.search);
 // Otomatik kosuda hangi profilin gorulecegi (iframe'ler ayni kokenden localStorage okur).
 if (params.get("profil")) { try { localStorage.setItem("satranc.lastProfile", params.get("profil")); } catch { /* */ } }
-const VIEWS = (params.get("ekran") || "pano,oyna,oyna?acilis=1,patika,analiz,bulmaca,repertuar,kesif,istihbarat,dusmanlar,dusmanlar/G0059,dusmanlar/X0001,dusmanlar/G0001,dosya,aktar,ayarlar").split(",");
+const VIEWS = (params.get("ekran") || "pano,oyna,oyna?acilis=1,patika,analiz,bulmaca,repertuar,kesif,istihbarat,sefer,sefer/tr,sefer/atfedilmemis,sefer/gorev/tr-01-g1041,sefer/defter,vaka,dusmanlar,dusmanlar/G0059,dusmanlar/X0001,dusmanlar/G0001,dosya,aktar,ayarlar,/static/qa/fx.html").split(",");
 const WIDTHS = (params.get("genislik") || "360,480,768,1024,1440").split(",").map(Number);
 const THEMES = (params.get("tema") || "gece,gunduz").split(",");
 const RUN_SCENARIOS = params.get("senaryo") !== "0";

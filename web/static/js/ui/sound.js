@@ -203,6 +203,53 @@ export const sound = {
   },
   tick() { tone({ freq: 2400, peak: 0.04, attack: 0.001, decay: 0.008, bus: "ui" }); },
   lowTime() { tone({ type: "triangle", freq: 1568, peak: 0.08, attack: 0.002, decay: 0.05, bus: "feedback" }); },
+  // ---- imza anlari (ui/fx.js). Hepsi kisa, hepsi sessiz ayarina uyar (tone/hiss kontrol eder).
+  /** Dusmani okuma: yukselen tarama ve tek bir "kilit" bip'i. */
+  scan() {
+    hiss({ freq: 500, q: 2.5, peak: 0.07, attack: 0.04, decay: 0.42, sweepTo: 3200, sweep: 0.45, bus: "ui" });
+    tone({ type: "sine", freq: 1320, peak: 0.07, attack: 0.004, decay: 0.09, at: 0.46, bus: "ui" });
+  },
+  /** Tahmin sonucu: isabet iki nota yukari, yakin tek nota, iska asagi kayan bas. */
+  reveal(kind = "hit") {
+    if (kind === "hit") {
+      tone({ freq: 784, peak: 0.16, decay: 0.14, bus: "feedback" });
+      tone({ freq: 1175, peak: 0.16, decay: 0.22, at: 0.07, bus: "feedback" });
+    } else if (kind === "near") {
+      tone({ type: "triangle", freq: 880, peak: 0.14, decay: 0.2, bus: "feedback" });
+    } else {
+      tone({ type: "triangle", freq: 330, to: 220, glide: 0.18, peak: 0.16, decay: 0.24, bus: "feedback",
+        filter: { type: "lowpass", freq: 1600 } });
+    }
+  },
+  /** Puan degisimi: artista kisa tikirti dizisi, azalista tek pes tik. */
+  points(delta = 1) {
+    if (delta > 0) {
+      for (let i = 0; i < 3; i++) tone({ freq: 2093 + i * 220, peak: 0.035, attack: 0.001, decay: 0.03, at: i * 0.05, bus: "ui" });
+    } else if (delta < 0) {
+      tone({ freq: 523, to: 392, glide: 0.08, peak: 0.08, decay: 0.12, bus: "ui" });
+    }
+  },
+  /** Alarm: iki tonlu kisa uyari, siren degil. */
+  alarm() {
+    [0, 0.16].forEach((at, i) => tone({ type: "square", freq: i ? 659 : 880, peak: 0.07, attack: 0.004, decay: 0.12, at,
+      bus: "feedback", filter: { type: "lowpass", freq: 2400 } }));
+  },
+  /** Geri sayimin son saniyeleri. */
+  countdown() { tone({ type: "triangle", freq: 1760, peak: 0.06, attack: 0.002, decay: 0.04, bus: "feedback" }); },
+  /** Muhur: tok darbe, ardindan sonuca gore tek nota. */
+  seal(kind = "onay") {
+    this.stamp();
+    const f = kind === "hasim" ? 196 : kind === "dikkat" ? 330 : 523;
+    tone({ type: "triangle", freq: f, peak: 0.12, attack: 0.01, decay: 0.5, at: 0.06, bus: "feedback" });
+  },
+  /** Bolge ele gecirme: alcak bir dalga ve parlak bir kapanis. */
+  territory() {
+    hiss({ freq: 220, q: 1.4, peak: 0.08, attack: 0.08, decay: 0.4, sweepTo: 1400, sweep: 0.35, bus: "ui" });
+    tone({ freq: 392, peak: 0.12, attack: 0.01, decay: 0.3, at: 0.25, bus: "feedback" });
+    tone({ freq: 587, peak: 0.1, attack: 0.01, decay: 0.4, at: 0.33, bus: "feedback" });
+  },
+  /** Dikkat: tek yumusak "ping". */
+  attention() { tone({ freq: 1568, peak: 0.07, attack: 0.003, decay: 0.18, bus: "ui" }); },
   preview() {
     this.move({ piece: "n", to: "f3" });
     setTimeout(() => this.capture({ to: "d5", own: false }), 260);

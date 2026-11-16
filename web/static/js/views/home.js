@@ -7,6 +7,7 @@ import { navigate } from "../core/router.js";
 import { dateLong, num, pct, relTime, dateShort, estimative } from "../core/format.js";
 import { countUp } from "../ui/motion.js";
 import { radar } from "../charts/radar.js";
+import { missionTitle } from "./campaign.js";
 import { sheet, emptyState, skeleton, resultBadge, sparkline, curveToWp, keyScope, opCode, accCell } from "./common.js";
 
 let keys = null;
@@ -29,9 +30,11 @@ export async function mount(el) {
     return;
   }
   el.append(skeleton(5));
-  let profile, diagnosis, games;
+  let profile, diagnosis, games, campaign;
   try {
-    const [p, g] = await Promise.all([api.get("/api/profile"), api.get("/api/games?limit=7")]);
+    const [p, g, c] = await Promise.all([api.get("/api/profile"), api.get("/api/games?limit=7"),
+      api.get("/api/campaign").catch(() => null)]);
+    campaign = c;
     profile = p.profile;
     diagnosis = p.diagnosis;
     games = g.games;
@@ -42,6 +45,7 @@ export async function mount(el) {
   el.replaceChildren();
   const active = state.active_games || [];
   if (active.length) el.appendChild(resumeBanner(active[0]));
+  if (campaign) el.appendChild(campaignCard(campaign));
   el.appendChild(brief(player, profile, diagnosis));
   if ((profile.intel_bluf || []).length && profile.games) el.appendChild(intelBrief(profile.intel_bluf));
   if (!profile.games) {
@@ -72,6 +76,25 @@ function intelBrief(lines) {
       h("button.btn.sm", { onclick: () => navigate("istihbarat", [], { bolum: "ttps" }) }, "TTP kataloğu"),
       h("button.btn.sm", { onclick: () => navigate("istihbarat", [], { bolum: "ach" }) }, "Neden kaybediyorum?")),
   ], { cls: "home-intel appear" });
+}
+
+/** Sefer: donen oyuncunun ilk durdugu yer; bakiye, ilerleme ve siradaki gorev. */
+function campaignCard(c) {
+  const main = c.regions.filter((r) => r.track === "main");
+  const cleared = main.filter((r) => r.status === "cleared").length;
+  let next = null;
+  for (const r of c.regions) for (const m of r.missions || []) if (m.key === c.current) next = { r, m };
+  const live = (c.active || [])[0];
+  return h("section.cp-home-card.appear", { "aria-label": "Sefer" },
+    icon("sefer"),
+    h("div.grow", {},
+      h("div.micro", {}, `Sefer · ${cleared}/${main.length} bölge temizlendi · bakiye ${c.balance} puan`),
+      h("b", {}, live ? `Süren görev: ${missionTitle(c, live.mission)}` : next ? `Sıradaki görev: ${next.m.title}` : "Tüm bölgeler temizlendi"),
+      next && !live ? h("div.small.faint", {}, `${next.r.name} · ${next.m.kind_tr} · ödül +${next.m.reward} puan`) : null),
+    h("div.row", {},
+      h("button.btn", { onclick: () => navigate("sefer") }, "Harita"),
+      live ? h("button.btn.primary", { onclick: () => navigate("oyna", [String(live.live_id)]) }, "Göreve dön")
+        : next ? h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", next.m.key]) }, "Brifinge geç") : null));
 }
 
 function resumeBanner(live) {

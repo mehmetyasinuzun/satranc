@@ -16,6 +16,8 @@ import { createPlanner } from "./planner.js";
 import { createOpeningPicker, fenAfter } from "./openingPicker.js";
 import { createMission, missionNote, openBriefing, overtimeBanner, overtimeEnd, outcomeOf } from "./mission.js";
 import { createAdversaryPicker } from "./adversaryPicker.js";
+import { createAlarm } from "./alarm.js";
+import { createCampaignPlay } from "./campaignPlay.js";
 import { setEngineThinking } from "../shell.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState } from "./common.js";
 
@@ -46,6 +48,7 @@ export function unmount() {
     ctx.stopJob?.();
     ctx.planner?.destroy();
     ctx.mission?.destroy();
+    ctx.alarm?.destroy();
     ctx.removeDrawerLayer?.();
     ctx.disposed = true;
     ctx.stage?.board.destroy();
@@ -311,7 +314,7 @@ async function mountGame(liveId) {
   const boardCol = h("div.board-col");
   const panel = h("aside.panel.play-panel", { "aria-label": "Kontrol paneli" });
   const title = h("div.view-head.play-title", {},
-    h("h1.view-title", {}, { opening: "Açılış antrenmanı", mission: "Görev" }[state.mode] || "Operasyon"),
+    h("h1.view-title", {}, state.campaign ? "Sefer görevi" : { opening: "Açılış antrenmanı", mission: "Görev" }[state.mode] || "Operasyon"),
     h("span.view-sub", { id: "play-opening" }, ""));
   const layout = h("div.split.play-layout", {}, boardCol, panel);
   el.append(title, layout);
@@ -361,6 +364,14 @@ async function mountGame(liveId) {
     ctx.mission = createMission({ liveId, board, hooks: missionHooks(boardCol) });
     boardCol.appendChild(ctx.mission.strip);
     panel.firstChild.after(...ctx.mission.sheets);
+    // Alarm tahtanin ustunde durur (tahtayi ortmez); sefer seridi bakiye ve satin almalari tasir.
+    ctx.alarm = createAlarm();
+    boardCol.prepend(ctx.alarm.el);
+  }
+  if (state.campaign) {
+    ctx.campaign = createCampaignPlay({ liveId, hooks: { ui: ctx.ui, state: () => ctx.state,
+      applyState: (s, opts) => applyState(s, opts) } });
+    boardCol.appendChild(ctx.campaign.el);
   }
   // Not paneline yazilan her geri bildirim, tahtanin altinda kisa bir altyazi olarak da belirir.
   new MutationObserver(() => {
@@ -525,6 +536,8 @@ function applyState(state, { initial = false, animate: anim = true, engineMove =
   }
   ui.otSlot.replaceChildren(overtimeBanner(state) || "");
   ctx.mission?.onState(state);
+  ctx.alarm?.onState(state);
+  ctx.campaign?.onState(state);
   setupClock(state);
 }
 
@@ -610,7 +623,7 @@ function togglePlanner(force) {
   const liveId = ctx.liveId;
   const planner = createPlanner({
     board: ctx.board,
-    load: () => api.post(`/api/play/${liveId}/plan`),
+    load: () => (ctx.campaign ? ctx.campaign.buyPlan() : api.post(`/api/play/${liveId}/plan`)),
     extraShapes: () => guideShapes(),
     note: "Plan, ipucu gibi sayılır: açıkken oynadığın hamle profil ölçümüne katılmaz.",
   });
@@ -686,6 +699,7 @@ async function onUserMove(uci) {
   else if (capture) sound.capture({ to, own: true });
   else sound.move({ piece, to, own: true });
   ctx.mission?.beforeMove();
+  ctx.alarm?.beforeMove();
   ctx.busy = true;
   ctx.hint = null;
   ctx.hintTier = 0;
@@ -726,6 +740,7 @@ async function onUserMove(uci) {
     board.clearPremove();
     applyState(next);
     ctx.ui.feedback.replaceChildren(h("p.msg", {}, PREDICT_NOTE));
+    ctx.alarm?.onReply(next);
     if (next.gambit) showGambit(next.gambit);
     ctx.busy = false;
     return;
@@ -766,6 +781,8 @@ async function afterReply(next, started) {
   if (next.gambit) showGambit(next.gambit);
   else ctx.gambitMark = null;
   ctx.mission?.onReply(next);
+  ctx.alarm?.onReply(next);
+  ctx.campaign?.onReply(next);
   checkRouteDone(next);
   if (ctx.planner && userTurn(next)) markPlanStale();
   ctx.busy = false;
@@ -838,7 +855,8 @@ async function askHint() {
   if (!ctx.hint) {
     ui.hintBtn.disabled = true;
     try {
-      ctx.hint = await api.post(`/api/play/${ctx.liveId}/hint`);
+      // Seferde ipucu puanla alinir (bir kez; kademeler ucretsiz acilir).
+      ctx.hint = ctx.campaign ? await ctx.campaign.buyHint() : await api.post(`/api/play/${ctx.liveId}/hint`);
     } catch (e) {
       toast(e.message, "error");
       ui.hintBtn.disabled = false;
@@ -862,7 +880,7 @@ async function askHint() {
 }
 
 async function takeback() {
-  if (!ctx || ctx.busy || ctx.state.status !== "active" || !ctx.state.san.length) return;
+  if (!ctx || ctx.busy || ctx.state.status !== "active" || !ctx.state.san.length || ctx.campaign) return;
   if (!ctx.state.assisted) {
     const ok = await confirm("Geri al", "Geri almak bu oyunu yardımlı yapar: oyun analiz edilir ama profil ölçümüne katılmaz.",
       { ok: "Geri al" });
@@ -974,6 +992,7 @@ function showEnd(state, { replay = true } = {}) {
     reopen.classList.toggle("show", peek);
   }
   ctx.endCard = { analysisBox, reviewBtn };
+  ctx.campaign?.showResult(inner.querySelector(".row"));
   keys.key("v", () => togglePeek(), "Sonuç kartını gizle / göster");
   if (replay) {
     // Son hamle ve devrilen sah once gorulsun; sonuc karti 1,8 sn sonra gelir.

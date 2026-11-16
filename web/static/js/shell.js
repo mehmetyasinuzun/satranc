@@ -11,14 +11,16 @@ import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute } from "./ui/sound.js";
 
 const NAV = [
-  ["pano", "Pano", "pano"], ["oyna", "Oyna", "oyna"], ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
+  ["pano", "Pano", "pano"], ["sefer", "Sefer", "sefer"], ["oyna", "Oyna", "oyna"], ["vaka", "Vaka", "vaka"],
+  ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
   ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
   ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"],
   ["dusmanlar", "Düşmanlar", "dusman"], ["dosya", "Dosya", "dosya"],
   ["aktar", "Aktar", "aktar"],
 ];
 // Dar ekranda alt cubukta yalnizca bunlar durur; gerisi "Diğer" sayfasinda.
-const PRIMARY = new Set(["pano", "oyna", "patika", "bulmaca"]);
+// Sefer oyunun merkezi: dar ekranda alt cubukta durur (Patika "Diğer" sayfasina gecti).
+const PRIMARY = new Set(["pano", "sefer", "oyna", "bulmaca"]);
 const EXTRA = [...NAV.filter(([v]) => !PRIMARY.has(v)), ["ayarlar", "Ayarlar", "ayarlar"]];
 
 export function applyTheme() {

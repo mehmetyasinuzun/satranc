@@ -51,6 +51,57 @@ const MISSION_FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 
 
 export const SCENARIOS = [
   {
+    name: "Sefer: brifing ve görev", view: "sefer", widths: [360, 1440],
+    async run(doc, expect, win) {
+      expect(await until(() => doc.querySelector(".cp-node.cp-home"), 6000), "Haritada üs (Türkiye) görünmüyor");
+      expect(doc.querySelector(".cp-balance"), "Bakiye görünmüyor");
+      const go = await until(() => [...doc.querySelectorAll(".cp-current button")].find((b) => /Brifinge geç/.test(b.textContent)));
+      expect(go, "Sıradaki görev kartında 'Brifinge geç' yok");
+      go.click();
+      expect(await until(() => /Görev brifingi/i.test(doc.querySelector(".view-title")?.textContent || ""), 6000), "Brifing açılmadı");
+      const option = await until(() => doc.querySelector(".cs-option:not(:disabled)"), 4000);
+      if (option) {
+        option.click();
+        expect(await until(() => doc.querySelector(".cs-result .notice"), 6000), "Brifing sorusu notlanmadı");
+      }
+      await auditHere(doc, expect, "Sefer brifingi");
+      [...doc.querySelectorAll("button")].find((b) => /Göreve (başla|dön)/.test(b.textContent))?.click();
+      expect(await until(() => doc.querySelector(".cp-play-bar .cp-balance"), 8000), "Sefer oyununda bakiye görünmüyor");
+      expect(/İpucu · \d+/.test(doc.querySelector(".cmd-actions")?.textContent || ""), "İpucu düğmesi fiyatı göstermiyor");
+      await auditHere(doc, expect, "Sefer oyunu");
+      const id = win.location.hash.match(/oyna\/(\d+)/)?.[1];
+      if (id) await call(win, "POST", `/api/play/${id}/resign`);
+    },
+  },
+  {
+    name: "Alarm", view: "pano", widths: [360, 1440],
+    async run(doc, expect, win) {
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission",
+        start_fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1" });
+      expect(game.alarm, "Mat konumunda alarm kurulmadı (sunucu)");
+      win.location.hash = `#/oyna/${game.live_id}`;
+      const banner = await until(() => doc.querySelector(".al:not([hidden])"), 6000);
+      expect(banner && /\d:\d\d/.test(banner.querySelector(".al-time")?.textContent || ""), "Alarm şeridi ya da geri sayım görünmüyor");
+      const bd = doc.querySelector(".bd")?.getBoundingClientRect();
+      expect(bd && banner.getBoundingClientRect().bottom <= bd.top + 1, "Alarm şeridi tahtanın üstüne biniyor");
+      await auditHere(doc, expect, "Alarm");
+      await call(win, "DELETE", `/api/play/${game.live_id}`);
+    },
+  },
+  {
+    name: "Vaka", view: "vaka", widths: [360, 1440],
+    async run(doc, expect) {
+      const option = await until(() => doc.querySelector(".cs-option"), 6000);
+      expect(option, "Vaka sorusu yüklenmedi");
+      expect(doc.querySelectorAll(".cs-option").length === 4, "Dört seçenek yok");
+      expect(/\d:\d\d/.test(doc.querySelector(".cs-time")?.textContent || ""), "Süre sayacı görünmüyor");
+      option.click();
+      expect(await until(() => doc.querySelector(".cs-result .notice"), 6000), "Cevap notlanmadı");
+      expect(doc.querySelector(".cs-why, .cs-sources"), "Açıklama ya da kaynak gösterilmedi");
+      await auditHere(doc, expect, "Vaka cevabı");
+    },
+  },
+  {
     name: "Düşman dosyası", view: "dusmanlar", widths: [360, 1440],
     async run(doc, expect, win) {
       const search = await until(() => doc.querySelector('.adv-search input'), 6000);

@@ -1,0 +1,54 @@
+/* Canli stil sayfasi (qa/fx.html): yalniz yerlesim. Renk ve sure tokenlardan. */
+body.fxs-body { overflow: auto; }
+.fxs-app { display: block; height: auto; min-height: 100vh; }
+.fxs-main { overflow: visible; }
+.fxs { max-width: 1280px; }
+.fxs-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-5); }
+.fxs-head .view-title { flex: 1 1 260px; }
+.fxs-sec { margin-top: var(--s-7); }
+.fxs-sec > h2 { font: var(--type-title); letter-spacing: .02em; text-transform: uppercase; margin-bottom: var(--s-1); }
+.fxs-sec > p { color: var(--ink-2); max-width: 72ch; margin-bottom: var(--s-4); }
+.fxs-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.fxs-swatch { display: flex; flex-direction: column; gap: 6px; padding: var(--s-3); border: 1px solid var(--line-2);
+  border-radius: var(--r-2); background: var(--bg-1); min-width: 0; }
+.fxs-chip { height: 44px; border-radius: var(--r-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fxs-swatch b { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.fxs-swatch code { font: 400 var(--fs-xs)/16px var(--f-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.fxs-type > * { margin: 0 0 var(--s-3); }
+.fxs-type .t-display { font: var(--type-display); text-transform: uppercase; letter-spacing: .02em; }
+.fxs-type .t-title { font: var(--type-title); text-transform: uppercase; }
+.fxs-type .t-label { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); }
+.fxs-type .t-data { font: var(--type-data); font-variant-numeric: tabular-nums; }
+.fxs-type .t-body { font: var(--type-body); }
+.fxs-type .t-doc { font: var(--type-doc); max-width: 64ch; }
+.fxs-board { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.fxs-board .bd-wrap { --bd-max-h: 320px; }
+.fxs-board figcaption { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-2); }
+.fxs-board small { color: var(--ink-2); font-size: var(--fs-xs); line-height: 16px; }
+.fxs-stage { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: start; }
+.fxs-stage .bd-wrap { --bd-max-h: 560px; }
+.fxs-controls { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.fxs-meter { margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-2);
+  background: var(--bg-1); font: 400 var(--fs-xs)/18px var(--f-mono); color: var(--ink-1); white-space: pre-wrap; min-height: 96px; }
+.fxs-card { position: relative; padding: var(--s-4); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-1);
+  display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; }
+.fxs-card h3 { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-2); }
+.fxs-card p { color: var(--ink-2); font-size: var(--fs-sm); margin: 0; }
+.fxs-target { position: relative; padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2); min-height: 64px; }
+.fxs-points { font: var(--type-data); font-size: var(--fs-xl); font-variant-numeric: tabular-nums; position: relative; display: inline-block; }
+.fxs-banner { position: relative; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--hasim-line); border-radius: var(--r-2); background: var(--bg-2); }
+.fxs-banner b { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--hasim); }
+.fxs-banner span.msg { color: var(--ink-1); font-size: var(--fs-sm); }
+.fxs-clocks { display: flex; gap: var(--s-2); }
+.fxs-scanbox .bd-wrap { --bd-max-h: 260px; }
+.fxs-map { width: 100%; height: auto; max-height: 220px; }
+.fxs-map .reg { fill: var(--bg-3); stroke: var(--line-3); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.fxs-map .reg.fx-held { fill: color-mix(in srgb, var(--dost) 35%, var(--bg-3)); stroke: var(--dost); }
+.fxs-map .reg.hasim.fx-held { fill: color-mix(in srgb, var(--hasim) 35%, var(--bg-3)); stroke: var(--hasim); }
+.fxs-seals { display: flex; gap: var(--s-4); flex-wrap: wrap; min-height: 140px; align-items: center; }
+.fxs-dossier { position: relative; padding: var(--s-4); border: 1px solid var(--line-2); border-radius: var(--r-1); background: var(--bg-2); }
+.fxs-dossier .micro { margin-bottom: var(--s-2); }
+@media (max-width: 839px) {
+  .fxs-stage { grid-template-columns: 1fr; }
+}
