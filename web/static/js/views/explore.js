@@ -12,7 +12,7 @@ import { keyScope, sheet, boardStage, moveSound, fmtSan } from "./common.js";
 import { createPlanner } from "./planner.js";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-const LAYERS = [["tehdit", "Hasım tehdidi"], ["tehdit_dost", "Dost tehdidi"], ["kontrol", "Kontrol"], ["zayif", "Zayıf taşlar"],
+const LAYERS = [["tehdit", "Düşman tehdidi"], ["tehdit_dost", "Dost tehdidi"], ["kontrol", "Kontrol"], ["zayif", "Zayıf taşlar"],
   ["sah", "Şah bölgesi"], ["piyon", "Piyonlar"], ["motor", "Motor hattı"]];
 
 let keys = null;

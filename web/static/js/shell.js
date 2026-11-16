@@ -13,7 +13,8 @@ import { sound, applyVolume, toggleMute } from "./ui/sound.js";
 const NAV = [
   ["pano", "Pano", "pano"], ["oyna", "Oyna", "oyna"], ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
   ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
-  ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"], ["dosya", "Dosya", "dosya"],
+  ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"],
+  ["dusmanlar", "Düşmanlar", "dusman"], ["dosya", "Dosya", "dosya"],
   ["aktar", "Aktar", "aktar"],
 ];
 // Dar ekranda alt cubukta yalnizca bunlar durur; gerisi "Diğer" sayfasinda.

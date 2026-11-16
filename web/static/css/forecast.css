@@ -1,0 +1,62 @@
+/* Tahmin paneli: rakibin hamlesini onceden okuma.
+ * Rakip hamleleri --hasim, kendi hamlelerin --dost; not renkleri hamle
+ * siniflarindan gelir (tam isabet = en iyi, aday = iyi, iska = hata).
+ */
+
+.fc {
+  border: 1px solid var(--line-2);
+  border-left: 3px solid var(--alt);
+  background: var(--bg-2);
+  box-shadow: var(--e1);
+  border-radius: var(--r-2);
+  padding: var(--s-3);
+}
+.fc[hidden] { display: none; }
+/* Kaydirarak gorunur kilinirken alttaki gezinme cubugunun (dar ekran) altinda kalmasin. */
+.fc { scroll-margin-bottom: 88px; scroll-margin-top: 16px; }
+
+.fc-head { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+.fc-head .micro { flex: 1; }
+.fc-count { font-size: var(--fs-xs); color: var(--ink-3); }
+
+.fc-ask, .fc-text { margin: var(--s-2) 0; font-size: var(--fs-base); line-height: 1.45; color: var(--ink-1); }
+.fc-hint { margin: 0 0 var(--s-2); color: var(--ink-3); }
+
+.fc-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+
+/* Isaretlenen hat */
+.fc-line { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0 0 var(--s-2); padding: 0; list-style: none;
+  counter-reset: fc-ply; }
+.fc-line li { counter-increment: fc-ply; padding: var(--s-0) var(--s-2); border-radius: var(--r-1);
+  font-size: var(--fs-xs); border: 1px solid var(--line-2); }
+.fc-line li::before { content: counter(fc-ply) ". "; color: var(--ink-4); }
+.fc-line .fc-them { border-color: var(--hasim); background: var(--hasim-wash); }
+.fc-line .fc-us { border-color: var(--dost); background: var(--dost-wash); }
+
+/* Sonuc */
+.fc-result { --fc-tone: var(--c-blunder); }
+.fc-result.fc-exact { --fc-tone: var(--c-best); }
+.fc-result.fc-candidate { --fc-tone: var(--c-good); }
+.fc:has(.fc-result) { border-left-color: var(--fc-tone, var(--alt)); }
+.fc:has(.fc-exact) { --fc-tone: var(--c-best); }
+.fc:has(.fc-candidate) { --fc-tone: var(--c-good); }
+.fc:has(.fc-miss) { --fc-tone: var(--c-blunder); }
+
+.fc-grade { flex: 1; font-family: var(--f-cond); font-weight: 600; font-size: var(--fs-md); color: var(--fc-tone); }
+.fc-points { font-size: var(--fs-lg); color: var(--ink-1); }
+
+.fc-plies { margin: 0 0 var(--s-2); padding: 0; list-style: none; display: grid; gap: var(--s-1); }
+.fc-plies li { display: grid; grid-template-columns: 3.5em auto auto auto 1fr; align-items: baseline; gap: var(--s-2);
+  font-size: var(--fs-sm); padding: var(--s-1) var(--s-2); border-left: 2px solid var(--c-blunder); background: var(--bg-3); }
+.fc-plies li.fc-exact { border-left-color: var(--c-best); }
+.fc-plies li.fc-candidate { border-left-color: var(--c-good); }
+.fc-side { color: var(--ink-3); }
+.fc-mark { justify-self: end; font-size: var(--fs-xs); color: var(--ink-3); }
+
+.fc-result .fc-text { animation: fc-in var(--t-panel) var(--e-decel); }
+@keyframes fc-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .fc-result .fc-text { animation: none; }
+}
+:root[data-motion="reduced"] .fc-result .fc-text { animation: none; }

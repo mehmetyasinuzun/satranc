@@ -385,7 +385,7 @@ def _tactics_defense(ctx: Context) -> Measure:
             "top_allowed_motifs": dict(motifs.most_common(5)),
             "threats_left_standing": sum(1 for m in ctx.moves if m.get("left_threat")),
         },
-        f"100 hamlede {decimal(rate, 1)} kez rakibe taktik veriyorsun"
+        f"100 hamlede {decimal(rate, 1)} kez düşmana taktik veriyorsun"
         + (f" ({mates} kez mata izin verdin)." if mates else "."),
     )
 
@@ -727,8 +727,8 @@ def compute_cti_metrics(chess_metrics: dict[str, MetricResult],
         handled, len(threats), len({g.id for g, _ in threats}),
         {"threats": len(threats), "handled": handled, "left_standing": sum(1 for _, m in threats if m.get("left_threat")),
          "bad_under_threat": sum(1 for _, m in threats if intel_mod._bad(m))},
-        f"Rakibin tehdit kurduğu {len(threats)} karar anının {handled} tanesinde tehdidi doğru karşıladın "
-        f"(tehdit bırakmadan ve hata yapmadan)." if threats else "Rakip tehdidi altında yeterli karar anı yok.")
+        f"Düşmanın tehdit kurduğu {len(threats)} karar anının {handled} tanesinde tehdidi doğru karşıladın "
+        f"(tehdit bırakmadan ve hata yapmadan)." if threats else "Düşman tehdidi altında yeterli karar anı yok.")
 
     # -- tehdit onceliklendirme: coklu tehdit altinda dogru secim
     multi = [(g, m) for g, m in live if m.get("multi_threat") and not m.get("is_recapture")]
@@ -800,7 +800,7 @@ def compute_cti_metrics(chess_metrics: dict[str, MetricResult],
                              "status": r["status"], "persisted": r["status"] == "persistent"} for r in rows],
          "new": len(new), "closing": len(closing), "persistent": len(persistent)},
         ("TTP durumu — " + "; ".join(parts) + "." if parts else
-         "Tekrarlayan bir hasım tekniği yok (en az 3 olay gerekiyor).") if rows else
+         "Tekrarlayan bir düşman tekniği yok (en az 3 olay gerekiyor).") if rows else
         "Seni yenen tekniklerden hiçbiri 3 kez tekrarlamadı.",
         band_override=band_o, shrunk=False)
 

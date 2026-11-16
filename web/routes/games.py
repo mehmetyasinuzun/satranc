@@ -137,6 +137,15 @@ def _mark_gambits(moves: list[dict[str, Any]]) -> None:
             m["gambit"] = report
 
 
+@router.get("/{game_id}/matrix")
+def game_matrix(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
+    """Tek oyunun teknik matrisi (evre x teknik, iki tarafli)."""
+    from profiling import matrix
+
+    _get_game(pid, game_id)
+    return matrix.for_game(db().user_moves(pid, include_opponent=True, include_assisted=True, game_id=game_id))
+
+
 @router.delete("/{game_id}")
 def delete_game(game_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     if not db().delete_game(game_id, pid):

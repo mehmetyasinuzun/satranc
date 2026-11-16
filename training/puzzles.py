@@ -58,7 +58,7 @@ TYPE_LABELS = {
 }
 PROMPTS = {
     "missed": "Bu pozisyonda kazançlı bir devam vardı. Bul.",
-    "allowed": "Sıra rakipte. Senin aleyhine ne buluyor?",
+    "allowed": "Sıra düşmanda. Senin aleyhine ne buluyor?",
 }
 
 

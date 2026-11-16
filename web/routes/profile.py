@@ -78,6 +78,19 @@ def intel_report(
             "games": games, "profile": {"games": snapshot.games, "user_moves": snapshot.user_moves}}
 
 
+@router.get("/matrix")
+def technique_matrix(
+    pid: int = Depends(player_id),
+    window: Optional[int] = Query(default=None, ge=1, le=1000),
+    speed: Optional[str] = Query(default=None, pattern=_SPEED),
+    color: Optional[str] = Query(default=None, pattern=_COLOR),
+) -> dict[str, Any]:
+    """Butun gecmisin teknik matrisi. Profil olcumu gibi: destekli oyunlar, ipuclu ve uzatma hamleleri disarida."""
+    from profiling import matrix
+
+    return matrix.build(db().user_moves(pid, last_games=window, speed=speed, color=color, include_opponent=True))
+
+
 @router.get("/history")
 def history(
     pid: int = Depends(player_id),

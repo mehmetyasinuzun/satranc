@@ -165,7 +165,7 @@ class GameView:
         self.book_exit = int(first.get("book_exit_ply") or 0)
         self.opp_elo = first.get("opp_elo")
         self.user_color = first.get("user_color") or ("white" if first.get("color") == "white" else "black")
-        self.opponent = (first.get("game_black") if self.user_color == "white" else first.get("game_white")) or "Rakip"
+        self.opponent = (first.get("game_black") if self.user_color == "white" else first.get("game_white")) or "Düşman"
         self.user_elo = first.get("user_elo")
         self.base_sec = first.get("base_sec")
 
@@ -209,7 +209,7 @@ def _conditions(has_clock: bool) -> list[tuple[str, str, Condition]]:
          lambda g, m: bool(m.get("is_critical"))),
         ("narrow", "Seçeneklerin dar olduğu pozisyon (2. en iyi ≥10 puan geride)",
          lambda g, m: (m.get("second_best_gap") or 0) >= 10),
-        ("opp_threat", "Rakip bir önceki hamlede tehdit kurdu",
+        ("opp_threat", "Düşman bir önceki hamlede tehdit kurdu",
          lambda g, m: g.opp_threatened(m)),
         ("under_threat", "Şah ya da korumasız taş baskısı",
          lambda g, m: bool(m.get("was_under_threat"))),
@@ -326,7 +326,7 @@ def exploitation(games: list[GameView]) -> dict[str, Any]:
 
 STAGES = (
     ("breach", "İlk kırılma", "dengede ya da öndeyken ilk ciddi hata"),
-    ("exploit", "İstismar", "rakip bir sonraki hamlede açığı kullandı"),
+    ("exploit", "İstismar", "düşman bir sonraki hamlede açığı kullandı"),
     ("spread", "Yayılma", "sonraki 3 hamlende yeni hata"),
     ("impact", "Etki", "kazanma şansın %20'nin altına düştü"),
     ("loss", "Sonuç", "oyun kaybedildi"),
@@ -465,12 +465,12 @@ def attribution(games: list[GameView]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 HYPOTHESES = (
-    ("H1", "Taktik körlük", "İlk kırılma rakibe taktik vermekten (izin verilen motif / mat)."),
+    ("H1", "Taktik körlük", "İlk kırılma düşmana taktik vermekten (izin verilen motif / mat)."),
     ("H2", "Kazanılmış oyunu bitirememe", "Kazanma şansın %80'i geçti ama oyunu alamadın."),
     ("H3", "Açılış kırılması", "İlk kırılma teoriden çıkıştan sonraki 5 hamle içinde."),
     ("H4", "Zincirleme hata", "İlk hatadan sonraki 3 hamlede yeni hata geldi."),
     ("H5", "Süre baskısı", "Kırılma anında kalan süre başlangıcın %15'inin altında."),
-    ("H6", "Güç farkı", "Rakip senden en az 200 puan güçlü."),
+    ("H6", "Güç farkı", "Düşman senden en az 200 puan güçlü."),
     ("H7", "Plansız oyun", "Kaybın yarısından fazlası taktik olmayan hamlelerden geliyor."),
 )
 
@@ -528,7 +528,7 @@ def ach(games: list[GameView], chain_items: list[dict[str, Any]]) -> dict[str, A
                        "testable": tested > 0,
                        "untestable_reason": None if tested else (
                            "saat verisi yok" if code == "H5" else
-                           "rakip gücü oyunlar arasında değişmiyor" if code == "H6" else "veri yok")})
+                           "düşman gücü oyunlar arasında değişmiyor" if code == "H6" else "veri yok")})
     # ACH ilkesi: en az celisen hipotez onde; esitlikte daha cok tutarli olan.
     ranked = sorted([h for h in matrix if h["testable"]],
                     key=lambda h: (h["inconsistent"] / max(1, h["consistent"] + h["inconsistent"]), -h["consistent"]))
@@ -680,14 +680,14 @@ def judgments(report: dict[str, Any]) -> list[dict[str, Any]]:
             better = gap > 0
             out.append(_judgment(
                 "", "Hata cezalandırma dengesi",
-                (f"Rakiplerin açık yakalamada senden üstün: senin ciddi hatalarının {_pa(oe['rate'], 'acc')} "
+                (f"Düşmanların açık yakalamada senden üstün: senin ciddi hatalarının {_pa(oe['rate'], 'acc')} "
                  f"bir sonraki hamlede cezalandırdılar, sen onlarınkinin yalnızca {_pa(ye['rate'], 'acc')}. "
                  "Hasmın hatasını yakalamak (fırsat tespiti) en net gelişim alanın."
                  if better else
-                 f"Rakibin açıklarını iyi değerlendiriyorsun: onların hatalarının {_pa(ye['rate'], 'acc')} cezalandırdın, "
+                 f"Düşmanın açıklarını iyi değerlendiriyorsun: onların hatalarının {_pa(ye['rate'], 'acc')} cezalandırdın, "
                  f"onlar seninkinin {_pa(oe['rate'], 'acc')}."),
                 exp["p_opponent_better"] if better else 1 - exp["p_opponent_better"], exp["confidence"],
-                [f"Senin hataların: {oe['k']}/{oe['n']} cezalandırıldı", f"Rakip hataları: {ye['k']}/{ye['n']} cezalandırıldı"],
+                [f"Senin hataların: {oe['k']}/{oe['n']} cezalandırıldı", f"Düşman hataları: {ye['k']}/{ye['n']} cezalandırıldı"],
                 {"section": "exploitation"}, weight=abs(gap) * 5))
 
     lost = sum(ch["lost_breach_phase"].values())
@@ -821,16 +821,16 @@ def game_report(moves: Sequence[dict[str, Any]]) -> dict[str, Any]:
     outcome = "win" if g.score == 1 else "loss" if g.score == 0 else "draw" if g.score is not None else "open"
     peak = max((float(m.get("wp_before") or 0) for m in user), default=0)
     lines: list[str] = []
-    verdict = {"win": "Harekât senin lehine kapandı.", "loss": "Harekât hasım lehine kapandı.",
+    verdict = {"win": "Harekât senin lehine kapandı.", "loss": "Harekât düşman lehine kapandı.",
                "draw": "Harekât berabere kapandı.", "open": "Harekât sürüyor."}[outcome]
     if chain:
         lines.append(f"{verdict} İlk kırılma {PHASE_TR.get(chain['phase'], '')} {chain['san']} "
                      f"(kazanma şansı %{chain['wp_before']:.0f} → %{chain['wp_after']:.0f}).")
-        cause = {"allowed": "rakibe taktik verildi", "both": "taktik hem kaçırıldı hem verildi",
+        cause = {"allowed": "düşmana taktik verildi", "both": "taktik hem kaçırıldı hem verildi",
                  "missed": "taktik fırsat kaçırıldı", "mate_allowed": "mat yolu açıldı",
                  "mate_missed": "mat kaçırıldı", "positional": "taktik değil, plan/konum"}.get(chain["kind"], chain["kind"])
         stages = chain["stages"]
-        lines.append(f"Kök neden: {cause}. Rakip {'açığı hemen kullandı' if stages['exploit'] else 'açığı hemen kullanamadı'}"
+        lines.append(f"Kök neden: {cause}. Düşman {'açığı hemen kullandı' if stages['exploit'] else 'açığı hemen kullanamadı'}"
                      f"{'; ardından zincirleme hata geldi' if stages['spread'] else ''}.")
     else:
         lines.append(f"{verdict} Dengede ya da öndeyken yapılmış ciddi bir hata yok.")

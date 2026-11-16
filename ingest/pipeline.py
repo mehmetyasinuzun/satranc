@@ -332,4 +332,5 @@ def reanalyze_game(db: Database, game_id: int, player_id: int,
     hinted = [m["ply"] for m in db.get_game_moves(game_id) if m.get("hinted")]
     return db.insert_report(player_id=player_id, report=report, user_color=color,
                             game_id=game_id, assisted=bool(row["assisted"]),
-                            hints_used=row["hints_used"] or 0, hinted_plies=hinted)
+                            hints_used=row["hints_used"] or 0, hinted_plies=hinted,
+                            overtime_ply=row["overtime_ply"])

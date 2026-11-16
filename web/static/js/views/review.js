@@ -71,7 +71,7 @@ async function mountArchive(query) {
     } }, label)));
     return wrap;
   };
-  const search = h("input", { type: "search", placeholder: "Rakip, açılış ya da kod adı…", value: filters.search, "aria-label": "Oyun ara" });
+  const search = h("input", { type: "search", placeholder: "Düşman, açılış ya da kod adı…", value: filters.search, "aria-label": "Oyun ara" });
   let t = null;
   search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { filters.search = search.value.trim(); load(false); }, 220); });
   const speed = h("select", { "aria-label": "Hız", style: { width: "auto" } },
@@ -122,7 +122,7 @@ async function mountArchive(query) {
       const row = h("div.op-row", { role: "link", tabindex: "0", onclick: () => navigate("analiz", [String(g.id)]),
         onkeydown: (e) => { if (e.key === "Enter") navigate("analiz", [String(g.id)]); } },
       opCode(g.codename),
-      h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Rakip"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`,
+      h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Düşman"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`,
         g.assisted ? h("span.chip", { style: { marginLeft: "6px", height: "18px" } }, "yardımlı") : null),
       h("div.sub", {}, `${g.opening_name || "Açılış bilinmiyor"} · ${SOURCE_LABEL[g.source] || g.source} · ${!g.time_control || g.time_control === "-" ? "süresiz" : g.time_control}`)),
       h("span.meta.hide-md", {}, dateShort(g.played_at) || relTime(g.analyzed_at)),
@@ -157,9 +157,9 @@ async function mountReview(gameId, query) {
   const eloOf = (c) => (c === "white" ? (userColor === "white" ? game.user_elo : game.opp_elo) : (userColor === "black" ? game.user_elo : game.opp_elo));
   const plates = {
     white: nameplate({ name: nameOf("white"), sub: eloOf("white") ? String(eloOf("white")) : "", color: "white",
-      engine: /stockfish/i.test(game.white || ""), tag: userColor === "white" ? { text: "DOST", kind: "dost" } : { text: "HASIM", kind: "hasim" } }),
+      engine: /stockfish/i.test(game.white || ""), tag: userColor === "white" ? { text: "DOST", kind: "dost" } : { text: "DÃÅMAN", kind: "hasim" } }),
     black: nameplate({ name: nameOf("black"), sub: eloOf("black") ? String(eloOf("black")) : "", color: "black",
-      engine: /stockfish/i.test(game.black || ""), tag: userColor === "black" ? { text: "DOST", kind: "dost" } : { text: "HASIM", kind: "hasim" } }),
+      engine: /stockfish/i.test(game.black || ""), tag: userColor === "black" ? { text: "DOST", kind: "dost" } : { text: "DÃÅMAN", kind: "hasim" } }),
   };
 
   // --- baslik
@@ -217,7 +217,7 @@ async function mountReview(gameId, query) {
   const pair = h("div.accuracy-pair", {},
     h("div.side.you", {}, h("div.micro", {}, "Sen"), h("div.figure", {}, pct(summary.accuracy ?? acc(userMoves), 1)),
       h("div.small.faint", {}, `ort. kayıp ${num(summary.acpl, 0)} cp`)),
-    h("div.side.them", {}, h("div.micro", {}, "Rakip"), h("div.figure", {}, pct(acc(oppMoves), 1)),
+    h("div.side.them", {}, h("div.micro", {}, "Düşman"), h("div.figure", {}, pct(acc(oppMoves), 1)),
       h("div.small.faint", {}, game.opening_name || "")));
   const LEDGER = ["brilliant", "great", "inaccuracy", "mistake", "blunder"];
   const ledgerLabels = { brilliant: "Parlak", great: "Kritik", inaccuracy: "Yanlışlık", mistake: "Hata", blunder: "Ciddi hata" };
@@ -292,7 +292,7 @@ async function loadReport(gameId, box, moves) {
     r = await api.get(`/api/games/${gameId}/intel`);
   } catch { box.replaceChildren(h("p.small.faint", {}, "Rapor üretilemedi.")); return; }
   if (!r?.bluf) { box.replaceChildren(); return; }
-  const stampText = { win: "LEHİMİZE", loss: "HASIM LEHİNE", draw: "BERABERE", open: "SÜRÜYOR" }[r.outcome];
+  const stampText = { win: "LEHİMİZE", loss: "DÃÅMAN LEHİNE", draw: "BERABERE", open: "SÜRÜYOR" }[r.outcome];
   const stamp = h(`span.stamp.small${r.outcome === "win" ? ".onay" : r.outcome === "loss" ? "" : ".dim"}`, {}, stampText);
   const idxOf = (ply) => moves.findIndex((m) => m.ply === ply) + 1;
   const stages = r.chain ? [["breach", "Kırılma"], ["exploit", "İstismar"], ["spread", "Yayılma"], ["impact", "Etki"], ["loss", "Sonuç"]] : [];
@@ -306,7 +306,7 @@ async function loadReport(gameId, box, moves) {
     r.ttp_hits?.length ? h("div.chips", { style: { marginTop: "8px" } }, r.ttp_hits.map((t) =>
       h("button.chip.hasim", { onclick: () => go(idxOf(t.ply)) }, `${t.labels[0]} · ${plyLabel(t.ply)}${fmtSan(t.san)}`))) : null,
     h("div.small.faint", { style: { marginTop: "8px" } },
-      `Ciddi hata ${r.stats.bad_moves} · uyarılı ${r.stats.warned_bad} · rakip cezalandırdı ${r.exploitation.opponent_exploits.k}/${r.exploitation.opponent_exploits.n}`
+      `Ciddi hata ${r.stats.bad_moves} · uyarılı ${r.stats.warned_bad} · düşman cezalandırdı ${r.exploitation.opponent_exploits.k}/${r.exploitation.opponent_exploits.n}`
       + ` · sen cezalandırdın ${r.exploitation.you_exploit.k}/${r.exploitation.you_exploit.n}`));
 }
 
@@ -402,7 +402,7 @@ function renderNote(m) {
   const quiet = ["book", "best", "forced", "brilliant", "great"].includes(m.class);
   const bestLine = m.best_san && m.best_san !== m.san && !quiet ? showLine(m.best_line, m.best_line_uci, "Motor", "best") : null;
   // Rozet zaten sinifi gosteriyor; yorumun basindaki sembol tekrar olmasin.
-  let comment = m.comment || (m.is_user ? "" : "Rakip hamlesi.");
+  let comment = m.comment || (m.is_user ? "" : "Düşman hamlesi.");
   if (m.symbol && comment.startsWith(`${m.symbol} `)) comment = comment.slice(m.symbol.length + 1);
   if (comment.trim() === `${m.class_label}.` || comment.trim() === m.class_label) comment = "";
   const refLine = m.is_error && m.refutation_line?.length ? showLine(m.refutation_line, null, "Ceza", "ref") : null;
@@ -468,7 +468,7 @@ function toggleAutoplay() {
 // ---------------------------------------------------------------- katmanlar
 
 const LAYERS = [
-  ["tehdit", "Hasım tehditleri", "T (basılı)"],
+  ["tehdit", "Düşman tehditleri", "T (basılı)"],
   ["tehdit_dost", "Dost tehditleri", ""],
   ["kontrol", "Kare kontrolü", "K"],
   ["zayif", "Korumasız taşlar ve bağlar", "Z"],

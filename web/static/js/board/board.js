@@ -928,7 +928,7 @@ export class Board {
     this.root.addEventListener("blur", () => { this.keyboardActive = false; this.paint(); });
     this.root.addEventListener("keydown", (e) => {
       const arrows = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-      if (arrows[e.key] && !e.altKey && !e.metaKey && !e.ctrlKey && (this.interactive || this.premoveMode)) {
+      if (arrows[e.key] && !e.altKey && !e.metaKey && !e.ctrlKey && (this.interactive || this.premoveMode || this.pickMode)) {
         e.preventDefault();
         e.stopPropagation();
         let [df, dr] = arrows[e.key];
@@ -939,6 +939,11 @@ export class Board {
         this.keyboardActive = true;
         this.paint();
         this.announce(`${this.cursor}, ${this.map[this.cursor] ? PIECE_TR[this.map[this.cursor].toLowerCase()] : "boş"}`);
+      } else if ((e.key === "Enter" || e.key === " ") && this.pickMode) {
+        // Kare secme modu klavyeyle de calisir: imlecteki kare secilir.
+        e.preventDefault();
+        e.stopPropagation();
+        this.emit("pick", this.cursor);
       } else if ((e.key === "Enter" || e.key === " ") && (this.interactive || this.premoveMode)) {
         e.preventDefault();
         e.stopPropagation();

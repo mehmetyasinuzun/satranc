@@ -1,0 +1,5518 @@
+{
+ "note": "Elle yazilmis Turkce dusman dosyalari. Her ifadenin 'cite' listesi: 'attack' = grubun ATT&CK sayfasi, 'attack:Cxxxx' = ATT&CK kampanyasi, diger anahtarlar = attack-groups.json icindeki grubun kaynak listesi. Kaynak: MITRE ATT&CK Enterprise v20.1 (bkz. LICENSE-MITRE-ATTACK.txt).",
+ "dossiers": {
+  "G0006": {
+   "name": "APT1",
+   "summary": {
+    "text": "APT1, Çin Halk Kurtuluş Ordusu (PLA) Genelkurmay Başkanlığı 3. Dairesi'nin 2. Bürosuna, yani askeri birim kod adıyla Unit 61398'e atfedilen Çinli bir tehdit grubu. Hedef ağlara hedefli oltalama e-postalarıyla giriyor, kimlik bilgilerini döküp ağ içinde yayılıyor ve e-postalarla dosyaları RAR arşivleriyle dışarı taşıyor.",
+    "cite": [
+     "attack",
+     "Mandiant APT1"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup, PLA Genelkurmay Başkanlığı'na (GSD) bağlı 3. Daire'nin 2. Bürosuna atfediliyor; bu birim askeri kod adı olan Unit 61398 ile biliniyor.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "ATT&CK kayıtlarına göre grup kurban sistemlerden dosya topluyor, Outlook arşivlerinden ve Exchange sunucularından e-posta çalıyor; topladığı verileri RAR ile sıkıştırıp kurbanın ağı dışına çıkarıyor.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Kaynak paket APT1'in hedef aldığı sektörleri ya da ülkeleri belirtmiyor; kayıtlar yalnızca hedefli oltalama e-postalarıyla kurbanlara ulaştığını ve sızdığı ağlarda yerel sistemlerden veri topladığını gösteriyor.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Kurbanlarına zararlı ekler taşıyan hedefli oltalama e-postaları gönderdi.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1583.001",
+     "name": "Domains",
+     "why": "Operasyonlarında kullanmak üzere yüzlerce alan adı kaydettirdi.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1003.001",
+     "name": "LSASS Memory",
+     "why": "Mimikatz ile kimlik bilgilerini döktüğü biliniyor.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1550.002",
+     "name": "Pass the Hash",
+     "why": "Ele geçirdiği parola özetleriyle pass the hash yöntemine başvurduğu biliniyor.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1114.002",
+     "name": "Remote Email Collection",
+     "why": "MAPIGET aracıyla Exchange sunucularında henüz arşivlenmemiş e-postaları çaldı; GETMAIL ile de Outlook .pst arşivlerini boşalttı.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1119",
+     "name": "Automated Collection",
+     "why": "Bir dizi keşif komutunu çalıştırıp sonuçları metin dosyasına yazan toplu iş betiği kullandı.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1036.005",
+     "name": "Match Legitimate Resource Name or Location",
+     "why": "Zararlı yazılımına Adobe Acrobat Reader'ın meşru süreç adı olan AcroRD32.exe adını verdi.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "id": "T1560.001",
+     "name": "Archive via Utility",
+     "why": "Dosyaları kurban ağından çıkarmadan önce RAR ile sıkıştırdı.",
+     "cite": [
+      "attack",
+      "Mandiant APT1"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT1",
+     "vendor": "Mandiant",
+     "cite": [
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "alias": "Comment Crew",
+     "vendor": null,
+     "cite": [
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "alias": "Comment Group",
+     "vendor": null,
+     "cite": [
+      "Mandiant APT1"
+     ]
+    },
+    {
+     "alias": "Comment Panda",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "CrowdStrike Putter Panda"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0006"
+    },
+    {
+     "name": "Mandiant APT1",
+     "url": "https://www.fireeye.com/content/dam/fireeye-www/services/pdfs/mandiant-apt1-report.pdf"
+    },
+    {
+     "name": "CrowdStrike Putter Panda",
+     "url": "http://cdn0.vox-cdn.com/assets/4589853/crowdstrike-intelligence-report-putter-panda.original.pdf"
+    }
+   ]
+  },
+  "G0007": {
+   "name": "APT28",
+   "summary": {
+    "text": "APT28, Rusya Genelkurmay Başkanlığı Ana İstihbarat Müdürlüğü'nün (GRU) 85. Ana Özel Hizmet Merkezi'ne (GTsSS) bağlı 26165 numaralı askeri birliğe atfedilen bir tehdit grubu. En az 2004'ten bu yana faaliyet gösteriyor. 2016'da ABD başkanlık seçimine müdahale girişimi kapsamında Hillary Clinton'ın seçim kampanyasını ve Demokrat Parti'nin iki kurulunu ele geçirdiği bildiriliyor.",
+    "cite": [
+     "attack",
+     "NSA/FBI Drovorub August 2020",
+     "Cybersecurity Advisory GRU Brute Force Campaign July 2021",
+     "DOJ GRU Indictment Jul 2018",
+     "Crowdstrike DNC June 2016"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun 2016'da, ABD başkanlık seçimine müdahale girişimi çerçevesinde Hillary Clinton kampanyasına, Demokratik Ulusal Komite'ye (DNC) ve Demokratik Kongre Kampanya Komitesi'ne (DCCC) sızdığı bildiriliyor.",
+     "cite": [
+      "attack",
+      "Crowdstrike DNC June 2016"
+     ]
+    },
+    {
+     "text": "ABD, 2018'de APT28 ile ilişkilendirilen beş GRU 26165 Birliği subayı hakkında iddianame hazırladı. Suçlamalar, 2014-2018 arasında Dünya Dopingle Mücadele Ajansı (WADA), ABD Dopingle Mücadele Ajansı, ABD'deki bir nükleer tesis, Kimyasal Silahların Yasaklanması Örgütü (OPCW) ve İsviçre'deki Spiez Kimya Laboratuvarı gibi kurumlara yönelik, hedefe fiziksel olarak yaklaşılarak yürütülen operasyonları da kapsayan siber saldırılarla ilgiliydi.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Oct 2018"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Kayıtlara geçen faaliyetlerin ağırlık noktası bilgi toplamak: grup kurbanlarından e-posta, belge ve kimlik bilgisi topluyor. 2016'da ise ABD seçimlerine müdahale girişimiyle ve WADA'ya yönelik bir DDoS saldırısıyla anılıyor.",
+     "cite": [
+      "attack",
+      "Crowdstrike DNC June 2016",
+      "US District Court Indictment GRU Oct 2018"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "ABD'deki siyasi kampanyalar ve parti kurulları; dopingle mücadele ve kimyasal silah denetimi alanındaki uluslararası kuruluşlar; ABD'deki bir nükleer tesis.",
+     "cite": [
+      "attack",
+      "Crowdstrike DNC June 2016",
+      "US District Court Indictment GRU Oct 2018"
+     ]
+    },
+    {
+     "text": "NATO'daki kurbanlar: grup, ele geçirdiği bir Gürcistan askeri e-posta sunucusunu bu hedeflere giden trafik için atlama noktası olarak kullandı. NATO'yu, AGİT'i ve Kafkasya'ya ilişkin bilgi kaynaklarını taklit eden alan adları da kaydetti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "text": "Nearest Neighbor kampanyasında Ukrayna konusunda uzmanlığı olan kurum ve kişiler hedef alındı.",
+     "cite": [
+      "attack:C0051",
+      "Nearest Neighbor Volexity"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2016,
+     "name": "DNC ve Clinton kampanyası sızması",
+     "text": "Grubun Hillary Clinton kampanyasını, DNC'yi ve DCCC'yi ele geçirdiği bildiriliyor; DCCC ağındaki erişimi DNC ağına geçmek için kullandı.",
+     "cite": [
+      "attack",
+      "Crowdstrike DNC June 2016",
+      "DOJ GRU Indictment Jul 2018"
+     ]
+    },
+    {
+     "year": 2016,
+     "name": "WADA'ya DDoS saldırısı",
+     "text": "APT28, Dünya Dopingle Mücadele Ajansı'na dağıtık hizmet engelleme (DDoS) saldırısı düzenledi.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Oct 2018"
+     ]
+    },
+    {
+     "year": 2022,
+     "name": "APT28 Nearest Neighbor Campaign",
+     "text": "Şubat 2022'den Kasım 2024'e kadar süren kampanyada grup, hedefin yakınındaki Wi-Fi ağlarını kullanarak içeri sızdı. Hedefe yakın birden fazla kurumu zincirleme biçimde ele geçirip hem kablolu hem kablosuz bağlantısı olan sistemleri buldu, ardından çalınmış kimlik bilgileriyle kurbanın ağına bağlandı. Kampanyada ağırlıkla sistemde hazır bulunan araçlar kullanıldı; CVE-2022-38028 sıfırıncı gün açığı da istismar edildi.",
+     "cite": [
+      "attack:C0051",
+      "Nearest Neighbor Volexity"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Kötü amaçlı Microsoft Office ve RAR ekleri taşıyan hedefli oltalama e-postaları gönderdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1598.003",
+     "name": "Spearphishing Link",
+     "why": "Bağlantıları kimlik bilgisi toplayan sitelere yönlendiren oltalama kampanyaları yürüttü.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1110.003",
+     "name": "Password Spraying",
+     "why": "Hesap başına saatte yaklaşık dört deneme yapan, günler ya da haftalar boyunca süren parola püskürtme araçları kullandı; dağıtık ve büyük ölçekli saldırılar için bir Kubernetes kümesinden de yararlandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1003.001",
+     "name": "LSASS Memory",
+     "why": "Mimikatz gibi herkese açık araçların yanı sıra kendi geliştirdiği parola çekme araçlarını kurbanlarda düzenli olarak çalıştırıyor.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1014",
+     "name": "Rootkit",
+     "why": "LoJax adlı bir UEFI rootkit'i kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1669",
+     "name": "Wi-Fi Networks",
+     "why": "Hedef cihazlara ilk erişimi sağlamak için açık Wi-Fi erişim noktalarını istismar etti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1557.004",
+     "name": "Evil Twin",
+     "why": "Bir Wi-Fi Pineapple cihazıyla sahte erişim noktası kurarak kurbanların kimlik bilgilerini ele geçirmeye ya da casusluk amaçlı zararlı yazılım yerleştirmeye çalıştı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1505.003",
+     "name": "Web Shell",
+     "why": "Hedefin Outlook Web Access (OWA) sunucusunda kalıcılık için reGeorg web shell'inin değiştirilmiş ve gizlenmiş bir sürümünü kullandı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT28",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye APT28",
+      "SecureWorks TG-4127",
+      "Crowdstrike DNC June 2016",
+      "Kaspersky Sofacy",
+      "ESET Sednit Part 3",
+      "Ars Technica GRU indictment Jul 2018",
+      "Talos Seduploader Oct 2017",
+      "Symantec APT28 Oct 2018",
+      "Securelist Sofacy Feb 2018",
+      "Cybersecurity Advisory GRU Brute Force Campaign July 2021"
+     ]
+    },
+    {
+     "alias": "FROZENLAKE",
+     "vendor": "Google TAG",
+     "cite": [
+      "Leonard TAG 2023"
+     ]
+    },
+    {
+     "alias": "Fancy Bear",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "Crowdstrike DNC June 2016",
+      "Kaspersky Sofacy",
+      "ESET Sednit Part 3",
+      "Ars Technica GRU indictment Jul 2018",
+      "Talos Seduploader Oct 2017",
+      "Symantec APT28 Oct 2018",
+      "Securelist Sofacy Feb 2018",
+      "Cybersecurity Advisory GRU Brute Force Campaign July 2021"
+     ]
+    },
+    {
+     "alias": "Forest Blizzard",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Group 74",
+     "vendor": "Cisco Talos",
+     "cite": [
+      "Talos Seduploader Oct 2017"
+     ]
+    },
+    {
+     "alias": "GruesomeLarch",
+     "vendor": "Volexity",
+     "cite": [
+      "Nearest Neighbor Volexity"
+     ]
+    },
+    {
+     "alias": "IRON TWILIGHT",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks IRON TWILIGHT Profile",
+      "Secureworks IRON TWILIGHT Active Measures March 2017"
+     ]
+    },
+    {
+     "alias": "Pawn Storm",
+     "vendor": "Trend Micro",
+     "cite": [
+      "SecureWorks TG-4127",
+      "ESET Sednit Part 3",
+      "TrendMicro Pawn Storm Dec 2020"
+     ]
+    },
+    {
+     "alias": "SNAKEMACKEREL",
+     "vendor": "Accenture",
+     "cite": [
+      "Accenture SNAKEMACKEREL Nov 2018"
+     ]
+    },
+    {
+     "alias": "STRONTIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "Kaspersky Sofacy",
+      "ESET Sednit Part 3",
+      "Microsoft STRONTIUM Aug 2019",
+      "Microsoft STRONTIUM New Patterns Cred Harvesting Sept 2020",
+      "TrendMicro Pawn Storm Dec 2020",
+      "Cybersecurity Advisory GRU Brute Force Campaign July 2021"
+     ]
+    },
+    {
+     "alias": "Sednit",
+     "vendor": null,
+     "cite": [
+      "FireEye APT28 January 2017",
+      "SecureWorks TG-4127",
+      "Kaspersky Sofacy",
+      "Ars Technica GRU indictment Jul 2018"
+     ]
+    },
+    {
+     "alias": "Sofacy",
+     "vendor": null,
+     "cite": [
+      "FireEye APT28",
+      "SecureWorks TG-4127",
+      "Crowdstrike DNC June 2016",
+      "ESET Sednit Part 3",
+      "Ars Technica GRU indictment Jul 2018",
+      "Talos Seduploader Oct 2017"
+     ]
+    },
+    {
+     "alias": "Swallowtail",
+     "vendor": "Symantec",
+     "cite": [
+      "Symantec APT28 Oct 2018"
+     ]
+    },
+    {
+     "alias": "TG-4127",
+     "vendor": "Secureworks",
+     "cite": [
+      "SecureWorks TG-4127"
+     ]
+    },
+    {
+     "alias": "Threat Group-4127",
+     "vendor": "Secureworks",
+     "cite": [
+      "SecureWorks TG-4127"
+     ]
+    },
+    {
+     "alias": "Tsar Team",
+     "vendor": null,
+     "cite": [
+      "ESET Sednit Part 3",
+      "Talos Seduploader Oct 2017"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0034",
+     "text": "ABD'nin 2018 iddianamesinde sayılan operasyonların bir kısmı, Sandworm Team olarak da anılan GRU 74455 Birliği'nin desteğiyle yürütüldü.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Oct 2018"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0007"
+    },
+    {
+     "name": "NSA/FBI Drovorub August 2020",
+     "url": "https://media.defense.gov/2020/Aug/13/2002476465/-1/-1/0/CSA_DROVORUB_RUSSIAN_GRU_MALWARE_AUG_2020.PDF"
+    },
+    {
+     "name": "Cybersecurity Advisory GRU Brute Force Campaign July 2021",
+     "url": "https://media.defense.gov/2021/Jul/01/2002753896/-1/-1/1/CSA_GRU_GLOBAL_BRUTE_FORCE_CAMPAIGN_UOO158036-21.PDF"
+    },
+    {
+     "name": "DOJ GRU Indictment Jul 2018",
+     "url": "https://cdn.cnn.com/cnn/2018/images/07/13/gru.indictment.pdf"
+    },
+    {
+     "name": "Crowdstrike DNC June 2016",
+     "url": "https://www.crowdstrike.com/blog/bears-midst-intrusion-democratic-national-committee/"
+    },
+    {
+     "name": "US District Court Indictment GRU Oct 2018",
+     "url": "https://www.justice.gov/opa/page/file/1098481/download"
+    },
+    {
+     "name": "Nearest Neighbor Volexity",
+     "url": "https://www.volexity.com/blog/2024/11/22/the-nearest-neighbor-attack-how-a-russian-apt-weaponized-nearby-wi-fi-networks-for-covert-access/"
+    },
+    {
+     "name": "FireEye APT28",
+     "url": "https://web.archive.org/web/20151022204649/https://www.fireeye.com/content/dam/fireeye-www/global/en/current-threats/pdfs/rpt-apt28.pdf"
+    },
+    {
+     "name": "SecureWorks TG-4127",
+     "url": "https://www.secureworks.com/research/threat-group-4127-targets-hillary-clinton-presidential-campaign"
+    },
+    {
+     "name": "Kaspersky Sofacy",
+     "url": "https://securelist.com/sofacy-apt-hits-high-profile-targets-with-updated-toolset/72924/"
+    },
+    {
+     "name": "ESET Sednit Part 3",
+     "url": "http://www.welivesecurity.com/wp-content/uploads/2016/10/eset-sednit-part3.pdf"
+    },
+    {
+     "name": "Ars Technica GRU indictment Jul 2018",
+     "url": "https://arstechnica.com/information-technology/2018/07/from-bitly-to-x-agent-how-gru-hackers-targeted-the-2016-presidential-election/"
+    },
+    {
+     "name": "Talos Seduploader Oct 2017",
+     "url": "https://blog.talosintelligence.com/2017/10/cyber-conflict-decoy-document.html"
+    },
+    {
+     "name": "Symantec APT28 Oct 2018",
+     "url": "https://www.symantec.com/blogs/election-security/apt28-espionage-military-government"
+    },
+    {
+     "name": "Securelist Sofacy Feb 2018",
+     "url": "https://securelist.com/a-slice-of-2017-sofacy-activity/83930/"
+    },
+    {
+     "name": "Leonard TAG 2023",
+     "url": "https://blog.google/threat-analysis-group/ukraine-remains-russias-biggest-cyber-focus-in-2023/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "Secureworks IRON TWILIGHT Profile",
+     "url": "https://www.secureworks.com/research/threat-profiles/iron-twilight"
+    },
+    {
+     "name": "Secureworks IRON TWILIGHT Active Measures March 2017",
+     "url": "https://www.secureworks.com/research/iron-twilight-supports-active-measures"
+    },
+    {
+     "name": "TrendMicro Pawn Storm Dec 2020",
+     "url": "https://www.trendmicro.com/en_us/research/20/l/pawn-storm-lack-of-sophistication-as-a-strategy.html"
+    },
+    {
+     "name": "Accenture SNAKEMACKEREL Nov 2018",
+     "url": "https://www.accenture.com/t20181129T203820Z__w__/us-en/_acnmedia/PDF-90/Accenture-snakemackerel-delivers-zekapab-malware.pdf#zoom=50"
+    },
+    {
+     "name": "Microsoft STRONTIUM Aug 2019",
+     "url": "https://msrc-blog.microsoft.com/2019/08/05/corporate-iot-a-path-to-intrusion/"
+    },
+    {
+     "name": "Microsoft STRONTIUM New Patterns Cred Harvesting Sept 2020",
+     "url": "https://www.microsoft.com/security/blog/2020/09/10/strontium-detecting-new-patters-credential-harvesting/"
+    },
+    {
+     "name": "FireEye APT28 January 2017",
+     "url": "https://www.mandiant.com/sites/default/files/2021-09/APT28-Center-of-Storm-2017.pdf"
+    }
+   ]
+  },
+  "G0010": {
+   "name": "Turla",
+   "summary": {
+    "text": "Turla, Rusya Federal Güvenlik Servisi'ne (FSB) atfedilen bir siber casusluk grubu. En az 2004'ten bu yana 50'den fazla ülkede kurban ele geçirdi. Sulama deliği (watering hole) ve hedefli oltalama kampanyalarıyla, Uroburos gibi kendi geliştirdiği araç ve zararlı yazılımlarla tanınıyor.",
+    "cite": [
+     "attack",
+     "Kaspersky Turla",
+     "ESET Gazer Aug 2017",
+     "CrowdStrike VENOMOUS BEAR",
+     "ESET Turla Mosquito Jan 2018",
+     "Joint Cybersecurity Advisory AA23-129A Snake Malware May 2023"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup en az 2004'ten bu yana faaliyette; bu süre içinde 50'den fazla ülkede hükümet kurumlarından büyükelçiliklere, ordudan eğitim ve araştırma kurumlarına ve ilaç şirketlerine uzanan geniş bir yelpazede kurban ele geçirdi.",
+     "cite": [
+      "attack",
+      "Kaspersky Turla",
+      "CrowdStrike VENOMOUS BEAR",
+      "Joint Cybersecurity Advisory AA23-129A Snake Malware May 2023"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Siber casusluk: hedef ağlardan belge ve dosya toplayıp bunları web servisleri ve bulut depolama hizmetleri üzerinden dışarı çıkarıyor.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "50'den fazla ülkede hükümet kurumları, büyükelçilikler, askeri kurumlar, eğitim ve araştırma kurumları ile ilaç şirketleri.",
+     "cite": [
+      "attack",
+      "Kaspersky Turla",
+      "CrowdStrike VENOMOUS BEAR"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1189",
+     "name": "Drive-by Compromise",
+     "why": "Kurbanlarına sulama deliği yöntemiyle, yani hedeflerin ziyaret ettiği siteleri ele geçirerek bulaştı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1587.001",
+     "name": "Malware",
+     "why": "Operasyonlarında kendi geliştirdiği özgün zararlı yazılımları kullanıyor.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1584.006",
+     "name": "Web Services",
+     "why": "Komuta-kontrol altyapısı olarak sıklıkla ele geçirilmiş WordPress sitelerini kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1102",
+     "name": "Web Service",
+     "why": "Komuta-kontrol iletişimi için Pastebin, Dropbox ve GitHub gibi meşru web servislerinden yararlandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1071.003",
+     "name": "Mail Protocols",
+     "why": "Komuta-kontrol sunucusuyla e-posta ekleri üzerinden haberleşen birden fazla arka kapı kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1588.001",
+     "name": "Malware",
+     "why": "OilRig gibi başka tehdit aktörlerini ele geçirdikten sonra onlardan elde ettiği zararlı yazılımları kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1553.006",
+     "name": "Code Signing Policy Modification",
+     "why": "Çekirdek düzeyinde yetki kazandıran açıkları istismar ettikten sonra çekirdek belleğindeki değişkenleri değiştirerek sürücü imza zorunluluğunu (Driver Signature Enforcement) kapattı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1546.013",
+     "name": "PowerShell Profile",
+     "why": "Bulaştığı makinelerde kalıcılık için PowerShell profillerini kullandı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "BELUGASTURGEON",
+     "vendor": "Accenture",
+     "cite": [
+      "Accenture HyperStack October 2020"
+     ]
+    },
+    {
+     "alias": "Group 88",
+     "vendor": "Leonardo",
+     "cite": [
+      "Leonardo Turla Penquin May 2020"
+     ]
+    },
+    {
+     "alias": "IRON HUNTER",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks IRON HUNTER Profile"
+     ]
+    },
+    {
+     "alias": "Krypton",
+     "vendor": null,
+     "cite": [
+      "CrowdStrike VENOMOUS BEAR"
+     ]
+    },
+    {
+     "alias": "Secret Blizzard",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Snake",
+     "vendor": null,
+     "cite": [
+      "CrowdStrike VENOMOUS BEAR",
+      "ESET Turla PowerShell May 2019",
+      "Talos TinyTurla September 2021"
+     ]
+    },
+    {
+     "alias": "Turla",
+     "vendor": "Kaspersky",
+     "cite": [
+      "Kaspersky Turla"
+     ]
+    },
+    {
+     "alias": "Venomous Bear",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "CrowdStrike VENOMOUS BEAR",
+      "Talos TinyTurla September 2021"
+     ]
+    },
+    {
+     "alias": "Waterbug",
+     "vendor": "Symantec",
+     "cite": [
+      "Symantec Waterbug"
+     ]
+    },
+    {
+     "alias": "WhiteBear",
+     "vendor": "Kaspersky",
+     "cite": [
+      "Securelist WhiteBear Aug 2017",
+      "Talos TinyTurla September 2021"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0010"
+    },
+    {
+     "name": "Kaspersky Turla",
+     "url": "https://securelist.com/the-epic-turla-operation/65545/"
+    },
+    {
+     "name": "ESET Gazer Aug 2017",
+     "url": "https://www.welivesecurity.com/wp-content/uploads/2017/08/eset-gazer.pdf"
+    },
+    {
+     "name": "CrowdStrike VENOMOUS BEAR",
+     "url": "https://www.crowdstrike.com/blog/meet-crowdstrikes-adversary-of-the-month-for-march-venomous-bear/"
+    },
+    {
+     "name": "ESET Turla Mosquito Jan 2018",
+     "url": "https://www.welivesecurity.com/wp-content/uploads/2018/01/ESET_Turla_Mosquito.pdf"
+    },
+    {
+     "name": "Joint Cybersecurity Advisory AA23-129A Snake Malware May 2023",
+     "url": "https://www.cisa.gov/sites/default/files/2023-05/aa23-129a_snake_malware_2.pdf"
+    },
+    {
+     "name": "Accenture HyperStack October 2020",
+     "url": "https://web.archive.org/web/20201101015247/https://www.accenture.com/us-en/blogs/cyber-defense/turla-belugasturgeon-compromises-government-entity"
+    },
+    {
+     "name": "Leonardo Turla Penquin May 2020",
+     "url": "https://www.leonardo.com/documents/20142/10868623/Malware+Technical+Insight+_Turla+%E2%80%9CPenquin_x64%E2%80%9D.pdf"
+    },
+    {
+     "name": "Secureworks IRON HUNTER Profile",
+     "url": "http://www.secureworks.com/research/threat-profiles/iron-hunter"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "ESET Turla PowerShell May 2019",
+     "url": "https://www.welivesecurity.com/2019/05/29/turla-powershell-usage/"
+    },
+    {
+     "name": "Talos TinyTurla September 2021",
+     "url": "https://blog.talosintelligence.com/2021/09/tinyturla.html"
+    },
+    {
+     "name": "Symantec Waterbug",
+     "url": "https://www.threatminer.org/report.php?q=waterbug-attack-group.pdf&y=2015#gsc.tab=0&gsc.q=waterbug-attack-group.pdf&gsc.page=1"
+    },
+    {
+     "name": "Securelist WhiteBear Aug 2017",
+     "url": "https://securelist.com/introducing-whitebear/81638/"
+    }
+   ]
+  },
+  "G0016": {
+   "name": "APT29",
+   "summary": {
+    "text": "APT29, Rusya Dış İstihbarat Servisi'ne (SVR) atfedilen bir tehdit grubu. En az 2008'den bu yana faaliyette ve çoğunlukla Avrupa'daki ve NATO üyesi ülkelerdeki hükümet ağlarını, araştırma enstitülerini ve düşünce kuruluşlarını hedef alıyor. ABD ve İngiltere hükümetleri 2021'de SolarWinds Compromise'ı SVR'ye atfetti ve açıklamalarında APT29'a atıf yaptı.",
+    "cite": [
+     "attack",
+     "White House Imposing Costs RU Gov April 2021",
+     "UK Gov Malign RIS Activity April 2021",
+     "NSA Joint Advisory SVR SolarWinds April 2021",
+     "UK NSCS Russia SolarWinds April 2021"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun 2015 yazından itibaren Demokratik Ulusal Komite'nin (DNC) ağına sızdığı bildiriliyor.",
+     "cite": [
+      "attack",
+      "F-Secure The Dukes",
+      "GRIZZLY STEPPE JAR",
+      "Crowdstrike DNC June 2016",
+      "UK Gov UK Exposes Russia SolarWinds April 2021"
+     ]
+    },
+    {
+     "text": "ABD ve İngiltere hükümetleri Nisan 2021'de SolarWinds Compromise'ı SVR'ye atfetti; resmi açıklamalarda APT29, Cozy Bear ve The Dukes adları geçti. Sektör raporları bu kampanyanın arkasındaki aktörleri UNC2452, NOBELIUM, StellarParticle, Dark Halo ve SolarStorm adlarıyla da andı.",
+     "cite": [
+      "attack",
+      "NSA Joint Advisory SVR SolarWinds April 2021",
+      "UK NSCS Russia SolarWinds April 2021",
+      "FireEye SUNBURST Backdoor December 2020",
+      "MSTIC NOBELIUM Mar 2021",
+      "CrowdStrike SUNSPOT Implant January 2021",
+      "Volexity SolarWinds",
+      "Cybersecurity Advisory SVR TTP May 2021",
+      "Unit 42 SolarStorm December 2020"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Kayıtlı faaliyetleri, hedef ağlarda uzun süreli erişim kurup e-posta ve veri toplamaya dayanıyor. Bu erişimi tedarik zinciri saldırıları, çalınmış oturum belirteçleri ve bulut kimlik altyapısının kötüye kullanılması gibi yollarla elde ediyor.",
+     "cite": [
+      "attack",
+      "attack:C0024"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Avrupa'daki ve NATO üyesi ülkelerdeki hükümet ağları, araştırma enstitüleri ve düşünce kuruluşları.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "text": "Operation Ghost'ta Avrupa'daki dışişleri bakanlıkları ve bir Avrupa Birliği ülkesinin Washington'daki büyükelçiliği; SolarWinds kampanyasında Kuzey Amerika, Avrupa, Asya ve Orta Doğu'daki hükümet, danışmanlık, teknoloji ve telekomünikasyon kuruluşları.",
+     "cite": [
+      "attack:C0023",
+      "attack:C0024",
+      "ESET Dukes October 2019"
+     ]
+    },
+    {
+     "text": "Birden fazla müşteriye geniş erişim sağlamak için BT, bulut ve yönetilen hizmet sağlayıcılarını ele geçirdi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2013,
+     "name": "Operation Ghost",
+     "text": "2013'te başlayan kampanyada Avrupa'daki dışişleri bakanlıkları ve bir AB ülkesinin Washington büyükelçiliği hedef alındı. Grup yeni zararlı yazılım aileleri kullandı; web servislerinden, steganografiden ve her kurban için ayrı komuta-kontrol altyapısından yararlandı.",
+     "cite": [
+      "attack:C0023",
+      "ESET Dukes October 2019"
+     ]
+    },
+    {
+     "year": 2015,
+     "name": "DNC sızması",
+     "text": "Grubun 2015 yazından itibaren Demokratik Ulusal Komite'nin ağına sızdığı bildiriliyor.",
+     "cite": [
+      "attack",
+      "Crowdstrike DNC June 2016"
+     ]
+    },
+    {
+     "year": 2019,
+     "name": "SolarWinds Compromise",
+     "text": "Aralık 2020 ortasında ortaya çıkan tedarik zinciri operasyonunda APT29, SolarWinds Orion yazılımının derleme sürecine kötü amaçlı kod yerleştirdi; bu kod olağan bir yazılım güncellemesiyle dağıtıldı. ABD hükümeti, Orion'u kullanan yaklaşık 18.000 kamu ve özel sektör müşterisinden çok daha az sayıdakinin APT29'un sonraki adımlarıyla ele geçirildiğini değerlendirdi. Sektör raporlarında bu faaliyet StellarParticle kampanyası olarak da anıldı.",
+     "cite": [
+      "attack:C0024",
+      "CrowdStrike StellarParticle January 2022"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1556.007",
+     "name": "Hybrid Identity",
+     "why": "AD FS sürecine kötü amaçlı bir DLL yükleyecek şekilde yapılandırma dosyasını değiştirdi; böylece belirli bir kullanıcı adına AD FS ile federe edilmiş her servise kalıcı erişim elde etti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1114.002",
+     "name": "Remote Email Collection",
+     "why": "Ele geçirdiği Azure AD kiracılarındaki ve Exchange sunucularındaki hedef posta kutularından, Exchange Web Services (EWS) API istekleri de dahil olmak üzere e-posta topladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1621",
+     "name": "Multi-Factor Authentication Request Generation",
+     "why": "Kurban hesaplarına girmek için tekrar tekrar çok faktörlü kimlik doğrulama isteği gönderdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1110.003",
+     "name": "Password Spraying",
+     "why": "Kaba kuvvete dayalı parola püskürtme saldırıları düzenledi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1199",
+     "name": "Trusted Relationship",
+     "why": "BT, bulut ve yönetilen hizmet sağlayıcılarını ele geçirerek bunların birçok müşterisine erişim kazandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1027.006",
+     "name": "HTML Smuggling",
+     "why": "Zararlı yazılımı başlatan JavaScript kodu içeren bir HTML ekinin içine ISO dosyası gömdü.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1583.006",
+     "name": "Web Services",
+     "why": "HAMMERTOSS gibi zararlı yazılımların komuta-kontrolü için algoritmayla üretilmiş Twitter hesapları açtı; Dropbox ve Constant Contact gibi meşru servisleri de kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1090.004",
+     "name": "Domain Fronting",
+     "why": "Komuta-kontrol trafiğinin gerçek hedefini gizlemek için Tor'un meek eklentisiyle domain fronting yaptı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT29",
+     "vendor": "FireEye",
+     "cite": [
+      "F-Secure The Dukes",
+      "FireEye APT29 Nov 2018",
+      "ESET Dukes October 2019",
+      "NCSC APT29 July 2020",
+      "Cybersecurity Advisory SVR TTP May 2021"
+     ]
+    },
+    {
+     "alias": "Blue Kitsune",
+     "vendor": "PwC",
+     "cite": [
+      "PWC WellMess July 2020",
+      "PWC WellMess C2 August 2020"
+     ]
+    },
+    {
+     "alias": "Cozy Bear",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "Crowdstrike DNC June 2016",
+      "ESET Dukes October 2019",
+      "NCSC APT29 July 2020",
+      "Cybersecurity Advisory SVR TTP May 2021",
+      "CrowdStrike StellarParticle January 2022"
+     ]
+    },
+    {
+     "alias": "CozyDuke",
+     "vendor": null,
+     "cite": [
+      "Crowdstrike DNC June 2016"
+     ]
+    },
+    {
+     "alias": "Dark Halo",
+     "vendor": "Volexity",
+     "cite": [
+      "Volexity SolarWinds"
+     ]
+    },
+    {
+     "alias": "IRON HEMLOCK",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks IRON HEMLOCK Profile"
+     ]
+    },
+    {
+     "alias": "IRON RITUAL",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks IRON RITUAL Profile"
+     ]
+    },
+    {
+     "alias": "Midnight Blizzard",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "NOBELIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "MSTIC NOBELIUM Mar 2021",
+      "MSTIC NOBELIUM May 2021",
+      "MSTIC Nobelium Toolset May 2021",
+      "MSRC Nobelium June 2021"
+     ]
+    },
+    {
+     "alias": "NobleBaron",
+     "vendor": "SentinelOne",
+     "cite": [
+      "SentinelOne NobleBaron June 2021"
+     ]
+    },
+    {
+     "alias": "SolarStorm",
+     "vendor": "Palo Alto Networks Unit 42",
+     "cite": [
+      "Unit 42 SolarStorm December 2020"
+     ]
+    },
+    {
+     "alias": "The Dukes",
+     "vendor": "F-Secure",
+     "cite": [
+      "F-Secure The Dukes",
+      "ESET Dukes October 2019",
+      "NCSC APT29 July 2020",
+      "Cybersecurity Advisory SVR TTP May 2021"
+     ]
+    },
+    {
+     "alias": "UNC2452",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye SUNBURST Backdoor December 2020"
+     ]
+    },
+    {
+     "alias": "UNC3524",
+     "vendor": "Mandiant",
+     "cite": [
+      "Mandiant APT29 Eye Spy Email Nov 22"
+     ]
+    },
+    {
+     "alias": "YTTRIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Unidentified Dec 2018"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0016"
+    },
+    {
+     "name": "White House Imposing Costs RU Gov April 2021",
+     "url": "https://www.whitehouse.gov/briefing-room/statements-releases/2021/04/15/fact-sheet-imposing-costs-for-harmful-foreign-activities-by-the-russian-government/"
+    },
+    {
+     "name": "UK Gov Malign RIS Activity April 2021",
+     "url": "https://www.gov.uk/government/news/russia-uk-and-us-expose-global-campaigns-of-malign-activity-by-russian-intelligence-services"
+    },
+    {
+     "name": "NSA Joint Advisory SVR SolarWinds April 2021",
+     "url": "https://media.defense.gov/2021/Apr/15/2002621240/-1/-1/0/CSA_SVR_TARGETS_US_ALLIES_UOO13234021.PDF/CSA_SVR_TARGETS_US_ALLIES_UOO13234021.PDF"
+    },
+    {
+     "name": "UK NSCS Russia SolarWinds April 2021",
+     "url": "https://www.ncsc.gov.uk/news/uk-and-us-call-out-russia-for-solarwinds-compromise"
+    },
+    {
+     "name": "F-Secure The Dukes",
+     "url": "https://www.f-secure.com/documents/996508/1030745/dukes_whitepaper.pdf"
+    },
+    {
+     "name": "GRIZZLY STEPPE JAR",
+     "url": "https://www.us-cert.gov/sites/default/files/publications/JAR_16-20296A_GRIZZLY%20STEPPE-2016-1229.pdf"
+    },
+    {
+     "name": "Crowdstrike DNC June 2016",
+     "url": "https://www.crowdstrike.com/blog/bears-midst-intrusion-democratic-national-committee/"
+    },
+    {
+     "name": "UK Gov UK Exposes Russia SolarWinds April 2021",
+     "url": "https://www.gov.uk/government/news/russia-uk-exposes-russian-involvement-in-solarwinds-cyber-compromise"
+    },
+    {
+     "name": "FireEye SUNBURST Backdoor December 2020",
+     "url": "https://www.fireeye.com/blog/threat-research/2020/12/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor.html"
+    },
+    {
+     "name": "MSTIC NOBELIUM Mar 2021",
+     "url": "https://www.microsoft.com/security/blog/2021/03/04/goldmax-goldfinder-sibot-analyzing-nobelium-malware/"
+    },
+    {
+     "name": "CrowdStrike SUNSPOT Implant January 2021",
+     "url": "https://www.crowdstrike.com/blog/sunspot-malware-technical-analysis/"
+    },
+    {
+     "name": "Volexity SolarWinds",
+     "url": "https://www.volexity.com/blog/2020/12/14/dark-halo-leverages-solarwinds-compromise-to-breach-organizations/"
+    },
+    {
+     "name": "Cybersecurity Advisory SVR TTP May 2021",
+     "url": "https://www.ncsc.gov.uk/files/Advisory-further-TTPs-associated-with-SVR-cyber-actors.pdf"
+    },
+    {
+     "name": "Unit 42 SolarStorm December 2020",
+     "url": "https://unit42.paloaltonetworks.com/solarstorm-supply-chain-attack-timeline/"
+    },
+    {
+     "name": "ESET Dukes October 2019",
+     "url": "https://www.welivesecurity.com/wp-content/uploads/2019/10/ESET_Operation_Ghost_Dukes.pdf"
+    },
+    {
+     "name": "CrowdStrike StellarParticle January 2022",
+     "url": "https://www.crowdstrike.com/blog/observations-from-the-stellarparticle-campaign/"
+    },
+    {
+     "name": "FireEye APT29 Nov 2018",
+     "url": "https://www.fireeye.com/blog/threat-research/2018/11/not-so-cozy-an-uncomfortable-examination-of-a-suspected-apt29-phishing-campaign.html"
+    },
+    {
+     "name": "NCSC APT29 July 2020",
+     "url": "https://www.ncsc.gov.uk/files/Advisory-APT29-targets-COVID-19-vaccine-development-V1-1.pdf"
+    },
+    {
+     "name": "PWC WellMess July 2020",
+     "url": "https://www.pwc.co.uk/issues/cyber-security-services/insights/cleaning-up-after-wellmess.html"
+    },
+    {
+     "name": "PWC WellMess C2 August 2020",
+     "url": "https://www.pwc.co.uk/issues/cyber-security-services/insights/wellmess-analysis-command-control.html"
+    },
+    {
+     "name": "Secureworks IRON HEMLOCK Profile",
+     "url": "http://www.secureworks.com/research/threat-profiles/iron-hemlock"
+    },
+    {
+     "name": "Secureworks IRON RITUAL Profile",
+     "url": "https://www.sophos.com/en-us/threat-profiles/iron-ritual"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "MSTIC NOBELIUM May 2021",
+     "url": "https://www.microsoft.com/security/blog/2021/05/27/new-sophisticated-email-based-attack-from-nobelium/"
+    },
+    {
+     "name": "MSTIC Nobelium Toolset May 2021",
+     "url": "https://www.microsoft.com/security/blog/2021/05/28/breaking-down-nobeliums-latest-early-stage-toolset/"
+    },
+    {
+     "name": "MSRC Nobelium June 2021",
+     "url": "https://msrc-blog.microsoft.com/2021/06/25/new-nobelium-activity/"
+    },
+    {
+     "name": "SentinelOne NobleBaron June 2021",
+     "url": "https://labs.sentinelone.com/noblebaron-new-poisoned-installers-could-be-used-in-supply-chain-attacks/"
+    },
+    {
+     "name": "Mandiant APT29 Eye Spy Email Nov 22",
+     "url": "https://www.mandiant.com/resources/blog/unc3524-eye-spy-email"
+    },
+    {
+     "name": "Microsoft Unidentified Dec 2018",
+     "url": "https://www.microsoft.com/security/blog/2018/12/03/analysis-of-cyberattack-on-u-s-think-tanks-non-profits-public-sector-by-unidentified-attackers/"
+    }
+   ]
+  },
+  "G0020": {
+   "name": "Equation",
+   "summary": {
+    "text": "Equation, birden fazla uzaktan erişim aracı kullanan gelişmiş bir tehdit grubu. Sıfırıncı gün açıklarını kullandığı biliniyor ve sabit disklerin donanım yazılımının (firmware) üzerine yazabilecek bir yetenek geliştirdi.",
+    "cite": [
+     "attack",
+     "Kaspersky Equation QA"
+    ]
+   },
+   "history": [
+    {
+     "text": "Kaspersky'nin Şubat 2015 tarihli soru-cevap raporu, ATT&CK'in grubu tanımlarken dayandığı kaynak.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Kaynak paket grubun amacını açıkça belirtmiyor; kayıtlar daha çok teknik yeteneklerine odaklanıyor: çok sayıda uzaktan erişim aracı, sıfırıncı gün açıkları ve sabit disk firmware'inin üzerine yazma.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Kaynak paket hedef aldığı sektörleri ya da ülkeleri belirtmiyor; kayıtlarda grubun yükleri yalnızca belirli ortamlarda açılacak şekilde (environmental keying) dağıttığı görülüyor.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1542.002",
+     "name": "Component Firmware",
+     "why": "Bazı üreticilerin sabit disklerinde firmware'in üzerine yazabilme yeteneğine sahip olduğu biliniyor.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    },
+    {
+     "id": "T1120",
+     "name": "Peripheral Device Discovery",
+     "why": "Bağlı sabit disk hakkında, firmware'i tanımlayıp üzerine yazmakta kullanılabilecek belirli bilgileri arayan araçlar kullandı.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    },
+    {
+     "id": "T1564.005",
+     "name": "Hidden File System",
+     "why": "Windows Kayıt Defteri'nde saklanan şifreli bir sanal dosya sistemi kullandı.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    },
+    {
+     "id": "T1480.001",
+     "name": "Environmental Keying",
+     "why": "Yük teslimatında environmental keying kullandığı gözlendi.",
+     "cite": [
+      "attack",
+      "Kaspersky Equation QA"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "Equation",
+     "vendor": "Kaspersky",
+     "cite": [
+      "Kaspersky Equation QA"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0020"
+    },
+    {
+     "name": "Kaspersky Equation QA",
+     "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/03/08064459/Equation_group_questions_and_answers.pdf"
+    }
+   ]
+  },
+  "G0032": {
+   "name": "Lazarus Group",
+   "summary": {
+    "text": "Lazarus Group, Kuzey Kore'nin Keşif Genel Bürosu'na (Reconnaissance General Bureau, RGB) atfedilen devlet destekli bir siber tehdit grubu. En az 2009'dan beri faal olan grubun, Kasım 2014'te Sony Pictures Entertainment'ı hedef alan yıkıcı wiper saldırısından sorumlu olduğu bildiriliyor.",
+    "cite": [
+     "attack",
+     "US-CERT HIDDEN COBRA June 2017",
+     "Treasury North Korean Cyber Groups September 2019",
+     "Novetta Blockbuster"
+    ]
+   },
+   "history": [
+    {
+     "text": "Novetta, Sony saldırısını Operation Blockbuster adlı çalışmasında ele aldı. Grubun kullandığı zararlı yazılımlar, Operation Flame, Operation 1Mission, Operation Troy, DarkSeoul ve Ten Days of Rain gibi daha önce raporlanmış kampanyalarla da ilişkilendiriliyor.",
+     "cite": [
+      "attack",
+      "Novetta Blockbuster"
+     ]
+    },
+    {
+     "text": "Kuzey Kore'nin siber birimleri, ulusal öncelikler değiştikçe kurulup yeniden yapılanıyor. Personel, altyapı, zararlı yazılım ve yöntemlerini sık sık paylaşan bu birimler yüzünden tek tek operasyonları yüksek güvenle belirli bir gruba atfetmek zorlaşıyor; kamuya açık raporlarda \"Lazarus Group\" adı çoğu zaman birden fazla Kuzey Koreli siber operatörü kapsayan bir şemsiye terim olarak kullanılıyor.",
+     "cite": [
+      "attack",
+      "Mandiant DPRK Laz Org Breakdown 2022",
+      "Mandiant DPRK Groups 2023",
+      "JPCert Blog Laz Subgroups 2025"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Bu ad altında anılan faaliyetler casusluğu, yıkıcı saldırıları ve maddi kazanç amaçlı kampanyaları bir arada kapsıyor.",
+     "cite": [
+      "attack",
+      "Mandiant DPRK Laz Org Breakdown 2022",
+      "Mandiant DPRK Groups 2023",
+      "JPCert Blog Laz Subgroups 2025"
+     ]
+    },
+    {
+     "text": "Casusluk amaçlı Operation Dream Job sırasında en az bir vakada, ele geçirilen ağ erişimi iş e-postası dolandırıcılığı (BEC) yoluyla paraya çevrilmeye çalışıldı.",
+     "cite": [
+      "attack:C0022"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Gruba atfedilen Operation Dream Job; ABD, İsrail, Avustralya, Rusya ve Hindistan'da savunma, havacılık ve uzay, kamu ve başka sektörlerdeki kuruluşları hedef aldı.",
+     "cite": [
+      "attack:C0022"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2014,
+     "name": "Sony Pictures Entertainment saldırısı",
+     "text": "Kasım 2014'te Sony Pictures Entertainment'a yönelik yıkıcı wiper saldırısından Lazarus Group'un sorumlu olduğu bildiriliyor. Novetta bu saldırıyı Operation Blockbuster kapsamında inceledi.",
+     "cite": [
+      "attack",
+      "Novetta Blockbuster"
+     ]
+    },
+    {
+     "year": 2019,
+     "name": "Operation Dream Job",
+     "text": "Büyük olasılıkla Lazarus Group tarafından yürütülen bir siber casusluk operasyonu. Araştırmacılar 2020'de sahte iş teklifi tuzakları ve kod benzerlikleri gibi ortak yöntemler nedeniyle Operation North Star ve Operation Interception ile örtüşmeler saptadı; 2022'ye gelindiğinde Operation Dream Job bu iki operasyonu da kapsayan bir şemsiye terim olarak tanımlanıyordu.",
+     "cite": [
+      "attack:C0022"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1561.002",
+     "name": "Disk Structure Wipe",
+     "why": "SHARPKNOT zararlısı kurban makinedeki Ana Önyükleme Kaydı'nın (MBR) üzerine yazıp siliyor; grubun en az 2009'dan beri MBR silici zararlı yazılıma sahip olduğu belirtiliyor.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1561.001",
+     "name": "Disk Content Wipe",
+     "why": "WhiskeyAlfa gibi zararlılarla her sürücünün ilk 64MB'ının üzerine sabit ve rastgele verilerden oluşan bir karışım yazdı, ardından sürücülerdeki her sektörü silmeye çalıştı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1491.001",
+     "name": "Internal Defacement",
+     "why": "Sistemleri disk yapısını silerek açılamaz hâle getirdikten sonra masaüstü arka planını tehditkâr bir görselle değiştirdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1001.003",
+     "name": "Protocol or Service Impersonation",
+     "why": "Zararlıları, TLS gibi görünen ama farklı bir şifreleme kullanan FakeTLS adlı iletişim yöntemiyle SSL trafik denetimini atlatmaya çalışıyor.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1574.013",
+     "name": "KernelCallbackTable",
+     "why": "KernelCallbackTable'ı kötüye kullanarak süreçlerin akışını ele geçirdi ve shellcode çalıştırdı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1566.003",
+     "name": "Spearphishing via Service",
+     "why": "LinkedIn ve Twitter gibi sosyal medya platformları üzerinden hedefli oltalama mesajları gönderdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1102.002",
+     "name": "Bidirectional Communication",
+     "why": "GitHub'ı komuta-kontrol kanalı olarak kullandı: görsel olarak barındırılan yükleri buradan çekti, komut çıktılarını da belirli dizinlerdeki dosyalara commit'ledi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1090.001",
+     "name": "Internal Proxy",
+     "why": "Ele geçirdiği bir yönlendiriciyi, kurban ağının kurumsal bölümü ile kısıtlı bölümü arasında vekil sunucu olarak kullandı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "Diamond Sleet",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Guardians of Peace",
+     "vendor": null,
+     "cite": [
+      "US-CERT HIDDEN COBRA June 2017"
+     ]
+    },
+    {
+     "alias": "HIDDEN COBRA",
+     "vendor": "US-CERT",
+     "cite": [
+      "US-CERT HIDDEN COBRA June 2017",
+      "US-CERT HOPLIGHT Apr 2019"
+     ]
+    },
+    {
+     "alias": "Labyrinth Chollima",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "CrowdStrike Labyrinth Chollima Feb 2022"
+     ]
+    },
+    {
+     "alias": "Lazarus Group",
+     "vendor": "Novetta",
+     "cite": [
+      "Novetta Blockbuster"
+     ]
+    },
+    {
+     "alias": "NICKEL ACADEMY",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks NICKEL ACADEMY Dec 2017"
+     ]
+    },
+    {
+     "alias": "ZINC",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft ZINC disruption Dec 2017"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0032"
+    },
+    {
+     "name": "US-CERT HIDDEN COBRA June 2017",
+     "url": "https://www.us-cert.gov/ncas/alerts/TA17-164A"
+    },
+    {
+     "name": "Treasury North Korean Cyber Groups September 2019",
+     "url": "https://home.treasury.gov/news/press-releases/sm774"
+    },
+    {
+     "name": "Novetta Blockbuster",
+     "url": "https://web.archive.org/web/20160226161828/https://www.operationblockbuster.com/wp-content/uploads/2016/02/Operation-Blockbuster-Report.pdf"
+    },
+    {
+     "name": "Mandiant DPRK Laz Org Breakdown 2022",
+     "url": "https://cloud.google.com/blog/topics/threat-intelligence/mapping-dprk-groups-to-government/"
+    },
+    {
+     "name": "Mandiant DPRK Groups 2023",
+     "url": "https://cloud.google.com/blog/topics/threat-intelligence/north-korea-cyber-structure-alignment-2023"
+    },
+    {
+     "name": "JPCert Blog Laz Subgroups 2025",
+     "url": "https://blogs.jpcert.or.jp/en/2025/03/classifying-lazaruss-subgroup.html"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "US-CERT HOPLIGHT Apr 2019",
+     "url": "https://www.us-cert.gov/ncas/analysis-reports/AR19-100A"
+    },
+    {
+     "name": "CrowdStrike Labyrinth Chollima Feb 2022",
+     "url": "https://web.archive.org/web/20210723190317/https://adversary.crowdstrike.com/en-US/adversary/labyrinth-chollima/"
+    },
+    {
+     "name": "Secureworks NICKEL ACADEMY Dec 2017",
+     "url": "https://www.secureworks.com/about/press/media-alert-secureworks-discovers-north-korean-cyber-threat-group-lazarus-spearphishing"
+    },
+    {
+     "name": "Microsoft ZINC disruption Dec 2017",
+     "url": "https://blogs.microsoft.com/on-the-issues/2017/12/19/microsoft-facebook-disrupt-zinc-malware-attack-protect-customers-internet-ongoing-cyberthreats/"
+    }
+   ]
+  },
+  "G0034": {
+   "name": "Sandworm Team",
+   "summary": {
+    "text": "Sandworm Team, Rusya Genelkurmay Başkanlığı Ana İstihbarat Müdürlüğü'nün (GRU) Özel Teknolojiler Ana Merkezi'ne (GTsST) bağlı 74455 numaralı askeri birliğe atfedilen yıkıcı bir tehdit grubu. En az 2009'dan bu yana faaliyette. ABD iddianamesi grubu Ukrayna elektrik şirketlerine yönelik saldırılar, NotPetya ve Olympic Destroyer gibi operasyonlarla ilişkilendiriyor.",
+    "cite": [
+     "attack",
+     "US District Court Indictment GRU Unit 74455 October 2020",
+     "UK NCSC Olympic Attacks October 2020",
+     "iSIGHT Sandworm 2014",
+     "CrowdStrike VOODOO BEAR",
+     "USDOJ Sandworm Feb 2020",
+     "NCSC Sandworm Feb 2020"
+    ]
+   },
+   "history": [
+    {
+     "text": "ABD, Ekim 2020'de Sandworm Team ile ilişkilendirilen altı GRU 74455 Birliği subayı hakkında iddianame hazırladı. İddianamede şu operasyonlar sayıldı: 2015 ve 2016'da Ukrayna'daki elektrik şirketlerine ve devlet kurumlarına yönelik saldırılar, 2017'de dünya çapında yayılan NotPetya saldırısı, 2017 Fransa cumhurbaşkanlığı seçim kampanyasının hedef alınması, 2018'de Kış Olimpiyat Oyunları'na yönelik Olympic Destroyer saldırısı, 2018'de Kimyasal Silahların Yasaklanması Örgütü'ne (OPCW) yönelik operasyon ve 2018-2019'da Gürcistan'a yönelik saldırılar.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "text": "2015'teki Ukrayna elektrik şebekesi saldırısı, Ukrayna şebekesine yönelik ilk büyük kamuya açık saldırı olarak kayıtlara geçti; grup 2016 ve 2022'de de Ukrayna'daki elektrik altyapısını hedef aldı.",
+     "cite": [
+      "attack:C0028",
+      "attack:C0025",
+      "attack:C0034"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Faaliyetlerinin belirgin yanı yıkım ve sabotaj: dosyaları silen ve disk yapısını bozan araçlar, fidye yazılımı ve elektrik kesicilerini açmak için endüstriyel kontrol sistemi istemci yazılımları kullanıyor. Ele geçirdiği şirket içi belgeleri yaymak için sosyal medya hesapları da açtı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Ukrayna'daki elektrik şirketleri, iletim ve dağıtım trafo merkezleri ve devlet kurumları; Ukrayna ve Polonya'da ulaştırma ve lojistik sektöründeki kuruluşlar.",
+     "cite": [
+      "attack",
+      "attack:C0028",
+      "attack:C0025",
+      "attack:C0034",
+      "US District Court Indictment GRU Unit 74455 October 2020"
+     ]
+    },
+    {
+     "text": "Gürcistan'daki devlet, sivil toplum ve özel sektör kuruluşları; 2017 Fransa cumhurbaşkanlığı seçim kampanyası, 2018 Kış Olimpiyatları ve OPCW.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2015,
+     "name": "2015 Ukraine Electric Power Attack",
+     "text": "Grup BlackEnergy3 ve KillDisk ile Ukrayna elektrik şebekesindeki iletim ve dağıtım trafo merkezlerini hedef alarak hizmeti aksattı.",
+     "cite": [
+      "attack:C0028"
+     ]
+    },
+    {
+     "year": 2016,
+     "name": "2016 Ukraine Electric Power Attack",
+     "text": "Industroyer zararlı yazılımıyla Ukrayna şebekesindeki dağıtım trafo merkezleri hedef alınıp hizmet aksatıldı; bu, grubun Ukrayna'ya yönelik ikinci büyük kamuya açık saldırısıydı.",
+     "cite": [
+      "attack:C0025"
+     ]
+    },
+    {
+     "year": 2017,
+     "name": "NotPetya",
+     "text": "Grup, Ukrayna'da kullanılan meşru muhasebe yazılımı M.E.Doc'u ele geçirip meşru bir yazılım güncellemesini kötü amaçlı olanla değiştirerek NotPetya'yı yaydı. Hazırlık aşamasında Ukrayna'ya özgü EDRPOU tüzel kişi numaraları üzerine araştırma yaptı.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Unit 74455 October 2020"
+     ]
+    },
+    {
+     "year": 2018,
+     "name": "Olympic Destroyer",
+     "text": "2018 Kış Olimpiyat Oyunları'na yönelik saldırı öncesinde grup, PyeongChang Olimpiyatları'nın resmi ortaklık sitesinde listelenen kuruluşları araştırdı.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "year": 2019,
+     "name": "Gürcistan'a yönelik saldırı",
+     "text": "Gürcistan'daki bir web barındırma sağlayıcısını ele geçiren grup, devlet, sivil toplum ve özel sektöre ait yaklaşık 15.000 web sitesini tahrif etti ve bu sitelerin hizmetini geçici olarak aksattı. Saldırıdan önce Gürcistan Parlamentosu'nun resmi alan adı üzerinde teknik keşif yaptı.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Unit 74455 October 2020"
+     ]
+    },
+    {
+     "year": 2022,
+     "name": "2022 Ukraine Electric Power Attack",
+     "text": "Grup GOGETTER, Neo-REGEORG, CaddyWiper ve sistemde hazır bulunan araçları bir arada kullanarak Ukrayna'daki bir elektrik şirketine sızdı ve SCADA sistemi üzerinden yetkisiz komutlar gönderdi.",
+     "cite": [
+      "attack:C0034"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1485",
+     "name": "Data Destruction",
+     "why": "Kurban sistemlerdeki dosyaların üzerine yazmak için CaddyWiper, SDelete ve BlackEnergy'nin KillDisk bileşenini, dosyaları sıfır baytlarla doldurmak için de JUNKMAIL aracını kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1561.002",
+     "name": "Disk Structure Wipe",
+     "why": "BlackEnergy'nin KillDisk bileşeniyle bulaştığı sistemlerin ana önyükleme kaydını (MBR) bozdu.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1195.002",
+     "name": "Compromise Software Supply Chain",
+     "why": "Ukrayna muhasebe yazılımı M.E.Doc'un güncellemesini kötü amaçlı bir sürümle değiştirerek NotPetya'yı dağıttı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1219",
+     "name": "Remote Access Tools",
+     "why": "Uzaktan yönetim araçlarını ya da endüstriyel kontrol sistemi istemci yazılımlarını, komut çalıştırmak ve elektrik kesicilerini kötü niyetle açmak için kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1486",
+     "name": "Data Encrypted for Impact",
+     "why": "Ukrayna ve Polonya'da ulaştırma ve lojistik sektöründeki kuruluşların verilerini Prestige fidye yazılımıyla şifreledi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1491.002",
+     "name": "External Defacement",
+     "why": "2019'da Gürcistan'da devlet, sivil toplum ve özel sektöre ait yaklaşık 15.000 web sitesini tahrif etti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Hedefli oltalama e-postalarıyla kötü amaçlı Microsoft Office ve ZIP ekleri gönderdi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT44",
+     "vendor": "Mandiant",
+     "cite": [
+      "mandiant_apt44_unearthing_sandworm"
+     ]
+    },
+    {
+     "alias": "BlackEnergy (Group)",
+     "vendor": null,
+     "cite": [
+      "NCSC Sandworm Feb 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "alias": "ELECTRUM",
+     "vendor": "Dragos",
+     "cite": [
+      "Dragos ELECTRUM",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "alias": "FROZENBARENTS",
+     "vendor": "Google TAG",
+     "cite": [
+      "Leonard TAG 2023"
+     ]
+    },
+    {
+     "alias": "IRIDIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Prestige ransomware October 2022"
+     ]
+    },
+    {
+     "alias": "IRON VIKING",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks IRON VIKING ",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "alias": "Quedagh",
+     "vendor": "F-Secure",
+     "cite": [
+      "iSIGHT Sandworm 2014",
+      "F-Secure BlackEnergy 2014",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "alias": "Sandworm Team",
+     "vendor": "iSIGHT",
+     "cite": [
+      "iSIGHT Sandworm 2014",
+      "F-Secure BlackEnergy 2014",
+      "InfoSecurity Sandworm Oct 2014",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "alias": "Seashell Blizzard",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Telebots",
+     "vendor": null,
+     "cite": [
+      "NCSC Sandworm Feb 2020",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    },
+    {
+     "alias": "Voodoo Bear",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "CrowdStrike VOODOO BEAR",
+      "US District Court Indictment GRU Unit 74455 October 2020",
+      "UK NCSC Olympic Attacks October 2020"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0007",
+     "text": "İddianamede sayılan operasyonların bir kısmı, APT28 olarak da anılan GRU 26165 Birliği'nin desteğiyle yürütüldü.",
+     "cite": [
+      "attack",
+      "US District Court Indictment GRU Oct 2018"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0034"
+    },
+    {
+     "name": "US District Court Indictment GRU Unit 74455 October 2020",
+     "url": "https://www.justice.gov/opa/press-release/file/1328521/download"
+    },
+    {
+     "name": "UK NCSC Olympic Attacks October 2020",
+     "url": "https://www.gov.uk/government/news/uk-exposes-series-of-russian-cyber-attacks-against-olympic-and-paralympic-games"
+    },
+    {
+     "name": "iSIGHT Sandworm 2014",
+     "url": "https://www.fireeye.com/blog/threat-research/2016/01/ukraine-and-sandworm-team.html"
+    },
+    {
+     "name": "CrowdStrike VOODOO BEAR",
+     "url": "https://www.crowdstrike.com/blog/meet-crowdstrikes-adversary-of-the-month-for-january-voodoo-bear/"
+    },
+    {
+     "name": "USDOJ Sandworm Feb 2020",
+     "url": "https://2017-2021.state.gov/the-united-states-condemns-russian-cyber-attack-against-the-country-of-georgia/index.html"
+    },
+    {
+     "name": "NCSC Sandworm Feb 2020",
+     "url": "https://www.ncsc.gov.uk/news/ncsc-supports-sandworm-advisory"
+    },
+    {
+     "name": "mandiant_apt44_unearthing_sandworm",
+     "url": "https://services.google.com/fh/files/misc/apt44-unearthing-sandworm.pdf"
+    },
+    {
+     "name": "Dragos ELECTRUM",
+     "url": "https://www.dragos.com/resource/electrum/"
+    },
+    {
+     "name": "Leonard TAG 2023",
+     "url": "https://blog.google/threat-analysis-group/ukraine-remains-russias-biggest-cyber-focus-in-2023/"
+    },
+    {
+     "name": "Microsoft Prestige ransomware October 2022",
+     "url": "https://www.microsoft.com/en-us/security/blog/2022/10/14/new-prestige-ransomware-impacts-organizations-in-ukraine-and-poland/"
+    },
+    {
+     "name": "Secureworks IRON VIKING ",
+     "url": "https://www.secureworks.com/research/threat-profiles/iron-viking"
+    },
+    {
+     "name": "F-Secure BlackEnergy 2014",
+     "url": "https://blog-assets.f-secure.com/wp-content/uploads/2019/10/15163408/BlackEnergy_Quedagh.pdf"
+    },
+    {
+     "name": "InfoSecurity Sandworm Oct 2014",
+     "url": "https://www.infosecurity-magazine.com/news/microsoft-zero-day-traced-russian/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "US District Court Indictment GRU Oct 2018",
+     "url": "https://www.justice.gov/opa/page/file/1098481/download"
+    }
+   ]
+  },
+  "G0045": {
+   "name": "menuPass",
+   "summary": {
+    "text": "menuPass, en az 2006'dan beri aktif bir tehdit grubu; bazı üyelerinin Çin Devlet Güvenlik Bakanlığı'nın (MSS) Tianjin Devlet Güvenlik Bürosu ile birlikte hareket ettiği ve Huaying Haitai Science and Technology Development Company'de çalıştığı biliniyor. Grup dünya genelinde pek çok sektörü, özellikle de Japon kuruluşlarını hedef aldı. Yönetilen BT hizmet sağlayıcılarının (MSP) müşterilerine açılan meşru erişimini kullanarak asıl hedeflerine ulaşması grubun ayırt edici yöntemlerinden.",
+    "cite": [
+     "attack",
+     "DOJ APT10 Dec 2018",
+     "District Court of NY APT10 Indictment December 2018"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun en az 2006'dan beri faaliyette olduğu biliniyor.",
+     "cite": [
+      "attack",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    },
+    {
+     "text": "menuPass'in bazı üyelerinin MSS'in Tianjin Devlet Güvenlik Bürosu ile birlikte hareket ettiği ve Huaying Haitai Science and Technology Development Company'de çalıştığı biliniyor.",
+     "cite": [
+      "attack",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Kayıtlar, grubun ele geçirdiği bilgisayarlardan çeşitli dosyalar topladığını ve insan kaynakları, denetim, harcama ve toplantı notlarıyla ilgili klasörleri aradığını gösteriyor; veriler dışarı çıkarılmadan önce şifreleniyor ve arşivleniyor.",
+     "cite": [
+      "attack",
+      "DOJ APT10 Dec 2018",
+      "Symantec Cicada November 2020"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Grup dünya genelinde sağlık, savunma, havacılık, finans, denizcilik, biyoteknoloji, enerji ve kamu sektörlerini hedef aldı; Japon kuruluşları öne çıkıyor.",
+     "cite": [
+      "attack",
+      "Palo Alto menuPass Feb 2017",
+      "FireEye APT10 April 2017",
+      "DOJ APT10 Dec 2018"
+     ]
+    },
+    {
+     "text": "2016 ve 2017'de yönetilen BT hizmet sağlayıcılarını (MSP), imalat ve madencilik şirketlerini ve bir üniversiteyi hedef aldığı biliniyor.",
+     "cite": [
+      "attack",
+      "PWC Cloud Hopper April 2017",
+      "FireEye APT10 April 2017"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2016,
+     "name": "Operation Cloud Hopper",
+     "text": "Grubun 2016 ve 2017'de MSP'leri, imalat ve madencilik şirketlerini ve bir üniversiteyi hedef aldığı biliniyor. PwC ve BAE Systems'in Nisan 2017 tarihli Operation Cloud Hopper raporu ATT&CK'te bu faaliyetin kaynakları arasında; grup MSP'lerle müşterileri arasında paylaşılan hesaplarla iki ortam arasında geçiş yaptı ve verileri MSP sistemlerinde topladı.",
+     "cite": [
+      "attack",
+      "PWC Cloud Hopper April 2017"
+     ]
+    },
+    {
+     "year": 2018,
+     "name": "United States v. Zhu Hua and Zhang Shilong",
+     "text": "New York Güney Bölge Mahkemesi'nde 17 Aralık 2018 tarihli iddianame, ATT&CK'in grubun bazı üyelerini MSS'in Tianjin Devlet Güvenlik Bürosu ve Huaying Haitai şirketiyle ilişkilendiren kaynaklarından biri.",
+     "cite": [
+      "attack",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1199",
+     "name": "Trusted Relationship",
+     "why": "İlgilendiği kurbanlara ulaşmak için MSP'lere tanınmış meşru erişimi kullandı.",
+     "cite": [
+      "attack",
+      "PWC Cloud Hopper April 2017",
+      "DOJ APT10 Dec 2018"
+     ]
+    },
+    {
+     "id": "T1078",
+     "name": "Valid Accounts",
+     "why": "MSP'lerle müşterileri arasında paylaşılan hesaplar dahil geçerli hesaplarla iki ortam arasında dolaştı.",
+     "cite": [
+      "attack",
+      "PWC Cloud Hopper April 2017",
+      "Symantec Cicada November 2020"
+     ]
+    },
+    {
+     "id": "T1074.002",
+     "name": "Remote Data Staging",
+     "why": "Verileri dışarı çıkarmadan önce uzak MSP sistemlerinde ya da başka kurban ağlarında topladı.",
+     "cite": [
+      "attack",
+      "PWC Cloud Hopper April 2017",
+      "Symantec Cicada November 2020"
+     ]
+    },
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Hedefli oltalama kampanyalarında zararlı Office belgeleri ve belge kılığına sokulmuş yürütülebilir dosyalar gönderdi.",
+     "cite": [
+      "attack",
+      "FireEye APT10 April 2017",
+      "FireEye APT10 Sept 2018"
+     ]
+    },
+    {
+     "id": "T1574.001",
+     "name": "DLL",
+     "why": "Mimikatz, PwDump6 ve UPPERCUT sürümlerini DLL side-loading ile çalıştırdı; DLL arama sırası ele geçirme yöntemine de başvurdu.",
+     "cite": [
+      "attack",
+      "FireEye APT10 Sept 2018",
+      "Symantec Cicada November 2020",
+      "PWC Cloud Hopper April 2017"
+     ]
+    },
+    {
+     "id": "T1036.003",
+     "name": "Rename Legitimate Utilities",
+     "why": "Araç kullanımına dayalı tespiti atlatmak için certutil'in adını değiştirip sistemde başka bir konuma taşıdı.",
+     "cite": [
+      "attack",
+      "FireEye APT10 Sept 2018"
+     ]
+    },
+    {
+     "id": "T1210",
+     "name": "Exploitation of Remote Services",
+     "why": "ZeroLogon açığını (CVE-2020-1472) istismar eden araçlar kullandı.",
+     "cite": [
+      "attack",
+      "Symantec Cicada November 2020"
+     ]
+    },
+    {
+     "id": "T1588.002",
+     "name": "Tool",
+     "why": "Impacket, Mimikatz ve pwdump gibi açık kaynak araçları kullanıp üzerlerinde değişiklik yaptı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT10",
+     "vendor": null,
+     "cite": [
+      "Palo Alto menuPass Feb 2017",
+      "Accenture Hogfish April 2018",
+      "FireEye APT10 Sept 2018",
+      "DOJ APT10 Dec 2018",
+      "Symantec Cicada November 2020"
+     ]
+    },
+    {
+     "alias": "BRONZE RIVERSIDE",
+     "vendor": "Secureworks",
+     "cite": [
+      "SecureWorks BRONZE STARLIGHT Ransomware Operations June 2022"
+     ]
+    },
+    {
+     "alias": "CVNX",
+     "vendor": null,
+     "cite": [
+      "PWC Cloud Hopper April 2017",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    },
+    {
+     "alias": "Cicada",
+     "vendor": "Symantec",
+     "cite": [
+      "Symantec Cicada November 2020"
+     ]
+    },
+    {
+     "alias": "HOGFISH",
+     "vendor": "Accenture",
+     "cite": [
+      "Accenture Hogfish April 2018"
+     ]
+    },
+    {
+     "alias": "POTASSIUM",
+     "vendor": null,
+     "cite": [
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    },
+    {
+     "alias": "Red Apollo",
+     "vendor": null,
+     "cite": [
+      "PWC Cloud Hopper April 2017",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    },
+    {
+     "alias": "Stone Panda",
+     "vendor": null,
+     "cite": [
+      "Palo Alto menuPass Feb 2017",
+      "Accenture Hogfish April 2018",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018",
+      "Symantec Cicada November 2020"
+     ]
+    },
+    {
+     "alias": "menuPass",
+     "vendor": null,
+     "cite": [
+      "Palo Alto menuPass Feb 2017",
+      "DOJ APT10 Dec 2018",
+      "District Court of NY APT10 Indictment December 2018"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0045"
+    },
+    {
+     "name": "DOJ APT10 Dec 2018",
+     "url": "https://www.justice.gov/opa/pr/two-chinese-hackers-associated-ministry-state-security-charged-global-computer-intrusion"
+    },
+    {
+     "name": "District Court of NY APT10 Indictment December 2018",
+     "url": "https://www.justice.gov/opa/page/file/1122671/download"
+    },
+    {
+     "name": "Symantec Cicada November 2020",
+     "url": "https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/cicada-apt10-japan-espionage"
+    },
+    {
+     "name": "Palo Alto menuPass Feb 2017",
+     "url": "http://researchcenter.paloaltonetworks.com/2017/02/unit42-menupass-returns-new-malware-new-attacks-japanese-academics-organizations/"
+    },
+    {
+     "name": "FireEye APT10 April 2017",
+     "url": "https://www.fireeye.com/blog/threat-research/2017/04/apt10_menupass_grou.html"
+    },
+    {
+     "name": "PWC Cloud Hopper April 2017",
+     "url": "https://web.archive.org/web/20220224041316/https:/www.pwc.co.uk/cyber-security/pdf/cloud-hopper-report-final-v4.pdf"
+    },
+    {
+     "name": "FireEye APT10 Sept 2018",
+     "url": "https://www.fireeye.com/blog/threat-research/2018/09/apt10-targeting-japanese-corporations-using-updated-ttps.html"
+    },
+    {
+     "name": "Accenture Hogfish April 2018",
+     "url": "http://web.archive.org/web/20220810112638/https:/www.accenture.com/t20180423T055005Z_w_/se-en/_acnmedia/PDF-76/Accenture-Hogfish-Threat-Analysis.pdf"
+    },
+    {
+     "name": "SecureWorks BRONZE STARLIGHT Ransomware Operations June 2022",
+     "url": "https://www.secureworks.com/research/bronze-starlight-ransomware-operations-use-hui-loader"
+    }
+   ]
+  },
+  "G0046": {
+   "name": "FIN7",
+   "summary": {
+    "text": "FIN7, 2013'ten beri faal, maddi kazanç peşindeki bir tehdit grubu. ABD'de perakendeden finansal hizmetlere uzanan çok sayıda sektörü hedef aldı; 2020'den bu yana ise operasyonlarını büyük kurumları fidye yazılımıyla vurmaya, yani big game hunting'e (BGH) kaydırdı.",
+    "cite": [
+     "attack",
+     "FireEye FIN7 March 2017",
+     "CrowdStrike Carbon Spider August 2021",
+     "Mandiant FIN7 Apr 2022"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun bir bölümü Combi Security adlı paravan bir şirket üzerinden faaliyet gösterdi ve hedeflerine karşı sıklıkla satış noktası (POS) zararlı yazılımları kullandı.",
+     "cite": [
+      "attack",
+      "FireEye FIN7 Aug 2018"
+     ]
+    },
+    {
+     "text": "2020'den itibaren big game hunting'e yönelen FIN7, REvil fidye yazılımını ve kendi hizmet olarak fidye yazılımı (RaaS) platformu Darkside'ı kullandı.",
+     "cite": [
+      "attack",
+      "CrowdStrike Carbon Spider August 2021",
+      "Mandiant FIN7 Apr 2022"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Maddi kazanç: önceleri POS zararlılarına dayanan operasyonlar, 2020'den sonra yerini fidye yazılımı saldırılarına bıraktı.",
+     "cite": [
+      "attack",
+      "FireEye FIN7 Aug 2018",
+      "CrowdStrike Carbon Spider August 2021"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "ABD'de perakende, restoran, konaklama, yazılım, danışmanlık, finansal hizmetler, tıbbi cihaz, bulut hizmetleri, medya, yiyecek-içecek, ulaştırma, ilaç ve altyapı hizmetleri (utilities) sektörlerindeki kuruluşlar.",
+     "cite": [
+      "attack",
+      "FireEye FIN7 March 2017",
+      "FireEye FIN7 April 2017"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1091",
+     "name": "Replication Through Removable Media",
+     "why": "Potansiyel kurbanlara, çeşitli arka kapıları indirip kuran zararlılar yüklü USB bellekleri postayla gönderdi; bunlar bazı vakalarda fidye yazılımı operasyonlarına da zemin hazırladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1674",
+     "name": "Input Injection",
+     "why": "Klavye gibi davranan zararlı USB'lerle tuş vuruşu taklit ederek PowerShell'i başlattı ve saldırgan sunucusundan zararlı indirip çalıştırdı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1546.011",
+     "name": "Application Shimming",
+     "why": "Kalıcılık için uygulama shim veritabanlarından yararlandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1497.002",
+     "name": "User Activity Based Checks",
+     "why": "Belge tuzaklarına gömdüğü görseller, yük ancak kullanıcı çift tıkladığında devreye girecek şekilde tasarlandı; böylece sanal analiz ortamları (sandbox) atlatıldı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1102.002",
+     "name": "Bidirectional Communication",
+     "why": "Komuta-kontrol için Google Docs, Google Scripts ve Pastebin gibi meşru servisleri kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1591",
+     "name": "Gather Victim Org Information",
+     "why": "İşletme bilgisi sunan Zoominfo hizmetinde şirketleri gelirlerine göre süzerek kurban listesi çıkardı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1608.004",
+     "name": "Drive-by Target",
+     "why": "Dijital ürün satan bir web sitesini ele geçirip birden fazla indirme bağlantısını truva atlı sürümlere yönlendirdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1486",
+     "name": "Data Encrypted for Impact",
+     "why": "Darkside fidye yazılımının bir sürümüyle ESXi sunucularındaki sanal disk birimlerini şifreledi; big game hunting saldırılarında son yük olarak fidye yazılımı bıraktı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "Carbon Spider",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "CrowdStrike Carbon Spider August 2021"
+     ]
+    },
+    {
+     "alias": "ELBRUS",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Ransomware as a Service"
+     ]
+    },
+    {
+     "alias": "FIN7",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye FIN7 March 2017",
+      "FireEye FIN7 April 2017",
+      "Morphisec FIN7 June 2017",
+      "FireEye FIN7 Shim Databases",
+      "FireEye FIN7 Aug 2018"
+     ]
+    },
+    {
+     "alias": "GOLD NIAGARA",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks GOLD NIAGARA Threat Profile"
+     ]
+    },
+    {
+     "alias": "ITG14",
+     "vendor": "IBM",
+     "cite": [
+      "IBM Ransomware Trends September 2020"
+     ]
+    },
+    {
+     "alias": "Sangria Tempest",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0008",
+     "text": "FIN7'nin Carbanak grubuyla bağlantılı olabileceği belirtiliyor; ancak Carbanak zararlı yazılımını birden fazla tehdit grubunun kullandığı görüldüğünden bu gruplar ayrı ayrı izleniyor.",
+     "cite": [
+      "attack",
+      "FireEye CARBANAK June 2017"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0046"
+    },
+    {
+     "name": "FireEye FIN7 March 2017",
+     "url": "https://web.archive.org/web/20180808125108/https:/www.fireeye.com/blog/threat-research/2017/03/fin7_spear_phishing.html"
+    },
+    {
+     "name": "CrowdStrike Carbon Spider August 2021",
+     "url": "https://www.crowdstrike.com/blog/carbon-spider-embraces-big-game-hunting-part-1/"
+    },
+    {
+     "name": "Mandiant FIN7 Apr 2022",
+     "url": "https://www.mandiant.com/resources/evolution-of-fin7"
+    },
+    {
+     "name": "FireEye FIN7 Aug 2018",
+     "url": "https://www.fireeye.com/blog/threat-research/2018/08/fin7-pursuing-an-enigmatic-and-evasive-global-criminal-operation.html"
+    },
+    {
+     "name": "FireEye FIN7 April 2017",
+     "url": "https://www.fireeye.com/blog/threat-research/2017/04/fin7-phishing-lnk.html"
+    },
+    {
+     "name": "Microsoft Ransomware as a Service",
+     "url": "https://www.microsoft.com/en-us/security/blog/2022/05/09/ransomware-as-a-service-understanding-the-cybercrime-gig-economy-and-how-to-protect-yourself/"
+    },
+    {
+     "name": "Morphisec FIN7 June 2017",
+     "url": "http://blog.morphisec.com/fin7-attacks-restaurant-industry"
+    },
+    {
+     "name": "FireEye FIN7 Shim Databases",
+     "url": "https://www.fireeye.com/blog/threat-research/2017/05/fin7-shim-databases-persistence.html"
+    },
+    {
+     "name": "Secureworks GOLD NIAGARA Threat Profile",
+     "url": "https://www.secureworks.com/research/threat-profiles/gold-niagara"
+    },
+    {
+     "name": "IBM Ransomware Trends September 2020",
+     "url": "https://securityintelligence.com/posts/ransomware-2020-attack-trends-new-techniques-affecting-organizations-worldwide/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "FireEye CARBANAK June 2017",
+     "url": "https://www.fireeye.com/blog/threat-research/2017/06/behind-the-carbanak-backdoor.html"
+    }
+   ]
+  },
+  "G0050": {
+   "name": "APT32",
+   "summary": {
+    "text": "APT32, en az 2014'ten beri aktif olan ve Vietnam merkezli olduğundan şüphelenilen bir tehdit grubu. Vietnam, Filipinler, Laos ve Kamboçya başta olmak üzere Güneydoğu Asya ağırlıklı çalışan grup; özel sektör kuruluşlarını, yabancı hükümetleri, muhalifleri ve gazetecileri hedef aldı. Kurbanlarına ulaşmak için yoğun biçimde stratejik web sitesi ele geçirmelerine başvurdu.",
+    "cite": [
+     "attack",
+     "FireEye APT32 May 2017",
+     "Volexity OceanLotus Nov 2017",
+     "ESET OceanLotus"
+    ]
+   },
+   "history": [
+    {
+     "text": "Vietnam merkezli olduğundan şüphelenilen grubun en az 2014'ten beri faaliyette olduğu biliniyor.",
+     "cite": [
+      "attack",
+      "FireEye APT32 May 2017"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Kayıtlar grubun aktivistlere ve blogculara yönelik hedefli gözetim yürüttüğünü, onları casus yazılımla hedef almak için e-posta adreslerini topladığını gösteriyor.",
+     "cite": [
+      "attack",
+      "Amnesty Intl. Ocean Lotus February 2021"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Grup çeşitli özel sektör kuruluşlarını, yabancı hükümetleri, muhalifleri ve gazetecileri hedef aldı.",
+     "cite": [
+      "attack",
+      "FireEye APT32 May 2017",
+      "Volexity OceanLotus Nov 2017",
+      "ESET OceanLotus"
+     ]
+    },
+    {
+     "text": "Hedeflerin ağırlığı Vietnam, Filipinler, Laos ve Kamboçya gibi Güneydoğu Asya ülkelerinde.",
+     "cite": [
+      "attack",
+      "Volexity OceanLotus Nov 2017",
+      "ESET OceanLotus"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2017,
+     "name": "Operation Cobalt Kitty",
+     "text": "Cybereason'ın Mayıs 2017 tarihli raporu, Asya'da yürütülen geniş çaplı bir APT operasyonunu OceanLotus grubuna bağladı; ATT&CK bu raporu grubun SeaLotus, APT32 ve OceanLotus adlarının kaynakları arasında gösteriyor.",
+     "cite": [
+      "attack",
+      "Cybereason Oceanlotus May 2017"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1189",
+     "name": "Drive-by Compromise",
+     "why": "Kurbanlarını ele geçirilmiş watering hole sitelerine çekerek enfekte etti.",
+     "cite": [
+      "attack",
+      "ESET OceanLotus"
+     ]
+    },
+    {
+     "id": "T1608.004",
+     "name": "Drive-by Target",
+     "why": "İnternetten kopyalanmış makalelerle meşru görünen siteler kurdu; bu sayfaların bir kısmına ziyaretçiyi profilleyen ya da sahte bir yazılım güncellemesiyle enfekte eden zararlı JavaScript yerleştirdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Belge ya da elektronik tablo kılığına sokulmuş zararlı yürütülebilir dosyalar içeren hedefli oltalama e-postaları gönderdi.",
+     "cite": [
+      "attack",
+      "ESET OceanLotus",
+      "Cybereason Oceanlotus May 2017",
+      "Amnesty Intl. Ocean Lotus February 2021"
+     ]
+    },
+    {
+     "id": "T1072",
+     "name": "Software Deployment Tools",
+     "why": "McAfee ePO'yu ele geçirip zararlı yazılımı bir yazılım dağıtım görevi olarak yayarak ağ içinde ilerledi.",
+     "cite": [
+      "attack",
+      "FireEye APT32 May 2017"
+     ]
+    },
+    {
+     "id": "T1137",
+     "name": "Office Application Startup",
+     "why": "Kalıcılık için Outlook'un VbaProject.OTM dosyasını değiştirip arka kapı makrosu yerleştirdi.",
+     "cite": [
+      "attack",
+      "Cybereason Oceanlotus May 2017"
+     ]
+    },
+    {
+     "id": "T1574.001",
+     "name": "DLL",
+     "why": "Symantec ve McAfee'nin meşru imzalı yürütülebilir dosyalarına zararlı DLL yükletti; arka kapısını AcroTranscoder gibi imzalı bir dosyayla side-loading yöntemiyle çalıştırdı.",
+     "cite": [
+      "attack",
+      "Cybereason Oceanlotus May 2017",
+      "ESET OceanLotus Mar 2019"
+     ]
+    },
+    {
+     "id": "T1036.004",
+     "name": "Masquerade Task or Service",
+     "why": "Meşru servis adlarının sonuna Unicode bölünmez boşluk gibi görünmeyen karakterler ekleyerek servislerini gizledi, Flash yükleyicisinin dosya adını da taklit etti.",
+     "cite": [
+      "attack",
+      "FireEye APT32 May 2017"
+     ]
+    },
+    {
+     "id": "T1027.010",
+     "name": "Command Obfuscation",
+     "why": "PowerShell komutlarını Invoke-Obfuscation çerçevesiyle gizledi.",
+     "cite": [
+      "attack",
+      "FireEye APT32 May 2017"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT-C-00",
+     "vendor": null,
+     "cite": [
+      "ESET OceanLotus",
+      "Cybereason Oceanlotus May 2017",
+      "ESET OceanLotus Mar 2019",
+      "Amnesty Intl. Ocean Lotus February 2021"
+     ]
+    },
+    {
+     "alias": "APT32",
+     "vendor": null,
+     "cite": [
+      "FireEye APT32 May 2017",
+      "Volexity OceanLotus Nov 2017",
+      "Cybereason Oceanlotus May 2017",
+      "ESET OceanLotus Mar 2019",
+      "Amnesty Intl. Ocean Lotus February 2021"
+     ]
+    },
+    {
+     "alias": "BISMUTH",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Canvas Cyclone",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "OceanLotus",
+     "vendor": null,
+     "cite": [
+      "FireEye APT32 May 2017",
+      "Volexity OceanLotus Nov 2017",
+      "Cybereason Oceanlotus May 2017",
+      "ESET OceanLotus Mar 2019",
+      "Amnesty Intl. Ocean Lotus February 2021"
+     ]
+    },
+    {
+     "alias": "SeaLotus",
+     "vendor": "Cybereason",
+     "cite": [
+      "Cybereason Oceanlotus May 2017"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0050"
+    },
+    {
+     "name": "FireEye APT32 May 2017",
+     "url": "https://www.fireeye.com/blog/threat-research/2017/05/cyber-espionage-apt32.html"
+    },
+    {
+     "name": "Volexity OceanLotus Nov 2017",
+     "url": "https://www.volexity.com/blog/2017/11/06/oceanlotus-blossoms-mass-digital-surveillance-and-exploitation-of-asean-nations-the-media-human-rights-and-civil-society/"
+    },
+    {
+     "name": "ESET OceanLotus",
+     "url": "https://www.welivesecurity.com/2018/03/13/oceanlotus-ships-new-backdoor/"
+    },
+    {
+     "name": "ESET OceanLotus Mar 2019",
+     "url": "https://www.welivesecurity.com/2019/03/20/fake-or-fake-keeping-up-with-oceanlotus-decoys/"
+    },
+    {
+     "name": "Cybereason Oceanlotus May 2017",
+     "url": "https://www.cybereason.com/blog/operation-cobalt-kitty-apt"
+    },
+    {
+     "name": "Amnesty Intl. Ocean Lotus February 2021",
+     "url": "https://www.amnestyusa.org/wp-content/uploads/2021/02/Click-and-Bait_Vietnamese-Human-Rights-Defenders-Targeted-with-Spyware-Attacks.pdf"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    }
+   ]
+  },
+  "G0052": {
+   "name": "CopyKittens",
+   "summary": {
+    "text": "CopyKittens, en az 2013'ten bu yana faaliyet gösteren İranlı bir siber casusluk grubu. İsrail, Suudi Arabistan, Türkiye, ABD, Ürdün ve Almanya gibi ülkeleri hedef aldı; Operation Wilted Tulip olarak bilinen kampanyanın arkasında da bu grup var.",
+    "cite": [
+     "attack",
+     "ClearSky CopyKittens March 2017",
+     "ClearSky Wilted Tulip July 2017",
+     "CopyKittens Nov 2015"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun faaliyetleri en az 2013 yılına kadar uzanıyor.",
+     "cite": [
+      "attack",
+      "ClearSky CopyKittens March 2017",
+      "ClearSky Wilted Tulip July 2017",
+      "CopyKittens Nov 2015"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Siber casusluk.",
+     "cite": [
+      "attack",
+      "ClearSky CopyKittens March 2017",
+      "ClearSky Wilted Tulip July 2017",
+      "CopyKittens Nov 2015"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "İsrail, Suudi Arabistan, Türkiye, ABD, Ürdün ve Almanya başta olmak üzere çeşitli ülkeler.",
+     "cite": [
+      "attack",
+      "ClearSky CopyKittens March 2017",
+      "ClearSky Wilted Tulip July 2017",
+      "CopyKittens Nov 2015"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": null,
+     "name": "Operation Wilted Tulip",
+     "text": "CopyKittens'ın sorumlu olduğu kampanya. Bu süreçte grubun PowerShell Empire, Cobalt Strike ve çalıntı bir sertifikayla imzalanmış dosyalar kullandığı belgelendi.",
+     "cite": [
+      "attack",
+      "ClearSky Wilted Tulip July 2017"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1059.001",
+     "name": "PowerShell",
+     "why": "Saldırılarında PowerShell Empire'dan yararlandı.",
+     "cite": [
+      "attack",
+      "ClearSky Wilted Tulip July 2017"
+     ]
+    },
+    {
+     "id": "T1218.011",
+     "name": "Rundll32",
+     "why": "Vminst adlı yanal hareket aracı, Cobalt Strike ve kabuk kodu gibi araçları kurban sistemlere rundll32 ile yükledi.",
+     "cite": [
+      "attack",
+      "ClearSky Wilted Tulip July 2017"
+     ]
+    },
+    {
+     "id": "T1553.002",
+     "name": "Code Signing",
+     "why": "Bir çalıştırılabilir dosyayı, meşru şirket AI Squared'den çalınmış bir sertifikayla dijital olarak imzaladı.",
+     "cite": [
+      "attack",
+      "ClearSky Wilted Tulip July 2017"
+     ]
+    },
+    {
+     "id": "T1564.003",
+     "name": "Hidden Window",
+     "why": "PowerShell pencerelerini gizlemek için -w hidden ve -windowstyle hidden parametrelerini kullandı.",
+     "cite": [
+      "attack",
+      "ClearSky Wilted Tulip July 2017"
+     ]
+    },
+    {
+     "id": "T1560.003",
+     "name": "Archive via Custom Method",
+     "why": "Verileri dışarı çıkarmadan önce yerine koyma şifresiyle şifreledi.",
+     "cite": [
+      "attack",
+      "CopyKittens Nov 2015"
+     ]
+    },
+    {
+     "id": "T1090",
+     "name": "Proxy",
+     "why": "Operasyonel faaliyetlerinde AirVPN servisini kullandı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "CopyKittens",
+     "vendor": "ClearSky",
+     "cite": [
+      "ClearSky CopyKittens March 2017",
+      "ClearSky Wilted Tulip July 2017",
+      "CopyKittens Nov 2015"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0052"
+    },
+    {
+     "name": "ClearSky CopyKittens March 2017",
+     "url": "http://www.clearskysec.com/copykitten-jpost/"
+    },
+    {
+     "name": "ClearSky Wilted Tulip July 2017",
+     "url": "http://www.clearskysec.com/wp-content/uploads/2017/07/Operation_Wilted_Tulip.pdf"
+    },
+    {
+     "name": "CopyKittens Nov 2015",
+     "url": "https://cdn2.hubspot.net/hubfs/1903456/Whitepapers/CopyKittens.pdf"
+    }
+   ]
+  },
+  "G0055": {
+   "name": "NEODYMIUM",
+   "summary": {
+    "text": "NEODYMIUM, Mayıs 2016'da bir kampanya yürüten ve ağırlıklı olarak Türkiye'deki kurbanları hedef alan bir faaliyet grubu. Ortak kurban ve kampanya özellikleri nedeniyle PROMETHIUM ile benzerlik gösterdi.",
+    "cite": [
+     "attack",
+     "Microsoft NEODYMIUM Dec 2016",
+     "Microsoft SIR Vol 21"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup Mayıs 2016'da bir kampanya yürüttü.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "ATT&CK, grubun motivasyonu hakkında açık bir bilgi vermiyor; kayıtlı tek aracı Wingbird adlı zararlı yazılım.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Ağırlıklı olarak Türkiye'deki kurbanlar.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2016,
+     "name": "Mayıs 2016 kampanyası",
+     "text": "NEODYMIUM'un Mayıs 2016'da yürüttüğü ve yoğun biçimde Türkiye'deki kurbanları hedef alan kampanya.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    }
+   ],
+   "signature_techniques": [],
+   "aliases": [
+    {
+     "alias": "NEODYMIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0056",
+     "text": "Ortak kurban ve kampanya özellikleri nedeniyle PROMETHIUM adlı başka bir faaliyet grubuyla benzerlik gösterdi.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    },
+    {
+     "group": "G0063",
+     "text": "Bildirildiğine göre BlackOasis operasyonlarıyla yakından bağlantılı; ancak iki adın aynı grubu ifade ettiğine dair bir kanıt bulunamadı.",
+     "cite": [
+      "attack",
+      "CyberScoop BlackOasis Oct 2017"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0055"
+    },
+    {
+     "name": "Microsoft NEODYMIUM Dec 2016",
+     "url": "https://blogs.technet.microsoft.com/mmpc/2016/12/14/twin-zero-day-attacks-promethium-and-neodymium-target-individuals-in-europe/"
+    },
+    {
+     "name": "Microsoft SIR Vol 21",
+     "url": "http://download.microsoft.com/download/E/B/0/EB0F50CC-989C-4B66-B7F6-68CD3DC90DE3/Microsoft_Security_Intelligence_Report_Volume_21_English.pdf"
+    },
+    {
+     "name": "CyberScoop BlackOasis Oct 2017",
+     "url": "https://www.cyberscoop.com/middle-eastern-hacking-group-using-finfisher-malware-conduct-international-espionage/"
+    }
+   ]
+  },
+  "G0056": {
+   "name": "PROMETHIUM",
+   "summary": {
+    "text": "PROMETHIUM, en az 2012'den bu yana faaliyet gösteren ve casusluğa odaklanan bir faaliyet grubu. Dünya genelinde operasyon yürütse de ağırlığı belirgin biçimde Türkiye'deki hedeflerde.",
+    "cite": [
+     "attack",
+     "Microsoft NEODYMIUM Dec 2016",
+     "Microsoft SIR Vol 21",
+     "Talos Promethium June 2020"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun faaliyetleri en az 2012 yılına kadar uzanıyor.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21",
+      "Talos Promethium June 2020"
+     ]
+    },
+    {
+     "text": "Önceleri Windows tabanlı tekniklerle çalışan grubun kamuoyuna belgelenmiş ilk mobil kampanyası, StrongPity ile Android kullanıcılarını hedef alan C0033 oldu.",
+     "cite": [
+      "attack:C0033"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Casusluk.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21",
+      "Talos Promethium June 2020"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Dünya genelinde hedefler, ağırlıklı olarak Türkiye.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21",
+      "Talos Promethium June 2020"
+     ]
+    },
+    {
+     "text": "C0033 kampanyasında Android kullanıcıları.",
+     "cite": [
+      "attack:C0033"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2016,
+     "name": "C0033",
+     "text": "PROMETHIUM'un StrongPity ile Android kullanıcılarını hedef aldığı kampanya; grubun kamuoyuna belgelenmiş ilk mobil kampanyası.",
+     "cite": [
+      "attack:C0033"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1189",
+     "name": "Drive-by Compromise",
+     "why": "Su kuyusu (watering hole) saldırılarıyla meşru kurulum dosyalarının zararlı sürümlerini dağıttı.",
+     "cite": [
+      "attack",
+      "Bitdefender StrongPity June 2020"
+     ]
+    },
+    {
+     "id": "T1204.002",
+     "name": "Malicious File",
+     "why": "Kullanıcıları sıkıştırma programları, güvenlik yazılımları, tarayıcılar ve dosya kurtarma araçları gibi meşru yazılımların ele geçirilmiş kurulum dosyalarını çalıştırmaya yöneltti.",
+     "cite": [
+      "attack",
+      "Talos Promethium June 2020",
+      "Bitdefender StrongPity June 2020"
+     ]
+    },
+    {
+     "id": "T1036.005",
+     "name": "Match Legitimate Resource Name or Location",
+     "why": "Zararlı kurulum dosyalarını meşru yazılım kurulumlarıyla paketleyerek gizledi.",
+     "cite": [
+      "attack",
+      "Talos Promethium June 2020",
+      "Bitdefender StrongPity June 2020"
+     ]
+    },
+    {
+     "id": "T1205.001",
+     "name": "Port Knocking",
+     "why": "knockd servisini ve güvenlik duvarını, yalnızca belirli bir port çalma dizisini kullanan sistemlerden gelen C2 bağlantılarını kabul edecek şekilde ayarlayan bir betik kullandı.",
+     "cite": [
+      "attack",
+      "Bitdefender StrongPity June 2020"
+     ]
+    },
+    {
+     "id": "T1587.002",
+     "name": "Code Signing Certificates",
+     "why": "Zararlı kurulum dosyalarını imzalamak için kendinden imzalı sertifikalar oluşturdu.",
+     "cite": [
+      "attack",
+      "Bitdefender StrongPity June 2020"
+     ]
+    },
+    {
+     "id": "T1543.003",
+     "name": "Windows Service",
+     "why": "Kalıcılık için yeni servisler oluşturdu ve mevcut servisleri değiştirdi.",
+     "cite": [
+      "attack",
+      "Bitdefender StrongPity June 2020"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "PROMETHIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    },
+    {
+     "alias": "StrongPity",
+     "vendor": null,
+     "cite": [
+      "Bitdefender StrongPity June 2020",
+      "Talos Promethium June 2020"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0055",
+     "text": "Ortak kurban ve kampanya özellikleri nedeniyle NEODYMIUM adlı başka bir faaliyet grubuyla benzerlik gösterdi.",
+     "cite": [
+      "attack",
+      "Microsoft NEODYMIUM Dec 2016",
+      "Microsoft SIR Vol 21"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0056"
+    },
+    {
+     "name": "Microsoft NEODYMIUM Dec 2016",
+     "url": "https://blogs.technet.microsoft.com/mmpc/2016/12/14/twin-zero-day-attacks-promethium-and-neodymium-target-individuals-in-europe/"
+    },
+    {
+     "name": "Microsoft SIR Vol 21",
+     "url": "http://download.microsoft.com/download/E/B/0/EB0F50CC-989C-4B66-B7F6-68CD3DC90DE3/Microsoft_Security_Intelligence_Report_Volume_21_English.pdf"
+    },
+    {
+     "name": "Talos Promethium June 2020",
+     "url": "https://blog.talosintelligence.com/2020/06/promethium-extends-with-strongpity3.html"
+    },
+    {
+     "name": "Bitdefender StrongPity June 2020",
+     "url": "https://www.bitdefender.com/files/News/CaseStudies/study/353/Bitdefender-Whitepaper-StrongPity-APT.pdf"
+    }
+   ]
+  },
+  "G0059": {
+   "name": "Magic Hound",
+   "summary": {
+    "text": "Magic Hound, uzun soluklu ve yoğun kaynak gerektiren siber casusluk operasyonları yürüten, İran destekli bir tehdit grubu. Bu faaliyetleri büyük olasılıkla İslam Devrim Muhafızları Ordusu (IRGC) adına yürüttüğü değerlendiriliyor. Grup, en az 2014'ten bu yana karmaşık sosyal mühendislik kampanyalarıyla hükümet ve ordu personelini, akademisyenleri ve gazetecileri hedef alıyor.",
+    "cite": [
+     "attack",
+     "FireEye APT35 2018",
+     "ClearSky Kittens Back 3 August 2020",
+     "Certfa Charming Kitten January 2021",
+     "Secureworks COBALT ILLUSION Threat Profile",
+     "Proofpoint TA453 July2021"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun karmaşık sosyal mühendislik kampanyaları en az 2014 yılına kadar uzanıyor.",
+     "cite": [
+      "attack",
+      "FireEye APT35 2018",
+      "ClearSky Kittens Back 3 August 2020",
+      "Certfa Charming Kitten January 2021",
+      "Secureworks COBALT ILLUSION Threat Profile",
+      "Proofpoint TA453 July2021"
+     ]
+    },
+    {
+     "text": "Magic Hound yalnızca kimlik avıyla yetinmiyor; Log4j, şirket içi Microsoft Exchange sunucularındaki ProxyShell açıkları ve FortiOS SSL VPN gibi internete açık sistemlerdeki zafiyetleri de istismar etti. Bazı saldırılarda hedef iş istasyonlarını BitLocker ve DiskCryptor ile şifreledi.",
+     "cite": [
+      "attack",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Ana amacı siber casusluk: uzun vadeli, kaynak yoğun operasyonlarla bilgi topluyor; ele geçirdiği e-posta hesapları üzerinden Orta Doğu kuruluşlarına dair yüzlerce yazışmayı okuduğu biliniyor.",
+     "cite": [
+      "attack",
+      "FireEye APT35 2018"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Avrupa, ABD ve Orta Doğu'daki hükümet ve ordu personeli, akademisyenler, gazeteciler ve Dünya Sağlık Örgütü (WHO) gibi kuruluşlar.",
+     "cite": [
+      "attack",
+      "FireEye APT35 2018",
+      "ClearSky Kittens Back 3 August 2020",
+      "Certfa Charming Kitten January 2021",
+      "Secureworks COBALT ILLUSION Threat Profile",
+      "Proofpoint TA453 July2021"
+     ]
+    },
+    {
+     "text": "Akademi, gazetecilik, sivil toplum kuruluşları, dış politika ve ulusal güvenlik alanlarındaki yüksek değerli e-posta hesaplarını özellikle seçiyor.",
+     "cite": [
+      "attack",
+      "Proofpoint TA453 July2021"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": null,
+     "name": "Log4j ve ProxyShell istismarı",
+     "text": "Grup, Log4j (CVE-2021-44228) ve Exchange ProxyShell açıklarına karşı savunmasız sistemleri bulmak için geniş çaplı taramalar yaptı ve bu açıkları istismar ederek sistemlere sızdı.",
+     "cite": [
+      "attack",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1566.003",
+     "name": "Spearphishing via Service",
+     "why": "Kurbanlara LinkedIn gibi sosyal medya kanalları ve WhatsApp gibi mesajlaşma servisleri üzerinden hedefli oltalama mesajları gönderdi.",
+     "cite": [
+      "attack",
+      "Microsoft Phosphorus Mar 2019",
+      "ClearSky Kittens Back 3 August 2020"
+     ]
+    },
+    {
+     "id": "T1585.001",
+     "name": "Social Media Accounts",
+     "why": "Sahte LinkedIn ve diğer sosyal medya hesapları açarak hedeflerle temas kurdu; mesajlar ve sesli görüşmelerle onları zararlı bağlantıları açmaya ikna etmeye çalıştı.",
+     "cite": [
+      "attack",
+      "ClearSky Kittens Back 3 August 2020"
+     ]
+    },
+    {
+     "id": "T1598.003",
+     "name": "Spearphishing Link",
+     "why": "Kimlik bilgilerini çalmak ya da kurbanları izlemek için tasarlanmış bağlantılar içeren SMS ve e-postalar gönderdi.",
+     "cite": [
+      "attack",
+      "Certfa Charming Kitten January 2021",
+      "ClearSky Kittens Back 3 August 2020",
+      "Proofpoint TA453 March 2021",
+      "Proofpoint TA453 July2021"
+     ]
+    },
+    {
+     "id": "T1190",
+     "name": "Exploit Public-Facing Application",
+     "why": "Log4j (CVE-2021-44228), şirket içi Exchange sunucularındaki ProxyShell açıkları ve Fortios SSL VPN (CVE-2018-13379) zafiyetlerini istismar etti.",
+     "cite": [
+      "attack",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    },
+    {
+     "id": "T1595.002",
+     "name": "Vulnerability Scanning",
+     "why": "Log4j, ProxyShell, Exchange ve Fortinet FortiOS SSL VPN açıklarına sahip internete açık sistemleri bulmak için geniş çaplı taramalar yaptı.",
+     "cite": [
+      "attack",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    },
+    {
+     "id": "T1114.002",
+     "name": "Remote Email Collection",
+     "why": "Ele geçirdiği Exchange sunucularından, New-MailboxExportRequest cmdlet'i de dahil olmak üzere çeşitli yollarla e-postaları dışa aktardı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1003.001",
+     "name": "LSASS Memory",
+     "why": "Görev Yöneticisi, comsvcs.dll ve Mimikatz ile LSASS süreç belleğini dökerek etki alanı kimlik bilgilerini çaldı.",
+     "cite": [
+      "attack",
+      "FireEye APT35 2018"
+     ]
+    },
+    {
+     "id": "T1486",
+     "name": "Data Encrypted for Impact",
+     "why": "Hedef aldığı iş istasyonlarını BitLocker ve DiskCryptor ile şifreledi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT35",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye APT35 2018",
+      "Certfa Charming Kitten January 2021",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    },
+    {
+     "alias": "COBALT ILLUSION",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks COBALT ILLUSION Threat Profile"
+     ]
+    },
+    {
+     "alias": "Charming Kitten",
+     "vendor": null,
+     "cite": [
+      "ClearSky Charming Kitten Dec 2017",
+      "Eweek Newscaster and Charming Kitten May 2014",
+      "ClearSky Kittens Back 2 Oct 2019",
+      "ClearSky Kittens Back 3 August 2020",
+      "Proofpoint TA453 March 2021",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    },
+    {
+     "alias": "ITG18",
+     "vendor": "IBM",
+     "cite": [
+      "IBM ITG18 2020"
+     ]
+    },
+    {
+     "alias": "Magic Hound",
+     "vendor": "Palo Alto Networks Unit 42",
+     "cite": [
+      "Unit 42 Magic Hound Feb 2017"
+     ]
+    },
+    {
+     "alias": "Mint Sandstorm",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Newscaster",
+     "vendor": null,
+     "cite": [
+      "Unit 42 Magic Hound Feb 2017",
+      "FireEye APT35 2018"
+     ]
+    },
+    {
+     "alias": "Phosphorus",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Phosphorus Mar 2019",
+      "Microsoft Phosphorus Oct 2020",
+      "US District Court of DC Phosphorus Complaint 2019",
+      "Certfa Charming Kitten January 2021",
+      "Proofpoint TA453 March 2021",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    },
+    {
+     "alias": "TA453",
+     "vendor": "Proofpoint",
+     "cite": [
+      "Proofpoint TA453 March 2021",
+      "Proofpoint TA453 July2021",
+      "Check Point APT35 CharmPower January 2022"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0059"
+    },
+    {
+     "name": "FireEye APT35 2018",
+     "url": "https://static.carahsoft.com/concrete/files/1015/2779/3571/M-Trends-2018-Report.pdf"
+    },
+    {
+     "name": "ClearSky Kittens Back 3 August 2020",
+     "url": "https://www.clearskysec.com/wp-content/uploads/2020/08/The-Kittens-are-Back-in-Town-3.pdf"
+    },
+    {
+     "name": "Certfa Charming Kitten January 2021",
+     "url": "https://blog.certfa.com/posts/charming-kitten-christmas-gift/"
+    },
+    {
+     "name": "Secureworks COBALT ILLUSION Threat Profile",
+     "url": "https://www.secureworks.com/research/threat-profiles/cobalt-illusion"
+    },
+    {
+     "name": "Proofpoint TA453 July2021",
+     "url": "https://www.proofpoint.com/us/blog/threat-insight/operation-spoofedscholars-conversation-ta453"
+    },
+    {
+     "name": "Proofpoint TA453 March 2021",
+     "url": "https://www.proofpoint.com/us/blog/threat-insight/badblood-ta453-targets-us-and-israeli-medical-research-personnel-credential"
+    },
+    {
+     "name": "Check Point APT35 CharmPower January 2022",
+     "url": "https://research.checkpoint.com/2022/apt35-exploits-log4j-vulnerability-to-distribute-new-modular-powershell-toolkit/"
+    },
+    {
+     "name": "Microsoft Phosphorus Mar 2019",
+     "url": "https://blogs.microsoft.com/on-the-issues/2019/03/27/new-steps-to-protect-customers-from-hacking/"
+    },
+    {
+     "name": "Microsoft Phosphorus Oct 2020",
+     "url": "https://blogs.microsoft.com/on-the-issues/2020/10/28/cyberattacks-phosphorus-t20-munich-security-conference/"
+    },
+    {
+     "name": "US District Court of DC Phosphorus Complaint 2019",
+     "url": "https://noticeofpleadings.com/phosphorus/files/Complaint.pdf"
+    },
+    {
+     "name": "ClearSky Charming Kitten Dec 2017",
+     "url": "http://www.clearskysec.com/wp-content/uploads/2017/12/Charming_Kitten_2017.pdf"
+    },
+    {
+     "name": "Eweek Newscaster and Charming Kitten May 2014",
+     "url": "https://www.eweek.com/security/newscaster-threat-uses-social-media-for-intelligence-gathering"
+    },
+    {
+     "name": "ClearSky Kittens Back 2 Oct 2019",
+     "url": "https://www.clearskysec.com/wp-content/uploads/2019/10/The-Kittens-Are-Back-in-Town-2-1.pdf"
+    },
+    {
+     "name": "IBM ITG18 2020",
+     "url": "https://securityintelligence.com/posts/new-research-exposes-iranian-threat-group-operations/"
+    },
+    {
+     "name": "Unit 42 Magic Hound Feb 2017",
+     "url": "https://researchcenter.paloaltonetworks.com/2017/02/unit42-magic-hound-campaign-attacks-saudi-targets/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    }
+   ]
+  },
+  "G0069": {
+   "name": "MuddyWater",
+   "summary": {
+    "text": "MuddyWater, İran İstihbarat ve Güvenlik Bakanlığı'na (MOIS) bağlı bir alt birim olduğu değerlendirilen bir siber casusluk grubu. En az 2017'den bu yana Orta Doğu, Asya, Afrika, Avrupa ve Kuzey Amerika'da kamu kurumlarını ve özel şirketleri hedef alıyor.",
+    "cite": [
+     "attack",
+     "CYBERCOM Iranian Intel Cyber January 2022",
+     "Unit 42 MuddyWater Nov 2017"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun faaliyetleri en az 2017 yılına kadar uzanıyor.",
+     "cite": [
+      "attack",
+      "Unit 42 MuddyWater Nov 2017",
+      "Symantec MuddyWater Dec 2018",
+      "Reaqta MuddyWater November 2017"
+     ]
+    },
+    {
+     "text": "Altyapı tarafında Ekim 2025'e uzanan alan adlarını yeniden kullandığı ve NameCheap ile Hosterdaddy Private Limited'i (AS136557) tercih ettiği görülüyor.",
+     "cite": [
+      "attack",
+      "FalconFeeds_Iran_Mar2026",
+      "Huntio_IranInfra_Mar2026"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Siber casusluk.",
+     "cite": [
+      "attack",
+      "CYBERCOM Iranian Intel Cyber January 2022"
+     ]
+    },
+    {
+     "text": "Grubun hedef ağların haritasını çıkardığı; bu bilgilerin ve daha fazlasına erişimin başka İranlı tehdit aktörleriyle paylaşıldığı ya da onlara satıldığı belirtiliyor.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Telekomünikasyon, yerel yönetimler, finans, savunma ile petrol ve doğalgaz sektörlerindeki kamu ve özel kuruluşlar.",
+     "cite": [
+      "attack",
+      "Symantec MuddyWater Dec 2018",
+      "DHS CISA AA22-055A MuddyWater February 2022"
+     ]
+    },
+    {
+     "text": "Coğrafi olarak Orta Doğu (özellikle Birleşik Arap Emirlikleri ve Suudi Arabistan), Asya, Afrika, Avrupa ve Kuzey Amerika.",
+     "cite": [
+      "attack",
+      "Unit 42 MuddyWater Nov 2017",
+      "ClearSky MuddyWater Nov 2018",
+      "ClearSky MuddyWater June 2019"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2025,
+     "name": "Starlink üzerinden komuta-kontrol",
+     "text": "Grup 2025'in sonları ile 2026'nın başlarında komuta-kontrol (C2) iletişimi için ticari uydu interneti, yani Starlink kullandı.",
+     "cite": [
+      "attack",
+      "FalconFeeds_Iran_Mar2026",
+      "Huntio_IranInfra_Mar2026"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Üçüncü tarafları ele geçirip onların hesaplarından hedeflere özel ekler içeren oltalama e-postaları gönderdi.",
+     "cite": [
+      "attack",
+      "Unit 42 MuddyWater Nov 2017",
+      "FireEye MuddyWater Mar 2018",
+      "Trend Micro Muddy Water March 2021",
+      "DHS CISA AA22-055A MuddyWater February 2022",
+      "Proofpoint TA450 Phishing March 2024"
+     ]
+    },
+    {
+     "id": "T1059.001",
+     "name": "PowerShell",
+     "why": "Kod çalıştırmak için PowerShell kullandı; ClickFix tuzaklarında kurbanlara da PowerShell kodu yapıştırttı.",
+     "cite": [
+      "attack",
+      "FireEye MuddyWater Mar 2018",
+      "Symantec MuddyWater Dec 2018",
+      "Talos MuddyWater Jan 2022"
+     ]
+    },
+    {
+     "id": "T1027.010",
+     "name": "Command Obfuscation",
+     "why": "PowerShell betiklerini Invoke-Obfuscation çerçevesiyle gizledi; VBScript ve PowerShell komutlarını Base64 ile kodladı.",
+     "cite": [
+      "attack",
+      "Unit 42 MuddyWater Nov 2017",
+      "FireEye MuddyWater Mar 2018"
+     ]
+    },
+    {
+     "id": "T1218.003",
+     "name": "CMSTP",
+     "why": "POWERSTATS yükünü çalıştırmak için CMSTP.exe ile zararlı bir INF dosyası kullandı.",
+     "cite": [
+      "attack",
+      "FireEye MuddyWater Mar 2018"
+     ]
+    },
+    {
+     "id": "T1219.002",
+     "name": "Remote Desktop Software",
+     "why": "ScreenConnect, AteraAgent, SimpleHelp, Action1, Level ve PDQ gibi uzaktan yönetim (RMM) araçlarıyla ele geçirdiği makinelerde sonraki adımları attı, veri sızdırdı.",
+     "cite": [
+      "attack",
+      "Trend Micro Muddy Water March 2021",
+      "Anomali Static Kitten February 2021",
+      "Proofpoint TA450 Phishing March 2024"
+     ]
+    },
+    {
+     "id": "T1204.004",
+     "name": "Malicious Copy and Paste",
+     "why": "ClickFix tarzı yöntemlerle kurbanları zararlı PowerShell kodunu kendi elleriyle kopyalayıp yapıştırmaya yönlendirdi.",
+     "cite": [
+      "attack",
+      "NaumaanProofpoint_GlobalClickFix_April2025"
+     ]
+    },
+    {
+     "id": "T1583.006",
+     "name": "Web Services",
+     "why": "Araçlarını dağıtmak için OneHub, Sync ve TeraBox gibi dosya paylaşım servislerini kullandı.",
+     "cite": [
+      "attack",
+      "Anomali Static Kitten February 2021",
+      "Trend Micro Muddy Water March 2021",
+      "ESET_MuddyWater_Dec2025"
+     ]
+    },
+    {
+     "id": "T1590.004",
+     "name": "Network Topology",
+     "why": "Hedef ağların haritasını çıkardı; bu bilgiler başka İranlı tehdit aktörleriyle paylaşılıyor ya da onlara satılıyor.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "Earth Vetala",
+     "vendor": "Trend Micro",
+     "cite": [
+      "Trend Micro Muddy Water March 2021"
+     ]
+    },
+    {
+     "alias": "MERCURY",
+     "vendor": null,
+     "cite": [
+      "Anomali Static Kitten February 2021"
+     ]
+    },
+    {
+     "alias": "Mango Sandstorm",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "MuddyKrill",
+     "vendor": "Cloudflare",
+     "cite": [
+      "Cloudflare 2026 Threat Report New Threat Actors March 2026"
+     ]
+    },
+    {
+     "alias": "MuddyWater",
+     "vendor": null,
+     "cite": [
+      "Unit 42 MuddyWater Nov 2017",
+      "Symantec MuddyWater Dec 2018"
+     ]
+    },
+    {
+     "alias": "Seedworm",
+     "vendor": "Symantec",
+     "cite": [
+      "Symantec MuddyWater Dec 2018",
+      "Anomali Static Kitten February 2021",
+      "Trend Micro Muddy Water March 2021"
+     ]
+    },
+    {
+     "alias": "Static Kitten",
+     "vendor": "Anomali",
+     "cite": [
+      "Anomali Static Kitten February 2021",
+      "Trend Micro Muddy Water March 2021"
+     ]
+    },
+    {
+     "alias": "TA450",
+     "vendor": "Proofpoint",
+     "cite": [
+      "Proofpoint TA450 Phishing March 2024"
+     ]
+    },
+    {
+     "alias": "TEMP.Zagros",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye MuddyWater Mar 2018",
+      "Anomali Static Kitten February 2021",
+      "Trend Micro Muddy Water March 2021"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0069"
+    },
+    {
+     "name": "CYBERCOM Iranian Intel Cyber January 2022",
+     "url": "https://www.cybercom.mil/Media/News/Article/2897570/iranian-intel-cyber-suite-of-malware-uses-open-source-tools/"
+    },
+    {
+     "name": "Unit 42 MuddyWater Nov 2017",
+     "url": "https://researchcenter.paloaltonetworks.com/2017/11/unit42-muddying-the-water-targeted-attacks-in-the-middle-east/"
+    },
+    {
+     "name": "Symantec MuddyWater Dec 2018",
+     "url": "https://www.symantec.com/blogs/threat-intelligence/seedworm-espionage-group"
+    },
+    {
+     "name": "Reaqta MuddyWater November 2017",
+     "url": "https://reaqta.com/2017/11/muddywater-apt-targeting-middle-east/"
+    },
+    {
+     "name": "FalconFeeds_Iran_Mar2026",
+     "url": "https://falconfeeds.io/blogs/the-digital-redoubt-irans-national-information-network-cyber-conflict"
+    },
+    {
+     "name": "Huntio_IranInfra_Mar2026",
+     "url": "https://hunt.io/blog/iranian-apt-infrastructure-state-aligned-clusters"
+    },
+    {
+     "name": "DHS CISA AA22-055A MuddyWater February 2022",
+     "url": "https://www.cisa.gov/uscert/ncas/alerts/aa22-055a"
+    },
+    {
+     "name": "ClearSky MuddyWater Nov 2018",
+     "url": "https://www.clearskysec.com/wp-content/uploads/2018/11/MuddyWater-Operations-in-Lebanon-and-Oman.pdf"
+    },
+    {
+     "name": "ClearSky MuddyWater June 2019",
+     "url": "https://www.clearskysec.com/wp-content/uploads/2019/06/Clearsky-Iranian-APT-group-%E2%80%98MuddyWater%E2%80%99-Adds-Exploits-to-Their-Arsenal.pdf"
+    },
+    {
+     "name": "FireEye MuddyWater Mar 2018",
+     "url": "https://www.fireeye.com/blog/threat-research/2018/03/iranian-threat-group-updates-ttps-in-spear-phishing-campaign.html"
+    },
+    {
+     "name": "Trend Micro Muddy Water March 2021",
+     "url": "https://www.trendmicro.com/en_us/research/21/c/earth-vetala---muddywater-continues-to-target-organizations-in-t.html"
+    },
+    {
+     "name": "Proofpoint TA450 Phishing March 2024",
+     "url": "https://www.proofpoint.com/us/blog/threat-insight/security-brief-ta450-uses-embedded-links-pdf-attachments-latest-campaign"
+    },
+    {
+     "name": "Talos MuddyWater Jan 2022",
+     "url": "https://blog.talosintelligence.com/2022/01/iranian-apt-muddywater-targets-turkey.html"
+    },
+    {
+     "name": "Anomali Static Kitten February 2021",
+     "url": "https://www.anomali.com/blog/probable-iranian-cyber-actors-static-kitten-conducting-cyberespionage-campaign-targeting-uae-and-kuwait-government-agencies"
+    },
+    {
+     "name": "NaumaanProofpoint_GlobalClickFix_April2025",
+     "url": "https://www.proofpoint.com/us/blog/threat-insight/around-world-90-days-state-sponsored-actors-try-clickfix"
+    },
+    {
+     "name": "ESET_MuddyWater_Dec2025",
+     "url": "https://www.welivesecurity.com/en/eset-research/muddywater-snakes-riverbank/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "Cloudflare 2026 Threat Report New Threat Actors March 2026",
+     "url": "https://blog.cloudflare.com/2026-threat-report/"
+    }
+   ]
+  },
+  "G0094": {
+   "name": "Kimsuky",
+   "summary": {
+    "text": "Kimsuky, en az 2012'den beri faal olan, Kuzey Kore (KDHC) merkezli bir siber casusluk grubu. Bilgi toplama faaliyetlerini Kore Yarımadası'na ilişkin dış politika ve ulusal güvenlik meseleleri, nükleer politika ve yaptırımlar üzerinde yoğunlaştırıyor.",
+    "cite": [
+     "attack",
+     "CISA AA20-301A Kimsuky",
+     "Mandiant APT43 March 2024",
+     "Proofpoint TA427 April 2024"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun operasyonları, geçici iş birlikleri ya da sınırlı kaynak paylaşımı nedeniyle Kuzey Kore'nin devlet destekli diğer siber casusluk aktörlerinin operasyonlarıyla örtüştü.",
+     "cite": [
+      "attack",
+      "EST Kimsuky April 2019",
+      "Cybereason Kimsuky November 2020",
+      "Malwarebytes Kimsuky June 2021",
+      "CISA AA20-301A Kimsuky",
+      "Mandiant APT43 March 2024",
+      "Proofpoint TA427 April 2024"
+     ]
+    },
+    {
+     "text": "2023'te Kimsuky'nin zafiyet araştırması, betik yazımı, sosyal mühendislik ve keşif işlerinde ticari büyük dil modellerinden (LLM) yararlandığı gözlendi.",
+     "cite": [
+      "attack",
+      "MSFT-AI"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Temel görevi casusluk: Kore Yarımadası, nükleer politika ve yaptırımlarla ilgili dış politika ve ulusal güvenlik bilgisi topluyor.",
+     "cite": [
+      "attack",
+      "CISA AA20-301A Kimsuky",
+      "Mandiant APT43 March 2024"
+     ]
+    },
+    {
+     "text": "Operasyonlarını kendi kendine finanse etmek için kripto para çalıp akladı, bu parayla da operasyon altyapısı satın aldı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "İlk dönemde Güney Kore'deki devlet kurumlarını, düşünce kuruluşlarını ve çeşitli alanlardaki uzmanları hedef aldı.",
+     "cite": [
+      "attack",
+      "EST Kimsuky April 2019",
+      "CISA AA20-301A Kimsuky"
+     ]
+    },
+    {
+     "text": "Zamanla Birleşmiş Milletler'e ve ABD, Japonya, Rusya ve Avrupa'daki kamu, eğitim, iş hizmetleri ve imalat kuruluşlarına da yöneldi.",
+     "cite": [
+      "attack",
+      "CISA AA20-301A Kimsuky",
+      "Mandiant APT43 March 2024"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2014,
+     "name": "Korea Hydro & Nuclear Power ihlali",
+     "text": "Kimsuky'nin 2014'te Korea Hydro & Nuclear Power Co.'nun ele geçirilmesinden sorumlu olduğu değerlendiriliyor.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "year": 2018,
+     "name": "Operation STOLEN PENCIL",
+     "text": "ATT&CK'in, grubun öne çıkan kampanyaları arasında saydığı 2018 tarihli operasyon.",
+     "cite": [
+      "attack",
+      "Netscout Stolen Pencil Dec 2018"
+     ]
+    },
+    {
+     "year": 2019,
+     "name": "Operation Kabar Cobra",
+     "text": "ATT&CK'in, grubun öne çıkan kampanyaları arasında saydığı 2019 tarihli operasyon.",
+     "cite": [
+      "attack",
+      "AhnLab Kimsuky Kabar Cobra Feb 2019"
+     ]
+    },
+    {
+     "year": 2019,
+     "name": "Operation Smoke Screen",
+     "text": "Grubun 2019'daki öne çıkan kampanyalarından biri olarak anılan operasyon.",
+     "cite": [
+      "attack",
+      "EST Kimsuky SmokeScreen April 2019"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Word, Excel ya da HWP (Hangul Word Processor) belgeleri içeren hedefli oltalama e-postaları gönderdi; meşru dosya kılığına sokulmuş zararlı .LNK dosyalarını sıkıştırılmış zip arşivleri içinde de dağıttı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1684.001",
+     "name": "Impersonation",
+     "why": "Yabancı bir danışman, bir büyükelçilik çalışanı ve bir düşünce kuruluşu çalışanı gibi gerçek kişileri taklit etti; kurbanlarla Japon diplomat kimliğiyle de yazıştı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1176.001",
+     "name": "Browser Extensions",
+     "why": "Google Chrome eklentileriyle kurbanların bilgisayarlarına bulaştı, parola ve çerezleri çaldı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1114.003",
+     "name": "Email Forwarding Rule",
+     "why": "Kurbanların e-posta hesaplarında otomatik yönlendirme kuralları tanımladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1111",
+     "name": "Multi-Factor Authentication Interception",
+     "why": "İki aşamalı doğrulamada istenen tek kullanımlık parolaları ele geçirmek için kendine özgü bir araç kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1598.003",
+     "name": "Spearphishing Link",
+     "why": "E-postalardaki bağlantılar ve hedefi profillemek için web işaretçileriyle hesap bilgisi çaldı; mobil cihazla taratılan QR kodlar (quishing) üzerinden de kurbanları zararlı adreslere yönlendirdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1682",
+     "name": "Query Public AI Services",
+     "why": "Hedefli oltalama kampanyalarında kimi hedef alacağını belirlemek için düşünce kuruluşlarını, kamu kurumlarını ve uzmanları LLM'lerle saptadı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1657",
+     "name": "Financial Theft",
+     "why": "Operasyonlarını finanse etmek ve altyapı satın almak için kripto para çaldı ve akladı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT43",
+     "vendor": "Mandiant",
+     "cite": [
+      "Mandiant APT43 March 2024",
+      "Proofpoint TA427 April 2024"
+     ]
+    },
+    {
+     "alias": "Black Banshee",
+     "vendor": null,
+     "cite": [
+      "Cybereason Kimsuky November 2020",
+      "Malwarebytes Kimsuky June 2021"
+     ]
+    },
+    {
+     "alias": "Earth Kumiho",
+     "vendor": null,
+     "cite": [
+      "Rapid7 Threat Landscape Actors March 2026"
+     ]
+    },
+    {
+     "alias": "Emerald Sleet",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023",
+      "Proofpoint TA427 April 2024"
+     ]
+    },
+    {
+     "alias": "Kimsuky",
+     "vendor": "Kaspersky",
+     "cite": [
+      "Securelist Kimsuky Sept 2013",
+      "Malwarebytes Kimsuky June 2021"
+     ]
+    },
+    {
+     "alias": "PatheticSlug",
+     "vendor": "Cloudflare",
+     "cite": [
+      "Cloudflare 2026 Threat Report New Threat Actors March 2026"
+     ]
+    },
+    {
+     "alias": "Springtail",
+     "vendor": "Symantec",
+     "cite": [
+      "Symantec Troll Stealer 2024"
+     ]
+    },
+    {
+     "alias": "TA427",
+     "vendor": "Proofpoint",
+     "cite": [
+      "Proofpoint TA427 April 2024"
+     ]
+    },
+    {
+     "alias": "THALLIUM",
+     "vendor": null,
+     "cite": [
+      "Cybereason Kimsuky November 2020",
+      "Malwarebytes Kimsuky June 2021",
+      "Mandiant APT43 March 2024",
+      "Proofpoint TA427 April 2024"
+     ]
+    },
+    {
+     "alias": "Velvet Chollima",
+     "vendor": null,
+     "cite": [
+      "Zdnet Kimsuky Dec 2018",
+      "ThreatConnect Kimsuky September 2020",
+      "Malwarebytes Kimsuky June 2021"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0032",
+     "text": "Açık kaynak raporlarda Kuzey Koreli tehdit kümelerinin sınırları iç içe geçiyor; bazı güvenlik araştırmacıları, işleyişi birbirinden ayrı alt grupları ayrı ayrı izlemek yerine Kuzey Kore'ye atfedilen tüm devlet destekli siber faaliyeti Lazarus Group adı altında topluyor.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0094"
+    },
+    {
+     "name": "CISA AA20-301A Kimsuky",
+     "url": "https://us-cert.cisa.gov/ncas/alerts/aa20-301a"
+    },
+    {
+     "name": "Mandiant APT43 March 2024",
+     "url": "https://services.google.com/fh/files/misc/apt43-report-en.pdf"
+    },
+    {
+     "name": "Proofpoint TA427 April 2024",
+     "url": "https://www.proofpoint.com/us/blog/threat-insight/social-engineering-dmarc-abuse-ta427s-art-information-gathering"
+    },
+    {
+     "name": "EST Kimsuky April 2019",
+     "url": "https://blog.alyac.co.kr/2234"
+    },
+    {
+     "name": "Cybereason Kimsuky November 2020",
+     "url": "https://www.cybereason.com/blog/back-to-the-future-inside-the-kimsuky-kgh-spyware-suite"
+    },
+    {
+     "name": "Malwarebytes Kimsuky June 2021",
+     "url": "https://blog.malwarebytes.com/threat-analysis/2021/06/kimsuky-apt-continues-to-target-south-korean-government-using-appleseed-backdoor/"
+    },
+    {
+     "name": "MSFT-AI",
+     "url": "https://www.microsoft.com/en-us/security/blog/2024/02/14/staying-ahead-of-threat-actors-in-the-age-of-ai/"
+    },
+    {
+     "name": "Netscout Stolen Pencil Dec 2018",
+     "url": "https://asert.arbornetworks.com/stolen-pencil-campaign-targets-academia/"
+    },
+    {
+     "name": "AhnLab Kimsuky Kabar Cobra Feb 2019",
+     "url": "https://global.ahnlab.com/global/upload/download/techreport/%5BAnalysis_Report%5DOperation%20Kabar%20Cobra.pdf"
+    },
+    {
+     "name": "EST Kimsuky SmokeScreen April 2019",
+     "url": "https://blog.alyac.co.kr/attachment/cfile5.uf@99A0CD415CB67E210DCEB3.pdf"
+    },
+    {
+     "name": "Rapid7 Threat Landscape Actors March 2026",
+     "url": "https://www.rapid7.com/cdn/assets/bltc1ddd6561ab54a26/69ba67de50ca691edcd3f5b7/rapid7-threat-landscape-report-2026.pdf"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "Securelist Kimsuky Sept 2013",
+     "url": "https://securelist.com/the-kimsuky-operation-a-north-korean-apt/57915/"
+    },
+    {
+     "name": "Cloudflare 2026 Threat Report New Threat Actors March 2026",
+     "url": "https://blog.cloudflare.com/2026-threat-report/"
+    },
+    {
+     "name": "Symantec Troll Stealer 2024",
+     "url": "https://www.security.com/threat-intelligence/springtail-kimsuky-backdoor-espionage"
+    },
+    {
+     "name": "Zdnet Kimsuky Dec 2018",
+     "url": "https://www.zdnet.com/article/cyber-espionage-group-uses-chrome-extension-to-infect-victims/"
+    },
+    {
+     "name": "ThreatConnect Kimsuky September 2020",
+     "url": "https://threatconnect.com/blog/kimsuky-phishing-operations-putting-in-work/"
+    }
+   ]
+  },
+  "G0096": {
+   "name": "APT41",
+   "summary": {
+    "text": "APT41, araştırmacıların Çin devleti destekli bir casusluk grubu olarak değerlendirdiği ve aynı zamanda maddi kazanç amaçlı operasyonlar da yürüten bir tehdit grubu. En az 2012'den beri aktif olan grup, 14 ülkede sağlıktan telekomünikasyona, finanstan video oyunlarına uzanan geniş bir sektör yelpazesini hedef aldı. Görevlerini tamamlamak için çok çeşitli zararlı yazılım ve araçlara başvurması grubun belirgin özelliklerinden biri.",
+    "cite": [
+     "attack",
+     "apt41_mandiant"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun en az 2012'den beri faaliyette olduğu biliniyor.",
+     "cite": [
+      "attack",
+      "apt41_mandiant"
+     ]
+    },
+    {
+     "text": "APT41, kamuya açık raporlarda BARIUM ve Winnti Group olarak anılan gruplarla en azından kısmen örtüşüyor.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019",
+      "Group IB APT 41 June 2021"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Araştırmacılar APT41'i Çin devleti destekli bir casusluk grubu olarak değerlendiriyor; grup bunun yanında maddi kazanç güden operasyonlar da yürütüyor.",
+     "cite": [
+      "attack",
+      "apt41_mandiant"
+     ]
+    },
+    {
+     "text": "Kayıtlarda bu ikinci yüzün izleri de var: grup bazı kurbanlarda Encryptor RaaS fidye yazılımıyla dosyaları şifreledi, bir kurbanın ortamına da Monero madencilik aracı kurdu.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019",
+      "apt41_mandiant"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Grup 14 ülkede, bunlarla sınırlı olmamak üzere sağlık, telekomünikasyon, teknoloji, finans, eğitim, perakende ve video oyunu sektörlerini hedef aldı.",
+     "cite": [
+      "attack",
+      "apt41_mandiant"
+     ]
+    },
+    {
+     "text": "C0017 kampanyasında ABD eyalet yönetimlerinin ağlarına, APT41 DUST kampanyasında ise Avrupa, Asya ve Orta Doğu'da denizcilik, lojistik ve medya kuruluşlarına yöneldi.",
+     "cite": [
+      "attack:C0017",
+      "attack:C0040"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2021,
+     "name": "C0017",
+     "text": "Mayıs 2021 ile Şubat 2022 arasında yürütülen kampanyada APT41, internete açık savunmasız web uygulamalarını istismar ederek en az altı ABD eyalet yönetiminin ağına sızdı. İlk erişim için hem kamuya açıklanmış hem de sıfırıncı gün açıklarını hızla kullandı, en az iki vakada temizlik çalışmalarının ardından kurbanlara yeniden girdi. Kampanyanın amacı bilinmiyor, ancak grubun kişisel verileri (PII) dışarı çıkardığı gözlendi.",
+     "cite": [
+      "attack:C0017"
+     ]
+    },
+    {
+     "year": 2023,
+     "name": "APT41 DUST",
+     "text": "2023'ten Temmuz 2024'e kadar Avrupa, Asya ve Orta Doğu'daki kuruluşlara karşı yürütülen kampanya, bilgi toplama amacıyla denizcilik, lojistik ve medya sektörlerini hedef aldı. APT41 bu kampanyada daha önce görülen DUSTPAN'ın yanı sıra ilk kez gözlenen DUSTTRAP gibi araçları kullandı.",
+     "cite": [
+      "attack:C0040"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1195.002",
+     "name": "Compromise Software Supply Chain",
+     "why": "Üretim ortamlarına erişip meşru ve imzalı dosyalara zararlı kod enjekte etti, bu dosyaları son kullanıcılara geniş çapta dağıttı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1190",
+     "name": "Exploit Public-Facing Application",
+     "why": "Zoho ManageEngine Desktop Central'daki CVE-2020-10189'u, Citrix ADC ve ağ geçitlerindeki CVE-2019-19781'i ve Exchange'deki CVE-2021-26855'i istismar etti; ilk erişim için ProxyLogon ve SQL enjeksiyonuna da başvurdu.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1553.002",
+     "name": "Code Signing",
+     "why": "Hem oyun şirketlerini hem de başka sektörlerdeki kuruluşları hedef alırken zararlı yazılımlarını kod imzalama sertifikalarıyla imzaladı.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019",
+      "Group IB APT 41 June 2021"
+     ]
+    },
+    {
+     "id": "T1542.003",
+     "name": "Bootkit",
+     "why": "Windows sistemlerde zararlı yazılımını gizlemek ve kalıcılığı korumak için Master Boot Record bootkit'leri yerleştirdi.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019"
+     ]
+    },
+    {
+     "id": "T1102.001",
+     "name": "Dead Drop Resolver",
+     "why": "Komuta-kontrol için GitHub, Pastebin ve Microsoft TechNet gibi meşru sitelerde dead drop resolver kullandı; Steam topluluk sayfasını da yedek kanal olarak değerlendirdi.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019"
+     ]
+    },
+    {
+     "id": "T1486",
+     "name": "Data Encrypted for Impact",
+     "why": "Encryptor RaaS fidye yazılımıyla hedef sistemlerdeki dosyaları şifreleyip fidye notu bıraktı; iş istasyonlarını Bitlocker, sunucuları BestCrypt ile şifrelediği de görüldü.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019"
+     ]
+    },
+    {
+     "id": "T1496.001",
+     "name": "Compute Hijacking",
+     "why": "Bir kurbanın ortamına Monero kripto para madencilik aracı kurdu.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019",
+      "apt41_mandiant"
+     ]
+    },
+    {
+     "id": "T1574.001",
+     "name": "DLL",
+     "why": "Meşru yürütülebilir dosyalar üzerinden DLL side-loading yaptı ve Winnti for Windows gibi yükleri arama sırası ele geçirme yöntemiyle çalıştırdı.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019",
+      "Crowdstrike GTR2020 Mar 2020"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT41",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye APT41 2019"
+     ]
+    },
+    {
+     "alias": "BARIUM",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Brass Typhoon",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Wicked Panda",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "Crowdstrike GTR2020 Mar 2020"
+     ]
+    }
+   ],
+   "relations": [
+    {
+     "group": "G0044",
+     "text": "APT41, kamuya açık raporlarda Winnti Group olarak anılan grupla en azından kısmen örtüşüyor.",
+     "cite": [
+      "attack",
+      "FireEye APT41 Aug 2019",
+      "Group IB APT 41 June 2021"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0096"
+    },
+    {
+     "name": "apt41_mandiant",
+     "url": "https://www.mandiant.com/sites/default/files/2022-02/rt-apt41-dual-operation.pdf"
+    },
+    {
+     "name": "FireEye APT41 Aug 2019",
+     "url": "https://www.mandiant.com/sites/default/files/2022-02/rt-apt41-dual-operation.pdf"
+    },
+    {
+     "name": "FireEye APT41 2019",
+     "url": "https://www.mandiant.com/sites/default/files/2022-02/rt-apt41-dual-operation.pdf"
+    },
+    {
+     "name": "Group IB APT 41 June 2021",
+     "url": "https://www.group-ib.com/blog/colunmtk-apt41/"
+    },
+    {
+     "name": "Crowdstrike GTR2020 Mar 2020",
+     "url": "https://go.crowdstrike.com/rs/281-OBQ-266/images/Report2020CrowdStrikeGlobalThreatReport.pdf"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    }
+   ]
+  },
+  "G0102": {
+   "name": "Wizard Spider",
+   "summary": {
+    "text": "Wizard Spider, Rusya merkezli ve maddi kazanç peşindeki bir tehdit grubu. İlk olarak en az 2016'dan beri TrickBot'u geliştirip yaymasıyla tanındı. Geniş bir araç cephaneliğine sahip olan grup, büyük şirketlerden hastanelere kadar çok çeşitli kuruluşlara karşı fidye yazılımı kampanyaları yürüttü.",
+    "cite": [
+     "attack",
+     "CrowdStrike Ryuk January 2019",
+     "DHS/CISA Ransomware Targeting Healthcare October 2020",
+     "CrowdStrike Wizard Spider October 2020"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup başlangıçta en az 2016'dan beri TrickBot'un yaratıcısı ve dağıtıcısı olarak biliniyordu; bunun yanında fidye yazılımı kampanyaları da yürüttü ve Ryuk ile Conti fidye yazılımlarını kullandı.",
+     "cite": [
+      "attack",
+      "CrowdStrike Ryuk January 2019",
+      "CrowdStrike Wizard Spider October 2020"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Maddi kazanç: kurban ağlarına yayılıp fidye yazılımı çalıştırıyor; ağı şifrelemeden önce yedekleme ve güvenlik hizmetlerini durdurup gölge kopyaları siliyor.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Büyük şirketlerden hastanelere kadar çok çeşitli kuruluşlar.",
+     "cite": [
+      "attack",
+      "DHS/CISA Ransomware Targeting Healthcare October 2020"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Makro içeren Microsoft belgeleri ya da kötü amaçlı bağlantı taşıyan PDF'lerle Emotet, Bokbot, TrickBot veya Bazar indirtti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1053.005",
+     "name": "Scheduled Task",
+     "why": "TrickBot ve diğer zararlı yazılımlar için kalıcılığı zamanlanmış görevlerle sağladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1021.001",
+     "name": "Remote Desktop Protocol",
+     "why": "Ağ içinde yanal hareket ve fidye yazılımını elle dağıtmak için RDP kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1210",
+     "name": "Exploitation of Remote Services",
+     "why": "Zerologon (CVE-2020-1472) ve EternalBlue (MS17-010) açıklarını istismar etti ya da etmeye çalıştı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1558.003",
+     "name": "Kerberoasting",
+     "why": "Rubeus, Mimikatz'ın Kerberos modülü ve Invoke-Kerberoast ile AES özetlerini çaldı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1489",
+     "name": "Service Stop",
+     "why": "Ağı şifrelemeden önce taskkill.exe ve net.exe ile yedekleme, katalog ve bulut hizmetlerini durdurdu.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1490",
+     "name": "Inhibit System Recovery",
+     "why": "Gölge kopyaları WMIC ve vssadmin ile elle sildi; Conti fidye yazılımı da bunu vssadmin aracılığıyla otomatik yaptı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1685",
+     "name": "Disable or Modify Tools",
+     "why": "Fidye yazılımının çalışmasını engelleyebilecek güvenlik uygulamalarını kapattı ya da kaldırdı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "DEV-0193",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "DEV-0237",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft_PistachioTempest_Jan2024"
+     ]
+    },
+    {
+     "alias": "FIN12",
+     "vendor": "Mandiant",
+     "cite": [
+      "Mandiant FIN12 Oct 2021"
+     ]
+    },
+    {
+     "alias": "GOLD BLACKBURN",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks Gold Blackburn Mar 2022"
+     ]
+    },
+    {
+     "alias": "Grim Spider",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "CrowdStrike Ryuk January 2019",
+      "CrowdStrike Grim Spider May 2019"
+     ]
+    },
+    {
+     "alias": "ITG23",
+     "vendor": "IBM X-Force",
+     "cite": [
+      "IBM X-Force ITG23 Oct 2021"
+     ]
+    },
+    {
+     "alias": "Periwinkle Tempest",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Pistachio Tempest",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft_PistachioTempest_Jan2024"
+     ]
+    },
+    {
+     "alias": "TEMP.MixMaster",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye Ryuk and Trickbot January 2019"
+     ]
+    },
+    {
+     "alias": "UNC1878",
+     "vendor": "FireEye",
+     "cite": [
+      "FireEye KEGTAP SINGLEMALT October 2020"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0102"
+    },
+    {
+     "name": "CrowdStrike Ryuk January 2019",
+     "url": "https://www.crowdstrike.com/blog/big-game-hunting-with-ryuk-another-lucrative-targeted-ransomware/"
+    },
+    {
+     "name": "DHS/CISA Ransomware Targeting Healthcare October 2020",
+     "url": "https://us-cert.cisa.gov/ncas/alerts/aa20-302a"
+    },
+    {
+     "name": "CrowdStrike Wizard Spider October 2020",
+     "url": "https://www.crowdstrike.com/blog/wizard-spider-adversary-update/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "Microsoft_PistachioTempest_Jan2024",
+     "url": "https://www.microsoft.com/en-us/security/security-insider/threat-landscape/pistachio-tempest"
+    },
+    {
+     "name": "Mandiant FIN12 Oct 2021",
+     "url": "https://web.archive.org/web/20220313061955/https://www.mandiant.com/sites/default/files/2021-10/fin12-group-profile.pdf"
+    },
+    {
+     "name": "Secureworks Gold Blackburn Mar 2022",
+     "url": "https://www.secureworks.com/research/threat-profiles/gold-blackburn"
+    },
+    {
+     "name": "CrowdStrike Grim Spider May 2019",
+     "url": "https://www.crowdstrike.com/blog/timelining-grim-spiders-big-game-hunting-tactics/"
+    },
+    {
+     "name": "IBM X-Force ITG23 Oct 2021",
+     "url": "https://securityintelligence.com/posts/trickbot-gang-doubles-down-enterprise-infection/"
+    },
+    {
+     "name": "FireEye Ryuk and Trickbot January 2019",
+     "url": "https://www.fireeye.com/blog/threat-research/2019/01/a-nasty-trick-from-credential-theft-malware-to-business-disruption.html"
+    },
+    {
+     "name": "FireEye KEGTAP SINGLEMALT October 2020",
+     "url": "https://www.fireeye.com/blog/threat-research/2020/10/kegtap-and-singlemalt-with-a-ransomware-chaser.html"
+    }
+   ]
+  },
+  "G0134": {
+   "name": "Transparent Tribe",
+   "summary": {
+    "text": "Transparent Tribe, Pakistan merkezli olduğundan şüphelenilen ve en az 2013'ten beri faal bir tehdit grubu. Ağırlıklı olarak Hindistan ve Afganistan'daki diplomatik, savunma ve araştırma kuruluşlarını hedef alıyor.",
+    "cite": [
+     "attack",
+     "Proofpoint Operation Transparent Tribe March 2016",
+     "Kaspersky Transparent Tribe August 2020",
+     "Talos Transparent Tribe May 2021"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup, 2021 sonundan 2022 ortasına uzanan C0011 kampanyasında Hindistan'daki üniversite ve kolej öğrencilerine yöneldi. Araştırmacılar bu adımı, grubun Hint hükümeti, ordusu ve düşünce kuruluşlarındaki personeli hedef alan geleneksel çizgisinden belirgin bir sapma olarak gördü.",
+     "cite": [
+      "attack:C0011"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Gruba atfedilen C0011 kampanyası, şüpheli bir siber casusluk kampanyası olarak tanımlanıyor.",
+     "cite": [
+      "attack:C0011"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Ağırlıklı olarak Hindistan ve Afganistan'daki diplomatik, savunma ve araştırma kuruluşları.",
+     "cite": [
+      "attack",
+      "Proofpoint Operation Transparent Tribe March 2016",
+      "Kaspersky Transparent Tribe August 2020",
+      "Talos Transparent Tribe May 2021"
+     ]
+    },
+    {
+     "text": "C0011 kampanyasında Hindistan'daki üniversite ve kolej öğrencileri.",
+     "cite": [
+      "attack:C0011"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2021,
+     "name": "C0011",
+     "text": "Transparent Tribe'ın yürüttüğü, Hindistan'daki üniversite ve kolej öğrencilerini hedef alan şüpheli bir siber casusluk kampanyası. Araştırmacılar kampanyanın Temmuz 2022 itibarıyla hâlâ sürdüğünü değerlendirdi.",
+     "cite": [
+      "attack:C0011"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "why": "Zararlı yükleri ulaştırmak için ekli hedefli oltalama e-postaları gönderdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1189",
+     "name": "Drive-by Compromise",
+     "why": "Zararlı bağlantılar ve iframe'ler içeren web siteleriyle hedeflerine Crimson, njRAT ve başka zararlı araçlar bulaştırdı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1583.001",
+     "name": "Domains",
+     "why": "Hedefli kampanyalarında kullanmak üzere dosya paylaşım, kamu, savunma ve araştırma sitelerini taklit eden alan adları kaydetti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1203",
+     "name": "Exploitation for Client Execution",
+     "why": "CVE-2012-0158 ve CVE-2010-3333 açıklarını istismar eden zararlı dosyalar hazırladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1564.001",
+     "name": "Hidden Files and Directories",
+     "why": "Meşru dizinleri gizleyip yerlerine aynı adı taşıyan zararlı kopyalar koyabiliyor.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1568",
+     "name": "Dynamic Resolution",
+     "why": "Komuta-kontrol altyapısını dinamik DNS servisleri üzerine kurdu.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "APT36",
+     "vendor": null,
+     "cite": [
+      "Talos Transparent Tribe May 2021"
+     ]
+    },
+    {
+     "alias": "COPPER FIELDSTONE",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks COPPER FIELDSTONE Profile"
+     ]
+    },
+    {
+     "alias": "Mythic Leopard",
+     "vendor": "CrowdStrike",
+     "cite": [
+      "Crowdstrike Mythic Leopard Profile",
+      "Kaspersky Transparent Tribe August 2020",
+      "Talos Transparent Tribe May 2021"
+     ]
+    },
+    {
+     "alias": "ProjectM",
+     "vendor": "Palo Alto Networks Unit 42",
+     "cite": [
+      "Unit 42 ProjectM March 2016",
+      "Kaspersky Transparent Tribe August 2020"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G0134"
+    },
+    {
+     "name": "Proofpoint Operation Transparent Tribe March 2016",
+     "url": "https://www.proofpoint.com/sites/default/files/proofpoint-operation-transparent-tribe-threat-insight-en.pdf"
+    },
+    {
+     "name": "Kaspersky Transparent Tribe August 2020",
+     "url": "https://securelist.com/transparent-tribe-part-1/98127/"
+    },
+    {
+     "name": "Talos Transparent Tribe May 2021",
+     "url": "https://blog.talosintelligence.com/2021/05/transparent-tribe-infra-and-targeting.html"
+    },
+    {
+     "name": "Secureworks COPPER FIELDSTONE Profile",
+     "url": "https://www.secureworks.com/research/threat-profiles/copper-fieldstone"
+    },
+    {
+     "name": "Crowdstrike Mythic Leopard Profile",
+     "url": "https://adversary.crowdstrike.com/en-US/adversary/mythic-leopard/"
+    },
+    {
+     "name": "Unit 42 ProjectM March 2016",
+     "url": "https://unit42.paloaltonetworks.com/unit42-projectm-link-found-between-pakistani-actor-and-operation-transparent-tribe/"
+    }
+   ]
+  },
+  "G1004": {
+   "name": "LAPSUS$",
+   "summary": {
+    "text": "LAPSUS$, en az 2021 ortasından beri faaliyet gösteren bir siber suç grubu. Büyük ölçekli sosyal mühendislik ve şantaj operasyonlarında uzmanlaşmış; fidye yazılımı kullanmadan yıkıcı saldırılar da düzenliyor. Dünya genelinde kamu, imalat, yükseköğretim, enerji, sağlık, teknoloji, telekomünikasyon ve medya sektörlerinden kuruluşları hedef aldı.",
+    "cite": [
+     "attack",
+     "BBC LAPSUS Apr 2022",
+     "MSTIC DEV-0537 Mar 2022",
+     "UNIT 42 LAPSUS Mar 2022"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup en az 2021 ortasından beri faaliyette. Yöntemlerinin ayırt edici yanı insan unsuru: hedef kurumların çalışanlarına, tedarikçilerine ve iş ortaklarına kimlik bilgisi karşılığında para ödedi, yardım masalarını arayıp yetkili hesapların parolalarını sıfırlattı.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Şantaj: hedef kurumlardan hassas dosya, bilgi ve kimlik bilgisi çalıp bunları şantaj ya da kamuya sızdırma amacıyla kullanıyor. Bazı saldırılarda kurumun şirket içi ve buluttaki sistemlerini silerek olay ve kriz müdahale sürecini tetikledi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Dünya genelinde kamu, imalat, yükseköğretim, enerji, sağlık, teknoloji, telekomünikasyon ve medya sektörlerindeki kuruluşlar.",
+     "cite": [
+      "attack",
+      "BBC LAPSUS Apr 2022",
+      "MSTIC DEV-0537 Mar 2022",
+      "UNIT 42 LAPSUS Mar 2022"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1204",
+     "name": "User Execution",
+     "why": "Hedef kurumun çalışanlarını ya da yüklenicilerini devşirerek kimlik bilgisi vermelerini, çok faktörlü doğrulama isteğini onaylamalarını veya şirket bilgisayarına uzaktan yönetim yazılımı kurmalarını sağladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1586.002",
+     "name": "Email Accounts",
+     "why": "Hedef kurumların çalışanlarına, tedarikçilerine ve iş ortaklarına kimlik bilgisi karşılığında ödeme yaptı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1597.002",
+     "name": "Purchase Technical Data",
+     "why": "Yeraltı suç forumlarından kimlik bilgisi ve oturum belirteci satın aldı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1598.004",
+     "name": "Spearphishing Voice",
+     "why": "Kurbanların yardım masasını arayıp destek personelini yetkili bir hesabın parolasını sıfırlamaya ikna etti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1621",
+     "name": "Multi-Factor Authentication Request Generation",
+     "why": "Gerçek kullanıcının sonunda onay vereceği umuduyla hedeflere art arda çok faktörlü doğrulama bildirimi gönderdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1213.003",
+     "name": "Code Repositories",
+     "why": "Daha yetkili hesapların kimlik bilgilerini bulmak için kurban ağındaki GitLab ve GitHub gibi kod depolarını taradı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1531",
+     "name": "Account Access Removal",
+     "why": "Hedef kurumun global yönetici hesaplarını kaldırarak kurumun tüm erişimini kesti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1578.003",
+     "name": "Delete Cloud Instance",
+     "why": "Kurumun olay ve kriz müdahale sürecini tetiklemek için buluttaki sistem ve kaynaklarını sildi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "DEV-0537",
+     "vendor": "Microsoft",
+     "cite": [
+      "MSTIC DEV-0537 Mar 2022"
+     ]
+    },
+    {
+     "alias": "Strawberry Tempest",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G1004"
+    },
+    {
+     "name": "BBC LAPSUS Apr 2022",
+     "url": "https://www.bbc.com/news/technology-60953527"
+    },
+    {
+     "name": "MSTIC DEV-0537 Mar 2022",
+     "url": "https://www.microsoft.com/security/blog/2022/03/22/dev-0537-criminal-actor-targeting-organizations-for-data-exfiltration-and-destruction/"
+    },
+    {
+     "name": "UNIT 42 LAPSUS Mar 2022",
+     "url": "https://unit42.paloaltonetworks.com/lapsus-group/"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    }
+   ]
+  },
+  "G1009": {
+   "name": "Moses Staff",
+   "summary": {
+    "text": "Moses Staff, en az Eylül 2021'den bu yana ağırlıklı olarak İsrail şirketlerini hedef alan ve İranlı olduğundan şüphelenilen bir tehdit grubu. Grup, amacının çalınan hassas verileri sızdırıp kurbanların ağlarını fidye talep etmeden şifreleyerek zarar vermek olduğunu açıkça ilan etti.",
+    "cite": [
+     "attack",
+     "Checkpoint MosesStaff Nov 2021"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun İsrail şirketlerine yönelik saldırıları en az Eylül 2021'e kadar uzanıyor.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Kendi açıklamasına göre amacı maddi kazanç değil zarar vermek: çalınan verileri sızdırıyor, ağları fidye istemeden şifreliyor. Güvenlik araştırmacıları grubun siyasi motivasyonla hareket ettiğini değerlendiriyor.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021",
+      "Cybereason StrifeWater Feb 2022"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Başta İsrail şirketleri.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    },
+    {
+     "text": "İsrail dışında da İtalya, Hindistan, Almanya, Şili, Türkiye, Birleşik Arap Emirlikleri ve ABD'deki kamu, finans, seyahat, enerji, imalat ve kamu hizmeti şirketlerini hedef aldı.",
+     "cite": [
+      "attack",
+      "Cybereason StrifeWater Feb 2022"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1190",
+     "name": "Exploit Public-Facing Application",
+     "why": "Microsoft Exchange sunucuları gibi internete açık altyapılardaki bilinen açıkları istismar etti.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    },
+    {
+     "id": "T1505.003",
+     "name": "Web Shell",
+     "why": "Ele geçirdiği sistemlere web kabuğu yerleştirdi; bunları IIS altındaki aspnet_client klasörüne IISpool.aspx adıyla indirip kurdu.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    },
+    {
+     "id": "T1587.001",
+     "name": "Malware",
+     "why": "Kurban makineleri hedef almak için DCSrv ve PyDCrypt gibi kendi zararlı yazılımlarını geliştirdi.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    },
+    {
+     "id": "T1588.002",
+     "name": "Tool",
+     "why": "Ticari şifreleme aracı DiskCryptor'ı kullandı.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    },
+    {
+     "id": "T1553.002",
+     "name": "Code Signing",
+     "why": "Tespit edilmemek için açık kaynaklı DiskCryptor aracının imzalı sürücülerini kullandı.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    },
+    {
+     "id": "T1686.003",
+     "name": "Windows Host Firewall",
+     "why": "Belirli uzak makinelerde Windows güvenlik duvarını devre dışı bırakabilen toplu iş betikleri kullandı.",
+     "cite": [
+      "attack",
+      "Checkpoint MosesStaff Nov 2021"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "DEV-0500",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Marigold Sandstorm",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G1009"
+    },
+    {
+     "name": "Checkpoint MosesStaff Nov 2021",
+     "url": "https://research.checkpoint.com/2021/mosesstaff-targeting-israeli-companies/"
+    },
+    {
+     "name": "Cybereason StrifeWater Feb 2022",
+     "url": "https://www.cybereason.com/blog/research/strifewater-rat-iranian-apt-moses-staff-adds-new-trojan-to-ransomware-operations"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    }
+   ]
+  },
+  "G1015": {
+   "name": "Scattered Spider",
+   "summary": {
+    "text": "Scattered Spider, en az 2022'den beri faal, anadili İngilizce olan bir siber suç grubu. Başta BT ve yardım masası personelini taklit etmek olmak üzere sosyal mühendisliğe yoğun biçimde başvurarak ilk erişimi elde ediyor, çok faktörlü kimlik doğrulamayı (MFA) aşıyor ve kurumsal ağları ele geçiriyor.",
+    "cite": [
+     "attack",
+     "CrowdStrike Scattered Spider Profile",
+     "MSTIC Octo Tempest Operations October 2023",
+     "CISA Scattered Spider Advisory November 2023"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup, araçlarını uç nokta tespit ve müdahale (EDR) savunmalarını atlatacak şekilde uyarladı ve maddi kazanç için fidye yazılımı kullandı.",
+     "cite": [
+      "attack",
+      "CISA Scattered Spider Advisory November 2023",
+      "CrowdStrike Scattered Spider BYOVD January 2023",
+      "Crowdstrike TELCO BPO Campaign December 2022"
+     ]
+    },
+    {
+     "text": "Zamanla hibrit bulut ve kimlik ortamlarına yöneldi; yardım masası taklidi ve MFA atlatma yoluyla Okta, AWS ve Office 365'te yönetici erişimi elde etti.",
+     "cite": [
+      "attack",
+      "Mandiant UNC3944 May 2025"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Maddi kazanç: ele geçirdiği sistemlere fidye yazılımı yerleştiriyor ve çaldığı verileri sızdırmakla tehdit ediyor.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "İlk olarak müşteri ilişkileri yönetimi (CRM) sağlayıcılarını, iş süreçleri dış kaynak (BPO) firmalarını, telekomünikasyon ve teknoloji şirketlerini hedef aldı; 2023'te oyun, konaklama, perakende, yönetilen hizmet sağlayıcı (MSP), imalat ve finans sektörlerine yayıldı.",
+     "cite": [
+      "attack",
+      "MSTIC Octo Tempest Operations October 2023"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2022,
+     "name": "C0027",
+     "text": "En az Haziran'dan Aralık 2022'ye kadar telekomünikasyon ve BPO şirketlerini hedef alan, Scattered Spider ile bağlantılı, maddi kazanç amaçlı bir kampanya. Grup bu süreçte çeşitli sosyal mühendislik yöntemlerine başvurdu, SIM swap yaptı ve kurban ortamlarındaki erişimi mobil operatör ağlarına uzanmak için kullanmaya çalıştı.",
+     "cite": [
+      "attack:C0027",
+      "Crowdstrike TELCO BPO Campaign December 2022"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1598.004",
+     "name": "Spearphishing Voice",
+     "why": "Yardım masasını telefonla arayarak oltalama yaptı; hedef kurumlardaki çalışanları da arayıp adversary-in-the-middle araç setleriyle hazırlanmış sahte oturum açma portallarına girmeye ikna etti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1684.001",
+     "name": "Impersonation",
+     "why": "BT yardım masası personelini sosyal mühendislikle parola ve MFA belirteçlerini sıfırlamaya yöneltti; Microsoft Teams üzerinden de şirket içi BT desteği kılığına girdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1621",
+     "name": "Multi-Factor Authentication Request Generation",
+     "why": "Hedeflere art arda MFA onay istekleri göndererek MFA yorgunluğu yarattı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1556.006",
+     "name": "Multi-Factor Authentication",
+     "why": "Ele geçirdiği kullanıcı hesaplarına kendi MFA belirteçlerini kaydetti.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1484.002",
+     "name": "Trust Modification",
+     "why": "Kurbanın SSO kiracısına federe bir kimlik sağlayıcı ekleyip otomatik hesap eşleştirmeyi etkinleştirdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1068",
+     "name": "Exploitation for Privilege Escalation",
+     "why": "Intel Ethernet tanılama sürücüsündeki (iqvw64.sys) CVE-2015-2291 açığını istismar ederek zararlı bir çekirdek sürücüsü yükledi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1213.005",
+     "name": "Messaging Applications",
+     "why": "Kurbanın Slack ve Microsoft Teams ortamlarında, sızmanın ve olay müdahalesinin konuşulduğu yazışmaları aradı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1486",
+     "name": "Data Encrypted for Impact",
+     "why": "BlackCat ve DragonForce fidye yazılımlarıyla, VMware ESXi sunucuları da dahil olmak üzere dosyaları şifreledi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "Octo Tempest",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "Roasted 0ktapus",
+     "vendor": null,
+     "cite": [
+      "CrowdStrike Scattered Spider BYOVD January 2023"
+     ]
+    },
+    {
+     "alias": "Storm-0875",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Threat Actor Naming July 2023"
+     ]
+    },
+    {
+     "alias": "UNC3944",
+     "vendor": "Mandiant",
+     "cite": [
+      "Mandiant UNC3944 May 2025",
+      "Mandiant VMware vSphere JUL 2025"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G1015"
+    },
+    {
+     "name": "CrowdStrike Scattered Spider Profile",
+     "url": "https://www.crowdstrike.com/adversaries/scattered-spider/"
+    },
+    {
+     "name": "MSTIC Octo Tempest Operations October 2023",
+     "url": "https://www.microsoft.com/en-us/security/blog/2023/10/25/octo-tempest-crosses-boundaries-to-facilitate-extortion-encryption-and-destruction/"
+    },
+    {
+     "name": "CISA Scattered Spider Advisory November 2023",
+     "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a"
+    },
+    {
+     "name": "CrowdStrike Scattered Spider BYOVD January 2023",
+     "url": "https://www.crowdstrike.com/blog/scattered-spider-attempts-to-avoid-detection-with-bring-your-own-vulnerable-driver-tactic/"
+    },
+    {
+     "name": "Crowdstrike TELCO BPO Campaign December 2022",
+     "url": "https://www.crowdstrike.com/blog/analysis-of-intrusion-campaign-targeting-telecom-and-bpo-companies/"
+    },
+    {
+     "name": "Mandiant UNC3944 May 2025",
+     "url": "https://cloud.google.com/blog/topics/threat-intelligence/unc3944-proactive-hardening-recommendations"
+    },
+    {
+     "name": "Microsoft Threat Actor Naming July 2023",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/microsoft-threat-actor-naming?view=o365-worldwide"
+    },
+    {
+     "name": "Mandiant VMware vSphere JUL 2025",
+     "url": "https://cloud.google.com/blog/topics/threat-intelligence/defending-vsphere-from-unc3944"
+    }
+   ]
+  },
+  "G1017": {
+   "name": "Volt Typhoon",
+   "summary": {
+    "text": "Volt Typhoon, en az 2021'den beri aktif olan ve başta Guam dahil ABD ile ABD topraklarındaki kritik altyapı kuruluşlarını hedef alan, Çin Halk Cumhuriyeti devleti destekli bir aktör. Hedef seçimi ve davranış biçimi, olası yıkıcı ya da sekteye uğratıcı saldırılar için operasyonel teknoloji (OT) varlıklarına geçişi mümkün kılacak bir ön konumlanma olarak değerlendiriliyor. Grup web shell'ler, living-off-the-land (LOTL) araçları, elle yürütülen komutlar ve çalıntı kimlik bilgileriyle gizliliği ön planda tutuyor.",
+    "cite": [
+     "attack",
+     "CISA AA24-038A PRC Critical Infrastructure February 2024",
+     "Microsoft Volt Typhoon May 2023",
+     "Joint Cybersecurity Advisory Volt Typhoon June 2023",
+     "Secureworks BRONZE SILHOUETTE May 2023"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grubun en az 2021'den beri faaliyette olduğu biliniyor.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "text": "Grup, komuta-kontrol trafiğini aktarmak ve altyapısını gizlemek için ele geçirilmiş SOHO yönlendiricilerinden yararlandı; bu faaliyet KV botnet ile ilişkilendiriliyor.",
+     "cite": [
+      "attack",
+      "DOJ KVBotnet 2024"
+     ]
+    },
+    {
+     "text": "Raporlara göre SYLVANITE adlı ayrı bir ilk erişim kümesi, internete açık uç cihazları istismar edip elde ettiği erişimi sonraki operasyonlar için VOLTZITE adıyla da izlenen Volt Typhoon'a devrediyor.",
+     "cite": [
+      "attack",
+      "Dragos 2025 Year in Review"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Grubun hedefleri ve davranışı, olası yıkıcı ya da sekteye uğratıcı saldırılar için OT varlıklarına yanal geçiş imkânı sağlayacak bir ön konumlanma olarak değerlendiriliyor.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Grup ağırlıklı olarak Guam dahil ABD ve ABD topraklarındaki kritik altyapı kuruluşlarını hedef alıyor.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "text": "KV botnet faaliyeti enerji ve telekomünikasyon şirketlerine ve Guam merkezli kuruluşlara bağlantıyı gizlemek için kullanıldı; Versa Director kampanyasında ise yönetilen hizmet sağlayıcıları (MSP) ve internet servis sağlayıcıları (ISP) hedef alındı.",
+     "cite": [
+      "attack:C0035",
+      "attack:C0039"
+     ]
+    }
+   ],
+   "operations": [
+    {
+     "year": 2022,
+     "name": "KV Botnet Activity",
+     "text": "Kampanya, Cisco, NETGEAR ve DrayTek gibi üreticilere ait, çoğunlukla destek süresi dolmuş SOHO cihazlarının istismarına dayanıyordu. Volt Typhoon bu altyapıyı enerji ve telekomünikasyon şirketleri ile Guam'daki kuruluşlar dahil birçok kritik altyapı kurbanına bağlantısını gizlemek için kullandı. Ekim 2022'den Ocak 2024'e kadar faal olan botnet, 2024'ün başında ABD kolluk kuvvetlerince çökertildi.",
+     "cite": [
+      "attack:C0035"
+     ]
+    },
+    {
+     "year": 2024,
+     "name": "Versa Director Zero Day Exploitation",
+     "text": "Haziran başından Ağustos 2024'e kadar Volt Typhoon, SD-WAN uygulamalarını yöneten Versa Director sunucularında sonradan CVE-2024-39717 olarak izlenen sıfırıncı gün açığını istismar etti. Saldırılar MSP ve ISP'lerdeki sunuculardan kimlik bilgisi toplayarak bu sağlayıcıların müşterilerine erişmeyi amaçladı; ardından kimlik bilgisi hırsızlığı ve kod çalıştırma için VersaMem web shell'i yerleştirildi.",
+     "cite": [
+      "attack:C0039"
+     ]
+    }
+   ],
+   "signature_techniques": [
+    {
+     "id": "T1584.005",
+     "name": "Botnet",
+     "why": "KV Botnet zararlı yazılımı yerleştirilmiş, destek süresi dolmuş Cisco ve NETGEAR SOHO yönlendiricilerini operasyonlarında kullandı.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "id": "T1584.008",
+     "name": "Network Devices",
+     "why": "Trafiğini aktarmak için çoğu kurbanla aynı coğrafi bölgede bulunan SOHO uç cihazlarını ele geçirdi.",
+     "cite": [
+      "attack",
+      "Microsoft Volt Typhoon May 2023",
+      "Joint Cybersecurity Advisory Volt Typhoon June 2023"
+     ]
+    },
+    {
+     "id": "T1190",
+     "name": "Exploit Public-Facing Application",
+     "why": "İlk erişimi Fortinet, Ivanti (eski adıyla Pulse Secure), NETGEAR, Citrix ve Cisco gibi internete açık yazılım ve cihazlardaki açıkları istismar ederek elde etti.",
+     "cite": [
+      "attack",
+      "Secureworks BRONZE SILHOUETTE May 2023",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "id": "T1218",
+     "name": "System Binary Proxy Execution",
+     "why": "Kurban ağlarındaki erişimini korumak ve genişletmek için LOLBin denen yerleşik sistem araçlarına ve süreçlerine yaslandı.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "id": "T1003.003",
+     "name": "NTDS",
+     "why": "Kullanıcı adları ve parola özetlerini içeren etki alanı denetleyicisi kurulum medyası oluşturmak için ntdsutil kullandı; ntds.dit kopyalarını 7-Zip ile parola korumalı çok parçalı arşivlere sığdırdı.",
+     "cite": [
+      "attack",
+      "Microsoft Volt Typhoon May 2023",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "id": "T1078",
+     "name": "Valid Accounts",
+     "why": "Kalıcılık için ağırlıklı olarak geçerli kimlik bilgilerine güveniyor.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "id": "T1090",
+     "name": "Proxy",
+     "why": "Ağ trafiğini ele geçirilmiş cihazlar ve FRP, Earthworm, Impacket gibi açık kaynak araçların özelleştirilmiş sürümleri üzerinden aktardı.",
+     "cite": [
+      "attack",
+      "Microsoft Volt Typhoon May 2023",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "id": "T1591.004",
+     "name": "Identify Roles",
+     "why": "Sızmadan önce hedef kuruluşlardaki kilit ağ ve BT personelini belirledi, bu kişilerin kişisel e-postalarını da hedef aldı.",
+     "cite": [
+      "attack",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "BRONZE SILHOUETTE",
+     "vendor": "Secureworks",
+     "cite": [
+      "Secureworks BRONZE SILHOUETTE May 2023",
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "alias": "DEV-0391",
+     "vendor": null,
+     "cite": [
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "alias": "DazedToad",
+     "vendor": "Cloudflare",
+     "cite": [
+      "Cloudflare 2026 Threat Report New Threat Actors March 2026"
+     ]
+    },
+    {
+     "alias": "Insidious Taurus",
+     "vendor": null,
+     "cite": [
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "alias": "UNC3236",
+     "vendor": null,
+     "cite": [
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "alias": "Vanguard Panda",
+     "vendor": null,
+     "cite": [
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    },
+    {
+     "alias": "Voltzite",
+     "vendor": null,
+     "cite": [
+      "CISA AA24-038A PRC Critical Infrastructure February 2024"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G1017"
+    },
+    {
+     "name": "CISA AA24-038A PRC Critical Infrastructure February 2024",
+     "url": "https://www.cisa.gov/sites/default/files/2024-03/aa24-038a_csa_prc_state_sponsored_actors_compromise_us_critical_infrastructure_3.pdf"
+    },
+    {
+     "name": "Microsoft Volt Typhoon May 2023",
+     "url": "https://www.microsoft.com/en-us/security/blog/2023/05/24/volt-typhoon-targets-us-critical-infrastructure-with-living-off-the-land-techniques/"
+    },
+    {
+     "name": "Joint Cybersecurity Advisory Volt Typhoon June 2023",
+     "url": "https://media.defense.gov/2023/May/24/2003229517/-1/-1/0/CSA_Living_off_the_Land.PDF"
+    },
+    {
+     "name": "Secureworks BRONZE SILHOUETTE May 2023",
+     "url": "https://web.archive.org/web/20230601025540/https://www.secureworks.com/blog/chinese-cyberespionage-group-bronze-silhouette-targets-us-government-and-defense-organizations"
+    },
+    {
+     "name": "DOJ KVBotnet 2024",
+     "url": "https://www.justice.gov/opa/pr/us-government-disrupts-botnet-peoples-republic-china-used-conceal-hacking-critical"
+    },
+    {
+     "name": "Dragos 2025 Year in Review",
+     "url": "https://5943619.hs-sites.com/hubfs/312-Year-in-Review/2026/Dragos-2026-OT-Cybersecurity-Report-A-Year-in-Review.pdf?hsCtaAttrib=205683189348"
+    },
+    {
+     "name": "Cloudflare 2026 Threat Report New Threat Actors March 2026",
+     "url": "https://blog.cloudflare.com/2026-threat-report/"
+    }
+   ]
+  },
+  "G1041": {
+   "name": "Sea Turtle",
+   "summary": {
+    "text": "Sea Turtle, Türkiye ile bağlantılı, en az 2017'den beri faal bir tehdit aktörü. Asya, Avrupa ve Kuzey Amerika'daki kurbanlara karşı casusluk ve hizmet sağlayıcıları ele geçirmeye yönelik operasyonlar yürütüyor.",
+    "cite": [
+     "attack",
+     "Talos Sea Turtle 2019",
+     "PWC Sea Turtle 2023",
+     "Hunt Sea Turtle 2024"
+    ]
+   },
+   "history": [
+    {
+     "text": "Grup, ülke kodlu üst düzey alan adlarını (ccTLD) yöneten kayıt kuruluşlarını hedef almasıyla ve karmaşık DNS tabanlı sızmalarıyla öne çıkıyor: DNS sağlayıcılarını ele geçirip asıl kurbanların DNS çözümlemesini kaçırdı, böylece oturum açma portallarını ve başka uygulamaları taklit ederek kimlik bilgisi topladı.",
+     "cite": [
+      "attack",
+      "Talos Sea Turtle 2019",
+      "Talos Sea Turtle 2019_2"
+     ]
+    }
+   ],
+   "mission": [
+    {
+     "text": "Casusluk ve hizmet sağlayıcıları ele geçirmeye yönelik operasyonlar.",
+     "cite": [
+      "attack",
+      "Talos Sea Turtle 2019",
+      "PWC Sea Turtle 2023"
+     ]
+    }
+   ],
+   "targets": [
+    {
+     "text": "Asya, Avrupa ve Kuzey Amerika'daki kurbanlar ile ccTLD yöneten kayıt kuruluşları.",
+     "cite": [
+      "attack",
+      "Talos Sea Turtle 2019",
+      "Hunt Sea Turtle 2024"
+     ]
+    },
+    {
+     "text": "Asıl hedeflere ulaşmak için onlarla güven ilişkisi içindeki üçüncü taraflar: DNS kayıt kuruluşları, telekomünikasyon şirketleri ve internet servis sağlayıcıları.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "operations": [],
+   "signature_techniques": [
+    {
+     "id": "T1584.002",
+     "name": "DNS Server",
+     "why": "Ad sunucusu (NS) kayıtlarını kendi denetimindeki DNS sunucularını gösterecek şekilde değiştirip tüm DNS sorgularına kendisi yanıt verdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1557",
+     "name": "Adversary-in-the-Middle",
+     "why": "Hizmet sağlayıcılardaki DNS kayıtlarını değiştirerek meşru kaynaklara giden trafiği kendi sunucularına yönlendirdi ve araya girerek kimlik bilgisi yakaladı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1199",
+     "name": "Trusted Relationship",
+     "why": "Asıl hedeflere erişmek için onlarla güven ilişkisi içindeki DNS kayıt kuruluşlarını, telekomünikasyon şirketlerini ve internet servis sağlayıcılarını hedef aldı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1588.004",
+     "name": "Digital Certificates",
+     "why": "\"Sertifika taklidi\" denen yöntemle, başka bir sağlayıcıdan aynı alan adı için sertifika otoritesi imzalı X.509 sertifikası alarak yeni sertifikalar oluşturdu.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1505.003",
+     "name": "Web Shell",
+     "why": "Sızma operasyonlarında SnappyTCP web shell'ini kullandı.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1074.002",
+     "name": "Remote Data Staging",
+     "why": "Topladığı e-posta arşivlerini, internetten erişilebilen bir web sitesinin herkese açık dizininde biriktirdi.",
+     "cite": [
+      "attack"
+     ]
+    },
+    {
+     "id": "T1690",
+     "name": "Prevent Command History Logging",
+     "why": "Kurban sistemlerde Bash ve MySQL geçmiş dosyalarını devre dışı bırakarak komut geçmişinin tutulmasını engelledi.",
+     "cite": [
+      "attack"
+     ]
+    }
+   ],
+   "aliases": [
+    {
+     "alias": "Cosmic Wolf",
+     "vendor": null,
+     "cite": [
+      "PWC Sea Turtle 2023",
+      "Hunt Sea Turtle 2024"
+     ]
+    },
+    {
+     "alias": "Marbled Dust",
+     "vendor": null,
+     "cite": [
+      "PWC Sea Turtle 2023",
+      "Hunt Sea Turtle 2024"
+     ]
+    },
+    {
+     "alias": "SILICON",
+     "vendor": "Microsoft",
+     "cite": [
+      "Microsoft Digital Defense 2021",
+      "Hunt Sea Turtle 2024"
+     ]
+    },
+    {
+     "alias": "Teal Kurma",
+     "vendor": null,
+     "cite": [
+      "PWC Sea Turtle 2023",
+      "Hunt Sea Turtle 2024"
+     ]
+    }
+   ],
+   "relations": [],
+   "sources": [
+    {
+     "name": "attack",
+     "url": "https://attack.mitre.org/groups/G1041"
+    },
+    {
+     "name": "Talos Sea Turtle 2019",
+     "url": "https://blog.talosintelligence.com/seaturtle/"
+    },
+    {
+     "name": "PWC Sea Turtle 2023",
+     "url": "https://www.pwc.com/gx/en/issues/cybersecurity/cyber-threat-intelligence/tortoise-and-malwahare.html"
+    },
+    {
+     "name": "Hunt Sea Turtle 2024",
+     "url": "https://www.huntandhackett.com/blog/turkish-espionage-campaigns"
+    },
+    {
+     "name": "Talos Sea Turtle 2019_2",
+     "url": "https://blog.talosintelligence.com/sea-turtle-keeps-on-swimming/"
+    },
+    {
+     "name": "Microsoft Digital Defense 2021",
+     "url": "https://query.prod.cms.rt.microsoft.com/cms/api/am/binary/RWMFIi?id=101738"
+    }
+   ]
+  }
+ }
+}

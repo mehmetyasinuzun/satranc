@@ -130,7 +130,7 @@ def lanes(board: chess.Board, us: chess.Color, king: dict[str, Any],
             "can_reach": [_n(s) for s in reach], "score": score,
             "from": _n(first), "to": _n(last),
             "text": (f"{FILES[f]}-hattı {'açık' if kind == 'open' else 'yarı açık'}"
-                     + (" ve hasım şahına bakıyor" if toward_king else "")
+                     + (" ve düşman şahına bakıyor" if toward_king else "")
                      + (f"; hedef: {', '.join(_n(s) for s in target_pawns)} piyonu" if target_pawns else "")
                      + (f". Ağır taşın zaten hatta ({', '.join(_n(s) for s in on_file)})." if on_file else
                         f". Kale/vezir {', '.join(_n(s) for s in reach)} bir hamlede hatta geçebilir." if reach else
@@ -435,7 +435,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
         score = king["danger"] * 0.5 + len(king["attackers"]) * 7 + len(k_lanes) * 8 + len(k_levers) * 6 \
             + (12 if opposite and storm else 0) + max(0, 3 - len(king["escapes"])) * 5 + len(k_routes) * 5 \
             - len(king["defenders"]) * 3
-        why = [f"Hasım şahı {king['square']} ({king['wing']}): piyon kalkanı {king['shield']}/3, "
+        why = [f"Düşman şahı {king['square']} ({king['wing']}): piyon kalkanı {king['shield']}/3, "
                f"kaçış karesi {len(king['escapes'])}, bölgeye bakan taşın {len(king['attackers'])}, "
                f"savunan taşı {len(king['defenders'])}."]
         if king["shield_holes"]:
@@ -460,7 +460,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
             score = 35 + len(central_levers) * 12 + len(open_center) * 12 + len(king["attackers"]) * 5
             plans.append(_plan(
                 "center_break", "Merkez kırılması · şah rok yapmadı", score,
-                [f"Hasım şahı hâlâ {king['square']}'de ve rok yapmamış; merkez açılırsa en çok o zarar görür."],
+                [f"Düşman şahı hâlâ {king['square']}'de ve rok yapmamış; merkez açılırsa en çok o zarar görür."],
                 [f"Kırılma: {x['from']}–{x['to']} ({', '.join(x['hits'])} ile temas)." for x in central_levers[:2]]
                 + [x["text"] for x in open_center[:1]] or ["Merkezde piyon gerginliği kur, sonra hattı aç."],
                 [{"reticle": king["square"], "kind": "hasim"}]
@@ -472,7 +472,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
         score = best["score"] * 7 + (10 if r else 0) + (8 if best["occupied_by_us"] else 0)
         plans.append(_plan(
             "outpost", f"Zayıf kare işgali · {best['square']}", score,
-            [f"{best['square']} hasım piyonlarıyla bir daha kovalanamaz"
+            [f"{best['square']} düşman piyonlarıyla bir daha kovalanamaz"
              + (", kendi piyonunla destekli (karakol)" if best["supported"] else "")
              + (", şah bölgesine yakın" if best["near_king"] else "") + "."]
             + ([f"Diğer zayıf kareler: {', '.join(h['square'] for h in hl[1:4])}."] if len(hl) > 1 else []),
@@ -503,10 +503,10 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
             + len(tg["pinned"]) * 10 + len(tg["overloaded"]) * 10
         why = []
         if restricted:
-            why.append("Hareketi kısıtlı hasım taşları: " + ", ".join(
+            why.append("Hareketi kısıtlı düşman taşları: " + ", ".join(
                 f"{sq_loc(r['square'])} {r['piece']} ({len(r['safe_squares'])} güvenli kare)" for r in restricted[:3]) + ".")
         if net:
-            why.append(f"Hasım şahının yalnızca {len(king['escapes'])} kaçış karesi var"
+            why.append(f"Düşman şahının yalnızca {len(king['escapes'])} kaçış karesi var"
                        + (f" ({', '.join(king['escapes'])})" if king["escapes"] else "") + ": mat ağı kurulabilir.")
         if tg["pinned"]:
             why.append("Bağlı taşlar: " + ", ".join(f"{p['square']} {p['piece']}" for p in tg["pinned"][:3]) + ".")
@@ -535,7 +535,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
                 [f"Motorun ilk {g['rank']} hattı arasında {g['square']} karesindeki {g['piece']} verilebiliyor; "
                  f"verdikten sonra kazanma şansın %{g['wp_after']:.0f}."],
                 ([f"Karşılık: {', '.join(g['compensation'])}."] if g["compensation"] else [])
-                + [f"Hasım alırsa ({g['capture_san']}) gelişim ve hatlar senin lehine açılır; almazsa piyon baskı kurar."],
+                + [f"Düşman alırsa ({g['capture_san']}) gelişim ve hatlar senin lehine açılır; almazsa piyon baskı kurar."],
                 [{"circle": g["square"], "kind": "dikkat"}, {"from": g["uci"][:2], "to": g["uci"][2:4], "kind": "dikkat", "dashed": True}]))
     if engine:
         for p in plans:
@@ -549,7 +549,7 @@ def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None
     if plans:
         summary_parts.append(f"Önerilen eksen: {plans[0]['title'].lower()}.")
     if king:
-        summary_parts.append(f"Hasım şahı {king['square']}: kalkan {king['shield']}/3, kaçış {len(king['escapes'])} kare.")
+        summary_parts.append(f"Düşman şahı {king['square']}: kalkan {king['shield']}/3, kaçış {len(king['escapes'])} kare.")
     if stance == "counter":
         summary_parts.append("Konum aleyhine: saldırıdan önce karşı oyun ve sağlamlaştırma.")
     elif stance == "attack":

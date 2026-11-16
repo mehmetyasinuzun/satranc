@@ -54,7 +54,7 @@ DIMENSIONS: dict[str, Dimension] = {
         key="tactics_defense",
         name="Taktik dikkat (savunma)",
         short="Taktik dikkat",
-        description="Rakibin taktiğine düşmeme, hamle öncesi tehdit taraması "
+        description="Düşmanın taktiğine düşmeme, hamle öncesi tehdit taraması "
                     "yapma alışkanlığı.",
         remedy="puzzles",
     ),
@@ -62,7 +62,7 @@ DIMENSIONS: dict[str, Dimension] = {
         key="attack",
         name="Saldırı yürütme",
         short="Saldırı",
-        description="Rakip şah üzerindeki baskıyı kurup sonuca götürme; "
+        description="Düşman şah üzerindeki baskıyı kurup sonuca götürme; "
                     "başlatılan saldırının sönümlenmemesi.",
         remedy="attack_drill",
     ),
@@ -139,10 +139,10 @@ class CtiDimension:
 CTI_DIMENSIONS: dict[str, CtiDimension] = {
     "adversary_modeling": CtiDimension(
         key="adversary_modeling",
-        name="Rakip modelleme / tehdit öngörüsü",
+        name="Düşmanı modelleme / tehdit öngörüsü",
         short="Tehdit tespiti",
-        description="Rakip bir tehdit kurduğunda bunu fark edip doğru karşılama oranı (tespit duyarlılığı).",
-        measure="Olay: rakibin bir önceki hamlesi tehdit kurdu ya da şah/korumasız taş baskısı var; "
+        description="Düşman bir tehdit kurduğunda bunu fark edip doğru karşılama oranı (tespit duyarlılığı).",
+        measure="Olay: düşmanın bir önceki hamlesi tehdit kurdu ya da şah/korumasız taş baskısı var; "
                 "karar verilmemiş pozisyon, geri alma ve bilinçli feda hariç. Başarı: tehdit "
                 "bırakılmadı ve hata yapılmadı. %85 başarı = 80 puan.",
         analyst_note="Düşük skor, kendi planına odaklanıp karşı tarafın niyetini okumayı ihmal "
@@ -181,7 +181,7 @@ CTI_DIMENSIONS: dict[str, CtiDimension] = {
         key="pattern_recall",
         name="Örüntü hafızası",
         short="Örüntü hafızası",
-        description="Seni yenen hasım tekniklerinin (TTP) zamanla azalıp azalmadığı. 50 = değişim yok.",
+        description="Seni yenen düşman tekniklerinin (TTP) zamanla azalıp azalmadığı. 50 = değişim yok.",
         measure="Oyunlar tarih sırasıyla ikiye bölünür; en az 3 kez görülen her TTP için erken ve geç "
                 "dönemde 100 hamle başına sıklık karşılaştırılır. 50 üstü iyileşme, altı kötüleşme.",
         analyst_note="Tekrarlayan hata, kurumsal hafızanın çalışmadığının göstergesidir; ders "

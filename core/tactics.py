@@ -533,7 +533,7 @@ def detect_king_attack(ctx: MoveContext) -> Optional[Motif]:
         return None
     return Motif(
         "king_attack",
-        f"rakip şahın çevresindeki baskı arttı ({after.attacker_count} taş, "
+        f"düşman şahın çevresindeki baskı arttı ({after.attacker_count} taş, "
         f"güvenlik {before.score:.0f} → {after.score:.0f})",
         [s for s in [after.square] if s is not None], 0, min(1.0, delta / 40.0), 0,
         ctx.mover, ctx.opponent,

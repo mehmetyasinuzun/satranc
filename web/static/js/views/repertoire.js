@@ -93,7 +93,7 @@ function builder() {
     [[12, "Kısa · 6 hamle"], [20, "Orta · 10 hamle"], [30, "Uzun · 15 hamle"]].map(([v, l]) => h("option", { value: v, selected: v === 20 }, l)));
   depth.addEventListener("change", () => { state.depth = Number(depth.value); });
   const branches = h("select", { style: { width: "auto" } },
-    [[1, "Rakibin ana cevabı"], [2, "En sık 2 cevap"], [3, "En sık 3 cevap"]].map(([v, l]) => h("option", { value: v, selected: v === 2 }, l)));
+    [[1, "Düşmanın ana cevabı"], [2, "En sık 2 cevap"], [3, "En sık 3 cevap"]].map(([v, l]) => h("option", { value: v, selected: v === 2 }, l)));
   branches.addEventListener("change", () => { state.branches = Number(branches.value); });
   let t = null;
   input.addEventListener("input", () => {
@@ -124,7 +124,7 @@ function builder() {
     if (!state.pick) return;
     build.disabled = true;
     busy.replaceChildren(h("div.busy-line", { style: { marginTop: "10px" } }),
-      h("p.small.faint", {}, "Motor her pozisyonda en sağlam devamı seçiyor, rakibin sık cevaplarına dallanıyor…"));
+      h("p.small.faint", {}, "Motor her pozisyonda en sağlam devamı seçiyor, düşmanın sık cevaplarına dallanıyor…"));
     try {
       const res = await api.post("/api/repertoire", { uci: state.pick.uci, color: state.color, name: state.pick.name,
         max_depth: state.depth, opponent_branches: state.branches });

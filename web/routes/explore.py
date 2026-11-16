@@ -8,7 +8,7 @@ import chess
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from core import analyzer, features, openings, strategy, tablebase, tactics
+from core import analyzer, features, opening_tree, openings, strategy, tablebase, tactics
 from core.engine import cp_to_wp, format_cp, interactive_pool
 from web.presenters import board_state
 
@@ -29,6 +29,14 @@ class PlanRequest(BaseModel):
 
 class ApplyRequest(PositionRequest):
     uci: str
+
+
+class OpeningTreeRequest(BaseModel):
+    """Harekat oncesi brifing: ``fen`` (yoksa baslangic) ve uzerine oynanacak ``moves`` (UCI)."""
+    fen: str | None = Field(default=None, max_length=120)
+    moves: list[str] = Field(default_factory=list, max_length=60)
+    depth: int = Field(default=2, ge=1, le=4)
+    limit: int = Field(default=6, ge=1, le=12)
 
 
 def _board(fen: str) -> chess.Board:
@@ -120,6 +128,21 @@ def plan(req: PlanRequest) -> dict[str, Any]:
     board = _board(req.fen)
     us = board.turn if req.color is None else (chess.WHITE if req.color == "white" else chess.BLACK)
     return strategy.build(board, us, pool=interactive_pool() if req.engine else None)
+
+
+@router.post("/opening-tree")
+def opening_tree_overview(req: OpeningTreeRequest) -> dict[str, Any]:
+    """Motorsuz acilis agaci ve bu konumdan ulasilan gambitler."""
+    board = _board(req.fen) if req.fen else chess.Board()
+    for index, uci in enumerate(req.moves, start=1):
+        try:
+            move = chess.Move.from_uci(uci)
+        except ValueError:
+            raise HTTPException(400, f"{index}. hamle okunamadı: {uci}")
+        if move not in board.legal_moves:
+            raise HTTPException(400, f"{index}. hamle bu konumda yasal değil: {uci}")
+        board.push(move)
+    return opening_tree.overview(board, depth=req.depth, limit=req.limit)
 
 
 @router.post("/legal")

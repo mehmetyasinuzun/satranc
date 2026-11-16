@@ -331,7 +331,7 @@ def positional_reasons(
     if len(oa.passed) > len(ob.passed):
         extra = [s for s in oa.passed if s not in ob.passed]
         where = f" ({chess.square_name(extra[0])})" if extra else ""
-        add("passed_conceded", f"rakibe geçer piyon verdi{where}", 4.0)
+        add("passed_conceded", f"düşmana geçer piyon verdi{where}", 4.0)
     if len(pa.passed) < len(pb.passed):
         add("passed_lost", "kendi geçer piyon şansını kaçırdı", 3.0)
 
@@ -339,7 +339,7 @@ def positional_reasons(
     kb = getattr(fb, f"king_{own}")
     if phase != "endgame" and kb.score - ka.score >= 12:
         reason = "şahın önündeki piyon kalkanı zayıfladı" if ka.pawn_shield < kb.pawn_shield \
-            else "şah bölgesi rakip taşlara açıldı"
+            else "şah bölgesi düşman taşlara açıldı"
         add("king", f"{reason} (güvenlik {kb.score:.0f} yerine {ka.score:.0f})", 4.5)
 
     if getattr(fb, f"bishop_pair_{own}") and not getattr(fa, f"bishop_pair_{own}"):
@@ -350,7 +350,7 @@ def positional_reasons(
         if dev_b > dev_a:
             add("development", "taş gelişimi geride kaldı", 3.0)
         if moved_piece == chess.QUEEN and ply < 16:
-            add("early_queen", "vezir erken oyuna girdi; rakip tempo kazanıyor", 2.5)
+            add("early_queen", "vezir erken oyuna girdi; düşman tempo kazanıyor", 2.5)
         before_rights = board_after_best.has_castling_rights(color)
         if before_rights and not board_after_played.has_castling_rights(color) \
                 and not getattr(fa, f"king_{own}").castled:
@@ -367,9 +367,9 @@ def positional_reasons(
     out_b = getattr(fb, f"outposts_{opp}")
     new_out = [s for s in out_a if s not in out_b]
     if new_out:
-        add("outpost", f"rakip ata {chess.square_name(new_out[0])}'de ileri karakol verdi", 2.5)
+        add("outpost", f"düşman ata {chess.square_name(new_out[0])}'de ileri karakol verdi", 2.5)
     if getattr(fb, f"rooks_open_{own}") > getattr(fa, f"rooks_open_{own}"):
-        add("open_file", "açık hat rakibe bırakıldı", 1.8)
+        add("open_file", "açık hat düşmana bırakıldı", 1.8)
 
     if phase == "endgame":
         ksq_a = board_after_played.king(color)
@@ -508,7 +508,7 @@ def render_comment(move: Any, viewer: str = "self") -> str:
     parts: list[str] = [f"{symbol} {label}."]
 
     if is_error:
-        chance = p("kazanma şansın", "rakibin kazanma şansı", f"{_COLOR_GEN.get(color, '')} kazanma şansı")
+        chance = p("kazanma şansın", "düşmanın kazanma şansı", f"{_COLOR_GEN.get(color, '')} kazanma şansı")
         parts.append(
             f"Değerlendirme {format_cp(cp_before)} → {format_cp(cp_after)} "
             f"({chance} %{wp_before:.0f} → %{wp_after:.0f})."
@@ -529,7 +529,7 @@ def render_comment(move: Any, viewer: str = "self") -> str:
         n = cause.get("mate_in") or 1
         parts.append(p(
             f"Mat vardı: {best_label} ile {n} hamlede mat.",
-            f"Rakip {best_label} ile {n} hamlede matı kaçırdı.",
+            f"Düşman {best_label} ile {n} hamlede matı kaçırdı.",
             f"{who} {best_label} ile {n} hamlede matı kaçırdı.",
         ))
     if kind == "mate_allowed" or cause.get("mate_allowed"):
@@ -544,13 +544,13 @@ def render_comment(move: Any, viewer: str = "self") -> str:
         m = missed[0]
         parts.append(p(
             f"{m['label'].capitalize()} fırsatını kaçırdın: {best_label} — {m['detail']}.",
-            f"Rakip {best_label} ile {m['label']} fırsatını kaçırdı ({m['detail']}).",
+            f"Düşman {best_label} ile {m['label']} fırsatını kaçırdı ({m['detail']}).",
             f"{who} {best_label} ile {m['label']} fırsatını kaçırdı ({m['detail']}).",
         ))
     if kind in ("allowed", "both") and allowed:
         m = allowed[0]
         parts.append(p(
-            f"Rakibe {m['label']} veriyor: {ref_label} — {m['detail']}.",
+            f"Düşmana {m['label']} veriyor: {ref_label} — {m['detail']}.",
             f"Sana {m['label']} fırsatı verdi: {ref_label} — {m['detail']}.",
             f"{_COLOR_DAT.get('black' if color == 'white' else 'white', '')} "
             f"{m['label']} veriyor: {ref_label} — {m['detail']}.",
@@ -572,14 +572,14 @@ def render_comment(move: Any, viewer: str = "self") -> str:
         tail = f" — {format_cp(best_cp)}" if best_cp is not None else ""
         parts.append(p(
             f"Bunun yerine {best_label}{line} daha iyiydi{tail}.",
-            f"Rakip için {best_label}{line} daha iyiydi{tail}.",
+            f"Düşman için {best_label}{line} daha iyiydi{tail}.",
             f"{best_label}{line} daha iyiydi{tail}.",
         ))
     elif cls == MoveClass.BRILLIANT:
         line = " ".join(best_line[:5])
         parts.append(p(
             f"Materyal feda ederek en iyi devamı buldun: {line}.",
-            f"Rakip materyal feda ederek en iyi devamı buldu: {line}.",
+            f"Düşman materyal feda ederek en iyi devamı buldu: {line}.",
             f"{who} feda ederek en iyi devamı buldu: {line}.",
         ))
     elif cls == MoveClass.GREAT:

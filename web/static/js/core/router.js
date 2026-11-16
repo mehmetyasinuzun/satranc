@@ -14,6 +14,7 @@ const VIEWS = {
   repertuar: () => import("../views/repertoire.js"),
   kesif: () => import("../views/explore.js"),
   istihbarat: () => import("../views/intel.js"),
+  dusmanlar: () => import("../views/adversaries.js"),
   patika: () => import("../views/path.js"),
   aktar: () => import("../views/import.js"),
   dosya: () => import("../views/dossier.js"),

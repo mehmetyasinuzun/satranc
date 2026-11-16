@@ -150,7 +150,7 @@ def _evidence_for(key: str, metric: MetricResult) -> list[str]:
             out.append(f"Kritik anlarda isabet %{d['critical_rate'] * 100:.0f} "
                        f"({d.get('critical_hits', 0)}/{d.get('critical_moments', 0)}).")
     elif key == "tactics_defense":
-        out.append(f"{d.get('allowed_tactics', 0)} kez rakibe taktik verdin "
+        out.append(f"{d.get('allowed_tactics', 0)} kez düşmana taktik verdin "
                    f"(100 hamlede {decimal(d.get('allowed_per_100_moves', 0), 1)}).")
         if d.get("allowed_mates"):
             out.append(f"{d['allowed_mates']} kez doğrudan mata izin verdin.")
@@ -234,8 +234,8 @@ def _recommendation_for(key: str, metric: MetricResult) -> tuple[str, list[Train
     elif key == "tactics_defense":
         top = list((d.get("top_allowed_motifs") or {}).keys())
         text = (
-            "Hamle yapmadan önce rakibin cevabını kontrol etme alışkanlığı "
-            "eksik. Her hamle öncesi 'bu hamleden sonra rakip ne yapar' "
+            "Hamle yapmadan önce düşmanın cevabını kontrol etme alışkanlığı "
+            "eksik. Her hamle öncesi 'bu hamleden sonra düşman ne yapar' "
             "sorusunu sor."
             + (f" En sık düştüğün motifler: {', '.join(top[:3])}." if top else "")
         )
@@ -534,7 +534,7 @@ def diagnose(
     else:
         result.summary = (
             f"{snapshot.games} oyunda belirgin bir zayıf alan çıkmadı "
-            f"(genel %{snapshot.overall:.0f}). Daha güçlü rakiplere karşı "
+            f"(genel %{snapshot.overall:.0f}). Daha güçlü düşmanlara karşı "
             f"oynayarak veri toplamayı sürdür."
             if snapshot.overall is not None else
             f"{snapshot.games} oyun incelendi, henüz net bir zayıflık örüntüsü yok."

@@ -10,6 +10,7 @@ import { num, pct, bandOf, plyLabel } from "../core/format.js";
 import { stampIn, reduced } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { keyScope, sheet, emptyState, skeleton, fmtSan } from "./common.js";
+import { renderMatrix } from "./matrix.js";
 
 let keys = null;
 let el = null;
@@ -60,7 +61,7 @@ async function render(query) {
     blufBlock(intel),
     section("Temel yargılar", "ky", `${intel.judgments.length} yargı · etki × güvene göre sıralı`),
     judgmentsBlock(intel.judgments),
-    section("Hasım dosyaları", "dossiers", "Karşılaştığın rakipler: sana karşı kullandıkları teknikler ve imzaları"),
+    section("Düşman dosyaları", "dossiers", "Karşılaştığın düşmanlar: sana karşı kullandıkları teknikler ve imzaları"),
     dossierBlock(intel.dossiers || [], games),
     section("Öncü göstergeler", "indicators", "Hangi koşullar hatalarından önce geliyor"),
     indicatorsBlock(intel.indicators),
@@ -69,6 +70,8 @@ async function render(query) {
       h("div", {}, section("Saldırı zinciri", "chains", "İlk kırılmadan sonuca"), chainsBlock(intel.chains, games))),
     section("Sana karşı işleyen teknikler", "ttps", "TTP kataloğu · yeni, süren, kapanan"),
     ttpBlock(intel.ttps, games),
+    section("Teknik matrisi", "matrix", "Evrelere göre düşmanın sana karşı ve senin kullandığın teknikler · tüm geçmiş"),
+    matrixBlock(f),
     section("Neden kaybediyorum?", "ach", "Rakip hipotezler analizi (ACH) · en az çelişen önde"),
     achBlock(intel.ach, games),
     h("div.grid.cols-2", { style: { alignItems: "start" } },
@@ -88,6 +91,22 @@ async function render(query) {
 
 function jump(id) {
   document.getElementById(`intel-${id}`)?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+}
+
+/** Tum gecmisin teknik matrisi; bir hucre secilince ornek hamleler ve oyunlarina baglanti. */
+function matrixBlock(f) {
+  const slot = h("div", {}, h("div.skel.w80"), h("div.skel.w60"));
+  const detail = h("div.ms-mx-detail.chips");
+  api.get(`/api/profile/matrix${qs({ window: f.window, color: f.color })}`).then((data) => {
+    slot.replaceChildren(renderMatrix(data, {
+      hideEmptyRows: true,
+      onCell: (c) => detail.replaceChildren(
+        ...[["red", "Düşman"], ["blue", "Sen"]].flatMap(([side, who]) => (c[`${side}_examples`] || []).slice(0, 4).map((e) =>
+          h(`button.chip.${side === "red" ? "hasim" : "dost"}`, { onclick: () => navigate("analiz", [String(e.game_id)], { ply: String(e.ply) }) },
+            `${who} · ${plyLabel(e.ply)}${fmtSan(e.san || "")}${e.opponent ? ` · ${e.opponent}` : ""}`)))),
+    }), detail);
+  }).catch((e) => slot.replaceChildren(h("p.faint", {}, `Teknik matrisi alınamadı: ${e.message}`)));
+  return sheet(null, [slot], { cls: "intel-mx" });
 }
 
 function section(title, id, sub = "") {
@@ -146,7 +165,7 @@ const THREAT = { high: ["YÜKSEK TEHDİT", "hasim"], medium: ["ORTA TEHDİT", "d
 const PHASE_TR = { opening: "açılışta", middlegame: "orta oyunda", endgame: "finalde" };
 
 function dossierBlock(items, games) {
-  if (!items.length) return sheet(null, [h("p.faint", {}, "Henüz rakip kaydı yok.")]);
+  if (!items.length) return sheet(null, [h("p.faint", {}, "Henüz düşman kaydı yok.")]);
   return h("div.dossier-grid.stagger", {}, items.map((d) => {
     const [tl, tk] = THREAT[d.threat] || ["—", ""];
     const total = d.wins + d.draws + d.losses || 1;
@@ -211,9 +230,9 @@ function exploitationBlock(exp) {
   const missed = exp.missed_punishments || [];
   return sheet(null, [
     h("div.ex-grid", {},
-      side("Hasım seni cezalandırdı", oe, "hasim", "Senin ciddi hatandan sonra rakibin en çok 5 puan kaybettiren cevabı."),
-      side("Sen hasımı cezalandırdın", ye, "dost", "Rakibin ciddi hatasından sonra senin doğru cevabın.")),
-    h("p.small", { style: { marginTop: "10px" } }, `Fark: ${exp.likelihood} hasım lehine · ${CONF[exp.confidence][0].toLocaleLowerCase("tr-TR")}`),
+      side("Düşman seni cezalandırdı", oe, "hasim", "Senin ciddi hatandan sonra düşmanın en çok 5 puan kaybettiren cevabı."),
+      side("Sen düşmanı cezalandırdın", ye, "dost", "Düşmanın ciddi hatasından sonra senin doğru cevabın.")),
+    h("p.small", { style: { marginTop: "10px" } }, `Fark: ${exp.likelihood} düşman lehine · ${CONF[exp.confidence][0].toLocaleLowerCase("tr-TR")}`),
     missed.length ? h("div", {}, h("div.micro", { style: { margin: "12px 0 6px" } }, "Kaçırdığın cezalandırmalar"),
       h("div.examples", {}, missed.slice(0, 4).map((x) => h("div.example", { role: "link", tabindex: "0",
         onclick: () => navigate("analiz", [String(x.game_id)], { ply: x.ply }) },
@@ -245,7 +264,7 @@ function chainsBlock(ch, games) {
 }
 
 function ttpBlock(tt, games) {
-  if (!tt.rows.length) return sheet(null, [h("p.faint", {}, "Ciddi hatalarında belirgin bir hasım tekniği saptanmadı.")]);
+  if (!tt.rows.length) return sheet(null, [h("p.faint", {}, "Ciddi hatalarında belirgin bir düşman tekniği saptanmadı.")]);
   const stampCell = (status) => {
     const [label, kind] = TTP_STATUS[status];
     return h(`span.stamp.small${kind ? `.${kind === "hasim" ? "" : kind}` : ".dim"}`, { style: { transform: "rotate(-3deg)" } }, label);
@@ -257,7 +276,7 @@ function ttpBlock(tt, games) {
       h("span.late", { style: { height: `${(r.late_per_100 / max) * 100}%` } }));
   };
   return h("div.grid.ttp-grid", {},
-    sheet("Kırmızı · hasımın sana karşı kullandığı", [h("table.data", {},
+    sheet("Kırmızı · düşmanın sana karşı kullandığı", [h("table.data", {},
       h("tr", {}, h("th", {}, "Kod"), h("th", {}, "Teknik"), h("th.num", {}, "Olay"), h("th.num", {}, "Oyun"),
         h("th", {}, "Erken → geç"), h("th", {}, "Son görülme"), h("th", {}, "Durum")),
       tt.rows.map((r) => h("tr", {},
@@ -309,7 +328,7 @@ function sensorsBlock(sen) {
         h("div.small.faint", {}, `${sen.dwell.episodes} olay · en uzun ${sen.dwell.max ?? "—"} · 2+ hamle: ${sen.dwell.long}`))),
     rateBar(s.rate, 0.5, s.ci),
     h("p.small", { style: { marginTop: "8px" } },
-      "Uyarı: önceki hamlede rakip tehdidi, şah/korumasız taş baskısı, çoklu tehdit ya da kritik an. Uyarısız hatalar 'tehdit var mı' kontrolüyle yakalanmaz; plan ve hesap derinliği ister."),
+      "Uyarı: önceki hamlede düşman tehdidi, şah/korumasız taş baskısı, çoklu tehdit ya da kritik an. Uyarısız hatalar 'tehdit var mı' kontrolüyle yakalanmaz; plan ve hesap derinliği ister."),
     sen.silent_examples?.length ? h("div.chips", { style: { marginTop: "8px" } }, sen.silent_examples.map((x) =>
       h("button.chip", { onclick: () => navigate("analiz", [String(x.game_id)], { ply: x.ply }) }, `${plyLabel(x.ply)}${fmtSan(x.san)} −${num(x.wp_loss, 0)}`))) : null,
   ]);
@@ -319,7 +338,7 @@ function attributionBlock(att) {
   return sheet(null, [
     h("div.row", { style: { gap: "24px", alignItems: "baseline" } },
       h("div", {}, h("div.micro", {}, "Atıf kapsamı"), h("div.figure", {}, pct(att.coverage * 100))),
-      h("div.small.faint", {}, `${att.bad_moves} ciddi hatanın ${att.unattributed} tanesine neden atanamadı; ${att.rescued_by_reply} tanesi rakibin cevabındaki taktikten geriye doğru atandı.`)),
+      h("div.small.faint", {}, `${att.bad_moves} ciddi hatanın ${att.unattributed} tanesine neden atanamadı; ${att.rescued_by_reply} tanesi düşmanın cevabındaki taktikten geriye doğru atandı.`)),
     rateBar(att.coverage, 0.7, null),
     h("p.small", { style: { marginTop: "8px" } }, att.coverage < 0.7
       ? "Kapsam %70'in altında: 'pozisyonel zayıflık' gibi genel hükümler düşük güvenle okunmalı."

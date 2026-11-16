@@ -670,8 +670,9 @@ svg.radar:focus-visible polygon:not([stroke-dasharray]) { stroke-width: 2.5; }
   transition: transform 320ms var(--e-decel), opacity 220ms var(--e-standard);
 }
 .play-layout.focus .play-panel.open { transform: none; opacity: 1; pointer-events: auto; }
+/* Serit sarar: durum ve dugmeler ust satirda; altyazi sigmazsa kendi satirina iner (ezilmez). */
 .cmdbar {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--s-3);
   margin-top: 6px; padding: 6px 8px 6px 12px; min-height: 44px; border-radius: var(--r-2);
   background: var(--bg-1); border: 1px solid var(--line-2); width: min(100%, var(--stage-w, 100%)); margin-left: auto; margin-right: auto;
 }
@@ -684,13 +685,14 @@ svg.radar:focus-visible polygon:not([stroke-dasharray]) { stroke-width: 2.5; }
 .cmd-last { font: 500 13px/1 var(--f-mono); color: var(--ink-3); text-transform: none; letter-spacing: 0; padding-left: 8px;
   border-left: 1px solid var(--line-2); }
 .cmd-caption { font: 400 14px/20px var(--f-serif); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  opacity: 0; transform: translateY(3px); }
+  opacity: 0; transform: translateY(3px); flex: 1 1 280px; min-width: 0; order: 2; }
+.cmd-caption:empty { display: none; }
 .cmd-caption.show { animation: caption-in 380ms var(--e-decel) forwards; }
 @keyframes caption-in { to { opacity: 1; transform: none; } }
-.cmd-actions { display: flex; gap: 4px; align-items: center; }
+.cmd-actions { display: flex; gap: 4px; align-items: center; flex: none; margin-left: auto; order: 1; }
+.cmd-state { flex: none; }
 @media (max-width: 1023px) {
-  .cmdbar { grid-template-columns: 1fr auto; }
-  .cmd-caption { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
+  .cmd-caption { white-space: normal; }
   .cmd-actions .btn span:not(.kbd) { display: none; }
 }
 @media (max-width: 839px) {
@@ -700,9 +702,10 @@ svg.radar:focus-visible polygon:not([stroke-dasharray]) { stroke-width: 2.5; }
 @media (max-width: 839px) { :root[data-focus="1"] .app { grid-template-rows: var(--strip) 1fr 0; } }
 /* Dar ekranda komuta seridi tasmaz: durum, altyazi, sonra tum dugmeler gorunur. */
 @media (max-width: 599px) {
-  .cmdbar { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
-  .cmd-caption { grid-row: auto; }
-  .cmd-actions { flex-wrap: wrap; }
+  .cmdbar { gap: 8px; padding: 8px; }
+  .cmd-state, .cmd-caption, .cmd-actions { flex: 1 1 100%; }
+  .cmd-caption { order: 1; }
+  .cmd-actions { order: 2; flex-wrap: wrap; margin-left: 0; }
   .cmd-actions .btn { flex: 1 0 auto; justify-content: center; }
 }
 .gambit-note { align-items: flex-start; }

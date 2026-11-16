@@ -1,0 +1,425 @@
+{
+ "note": "ATT&CK katalogunda olmayan devlet birimleri. Her bilgi source_url ile kaynakli; kaynagi olmayan alan bos birakildi. techniques yalnizca kaynak davranisi acikca anlatiyorsa doludur.",
+ "actors": [
+  {
+   "id": "X0001",
+   "kind": "state-intelligence-unit",
+   "name": "Unit 8200",
+   "aliases": [
+    {
+     "alias": "Shmone Matayim",
+     "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html"
+    }
+   ],
+   "country": "IL",
+   "parent": {
+    "text": "Israel Defence Forces Military Intelligence Directorate",
+    "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html"
+   },
+   "established": null,
+   "summary_tr": "Unit 8200, İsrail ordusunun (IDF) Askeri İstihbarat Müdürlüğü'ne bağlı sinyal istihbaratı ve siber harp birimidir; IDF'nin en büyük tekil birimi olarak tanımlanır ve ABD'deki NSA ile İngiltere'deki GCHQ'nun muadili sayılır. Stuxnet saldırısına katıldığı iddia edilmiş, İsrail bunu hiçbir zaman doğrulamamıştır. Birimin adı Filistinlilere yönelik gözetim, 7 Ekim 2023 istihbarat başarısızlığı ve 2025'te ortaya çıkan Microsoft Azure kullanımıyla da gündeme gelmiştir.",
+   "facts": [
+    {
+     "text_tr": "Unit 8200, IDF Askeri İstihbarat Müdürlüğü'ne bağlı, sinyal istihbaratından veri madenciliğine ve teknolojik saldırılara uzanan gizli faaliyetler yürüten bir siber harp ve istihbarat birimidir; IDF'nin en büyük tekil birimidir ve kökeni 1948'de kurulan şifre çözme ve istihbarat birimlerine dayanır.",
+     "text_en": "Unit 8200 is a specialist cyber warfare and intelligence unit within the IDF Military Intelligence Directorate, whose secret activities range from signals intelligence to data mining and technological attacks; it is the largest single unit in the IDF and descends from codebreaking and intelligence units formed at Israel's founding in 1948.",
+     "source_name": "Reuters (AOL yeniden yayını)",
+     "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html",
+     "published": "2024-09-18"
+    },
+    {
+     "text_tr": "Birimin, İran'ın nükleer santrifüjlerini devre dışı bırakan 2005-2010 dönemindeki Stuxnet saldırısında yer aldığı iddia edildi; Reuters'a göre İsrail bu iddiayı hiçbir zaman doğrulamadı.",
+     "text_en": "The unit is alleged to have been involved in the 2005-10 Stuxnet attack that disabled Iranian nuclear centrifuges; Israel has never confirmed its involvement.",
+     "source_name": "Reuters (AOL yeniden yayını)",
+     "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html",
+     "published": "2024-09-18"
+    },
+    {
+     "text_tr": "Birimin 2017'de Lübnan'ın devlet telekom şirketi Ogero'ya siber saldırı düzenlediği ve 2018'de Avustralya'dan BAE'ye giden bir yolcu uçağına yönelik IŞİD planını engellediği iddia edildi.",
+     "text_en": "The unit is alleged to have carried out a 2017 cyberattack on Lebanon's state telecoms company Ogero and to have thwarted a 2018 Islamic State plot against an airliner flying from Australia to the UAE.",
+     "source_name": "Reuters (AOL yeniden yayını)",
+     "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html",
+     "published": "2024-09-18"
+    },
+    {
+     "text_tr": "Eylül 2014'te birimin 43 yedek ve eski mensubu, başbakana ve ordu komutanlarına yazdıkları açık mektupta Filistinlilere yönelik faaliyetlerde görev almayı reddettiklerini duyurdu; şiddete karışmış ve karışmamış Filistinlilere aynı şekilde davranıldığını öne sürdüler.",
+     "text_en": "In September 2014, 43 reservists and former members of the unit published a letter to the prime minister and military chiefs saying they refused to take part in activity against Palestinians, arguing that Palestinians involved and not involved in violence were treated alike.",
+     "source_name": "Al Jazeera",
+     "source_url": "https://www.aljazeera.com/amp/news/2014/9/13/israeli-reservists-refuse-to-serve",
+     "published": "2014-09-13"
+    },
+    {
+     "text_tr": "Times of Israel'ın IDF'nin ana sinyal istihbaratı birimi olarak tanımladığı Unit 8200'ün komutanı Tuğgeneral Yossi Sariel, Eylül 2024'te 7 Ekim saldırısını önleyemeyen istihbarat başarısızlığındaki payı nedeniyle istifa edeceğini açıkladı; birimin Hamas'ın saldırı planlarına dair ayrıntılı raporlar hazırladığı, ancak bunların saldırıyı önlemeye yetmediği bildirildi.",
+     "text_en": "The Times of Israel, describing Unit 8200 as the IDF's main signals intelligence unit, reported that its commander Brig. Gen. Yossi Sariel announced in September 2024 that he would resign over his role in the failures leading up to the October 7 attack; the unit reportedly produced detailed reports on Hamas's attack plans that did not lead to prevention.",
+     "source_name": "The Times of Israel",
+     "source_url": "https://www.timesofisrael.com/i-did-not-fulfill-my-mission-commander-of-idfs-8200-intelligence-unit-resigns/",
+     "published": "2024-09-12"
+    },
+    {
+     "text_tr": "Reuters'a göre birimin komutanı 2023'te Tel Aviv'deki bir konferansta, Hamas hedeflerinin seçiminde yapay zekâdan yararlanıldığını söyledi.",
+     "text_en": "According to Reuters, the unit's commanding officer told a Tel Aviv conference in 2023 that the unit used AI to help select Hamas targets.",
+     "source_name": "Reuters (AOL yeniden yayını)",
+     "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html",
+     "published": "2024-09-18"
+    },
+    {
+     "text_tr": "The Guardian, +972 Magazine ve Local Call'un ortak araştırmasına dayanan haberlere göre Unit 8200, dinlediği Filistinli telefon görüşmelerinin büyük bölümünü Microsoft Azure'da sakladı; Microsoft ise Eylül 2025'te iç incelemesinin Guardian haberinin bazı unsurlarını desteklediğini belirterek İsrail Savunma Bakanlığı'na bağlı bir birime verdiği bazı bulut depolama ve yapay zekâ hizmetlerini durdurduğunu açıkladı.",
+     "text_en": "Citing the Guardian investigation with +972 Magazine and Local Call, Ynet reported that Unit 8200 reportedly stored large volumes of intercepted Palestinian phone calls on Azure and that Microsoft revoked some services; Microsoft said its review found evidence supporting elements of the Guardian's reporting and that it ceased and disabled a set of services, including specific cloud storage and AI services, to a unit within the Israel Ministry of Defense.",
+     "source_name": "Ynetnews",
+     "source_url": "https://www.ynetnews.com/business/article/hy8bceq3eg",
+     "published": null
+    },
+    {
+     "text_tr": "Microsoft'un Başkan Yardımcısı ve Başkanı Brad Smith, şirketin müşteri içeriğine erişmeden yalnızca kendi iş kayıtlarını incelediğini ve Hollanda'daki Azure depolama kapasitesinin kullanımına dair bulgulara ulaştığını yazdı; açıklamada birimin adı geçmiyor.",
+     "text_en": "Brad Smith wrote that Microsoft reviewed its own business records without accessing customer content and found evidence of IMOD consumption of Azure storage capacity in the Netherlands and use of AI services; the post does not name the unit.",
+     "source_name": "Microsoft (resmi blog)",
+     "source_url": "https://blogs.microsoft.com/on-the-issues/2025/09/25/update-on-ongoing-microsoft-review/",
+     "published": "2025-09-25"
+    }
+   ],
+   "techniques": []
+  },
+  {
+   "id": "X0002",
+   "kind": "state-intelligence-unit",
+   "name": "NSA Tailored Access Operations (TAO)",
+   "aliases": [
+    {
+     "alias": "Computer Network Operations (CNO)",
+     "source_url": "https://therecord.media/nsa-revives-tao-name-for-elite-hacking-unit"
+    },
+    {
+     "alias": "Office of Tailored Access Operation",
+     "source_url": "https://www.caixinglobal.com/2022-09-05/china-accuses-the-us-of-hacking-a-leading-aerospace-university-101936034.html"
+    }
+   ],
+   "country": "US",
+   "parent": {
+    "text": "National Security Agency (NSA)",
+    "source_url": "https://www.aljazeera.com/news/2013/12/29/report-reveals-nsa-hacking-tactics"
+   },
+   "established": null,
+   "summary_tr": "Tailored Access Operations (TAO), ABD Ulusal Güvenlik Ajansı NSA'nın yabancı bilgisayar ağlarına sızmak için özel araçlar geliştiren ve kullanan birimidir. Birimin yöntemleri 2013'te Der Spiegel'in yayımladığı NSA belgeleriyle kamuoyuna yansıdı; 2016'da adı Computer Network Operations olarak değiştirildi ve 2026'da yeniden TAO adına dönüldü. Çin 2022'de bir üniversiteye yönelik saldırıyı TAO'ya bağladı; NSA bu suçlamaya yorum yapmadı.",
+   "facts": [
+    {
+     "text_tr": "Der Spiegel'in elindeki NSA belgelerine göre NSA'nın bir bölümü olan TAO, en zor hedeflerden veri çalmakta uzmanlaşmış seçkin bir hacker ekibidir ve görevi \"ele geçirilemeyeni ele geçirmek\" olarak tanımlanıyor.",
+     "text_en": "According to NSA documents cited by Der Spiegel, TAO is a division of the NSA, an elite team of hackers specialising in stealing data from the toughest targets, with a mission of 'getting the ungettable'.",
+     "source_name": "Al Jazeera",
+     "source_url": "https://www.aljazeera.com/news/2013/12/29/report-reveals-nsa-hacking-tactics",
+     "published": "2013-12-29"
+    },
+    {
+     "text_tr": "Der Spiegel'in Aralık 2013 haberine göre TAO'nun yöntemleri arasında bilgisayar sevkiyatlarının yolda ele geçirilmesi, gizli radyo vericili USB bellekler, sahte baz istasyonları ve Microsoft hata raporlarının izlenmesi vardı; Spiegel belgelerin kaynağını açıklamadı, Snowden'ın kaynak olup olmadığı doğrulanamadı.",
+     "text_en": "Der Spiegel reported that TAO methods included intercepting computer deliveries, USB sticks with hidden radio transmitters, fake base stations and monitoring Microsoft crash reports; Spiegel did not say where the documents came from and Snowden as source could not be confirmed.",
+     "source_name": "Al Jazeera",
+     "source_url": "https://www.aljazeera.com/news/2013/12/29/report-reveals-nsa-hacking-tactics",
+     "published": "2013-12-29"
+    },
+    {
+     "text_tr": "Spiegel'in gördüğü yaklaşık 50 sayfalık bir katalogda, NSA'nın ANT adlı bölümünün Cisco, Huawei ve Dell gibi üreticilerin donanımlarına yönelik sızma araçları, ücretsizden 250.000 dolara kadar fiyatlarla listelendiği bildirildi.",
+     "text_en": "Spiegel viewed a roughly 50-page catalog in which an NSA division called ANT reportedly listed hacking tools for equipment from makers such as Cisco, Huawei and Dell, priced from free to $250,000.",
+     "source_name": "TechCrunch",
+     "source_url": "https://techcrunch.com/2013/12/29/nsa-leaks-spiegel-tao-ant-units",
+     "published": "2013-12-29"
+    },
+    {
+     "text_tr": "TAO'nun başındaki Rob Joyce, Ocak 2016'da San Francisco'daki Usenix Enigma konferansında halka açık bir konuşma yaptı; Fortune birimi ülkenin en yetenekli ve en ısrarcı dijital saldırganları olarak niteledi.",
+     "text_en": "Rob Joyce, head of the NSA's TAO unit, spoke publicly at the Usenix Enigma conference in San Francisco in January 2016; Fortune described TAO as the nation's most capable and persistent digital attackers.",
+     "source_name": "Fortune",
+     "source_url": "https://fortune.com/2016/01/30/nsa-hacker-enigma-conference/",
+     "published": "2016-01-30"
+    },
+    {
+     "text_tr": "Çin'in Ulusal Bilgisayar Virüsü Acil Müdahale Merkezi Eylül 2022'de yayımladığı raporda, Xi'an'daki Northwestern Polytechnical University'ye yönelik saldırıyı NSA'nın TAO birimine bağladı ve 40'tan fazla siber silah kullanıldığını öne sürdü; NSA yorum yapmayı reddetti.",
+     "text_en": "China's National Computer Virus Emergency Response Centre said in September 2022 that the NSA's Office of Tailored Access Operation used more than 40 cyberattack weapons against Northwestern Polytechnical University in Xi'an; the NSA declined to comment.",
+     "source_name": "Times Higher Education",
+     "source_url": "https://www.timeshighereducation.com/node/723421",
+     "published": "2022-09-05"
+    },
+    {
+     "text_tr": "Caixin de aynı raporun, saldırıyı NSA'nın \"siber harp istihbarat toplama birimi\" olarak tanımlanan TAO'ya bağladığını ve Ulusal Bilgisayar Virüsü Acil Müdahale Merkezi tarafından yayımlandığını aktardı.",
+     "text_en": "Caixin reported that the National Computer Virus Emergency Response Center attributed the attack to the NSA's Office of Tailored Access Operation, described as a cyber-warfare intelligence gathering unit.",
+     "source_name": "Caixin Global",
+     "source_url": "https://www.caixinglobal.com/2022-09-05/china-accuses-the-us-of-hacking-a-leading-aerospace-university-101936034.html",
+     "published": "2022-09-05"
+    },
+    {
+     "text_tr": "NSA, Temmuz 2026'da Computer Network Operations (CNO) ofisinin adını yeniden Tailored Access Operations olarak değiştirdi; bu adım, 2016'daki NSA21 yeniden yapılanmasının bir kısmını geri alıyor. The Record'a göre TAO yabancı ağlara casusluk amacıyla sızmak için özel araçlar geliştiriyor, kökeni 1990'ların başına uzanıyor ve Stuxnet'in hazırlanmasında rol oynadı.",
+     "text_en": "In July 2026 the NSA renamed its Office of Computer Network Operations back to Tailored Access Operations, reversing part of the 2016 NSA21 restructuring; The Record says TAO builds and deploys custom tools to penetrate foreign networks for espionage, has roots in the early 1990s and helped craft Stuxnet.",
+     "source_name": "The Record (Recorded Future News)",
+     "source_url": "https://therecord.media/nsa-revives-tao-name-for-elite-hacking-unit",
+     "published": "2026-07-09"
+    }
+   ],
+   "techniques": [
+    "T1195.003"
+   ]
+  },
+  {
+   "id": "X0003",
+   "kind": "state-cyber-command",
+   "name": "National Cyber Force (NCF)",
+   "aliases": [],
+   "country": "GB",
+   "parent": {
+    "text": "GCHQ ile Savunma Bakanlığı (MOD) ortaklığı; SIS ve Dstl de ortak",
+    "source_url": "https://www.gov.uk/government/organisations/national-cyber-force/about"
+   },
+   "established": {
+    "year": 2020,
+    "source_url": "https://www.gov.uk/government/organisations/national-cyber-force/about"
+   },
+   "summary_tr": "National Cyber Force, İngiltere'de GCHQ ile Savunma Bakanlığı'nın ortaklığıyla kurulan ve siber uzayda saldırı amaçlı operasyonlar yürüten birimdir. Varlığı Kasım 2020'de Başbakan tarafından açıklandı; GCHQ, MOD, MI6 ve Dstl personelini tek bir komuta altında topluyor. Genel merkezi Lancashire'daki Samlesbury'dedir ve operasyonları bakan onayı ile yargı denetimine tabidir.",
+   "facts": [
+    {
+     "text_tr": "NCF, İngiltere'nin savunma ve istihbarat kurumları arasında bir ortaklıktır; amacı siber uzayda ve siber uzay üzerinden saldırı amaçlı siber etki operasyonları yürüterek ulusal güvenliği korumaktır. GCHQ, MOD, SIS ve Dstl tek bir komuta altında çalışır.",
+     "text_en": "The NCF is a partnership between UK Defence and Intelligence that aims to protect national security by delivering offensive cyber effects operations in and through cyberspace, with GCHQ, the MOD, SIS and Dstl working under one unified command.",
+     "source_name": "GOV.UK (National Cyber Force)",
+     "source_url": "https://www.gov.uk/government/organisations/national-cyber-force/about",
+     "published": null
+    },
+    {
+     "text_tr": "NCF'nin komutanı, MOD'un Cyber & Specialist Operations Command (CSOC) komutanına ve GCHQ direktörüne birlikte bağlıdır; genel merkezi Lancashire'daki Samlesbury'dedir.",
+     "text_en": "A single Commander leads the NCF and reports jointly to the Commander of the MOD's Cyber & Specialist Operations Command and the Director of GCHQ; its headquarters is in Samlesbury, Lancashire.",
+     "source_name": "GOV.UK (National Cyber Force)",
+     "source_url": "https://www.gov.uk/government/organisations/national-cyber-force/about",
+     "published": null
+    },
+    {
+     "text_tr": "NCF'nin kuruluşu 19 Kasım 2020'de Başbakan tarafından duyuruldu; birim, daha önceki National Offensive Cyber Programme'ın üzerine inşa edildi.",
+     "text_en": "The Prime Minister announced the NCF on 19 November 2020; it builds on the existing National Offensive Cyber Programme.",
+     "source_name": "GOV.UK (haber)",
+     "source_url": "https://www.gov.uk/government/news/national-cyber-force-transforms-countrys-cyber-capabilities-to-protect-uk",
+     "published": "2020-11-19"
+    },
+    {
+     "text_tr": "The Register'ın edindiği bilgiye göre birim, açıklanmadan önce, yaklaşık Nisan 2020'den beri faaliyetteydi; duyuru Boris Johnson'ın Avam Kamarası'ndaki konuşmasında yapıldı.",
+     "text_en": "The Register understands the force had operated since around April 2020; it was revealed in Boris Johnson's statement to the House of Commons.",
+     "source_name": "The Register",
+     "source_url": "https://www.theregister.com/2020/11/20/uk_ai_space_cyber_agency/",
+     "published": "2020-11-20"
+    },
+    {
+     "text_tr": "Hükümetin verdiği örnek görevler arasında bir teröristin iletişimini kesmek için cep telefonuna müdahale etmek, internetin çocuk istismarı ve dolandırıcılık gibi ağır suçlarda kullanılmasını engellemek ve askeri uçakları düşman silah sistemlerinden korumak yer alıyor. Aynı açıklamaya göre 2016'da dönemin Savunma Bakanı IŞİD'e karşı siber operasyonları doğrulamış, 2018'de GCHQ direktörü bu operasyonların IŞİD propaganda ağlarını zayıflattığını söylemişti.",
+     "text_en": "Government examples include interfering with a mobile phone to stop a terrorist communicating, helping prevent the internet being used for serious crimes such as child sexual abuse and fraud, and protecting military aircraft from hostile weapons systems; in 2016 the then Defence Secretary confirmed UK cyber operations against Daesh and in 2018 the GCHQ Director said they had degraded its propaganda networks.",
+     "source_name": "GOV.UK (haber)",
+     "source_url": "https://www.gov.uk/government/news/national-cyber-force-transforms-countrys-cyber-capabilities-to-protect-uk",
+     "published": "2020-11-19"
+    },
+    {
+     "text_tr": "Ekim 2021'de NCF'nin kalıcı kampüsünün Lancashire'daki Samlesbury'de kurulacağı açıklandı; hükümet birimin düşman devlet aktörlerini, teröristleri ve suçluları hedef alan saldırı amaçlı siber operasyonlar yürüttüğünü belirtti.",
+     "text_en": "In October 2021 the government announced Samlesbury, Lancashire, as the NCF's permanent campus, describing the NCF as conducting offensive cyber operations to disrupt hostile state actors, terrorists and criminals.",
+     "source_name": "GOV.UK (haber)",
+     "source_url": "https://www.gov.uk/government/news/permanent-location-of-national-cyber-force-campus-announced",
+     "published": "2021-10-03"
+    },
+    {
+     "text_tr": "Hükümetin Nisan 2023'te yayımladığı belgeye göre NCF operasyonları Intelligence Services Act 1994, Investigatory Powers Act 2016 ve RIPA 2000'e dayanıyor; bakan onayı gerektiriyor, Investigatory Powers Commissioner'ın yargı denetimine ve Intelligence and Security Committee'nin parlamento denetimine tabi. Belgede belirli bir operasyonun adı, tarihi ya da hedefi verilmiyor.",
+     "text_en": "A government publication of April 2023 states NCF operations rest on the Intelligence Services Act 1994, the Investigatory Powers Act 2016 and RIPA 2000, require Ministerial approval, and are subject to oversight by the Investigatory Powers Commissioner and scrutiny by the Intelligence and Security Committee; it names no specific operations.",
+     "source_name": "GOV.UK (Responsible cyber power in practice)",
+     "source_url": "https://www.gov.uk/government/publications/responsible-cyber-power-in-practice/responsible-cyber-power-in-practice-html",
+     "published": "2023-04-04"
+    }
+   ],
+   "techniques": []
+  },
+  {
+   "id": "X0004",
+   "kind": "state-cyber-command",
+   "name": "Commandement de la cyberdéfense (COMCYBER)",
+   "aliases": [],
+   "country": "FR",
+   "parent": {
+    "text": "Chef d'état-major des armées (Fransa Genelkurmay Başkanı)",
+    "source_url": "https://warontherocks.com/2019/04/a-close-look-at-frances-new-military-cyber-strategy/"
+   },
+   "established": {
+    "year": 2017,
+    "source_url": "https://www.defense.gouv.fr/comcyber/actualites/rencontre-general-division-aerienne-emmanuel-naegelen-commandant-cyberdefense"
+   },
+   "summary_tr": "COMCYBER, Fransız Silahlı Kuvvetleri Bakanlığı içinde siber savunmadan sorumlu komutanlıktır; 2017'de kurulmuş ve doğrudan Genelkurmay Başkanı'na bağlanmıştır. Fransa Ocak 2019'da askeri siber stratejisini ve saldırı amaçlı siber operasyon doktrininin kamuya açık unsurlarını ilk kez yayımladı.",
+   "facts": [
+    {
+     "text_tr": "COMCYBER Ocak 2017'de kuruldu ve doğrudan Genelkurmay Başkanı'na bağlandı; bakanlığın siber savunmasını uygulamaktan sorumlu.",
+     "text_en": "COMCYBER was created in January 2017 and placed directly under the authority of the chief of the defence staff; it is responsible for implementing the ministry's cyber defence.",
+     "source_name": "War on the Rocks",
+     "source_url": "https://warontherocks.com/2019/04/a-close-look-at-frances-new-military-cyber-strategy/",
+     "published": "2019-04-23"
+    },
+    {
+     "text_tr": "Bakanlığın resmi sayfasına göre COMCYBER, Silahlı Kuvvetler Bakanlığı içinde siber savunma otoritesidir; DEFNET tatbikatını düzenler ve bakanlıkta 4.000'den fazla siber muharip görev yapar, bu sayının 2030'a kadar 5.000'i aşması bekleniyor.",
+     "text_en": "COMCYBER is the authority for cyber defence within the Ministry of the Armed Forces, runs the DEFNET exercise; more than 4,000 cyber combatants serve in the ministry, expected to exceed 5,000 by 2030.",
+     "source_name": "Ministère des Armées",
+     "source_url": "https://www.defense.gouv.fr/comcyber",
+     "published": null
+    },
+    {
+     "text_tr": "Silahlı Kuvvetler Bakanı Florence Parly 18 Ocak 2019'da, saldırı amaçlı siber operasyonları da kapsayan askeri siber stratejiyi açıkladı; bu, Fransa'nın askeri siber stratejisinin, özellikle saldırı boyutunun ilk kez kamuoyuyla paylaşılmasıydı.",
+     "text_en": "On 18 January 2019 Armed Forces Minister Florence Parly introduced France's military cyber strategy, covering defensive and offensive cyber warfare; it was the first public disclosure of elements of the strategy, especially its offensive aspects.",
+     "source_name": "War on the Rocks",
+     "source_url": "https://warontherocks.com/2019/04/a-close-look-at-frances-new-military-cyber-strategy/",
+     "published": "2019-04-23"
+    },
+    {
+     "text_tr": "Saldırı amaçlı siber mücadele doktrini (LIO) kapsamında Parly, saldırıya uğranması hâlinde Fransa'nın karşılık verme hakkını saklı tuttuğunu, bunun uluslararası hukuka uygun yapılacağını söyledi; 1.000 yeni siber muharip alımıyla toplamın 4.000'e çıkarılması ve 2019-2025 askeri programlama yasasında siber alana 1,6 milyar avro ayrılması planlandı.",
+     "text_en": "Presenting the offensive doctrine (LIO), Parly said France reserves the right to respond to attacks within international law; the plan adds 1,000 cyber combatants for a total of 4,000, and the 2019-2025 military programming law allocates EUR 1.6 billion to cyber.",
+     "source_name": "Le Monde Informatique",
+     "source_url": "https://www.lemondeinformatique.fr/actualites/lireamp-la-doctrine-de-la-cyberarmee-francaise-a-desormais-un-volet-offensif-74053.html",
+     "published": "2019-01-21"
+    },
+    {
+     "text_tr": "Bakanlığa göre siber muharipler savunma, saldırı ve etki olmak üzere üç mücadele alanında görev yapıyor; COMCYBER'in yeni komutanına verilen görev, siber araçların askeri operasyonlardaki yerini artırmak.",
+     "text_en": "The ministry says cyber combatants work in three domains (defensive, offensive and influence), and the commander's mission is to increase the presence of cyber means within military operations.",
+     "source_name": "Ministère des Armées",
+     "source_url": "https://www.defense.gouv.fr/comcyber/actualites/rencontre-general-division-aerienne-emmanuel-naegelen-commandant-cyberdefense",
+     "published": "2025-10-22"
+    },
+    {
+     "text_tr": "Hava Tümgenerali Emmanuel Naëgelen, 1 Ağustos 2025'ten bu yana COMCYBER'in komutanı; Kolordu Komutanı General Aymeric Bonnemaison'un yerine geçti.",
+     "text_en": "Général de division aérienne Emmanuel Naëgelen has led COMCYBER since 1 August 2025, succeeding Général de corps d'armée Aymeric Bonnemaison.",
+     "source_name": "Ministère des Armées",
+     "source_url": "https://www.defense.gouv.fr/comcyber",
+     "published": null
+    }
+   ],
+   "techniques": []
+  },
+  {
+   "id": "X0005",
+   "kind": "state-cyber-command",
+   "name": "Kommando Cyber- und Informationsraum (KdoCIR)",
+   "aliases": [
+    {
+     "alias": "Cyber and Information Space (CIR) Command",
+     "source_url": "https://phys.org/news/2017-03-german-military-cyber.html"
+    },
+    {
+     "alias": "KdoCIR",
+     "source_url": "https://www.computerbase.de/2017-04/bundeswehr-cyber-kommando/"
+    }
+   ],
+   "country": "DE",
+   "parent": {
+    "text": "Bundeswehr",
+    "source_url": "https://phys.org/news/2017-03-german-military-cyber.html"
+   },
+   "established": {
+    "year": 2017,
+    "source_url": "https://www.computerbase.de/2017-04/bundeswehr-cyber-kommando/"
+   },
+   "summary_tr": "Kommando Cyber- und Informationsraum, Alman ordusu Bundeswehr'in Nisan 2017'de Bonn'da faaliyete geçen siber ve bilgi alanı komutanlığıdır. Kara, deniz ve hava kuvvetleriyle eşit statüde kurulmuş; görevi ordunun bilişim ve silah sistemlerini korumak, yurt dışı görevlerde ise rakibin iletişim sistemlerine karşı harekât yapabilmektir. Saldırı amaçlı siber operasyonlar için 2018'de Zentrum Cyber-Operationen kuruldu ve bu operasyonlar siyasi yetkiye bağlı tutuldu.",
+   "facts": [
+    {
+     "text_tr": "AFP'ye göre Bundeswehr'in CIR Komutanlığı Nisan 2017'de Bonn'da kara, deniz ve hava kuvvetleriyle eşit statüde faaliyete geçti; 260 bilişim uzmanıyla başlayıp 13.500 askeri ve sivil personele ulaşması planlandı. Komutanlığın başında Korgeneral Ludwig Leinhos vardı.",
+     "text_en": "AFP reported the Bundeswehr's Cyber and Information Space Command would launch in Bonn with a status equal to the army, navy and air force, starting with 260 IT specialists and slated to grow to 13,500 military and civilian personnel, led by Lt. Gen. Ludwig Leinhos.",
+     "source_name": "AFP (phys.org yeniden yayını)",
+     "source_url": "https://phys.org/news/2017-03-german-military-cyber.html",
+     "published": "2017-03-31"
+    },
+    {
+     "text_tr": "Savunma Bakanı Ursula von der Leyen komutanlığın resmi açılışını 5 Nisan 2017'de yaptı; ComputerBase'e göre komutanlık 1 Temmuz'dan itibaren Strategische Aufklärung gibi birimleri de devralacaktı.",
+     "text_en": "Defence Minister Ursula von der Leyen gave the official start on 5 April 2017; from 1 July the command was to take over areas such as Strategische Aufklärung.",
+     "source_name": "ComputerBase",
+     "source_url": "https://www.computerbase.de/2017-04/bundeswehr-cyber-kommando/",
+     "published": "2017-04-05"
+    },
+    {
+     "text_tr": "Komutanlığın görevi Bundeswehr'in silah sistemlerini ve bilgisayar ağlarını korumak, yurt dışı görevlerde ise rakibin iletişim ve bilişim sistemlerine saldırabilmek olarak tanımlandı; yasal çerçevenin belirsiz olduğu ve her saldırı amaçlı adım için Bundestag yetkisi gerektiği görüşü dile getirildi.",
+     "text_en": "The command's mission was described as protecting Bundeswehr weapons systems and networks and, on foreign deployments, attacking adversaries' communication and IT systems; the legal situation was described as unclear, with the parliamentary commissioner saying offensive measures need an explicit Bundestag mandate.",
+     "source_name": "ComputerBase",
+     "source_url": "https://www.computerbase.de/2017-04/bundeswehr-cyber-kommando/",
+     "published": "2017-04-05"
+    },
+    {
+     "text_tr": "AFP'ye göre komutanlık çevrimiçi tehditleri izleyecek ve saldırı kabiliyetlerini geliştirip tatbikatlarda deneyecek; yurt dışında kapsamlı saldırı amaçlı siber operasyonlar ise Alman parlamentosunun onayını gerektirecek.",
+     "text_en": "AFP reported the command would monitor online threats and develop and war-game offensive capabilities, while any full-scale offensive cyber operations abroad would need German parliamentary approval.",
+     "source_name": "AFP (phys.org yeniden yayını)",
+     "source_url": "https://phys.org/news/2017-03-german-military-cyber.html",
+     "published": "2017-03-31"
+    },
+    {
+     "text_tr": "Leinhos, Bild'e verdiği röportajda yalnızca Ocak ve Şubat 2017'de Bundeswehr bilgisayarlarına yaklaşık 284.000 saldırı yapıldığını söyledi.",
+     "text_en": "Leinhos told Bild there had been about 284,000 attacks on Bundeswehr computers in January and February alone.",
+     "source_name": "ComputerBase",
+     "source_url": "https://www.computerbase.de/2017-04/bundeswehr-cyber-kommando/",
+     "published": "2017-04-05"
+    },
+    {
+     "text_tr": "Bundeswehr'in saldırı amaçlı siber kuvvetlerinden Zentrum Cyber-Operationen (ZCO), 1 Nisan 2018'de Rheinbach'taki Tomburg-Kaserne'de kuruldu ve Bundeswehr'in CIR teşkilatı içinde yer alıyor.",
+     "text_en": "The Zentrum Cyber-Operationen, part of the Bundeswehr's offensive cyber forces, was established on 1 April 2018 at the Tomburg-Kaserne in Rheinbach, listed within the CIR organisation.",
+     "source_name": "Bundeswehr",
+     "source_url": "https://www.bundeswehr.de/de/organisation/cyber-und-informationsraum/kommando-und-organisation-cir/kommando-cyber-und-informationsraum/zentrum-cyber-operationen",
+     "published": null
+    },
+    {
+     "text_tr": "Bundeswehr'e göre ZCO saldırı amaçlı siber operasyonlardan sorumlu; bir sunucuya saldırılmadan önce siyasi bir yetki bulunması gerekiyor ve operasyonlar ekip hâlinde, dört göz ilkesiyle ve hukuk danışmanları eşliğinde yürütülüyor.",
+     "text_en": "The Bundeswehr says the ZCO is responsible for offensive cyber operations; a political mandate is required before any server may be attacked, and operations are team-based under a four-eyes principle with legal advisers available.",
+     "source_name": "Bundeswehr",
+     "source_url": "https://www.bundeswehr.de/de/organisation/cyber-und-informationsraum/aktuelles/wie-cyberoperationen-ablaufen-5971488",
+     "published": "2025-07-15"
+    }
+   ],
+   "techniques": []
+  },
+  {
+   "id": "X0006",
+   "kind": "state-cyber-command",
+   "name": "ROK Cyber Command",
+   "aliases": [],
+   "country": "KR",
+   "parent": {
+    "text": "Ministry of National Defense (Güney Kore Milli Savunma Bakanlığı)",
+    "source_url": "https://www.koreatimes.co.kr/southkorea/defense/20171130/cyber-command-attempted-to-influence-2012-election"
+   },
+   "established": {
+    "year": 2010,
+    "source_url": "https://www.koreatimes.co.kr/southkorea/defense/20171130/cyber-command-attempted-to-influence-2012-election"
+   },
+   "summary_tr": "Güney Kore ordusunun Siber Komutanlığı, Kuzey Kore'nin hackleme girişimlerine ve diğer siber saldırılara karşı koymak için 2010'da Milli Savunma Bakanlığı'na bağlı olarak kuruldu. Komutanlığın psikolojik harp birimi, 2012 seçimleri öncesinde internette siyasi yorumlar yaymakla suçlandı; askeri soruşturmalar ve sonraki davalarda bazı komutanlar mahkûm edildi.",
+   "facts": [
+    {
+     "text_tr": "Siber Komutanlık, Kuzey Kore'nin hackleme girişimlerine ve diğer siber saldırılara karşı koymak amacıyla 2010'da Milli Savunma Bakanlığı'na bağlı olarak kuruldu.",
+     "text_en": "Cyber Command was established in 2010 under the Ministry of National Defense to counter North Korea's hacking attempts and other cyber-attacks.",
+     "source_name": "The Korea Times",
+     "source_url": "https://www.koreatimes.co.kr/southkorea/defense/20171130/cyber-command-attempted-to-influence-2012-election",
+     "published": "2017-11-30"
+    },
+    {
+     "text_tr": "Al Jazeera da komutanlığı Kuzey Kore'nin internet saldırılarına karşı kurulmuş bir askeri birim olarak tanımladı; Ocak 2014'teki ara bulgularda psikolojik harp biriminin başı dahil 11 yetkili kovuşturma için savcılığa sevk edildi, mevcut ve eski komutanlar ise talimat vermekle suçlanmadı.",
+     "text_en": "Al Jazeera described Cyber Command as a military unit set up to counter North Korean internet attacks; an interim military investigation referred 11 officials, including the head of the psychological warfare unit, to prosecutors and cleared the present and former chiefs of ordering the online activity.",
+     "source_name": "Al Jazeera",
+     "source_url": "https://www.aljazeera.com/blogs/asia/2013/12/98161.html",
+     "published": "2014-01-26"
+    },
+    {
+     "text_tr": "Askeri soruşturmacılar Mart 2014'te, 2012 başkanlık seçimi öncesinde Siber Komutanlık psikolojik harp personelinin yaklaşık 30.000 siyasi yorum paylaştığını tespit etti; bunların yaklaşık 6.000'i Park Geun-hye'yi destekleyip Moon Jae-in'i eleştiriyordu.",
+     "text_en": "Military investigators found nearly 30,000 political comments posted by Cyber Command psychological warfare officials before the 2012 presidential election, about 6,000 of which backed Park Geun-hye and criticised Moon Jae-in.",
+     "source_name": "The Korea Times",
+     "source_url": "https://www.koreatimes.co.kr/amp/southkorea/20140319/cyber-command-engaged-proactively-in-electioneering",
+     "published": "2014-03-19"
+    },
+    {
+     "text_tr": "Korea Times'a göre Ağustos 2014'te bir askeri özel soruşturma ekibi, komutanlığın iki üst düzey yöneticisini askerlerin siyasete karışmasını yasaklayan askeri yasayı ihlal etmekten mahkûm etti; komutan Yeon Je-wook ertelenmiş ceza aldı.",
+     "text_en": "In August 2014 a military special investigation team convicted two senior Command chiefs for violating military law barring officials from influencing politically divisive issues; Commander Yeon Je-wook received a suspended sentence.",
+     "source_name": "The Korea Times",
+     "source_url": "https://www.koreatimes.co.kr/amp/southkorea/law-crime/20171009/military-officials-involved-in-smear-campaigns-exploit-taxes",
+     "published": "2017-10-09"
+    },
+    {
+     "text_tr": "Savunma Bakanlığı'na bağlı bir inceleme ekibi Kasım 2017'de, komutanlığın 2012 genel seçimi öncesinde seçmenleri etkilemeye yönelik görünen faaliyetler yürüttüğünü, özel bir haber sitesi görünümündeki \"Point News\"u Ulusal İstihbarat Servisi bütçesinden yaklaşık 340 milyon won ile işlettiğini açıkladı.",
+     "text_en": "A Defense Ministry fact-finding team said in November 2017 that Cyber Command conducted suspicious online activity before the April 2012 general election to apparently sway voters and ran 'Point News', an outlet disguised as private media, with about 340 million won from the National Intelligence Service budget.",
+     "source_name": "The Korea Times",
+     "source_url": "https://www.koreatimes.co.kr/southkorea/defense/20171130/cyber-command-attempted-to-influence-2012-election",
+     "published": "2017-11-30"
+    },
+    {
+     "text_tr": "Eski Savunma Bakanı Kim Kwan-jin, 2012 seçimleri civarında Siber Komutanlığa hükümet lehine yaklaşık 9.000 yorum paylaştırdığı iddiasıyla 2 yıl 4 ay hapse mahkûm edilmişti; Yüksek Mahkeme Ekim 2022'de bu kararı bozup davayı Seoul Yüksek Mahkemesi'ne geri gönderdi.",
+     "text_en": "Former Defense Minister Kim Kwan-jin had been sentenced to two years and four months for allegedly ordering the cyber command to post about 9,000 pro-government comments around the 2012 elections; in October 2022 the Supreme Court overturned the verdict and remanded the case.",
+     "source_name": "The Korea Times",
+     "source_url": "https://www.koreatimes.co.kr/southkorea/politics/20221027/top-court-strikes-down-guilty-verdict-for-ex-defense-minister-in-political-meddling-case",
+     "published": "2022-10-27"
+    }
+   ],
+   "techniques": []
+  }
+ ]
+}

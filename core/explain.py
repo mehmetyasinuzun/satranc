@@ -94,7 +94,7 @@ def explain(board: chess.Board, move: chess.Move, next_move: chess.Move | None =
                  or any(ex.VALUES[board.piece_type_at(a)] < ex.VALUES[pt] for a in board.attackers(them, move.from_square))):
         parts.append(f"{PIECE_TR[pt].capitalize()} baskıdan çekilir ve {sq_dat(chess.square_name(to))} yerleşir.")
     elif pt == chess.QUEEN and board.fullmove_number <= 6:
-        parts.append("Vezir erken çıkar: baskı kurar ama hasım taşlarına tempo kazandırabilir.")
+        parts.append("Vezir erken çıkar: baskı kurar ama düşman taşlarına tempo kazandırabilir.")
 
     # Baski: yeni saldirilan, korunmasiz ya da daha degerli hasim taslari.
     attacked = [t for t in after.attacks(to)
@@ -104,7 +104,7 @@ def explain(board: chess.Board, move: chess.Move, next_move: chess.Move | None =
         t = attacked[0]
         parts.append(f"{chess.square_name(t)} karesindeki {PIECE_TR[after.piece_type_at(t)]} baskı altına girer.")
     if after.is_check():
-        parts.append("Şah çeker: hasımı cevap vermeye zorlar.")
+        parts.append("Şah çeker: düşmanı cevap vermeye zorlar.")
     if pt == chess.KNIGHT and to in WIDE_CENTER and len(parts) < 2 and not board.is_capture(move) \
             and chess.square_rank(move.from_square) != (0 if us == chess.WHITE else 7):
         parts.append(f"At {sq_dat(chess.square_name(to))} yerleşerek merkeze bağlanır.")

@@ -219,8 +219,8 @@ function advance() {
   const mine = s.color === lesson.side;
   const learn = ls.step === "learn";
   if (!mine) {
-    ls.ui.story.replaceChildren(h("div.story-move.theirs", {}, h("span.micro", {}, "Hasım"),
-      h("b", {}, `${plyLabel(s.ply)}${fmtSan(s.san)}`)), h("p.story-text", {}, learn ? s.explain : "Hasım oynuyor…"));
+    ls.ui.story.replaceChildren(h("div.story-move.theirs", {}, h("span.micro", {}, "Düşman"),
+      h("b", {}, `${plyLabel(s.ply)}${fmtSan(s.san)}`)), h("p.story-text", {}, learn ? s.explain : "Düşman oynuyor…"));
     ls.board.setArrows([{ from: s.uci.slice(0, 2), to: s.uci.slice(2, 4), kind: "hasim", draw: true, opacity: 0.6 }]);
     ls.timer = setTimeout(async () => {
       if (!ls) return;

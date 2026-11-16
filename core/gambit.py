@@ -60,19 +60,19 @@ def compensation(board_after_capture: chess.Board, us: chess.Color, capture: che
     ks = feat.king_safety(b, them)
     if not ks.castled and feat.non_pawn_material(b) > 30 and b.king(them) is not None \
             and chess.square_file(b.king(them)) in (3, 4):
-        out.append("hasım şahı merkezde kalıyor")
+        out.append("düşman şahı merkezde kalıyor")
     elif ks.score < 55:
-        out.append("hasım şahının güvenliği zayıflıyor")
+        out.append("düşman şahının güvenliği zayıflıyor")
     if ks.open_files_near >= 1:
-        out.append("hasım şahına yakın hat açık")
+        out.append("düşman şahına yakın hat açık")
     mob = feat.mobility(b, us) - feat.mobility(b, them)
     if mob >= 6:
         out.append(f"hareket alanı +{mob}")
     taker = b.piece_at(capture.to_square)
     if taker and taker.piece_type == chess.QUEEN:
-        out.append("hasım veziri malzeme için oyundan çekiliyor (tempo kazanırsın)")
+        out.append("düşman veziri malzeme için oyundan çekiliyor (tempo kazanırsın)")
     elif taker and chess.square_file(capture.to_square) in (0, 7):
-        out.append(f"hasım {PIECE_TR[taker.piece_type]} tahtanın kenarına çekiliyor")
+        out.append(f"düşman {PIECE_TR[taker.piece_type]} tahtanın kenarına çekiliyor")
     probe = b.copy(stack=False)
     probe.turn = us
     if ex.threats(probe, us):

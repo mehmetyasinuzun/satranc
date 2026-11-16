@@ -84,7 +84,7 @@ function appearanceSheet() {
     row("Tema", "Gece Vardiyası koyu, Gündüz Brifingi açık.", seg("theme", [["system", "Sistem"], ["gece", "Gece"], ["gunduz", "Gündüz"]], applyTheme)),
     row("Hareket", "Azaltılmış hareket animasyonları kısaltır.", seg("motion", [["system", "Sistem"], ["reduced", "Azaltılmış"], ["full", "Tam"]], applyTheme)),
     row("Kontrast", "", seg("contrast", [["normal", "Normal"], ["high", "Yüksek"]], applyTheme)),
-    row("Notasyon", "Hamle listelerinde taş gösterimi.", seg("notation", [["figurine", "♘f3"], ["turkish", "Af3"], ["english", "Nf3"]])),
+    row("Notasyon", "Hamle listelerinde taş gösterimi.", seg("notation", [["figurine", "♘f3"], ["turkish", "Af3"], ["english", document.createTextNode("Nf3")]])),
     row("Değerlendirme", "Grafik ve çubuk kimin açısından.", seg("evalView", [["self", "Benim açım"], ["white", "Beyaz açısı"]])),
     row("Arayüz denetimi", "Her ekranı 5 genişlik ve 2 temada tarar: taşma, okunurluk, dokunma, ikon, hareket. Tutarlılık göstergesi.",
       h("a.btn.sm", { href: "/static/qa/index.html?oto=1", target: "_blank", rel: "noopener" }, icon("shield", "sm"), "Denetimi aç")),

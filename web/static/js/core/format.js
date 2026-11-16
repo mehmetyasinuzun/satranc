@@ -111,6 +111,15 @@ export function san(text, mode = "figurine") {
   return text.replace(/^[KQRBN]/, (c) => map[c]).replace(/=([QRBN])/, (_, c) => `=${map[c]}`);
 }
 
+// Cumle icindeki SAN hamleleri (Qg4, Bxg7+, 2.Nf3): onunde/arkasinda harf olmayan tas hamleleri.
+const SAN_IN_TEXT = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](?:x[a-h])?[18]=[QRBN])(?:=[QRBN])?[+#]?(?![A-Za-z0-9ÇĞİÖŞÜçğıöşü])/g;
+
+/** Serbest metindeki tum SAN hamlelerini ayardaki gosterime cevirir. */
+export function sanInText(text, mode = "figurine") {
+  if (!text || mode === "english") return text;
+  return String(text).replace(SAN_IN_TEXT, (m) => (/^[a-h]/.test(m) ? m.replace(/=([QRBN])/, (_, c) => `=${(mode === "turkish" ? TR_LETTER : FIGURINE)[c]}`) : san(m, mode)));
+}
+
 export function plyLabel(ply) {
   const n = Math.floor((ply + 1) / 2);
   return ply % 2 === 1 ? `${n}.` : `${n}...`;

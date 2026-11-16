@@ -1,6 +1,9 @@
 // Etkilesim senaryolari: kullanicinin gercekten yaptigi akislar adim adim oynatilir.
 // Her adim bir beklenti; ilk karsilanmayan beklenti "hata" bulgusu olur.
 
+import { ICON_NAMES } from "/static/js/ui/dom.js";
+import { runChecks } from "/static/qa/checks.js";
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function until(fn, ms = 3000) {
@@ -18,7 +21,102 @@ function inViewport(el) {
   return r.left >= -1 && r.top >= -1 && r.right <= win.innerWidth + 1 && r.bottom <= win.innerHeight + 1;
 }
 
+/** Senaryo icinden sunucuya istek: iframe'in profiliyle. */
+async function call(win, method, url, body) {
+  const pid = win.localStorage.getItem("satranc.lastProfile") || "";
+  const res = await win.fetch(url, { method, headers: { "X-Satranc": "1", "X-Profile-Id": pid, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json();
+  if (!res.ok) throw new Error(`${url}: ${data.detail || res.status}`);
+  return data;
+}
+
+/** Senaryonun ulastigi ekran durumunu ekran denetimleriyle (tasma, ad, karsitlik...) olcer. */
+async function auditHere(doc, expect, label) {
+  for (const a of doc.getAnimations()) {
+    if (a.effect?.getComputedTiming?.().iterations !== Infinity) { try { a.finish(); } catch { /* */ } }
+  }
+  const freeze = doc.createElement("style");
+  freeze.textContent = "*, *::before, *::after { transition: none !important; }";
+  doc.head.appendChild(freeze);
+  await sleep(60);
+  const theme = doc.documentElement.dataset.resolvedTheme || "gece";
+  const errors = runChecks(doc, { width: doc.defaultView.innerWidth, iconNames: ICON_NAMES, theme }).filter((i) => i.level === "hata");
+  freeze.remove();
+  expect(!errors.length, `${label}: ${errors.slice(0, 3).map((i) => `${i.check} · ${i.msg} [${i.at}]`).join(" | ")}`);
+}
+
+// Gorev denetimi icin bilinen konum: 1.e4 e5 sonrasi 2.Fa6 fili asar, tahmin sorusu gelir.
+const MISSION_FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
+
 export const SCENARIOS = [
+  {
+    name: "Düşman dosyası", view: "dusmanlar", widths: [360, 1440],
+    async run(doc, expect, win) {
+      const search = await until(() => doc.querySelector('.adv-search input'), 6000);
+      expect(search, "Düşmanlar ekranında arama kutusu yok");
+      search.value = "Charming Kitten";
+      search.dispatchEvent(new win.Event("input", { bubbles: true }));
+      const card = await until(() => doc.querySelectorAll(".adv-card").length === 1 && doc.querySelector(".adv-card"), 3000);
+      expect(card && /Magic Hound/.test(card.textContent) && /Charming Kitten/.test(card.textContent),
+        "'Charming Kitten' takma adıyla APT35 (Magic Hound) bulunamadı");
+      await auditHere(doc, expect, "Düşman listesi (arama)");
+      card.click();
+      expect(await until(() => /Magic Hound/.test(doc.querySelector(".adv-head")?.textContent || ""), 6000), "Dosya açılmadı");
+      expect(await until(() => doc.querySelector(".adv-style"), 4000), "Dosyada oyun tarzı yok");
+      expect(/benzetme/i.test(doc.querySelector(".adv-analogy")?.textContent || ""), "Tarzın bir benzetme olduğu yazmıyor");
+      await auditHere(doc, expect, "Düşman dosyası");
+      [...doc.querySelectorAll("button")].find((b) => /Atıf ve lisans/.test(b.textContent))?.click();
+      expect(await until(() => /MITRE/.test(doc.querySelector(".adv-license")?.textContent || ""), 4000), "MITRE atıf ve lisans metni açılmadı");
+      doc.activeElement?.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await sleep(300);
+      [...doc.querySelectorAll(".adv-head button")].find((b) => /Bu düşmana karşı oyna/.test(b.textContent))?.click();
+      expect(await until(() => /Magic Hound/.test(doc.querySelector(".adp-current")?.textContent || ""), 6000),
+        "Dosyadan oyuna geçince düşman seçili gelmedi");
+      await auditHere(doc, expect, "Kurulum: düşman seçili");
+    },
+  },
+  {
+    name: "Görev brifingi", view: "oyna", widths: [360, 1440],
+    async run(doc, expect) {
+      const mission = await until(() => doc.querySelector('.seg button[data-mode="mission"]'));
+      expect(mission, "Oyun türlerinde 'Görev' yok");
+      mission.click();
+      expect(await until(() => doc.querySelector(".ms-points")), "Görev seçilince görev tarifi görünmedi");
+      const start = [...doc.querySelectorAll(".preview .btn.primary")].pop();
+      expect(/Brifinge geç/.test(start?.textContent || ""), "Görevde başlat düğmesi 'Brifinge geç' olmalı");
+      start.click();
+      expect(await until(() => doc.querySelector(".ms-brief")), "Brifing açılmadı");
+      expect(await until(() => doc.querySelector(".ms-brief .ot-tree .ot-item"), 8000), "Brifingde açılış haritası yüklenmedi");
+      expect(!doc.querySelector(".orders:not(.ms-brief)"), "Brifing açıkken ayarlar da görünüyor");
+      await auditHere(doc, expect, "Brifing");
+      [...doc.querySelectorAll(".ms-brief button")].find((b) => /Ayarlara dön/.test(b.textContent))?.click();
+      expect(await until(() => doc.querySelector(".orders:not(.ms-brief)")), "'Ayarlara dön' ayarları geri getirmedi");
+    },
+  },
+  {
+    name: "Görev: tahmin ve rapor", view: "oyna", widths: [360, 1440],
+    async run(doc, expect, win) {
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1500, movetime_ms: 300, mode: "mission", start_fen: MISSION_FEN });
+      const moved = await call(win, "POST", `/api/play/${game.live_id}/move`, { uci: "f1a6" });
+      expect(moved.forecast_prompt, "Bilinen konumda tahmin sorusu gelmedi (sunucu)");
+      win.location.hash = `#/oyna/${game.live_id}`;
+      const panel = await until(() => doc.querySelector(".fc:not([hidden])"), 6000);
+      expect(panel, "Bekleyen tahmin sorusu ekranda açılmadı");
+      expect(doc.querySelector(".ms-pause:not([hidden])"), "Tahmin sırasında 'Saatler durdu' notu yok");
+      expect(/Düşmanı oku/.test(doc.getElementById("cmd-turn")?.textContent || ""), "Komuta şeridi tahmin sırasını söylemiyor");
+      await auditHere(doc, expect, "Tahmin sorusu");
+      [...panel.querySelectorAll("button")].find((b) => b.textContent.trim() === "Geç")?.click();
+      expect(await until(() => doc.querySelector(".fc[hidden]") && /Sıra sende/.test(doc.getElementById("cmd-turn")?.textContent || ""), 10000),
+        "Tahmin geçilince oyun sürmedi");
+      await call(win, "POST", `/api/play/${game.live_id}/resign`);
+      win.location.hash = "#/pano";
+      await until(() => doc.querySelector(".view-pano, #main .view:not(.view-oyna)"), 3000);
+      win.location.hash = `#/oyna/${game.live_id}`;
+      expect(await until(() => doc.querySelector(".ms-report .ms-rep-list li"), 6000), "Görev raporu ya da tahmin kaydı görünmüyor");
+      await auditHere(doc, expect, "Görev raporu");
+    },
+  },
   {
     name: "Açılış seçimi", view: "oyna?acilis=1", widths: [375, 1280],
     async run(doc, expect) {

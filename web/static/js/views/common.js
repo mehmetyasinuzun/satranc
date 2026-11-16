@@ -2,11 +2,11 @@
 // tahta sahnesi, hamle sesi, kivilcim grafigi, is karti.
 
 import { setEngineThinking } from "../shell.js";
-import { h, svg, icon, monoTile } from "../ui/dom.js";
+import { h, svg, icon, monoTile, setTextFilter } from "../ui/dom.js";
 import { hotkeys } from "../core/hotkeys.js";
 import { api, watchJob } from "../core/api.js";
 import { store, setting } from "../core/store.js";
-import { clock, hueOf, monogram, num, pct, san as sanFmt, plyLabel } from "../core/format.js";
+import { clock, hueOf, monogram, num, pct, san as sanFmt, sanInText, plyLabel } from "../core/format.js";
 import { Board } from "../board/board.js";
 import { EvalBar, materialFor } from "../board/extras.js";
 import { sound } from "../ui/sound.js";
@@ -70,6 +70,9 @@ export function fmtSan(text) {
   return sanFmt(text, setting("notation"));
 }
 
+// Sunucudan gelen cumlelerdeki hamleler de (Qg4, Bxg7) hamle listesiyle ayni gosterimde yazilsin.
+setTextFilter((text) => sanInText(text, setting("notation")));
+
 /** Kivilcim cizgisi (oyuncu acisindan kazanma olasiligi). */
 /** Oyun kod adi: kelime + oyunun kritik karesi (ne oldugu yazili). */
 export function opCode(codename) {
@@ -113,12 +116,13 @@ export function curveToWp(curve, userColor) {
 
 const ENGINE_FACE = "M4 6h12v9H4zM7 9.5h1.5M11.5 9.5H13M7.5 12.5h5M10 3v3M3 9v3M17 9v3";
 
-export function nameplate({ name, sub = "", color = "white", engine = false, tag = null } = {}) {
+export function nameplate({ name, sub = "", color = "white", engine = false, tag = null, lang = null } = {}) {
   const face = engine
     ? h("span.engine-face", {}, svg("svg", { viewBox: "0 0 20 20" }, svg("path", { d: ENGINE_FACE })))
     : monoTile(monogram(name), hueOf(name));
   // Turkce buyuk harf donusumu "Stockfish"i "STOCKFİSH" yapar; marka adi Ingilizce isaretlenir.
-  const who = h("span.who", { lang: engine ? "en" : null }, name);
+  // Dusman adlari da (Magic Hound) Ingilizce: buyuk harfe cevrilirken "İ" olmasin.
+  const who = h("span.who", { lang: engine ? "en" : lang }, name);
   const meta = h("span.meta", {}, sub);
   const material = h("span.material");
   const think = h("span.think-slot");

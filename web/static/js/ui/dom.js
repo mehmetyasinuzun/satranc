@@ -24,10 +24,16 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+// h() ile eklenen her metin bu suzgecten gecer (hamle gosterimi: views/common.js kurar).
+// Ham metin gerekiyorsa cocuk olarak hazir bir Text dugumu verilir.
+let textFilter = null;
+export function setTextFilter(fn) { textFilter = fn; }
+
 function append(el, children) {
   for (const child of children.flat(Infinity)) {
     if (child === null || child === undefined || child === false) continue;
-    el.appendChild(child instanceof Node ? child : document.createTextNode(String(child)));
+    el.appendChild(child instanceof Node ? child
+      : document.createTextNode(textFilter ? textFilter(String(child)) : String(child)));
   }
 }
 
@@ -78,6 +84,7 @@ const ICONS = {
   kesif: '<circle cx="10" cy="10" r="7.5"/><path d="M12.9 7.1l-1.7 4.1-4.1 1.7 1.7-4.1z"/>',
   radar: '<path d="M17.5 10A7.5 7.5 0 1 1 10 2.5"/><path d="M14 10a4 4 0 1 1-4-4"/><path d="M10 10l5.3-5.3"/><circle cx="10" cy="10" r="1" class="f"/>',
   dosya: '<rect x="2.5" y="4" width="15" height="12" rx="1.5"/><circle cx="7" cy="8.8" r="1.7"/><path d="M4.7 13.2c.5-1.3 1.3-1.9 2.3-1.9s1.8.6 2.3 1.9M12 8.5h3M12 11.5h3"/>',
+  dusman: '<path d="M2.5 6V2.5H6M14 2.5h3.5V6M17.5 14v3.5H14M6 17.5H2.5V14"/><circle cx="10" cy="7.8" r="2.5"/><path d="M5.8 15.5c.7-2.5 2.3-3.9 4.2-3.9s3.5 1.4 4.2 3.9"/>',
   aktar: '<path d="M10 3v9M6.5 8.5 10 12l3.5-3.5M3.5 12.5V16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-3.5"/>',
   ayarlar: '<path d="M3 6h7.5M14.5 6H17M3 14h2.5M9.5 14H17"/><circle cx="12.5" cy="6" r="2"/><circle cx="7.5" cy="14" r="2"/>',
   // serit ve araclar

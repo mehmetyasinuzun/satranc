@@ -99,7 +99,7 @@ export function createPlanner({ board, load, extraShapes = () => [], note = "", 
     const weakKing = [...(k.shield_holes || []), ...(k.escapes || [])];
     if (weakKing.length) {
       qs.push({
-        ask: `Hasım şahı ${k.square} karesinde. Şahın çevresinde zayıf bir kare bul: kalkanda piyonla korunmayan bir delik ya da şahın kaçabileceği bir kare.`,
+        ask: `Düşman şahı ${k.square} karesinde. Şahın çevresinde zayıf bir kare bul: kalkanda piyonla korunmayan bir delik ya da şahın kaçabileceği bir kare.`,
         answers: weakKing,
         explain: `${k.shield_holes?.length ? `Kalkandaki delikler: ${k.shield_holes.join(", ")}. ` : ""}${k.escapes?.length ? `Kaçış kareleri: ${k.escapes.join(", ")}. ` : ""}Saldırı bu karelere taş yerleştirerek ya da onları kontrol ederek başlar.`,
         shapes: [{ reticle: k.square, kind: "hasim" }, ...(k.shield_holes || []).map((s) => ({ square: s, kind: "hasim" })), ...(k.escapes || []).map((s) => ({ x: s }))],
@@ -127,7 +127,7 @@ export function createPlanner({ board, load, extraShapes = () => [], note = "", 
     const goals = [...new Set([...(p.holes || []).map((x) => x.square), ...(p.routes || []).map((r) => r.goal)])];
     if (goals.length) {
       qs.push({
-        ask: "Hasım kampında piyonların bir daha kovalayamayacağı bir yerleşim karesi var. Taşın için en iyi kareyi işaretle.",
+        ask: "Düşman kampında piyonların bir daha kovalayamayacağı bir yerleşim karesi var. Taşın için en iyi kareyi işaretle.",
         answers: goals,
         explain: (p.routes || []).length ? `Rota: ${p.routes.map((r) => r.text).join("; ")}.` : `Zayıf kareler: ${goals.join(", ")}.`,
         shapes: [...(p.holes || []).slice(0, 3).map((x) => ({ circle: x.square, kind: "dost" })), ...(p.routes || []).map((r) => ({ path: r.path, kind: "dost" }))],
@@ -138,7 +138,7 @@ export function createPlanner({ board, load, extraShapes = () => [], note = "", 
       ...(t.overloaded || []), ...(t.weak_pawns || [])].map((x) => x.square);
     if (targetSquares.length) {
       qs.push({
-        ask: "Hasımın en savunmasız noktası hangisi? Korumasız, bağlı, sıkışmış ya da zayıf bir taşı/piyonu işaretle.",
+        ask: "Düşmanın en savunmasız noktası hangisi? Korumasız, bağlı, sıkışmış ya da zayıf bir taşı/piyonu işaretle.",
         answers: [...new Set(targetSquares)],
         explain: [
           t.hanging?.length ? `Korumasız ve saldırı altında: ${t.hanging.map((x) => `${x.square} ${x.piece}`).join(", ")}.` : "",

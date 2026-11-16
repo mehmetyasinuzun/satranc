@@ -148,7 +148,7 @@ function renderPanel() {
         h("span.grow"), pz.streakNow ? h("span.streak", {}, `${pz.streakNow} gün seri`) : null),
       h("div.small.faint", { style: { margin: "4px 0 10px" } },
         red ? "Kendi oyununda sana karşı oynanmış bir taktik." : "Kendi oyununda kaçırdığın bir kazanç."),
-      h("p.prompt", {}, red ? `Rakibin yerindesin: ${p.side_to_move === "white" ? "Beyaz" : "Siyah"} oynar. Sana karşı oynanan taktiği bul.`
+      h("p.prompt", {}, red ? `Düşmanın yerindesin: ${p.side_to_move === "white" ? "Beyaz" : "Siyah"} oynar. Sana karşı oynanan taktiği bul.`
         : `${p.side_to_move === "white" ? "Beyaz" : "Siyah"} oynar. ${p.prompt}`),
       h("div.theme-line", {}, h("span.micro", {}, "Motif"), theme, h("span.small.faint.redact-note", {}, "gizli · 1. ipucu açar")),
       h("div.row.between", { style: { marginTop: "10px" } }, p.solver_moves > 1 ? pz.ui.steps : h("span"),

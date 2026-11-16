@@ -208,7 +208,7 @@ function operations(games) {
     return h("div.op-row", { onclick: () => navigate("analiz", [String(g.id)]), role: "link", tabindex: "0",
       onkeydown: (e) => { if (e.key === "Enter") navigate("analiz", [String(g.id)]); } },
     opCode(g.codename),
-    h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Rakip"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`),
+    h("div.what", {}, h("div.t", {}, `${g.user_color === "white" ? "♔" : "♚"} ${opp || "Düşman"}${g.opp_elo ? ` (${g.opp_elo})` : ""}`),
       h("div.sub", {}, `${g.opening_name || "Açılış bilinmiyor"} · ${dateShort(g.played_at) || relTime(g.analyzed_at)}`)),
     h("span.hide-sm", {}, sparkline(curveToWp(g.curve_small, g.user_color))),
     resultBadge(g.user_score),
