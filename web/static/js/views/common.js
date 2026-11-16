@@ -204,13 +204,36 @@ export function boardStage(container, { orientation = "white", interactive = fal
     },
   };
   // Cubuk yuksekligi tahtaya, plakalarin genisligi tahta + cubuga esitlenir.
-  const ro = new ResizeObserver(() => requestAnimationFrame(() => {
+  const syncStage = () => {
     if (!board.size) return;
     bar?.height(board.size);
     const gutter = holder.classList.contains("coords-outside") ? 18 : 0;
     container.style.setProperty("--stage-w", `${board.size + gutter + (bar ? 24 : 0)}px`);
-  }));
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(syncStage));
   ro.observe(holder);
+  // Pencere daralinca / telefon donunce tahta yeniden olculur. Yalniz ResizeObserver + rAF'e
+  // guvenilmez: sekme arka plandayken rAF calismaz ve tahta eski (masaustu) boyunda kirpilir.
+  // Olcum dogrudan yapilir; oyun durumu, bekleyen soru ve secili tas yerinde kalir.
+  const refit = () => {
+    if (!holder.isConnected) { detach(); return; }
+    board.fit();
+    syncStage();
+  };
+  const onVisible = () => { if (!document.hidden) refit(); };
+  window.addEventListener("resize", refit);
+  window.addEventListener("orientationchange", refit);
+  window.visualViewport?.addEventListener("resize", refit);
+  document.addEventListener("visibilitychange", onVisible);
+  function detach() {
+    window.removeEventListener("resize", refit);
+    window.removeEventListener("orientationchange", refit);
+    window.visualViewport?.removeEventListener("resize", refit);
+    document.removeEventListener("visibilitychange", onVisible);
+    ro.disconnect();
+  }
+  const destroyBoard = board.destroy?.bind(board);
+  board.destroy = () => { detach(); destroyBoard?.(); };
   board.on("flip", () => { api_.orientation = board.orientation; api_.placePlates(); });
   api_.placePlates();
   return api_;

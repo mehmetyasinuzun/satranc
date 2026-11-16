@@ -51,6 +51,34 @@ const MISSION_FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 
 
 export const SCENARIOS = [
   {
+    name: "Oyun ekranı yeniden boyutlanır", view: "pano", widths: [1440],
+    async run(doc, expect, win) {
+      // Bekleyen tahminli bir gorev oyunu: 1440 -> 375 -> 1440, yenilemeden; tahta sigmali, soru acik kalmali.
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1500, movetime_ms: 300, mode: "mission", start_fen: MISSION_FEN });
+      const moved = await call(win, "POST", `/api/play/${game.live_id}/move`, { uci: "f1a6" });
+      expect(moved.forecast_prompt, "Bilinen konumda tahmin sorusu gelmedi (sunucu)");
+      win.location.hash = `#/oyna/${game.live_id}`;
+      expect(await until(() => doc.querySelector(".fc:not([hidden])"), 6000), "Bekleyen tahmin sorusu açılmadı");
+      const frame = win.frameElement;
+      const board = () => [...doc.querySelectorAll(".bd")].map((b) => b.getBoundingClientRect()).find((r) => r.width > 100);
+      const fits = () => { const r = board(); return r && r.left >= -1 && r.right <= win.innerWidth + 1; };
+      const wide = board().width;
+      for (const [w, label] of [[375, "375"], [1440, "1440 geri"], [375, "375 tekrar"]]) {
+        frame.width = w;
+        // Tarayici "resize" olayini cizim adiminda gonderir; denetim sanal zamanla kare cizmeyebilir,
+        // bu yuzden olay elle gonderilir (duzeltmeden once bu olayi dinleyen yoktu; tahta kirpiliyordu).
+        win.dispatchEvent(new win.Event("resize"));
+        expect(await until(() => win.innerWidth === w && fits() && (w > 600 || board().width < wide), 3000),
+          `Genişlik ${label}: tahta yeniden ölçülmedi (${Math.round(board()?.left)}–${Math.round(board()?.right)} / ${win.innerWidth})`);
+        expect(doc.querySelector(".fc:not([hidden])") && doc.querySelector(".play-layout")?.dataset.state === "read",
+          `Genişlik ${label}: bekleyen tahmin sorusu kayboldu`);
+        expect(doc.documentElement.scrollWidth <= win.innerWidth + 1, `Genişlik ${label}: sayfa yana kayıyor`);
+      }
+      frame.width = 1440;
+      await call(win, "DELETE", `/api/play/${game.live_id}`);
+    },
+  },
+  {
     name: "Sefer: brifing ve görev", view: "sefer", widths: [360, 1440],
     async run(doc, expect, win) {
       expect(await until(() => doc.querySelector(".tm-node.home"), 6000), "Haritada üs (Türkiye) görünmüyor");
