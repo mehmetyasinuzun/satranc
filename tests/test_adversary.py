@@ -346,12 +346,13 @@ def test_glossary_texts_are_turkish_and_complete():
         assert e["url"].startswith("https://attack.mitre.org/techniques/") and e["summary_en"]
         for key in ("summary_tr", "explain_tr", "detect_tr"):
             assert e[key].strip() and TURKISH_LETTERS.search(e[key]), (tid, key)
-        assert "\n" not in e["summary_tr"]
+        assert "\n" not in e["summary_tr"] and len(e["summary_tr"]) <= 120, tid
         assert e["detection"] and all(re.fullmatch(r"DET\d{4}", d) for d in e["detection"])
     for short, e in glossary["tactics"].items():
         assert e["url"].startswith("https://attack.mitre.org/tactics/TA")
         for key in ("name_tr", "summary_tr", "explain_tr"):
             assert e[key].strip(), (short, key)
+        assert len(e["summary_tr"]) <= 120, short
         assert TURKISH_LETTERS.search(e["summary_tr"] + e["explain_tr"])
 
 

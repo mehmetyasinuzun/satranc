@@ -329,3 +329,80 @@ def test_catalog_counts_are_honest():
     assert cat["kinds"]["attribution"][1] == len([g for g in with_country if g["has_dossier"]])
     cat["kinds"]["incident"][1] = -1
     assert cases.catalog()["kinds"]["incident"][1] > 0
+
+
+# --------------------------------------------------------------------------
+# Teknik sozlugu: Turkce ozet ipucunda, ogretici aciklama puanlamada
+# --------------------------------------------------------------------------
+TURKISH_LETTERS = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
+TECH_SUBFORMS = {"incident", "technique", "technique_reverse"}
+
+
+def _tech_questions():
+    for kind in ("incident", "technique"):
+        for d in cases.DIFFICULTIES:
+            for seed in range(8):
+                yield cases.generate(kind, d, seed=seed)
+
+
+def test_technique_clues_and_options_carry_turkish_summary():
+    seen = set()
+    for q in _tech_questions():
+        seen.add(q["subform"])
+        items = [c for c in q["clues"] if c["type"] == "technique"]
+        if q["subform"] == "technique":
+            items += q["options"]
+        assert items, q["id"]
+        for item in items:
+            info = adversary.technique_info(item["id"])
+            assert item["label"].startswith(item["id"] + " ")  # Ingilizce kimlik ve ad etikette kalir
+            assert item["summary_tr"] == info["summary_tr"] and TURKISH_LETTERS.search(item["summary_tr"])
+            assert item["attack_url"] == info["url"]
+    assert seen == TECH_SUBFORMS
+
+
+def test_explanation_teaches_each_technique_in_turkish_with_attack_link():
+    for q in _tech_questions():
+        answer = next(r for r in _graded(q).values() if r["correct"])
+        wrong = next(r for r in _graded(q).values() if not r["correct"])
+        clue_techs = [c["id"] for c in q["clues"] if c["type"] == "technique"]
+        expected = clue_techs if q["subform"] != "technique" else [answer["answer"]["id"]]
+        for r in (answer, wrong):
+            ex = r["explanation"]
+            assert [t["id"] for t in ex["techniques"]] == expected
+            for t in ex["techniques"]:
+                info = adversary.technique_info(t["id"])
+                assert t["explain_tr"] == info["explain_tr"] and t["detect_tr"] == info["detect_tr"]
+                assert t["url"] == info["url"] and t["url"] in ex["text"]
+                assert info["detect_tr"] in ex["text"] and info["summary_tr"] in ex["text"]
+            assert "Savunma nasıl fark eder:" in ex["text"] and "Teknikleri tanı:" in ex["text"]
+            # Neden-uyar satirlari (arayuzun gosterdigi) Turkce ozeti tasir.
+            assert any(adversary.technique_info(expected[0])["summary_tr"] in line for line in ex["answer_fits"])
+
+
+def test_questions_issued_before_glossary_fields_still_grade():
+    """Gosterim alanlari eklenmeden once veritabanina yazilmis sorular ayni sonucla puanlanir."""
+    for q in _tech_questions():
+        old = json.loads(json.dumps(q))
+        for item in old["clues"] + old["options"]:
+            for key in cases.DISPLAY_KEYS:
+                item.pop(key, None)
+        assert json.dumps(old, ensure_ascii=False).count("summary_tr") == 0
+        for o in q["options"]:
+            a, b = cases.grade(q, o["id"]), cases.grade(old, o["id"])
+            assert a["correct"] == b["correct"] and a["answer"] == b["answer"] and a["explanation"] == b["explanation"]
+
+
+def test_glossary_text_edits_do_not_invalidate_issued_questions():
+    q = cases.generate("technique", 2, seed=5)
+    issued = copy.deepcopy(q)
+    for item in issued["clues"] + issued["options"]:
+        if "summary_tr" in item:
+            item["summary_tr"] = "eski metin"  # sozluk metni sonradan duzeltilmis olabilir
+    results = [cases.grade(issued, o["id"])["correct"] for o in issued["options"]]
+    assert sum(results) == 1
+    # Etiketler hala korumada: gosterim alani disindaki degisiklik reddedilir.
+    bad = copy.deepcopy(q)
+    bad["options"][0]["label"] = "T0000 Uydurma"
+    with pytest.raises(ValueError):
+        cases.grade(bad, bad["options"][0]["id"])

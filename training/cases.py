@@ -27,6 +27,13 @@ Soru sozlugu cevabi tasimaz. ``grade`` soruyu ``params`` alanindan yeniden
 uretir, gelen sozlukle karsilastirir (degistirilmisse ``ValueError``) ve cevabi
 oradan hesaplar; istemcide gizli cevap saklamak gerekmez.
 
+Teknik ipuclari ve teknik secenekleri Turkce sozlukten (``core.adversary.technique_info``)
+tek satirlik bir ozet (``summary_tr``) ve ATT&CK sayfasi (``attack_url``) tasir.
+Bunlar yalnizca gosterim icindir: karsilastirmada yok sayilir, boylece bu alanlar
+eklenmeden once verilmis sorular da, sozluk metni sonradan duzeltildiginde verilmis
+sorular da puanlanabilir. Puanlama aciklamasi teknigi Turkce anlatir: ne oldugu,
+neden bu dusmana uydugu, savunmanin onu nasil fark ettigi ve ATT&CK baglantisi.
+
 Aralikli tekrar ``training.srs`` (SM-2) ile, kart basina bir dusman + soru
 turu. Fonksiyonlar duz sozlukler uzerinde calisir; saklamak cagirana kalir.
 Zaman damgalari Unix saniyesidir.
@@ -76,6 +83,9 @@ RARE_TECHNIQUE_MAX = 6
 
 #: Kesin olmayan atif ifadeleri.
 HEDGES = ("suspected", "likely", "assessed", "believed", "appears", "could")
+
+#: Yalnizca gosterim icin olan alanlar: soru dogrulanirken ipucu ve seceneklerden cikarilir.
+DISPLAY_KEYS = ("summary_tr", "attack_url")
 
 NOTE_ABSENCE = ("Not: Bir tekniğin kayıtta olmaması, düşmanın onu hiç kullanmadığını değil, "
                 "bu kullanımın raporlanmadığını gösterir.")
@@ -215,7 +225,12 @@ class _Index:
             actor.techniques.add(t["id"])
             if t["parent"]:
                 actor.sub_roots.add(t["parent"])
-            self.tech.setdefault(t["id"], {"name": t["name"], "tactics": t["tactics"], "url": t["url"]})
+            if t["id"] not in self.tech:
+                gloss = adversary.technique_info(t["id"]) or {}
+                self.tech[t["id"]] = {"name": t["name"], "tactics": t["tactics"], "url": t["url"],
+                                      "summary_tr": gloss.get("summary_tr", ""),
+                                      "explain_tr": gloss.get("explain_tr", ""),
+                                      "detect_tr": gloss.get("detect_tr", "")}
         for sig in (hand or {}).get("signature_techniques", []):
             if sig["id"] in actor.techniques:
                 actor.signature[sig["id"]] = {"why": sig["why"], "sources": cite(sig.get("cite", []))}
@@ -290,6 +305,31 @@ def _tech_label(tid: str) -> str:
     return f"{tid} {_ix().tech[tid]['name']}"
 
 
+def _tech_clue(tid: str) -> dict:
+    """Teknik ipucu: Ingilizce kimlik ve ad etikette; Turkce ozet ve ATT&CK sayfasi gosterim alanlarinda."""
+    info = _ix().tech[tid]
+    return {"type": "technique", "id": tid, "name": info["name"], "tactics": list(info["tactics"]),
+            "label": f"{tid} {info['name']}", "summary_tr": info["summary_tr"], "attack_url": info["url"]}
+
+
+def _tech_fit(tid: str, subject: _Actor) -> str:
+    """Teknigin bu dusmana neden uydugu, Turkce ozetiyle."""
+    line = f"{_tech_label(tid)}: {subject.name} için ATT&CK kaydında var."
+    summary = _ix().tech[tid]["summary_tr"]
+    return f"{line} Kısaca: {summary}" if summary else line
+
+
+def _teach(tid: str, subject: _Actor) -> dict:
+    """Aciklamada teknigi ogreten kayit: ne oldugu, neden uydugu, nasil fark edildigi, ATT&CK sayfasi."""
+    info = _ix().tech[tid]
+    out = {"id": tid, "name": info["name"], "url": info["url"], "summary_tr": info["summary_tr"],
+           "explain_tr": info["explain_tr"], "detect_tr": info["detect_tr"],
+           "fits": f"{subject.name} için ATT&CK kaydında var."}
+    if tid in subject.signature:
+        out["dossier_note"] = subject.signature[tid]["why"]
+    return out
+
+
 def _alias_ok(actor: _Actor, alias: str) -> bool:
     """Takma ad soruya uygun mu: kadroda tek sahibi var, grubun adini ele vermiyor."""
     n, own = _norm(alias), _norm(actor.name)
@@ -337,17 +377,22 @@ def _candidates(subject: _Actor, difficulty: int, rng: random.Random, *, attack_
 
 def _finish(rng: random.Random, sub: str, subject: _Actor, prompt: str, clues: list[dict],
             answer: dict, wrong: list[dict], fit: list[str], sources: list[dict],
-            note: Optional[str] = None) -> dict:
+            note: Optional[str] = None, teach: Optional[list[dict]] = None) -> dict:
     """Secenekleri karistirir, ic soru kaydini olusturur."""
     options = [answer, *wrong]
     rng.shuffle(options)
+    public_options = []
+    for o in options:
+        opt = {"id": o["id"], "label": o["label"]}
+        opt.update({k: o[k] for k in DISPLAY_KEYS if o.get(k)})
+        public_options.append(opt)
     return {
         "sub": sub, "subject": subject.id, "prompt": prompt, "clues": clues,
-        "options": [{"id": o["id"], "label": o["label"]} for o in options],
+        "options": public_options,
         "answer": answer["id"], "fit": fit,
         "why_not": {o["id"]: o["why"] for o in wrong},
         "groups": {o["id"]: o.get("group") for o in options},
-        "sources": _dedupe(sources), "note": note,
+        "sources": _dedupe(sources), "note": note, "teach": teach or [],
     }
 
 
@@ -455,9 +500,8 @@ def _build_incident(item: tuple, difficulty: int, rng: random.Random) -> Optiona
     fit = _context_fit(context)
     for tid in clue_techs:
         info = ix.tech[tid]
-        clues.append({"type": "technique", "id": tid, "name": info["name"], "tactics": list(info["tactics"]),
-                      "label": f"{tid} {info['name']}"})
-        line = f"{_tech_label(tid)}: {subject.name} için ATT&CK kaydında var."
+        clues.append(_tech_clue(tid))
+        line = _tech_fit(tid, subject)
         if tid in subject.signature:
             line += f" Türkçe dosyadaki not: {subject.signature[tid]['why']}"
             sources += subject.signature[tid]["sources"]
@@ -474,7 +518,7 @@ def _build_incident(item: tuple, difficulty: int, rng: random.Random) -> Optiona
               "bu izlerin hepsine uyan düşman hangisi?")
     return _finish(rng, "incident", subject, prompt, clues,
                    {"id": subject.id, "label": subject.name, "group": subject.id}, wrong, fit, sources,
-                   NOTE_ABSENCE)
+                   NOTE_ABSENCE, [_teach(t, subject) for t in clue_techs])
 
 
 def _build_alias(item: tuple, difficulty: int, rng: random.Random) -> Optional[dict]:
@@ -616,18 +660,21 @@ def _build_technique(item: tuple, difficulty: int, rng: random.Random) -> Option
     sources = [_page(subject), {"name": answer, "url": ix.tech[answer]["url"]}]
     for t in picked:
         users = [a.id for a in ix.attack if t in a.techniques]
-        wrong.append({"id": t, "label": _tech_label(t), "group": None, "why": [
+        wrong.append({"id": t, "label": _tech_label(t), "group": None,
+                      "summary_tr": ix.tech[t]["summary_tr"], "attack_url": ix.tech[t]["url"], "why": [
             f"{subject.name} için ATT&CK kaydında yok. "
             f"Bu tekniğin kayıtlı olduğu düşmanlardan bazıları: {_sample_names(users)}."]})
         sources.append({"name": t, "url": ix.tech[t]["url"]})
-    fit = [f"{_tech_label(answer)}, {subject.name} için ATT&CK kaydında var."]
+    fit = [_tech_fit(answer, subject)]
     if answer in subject.signature:
         fit.append(f"Türkçe dosyadaki not: {subject.signature[answer]['why']}")
         sources += subject.signature[answer]["sources"]
     prompt = f"Aşağıdaki tekniklerden hangisi {subject.name} için ATT&CK kaydında yer alıyor?"
     clues = [{"type": "actor", "value": subject.id, "label": f"Düşman: {subject.name}"}]
     return _finish(rng, "technique", subject, prompt, clues,
-                   {"id": answer, "label": _tech_label(answer), "group": None}, wrong, fit, sources, NOTE_ABSENCE)
+                   {"id": answer, "label": _tech_label(answer), "group": None,
+                    "summary_tr": ix.tech[answer]["summary_tr"], "attack_url": ix.tech[answer]["url"]},
+                   wrong, fit, sources, NOTE_ABSENCE, [_teach(answer, subject)])
 
 
 def _build_technique_reverse(item: tuple, difficulty: int, rng: random.Random) -> Optional[dict]:
@@ -645,19 +692,17 @@ def _build_technique_reverse(item: tuple, difficulty: int, rng: random.Random) -
     wrong = [{"id": d.id, "label": d.name, "group": d.id, "why": [
         f"ATT&CK kaydında {tid} yok; bu tekniğin üst ya da alt tekniği de kayıtlı değil."]}
         for d in picked]
-    fit = [f"{_tech_label(tid)}, {subject.name} için ATT&CK kaydında var; "
-           f"kadroda bu tekniğin kayıtlı olduğu düşman sayısı: {users}."]
+    fit = [f"{_tech_fit(tid, subject)} Kadroda bu tekniğin kayıtlı olduğu düşman sayısı: {users}."]
     sources = [_page(subject), {"name": tid, "url": ix.tech[tid]["url"]}]
     if tid in subject.signature:
         fit.append(f"Türkçe dosyadaki not: {subject.signature[tid]['why']}")
         sources += subject.signature[tid]["sources"]
     sources += [_page(d) for d in picked]
     prompt = f"{_tech_label(tid)} tekniği aşağıdaki düşmanlardan hangisinin ATT&CK kaydında yer alıyor?"
-    clues = [{"type": "technique", "id": tid, "name": ix.tech[tid]["name"],
-              "tactics": list(ix.tech[tid]["tactics"]), "label": _tech_label(tid)}]
+    clues = [_tech_clue(tid)]
     return _finish(rng, "technique_reverse", subject, prompt, clues,
                    {"id": subject.id, "label": subject.name, "group": subject.id}, wrong, fit, sources,
-                   NOTE_ABSENCE)
+                   NOTE_ABSENCE, [_teach(tid, subject)])
 
 
 def _build_since(item: tuple, difficulty: int, rng: random.Random) -> Optional[dict]:
@@ -888,6 +933,16 @@ def wrong_penalty(difficulty: int) -> int:
     return int(round(BASE_POINTS[difficulty] * WRONG_PENALTY_SHARE))
 
 
+def _comparable(question: dict) -> dict:
+    """Dogrulamada karsilastirilan gorunum: gosterim alanlari (``DISPLAY_KEYS``) ipucu ve seceneklerden cikarilir."""
+    view = {k: question.get(k) for k in _PUBLIC_KEYS}
+    for key in ("clues", "options"):
+        if isinstance(view.get(key), list):
+            view[key] = [{k: v for k, v in item.items() if k not in DISPLAY_KEYS} if isinstance(item, dict) else item
+                         for item in view[key]]
+    return view
+
+
 def _verify(question: dict) -> tuple[dict, dict]:
     if not isinstance(question, dict) or not isinstance(question.get("params"), dict):
         raise ValueError("geçersiz soru")
@@ -897,8 +952,8 @@ def _verify(question: dict) -> tuple[dict, dict]:
     except (TypeError, AttributeError) as exc:
         raise ValueError("geçersiz soru parametreleri") from exc
     public, built = _make(params)
-    given = {k: question.get(k) for k in _PUBLIC_KEYS}
-    expect = {k: public.get(k) for k in _PUBLIC_KEYS}
+    given = _comparable(question)
+    expect = _comparable(public)
     if _canon(given) != _canon(expect):
         raise ValueError("soru değiştirilmiş: içerik parametrelerle uyuşmuyor")
     return public, built
@@ -947,13 +1002,24 @@ def _explain(built: dict, labels: dict, chosen_id: str, correct: bool) -> dict:
     if others:
         lines.append("Öteki seçenekler:")
         lines += [f"• {labels[oid]}: {why[0]}" for oid, why in others.items()]
+    teach = built.get("teach") or []
+    if teach:
+        lines.append("Teknikleri tanı:")
+        for t in teach:
+            # Ozet ve "neden uyuyor" yukaridaki satirlarda; burada teknik anlatilir.
+            lines.append(f"• {t['id']} {t['name']}")
+            if t["explain_tr"]:
+                lines.append(f"  Nedir, neden kullanılır: {t['explain_tr']}")
+            if t["detect_tr"]:
+                lines.append(f"  Savunma nasıl fark eder: {t['detect_tr']}")
+            lines.append(f"  ATT&CK: {t['url']}")
     if built.get("note"):
         lines.append(built["note"])
     if built["sources"]:
         lines.append("Kaynaklar: " + "; ".join(f"{s['name']} <{s['url']}>" for s in built["sources"]))
     return {"text": "\n".join(lines), "answer_fits": list(built["fit"]), "chosen_ruled_out": list(ruled_out),
             "others": {labels[k]: v for k, v in others.items()}, "note": built.get("note"),
-            "sources": list(built["sources"])}
+            "techniques": copy.deepcopy(teach), "sources": list(built["sources"])}
 
 
 # --------------------------------------------------------------------------
