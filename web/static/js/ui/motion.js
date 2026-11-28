@@ -171,3 +171,25 @@ export function lockOn(el) {
     el.appendChild(c);
   }
 }
+
+// ---------------------------------------------------------------- ortam donguleri
+// Haritadaki akan rota, siradaki hedefin nabzi, ortam taramasi gibi surekli hareketler.
+// Kurallar: "hareketi azalt" acikken hic baslamaz; sekme gizlenince durur, donunce surer;
+// sahibi (gorunum) kalkinca cancel() ile biter. Yalniz transform/opaklik/SVG cizgi ofseti.
+const loops = new Set();
+document.addEventListener("visibilitychange", () => {
+  for (const a of loops) {
+    if (!a.effect?.target?.isConnected) { loops.delete(a); continue; }
+    try { if (document.hidden) a.pause(); else a.play(); } catch { loops.delete(a); }
+  }
+});
+
+/** Sonsuz ortam animasyonu; azaltilmis harekette null doner (hareketsiz durus CSS'te kalir). */
+export function loop(el, keyframes, { duration = 2400, easing = "linear", delay = 0, direction = "normal" } = {}) {
+  if (!el || reduced()) return null;
+  const anim = el.animate(keyframes, { duration, easing, delay, direction, iterations: Infinity });
+  if (document.hidden) anim.pause();
+  loops.add(anim);
+  anim.addEventListener?.("cancel", () => loops.delete(anim));
+  return anim;
+}

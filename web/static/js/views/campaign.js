@@ -164,6 +164,7 @@ function renderMap(data, selectedKey) {
   const panel = h("aside.tm-panel", { "aria-live": "polite" });
   const balance = balanceChip(data.balance);
   theatre = { data, map, panel, key: null };
+  effects.push(map);
 
   el.append(
     h("div.view-head.cp-head", {},
@@ -182,7 +183,7 @@ function renderMap(data, selectedKey) {
       : h("p.notice.good", {}, "Açık görev kalmadı: tüm bölgeler temizlendi."),
     h("div.tm-layout", {},
       h("section.tm-stage", { "aria-label": "Sefer haritası" },
-        h("div.tm-scroll", {}, map.el),
+        map.el,
         h("ol.tm-list", { "aria-label": "Bölgeler" }, data.regions.map((r) => h("li", {},
           h(`button.tm-chip.s-${r.status}${r.kind === "start" ? ".home" : ""}`, { type: "button", "data-key": r.key,
             onclick: () => navigate("sefer", [r.key]) },
@@ -191,19 +192,16 @@ function renderMap(data, selectedKey) {
           h("span.tm-key.home", {}, "Üs"), h("span.tm-key.open", {}, "Açık"), h("span.tm-key.cleared", {}, "Temizlendi"),
           h("span.tm-key.locked", {}, "Kilitli"), h("span.tm-key.next", {}, "Sıradaki hedef")),
         h("p.small.faint.cp-legend", {},
-          "Şematik harita: yön Türkiye üssünden gerçek, uzaklık sıkıştırılmış; sınır çizilmez. Bir bölgenin yeri, ",
-          "MITRE ATT&CK kayıtlarının o grupları hangi ülkeyle ilişkilendirdiğini gösterir: bu bir atıftır, ülkenin kendisi düşman değildir. ",
-          "Atfedilmemiş bir yer değil, hiçbir kaynağın bir ülkeye bağlamadığı grupların havuzudur. ",
+          "Bir bölgenin haritadaki yeri, MITRE ATT&CK kayıtlarının o grupları hangi ülkeyle ilişkilendirdiğini (atıf) gösterir; ",
+          "ülke ya da halkı düşman değildir. Siyasi bir harita değildir: sınırlar Natural Earth'ün varsayılan görünümüdür. ",
+          "Atfedilmemiş bir yer değil, hiçbir kaynağın bir ülkeye bağlamadığı grupların havuzudur (harita dışında). ",
           h("a", { href: href("vaka") }, "Vaka sorularıyla puan topla"), " · ",
-          h("a", { href: href("sefer", ["defter"]) }, "Puan defteri"))),
+          h("a", { href: href("sefer", ["defter"]) }, "Puan defteri")),
+        h("p.small.faint.wm-credit", {}, "Harita verisi: ",
+          h("a", { href: "https://www.naturalearthdata.com/", target: "_blank", rel: "noopener noreferrer" }, "Natural Earth"),
+          " (kamu malı) · Natural Earth izdüşümü")),
       panel));
   selectRegion(initial, { quiet: true });
-  requestAnimationFrame(() => {
-    const scroller = el.querySelector(".tm-scroll");
-    if (scroller && scroller.scrollWidth > scroller.clientWidth) {
-      scroller.scrollLeft = map.center * scroller.scrollWidth - scroller.clientWidth / 2;
-    }
-  });
   const changes = changesSinceLastVisit(data);
   effects.push(...map.celebrate(changes));
   if (changes.balanceFrom !== null && changes.balanceFrom !== data.balance) {

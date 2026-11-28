@@ -8,7 +8,8 @@ import { score, highlight, translateQuery } from "./core/fold.js";
 import { hueOf, monogram } from "./core/format.js";
 import { h, icon, monoTile, brandMark } from "./ui/dom.js";
 import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
-import { sound, applyVolume, toggleMute } from "./ui/sound.js";
+import { sound, applyVolume, toggleMute, setAmbient } from "./ui/sound.js";
+import { startAmbience, threatFeed, arrive } from "./ui/ambience.js";
 
 // Once oyunun kendisi (harekat), sonra analiz araclari (masa). Ray ikisini ince bir cizgiyle ayirir.
 const NAV = [
@@ -69,11 +70,17 @@ export function buildShell() {
   const mark = brandMark(24);
   mark.classList.add("intro");
   setTimeout(() => mark.classList.remove("intro"), 1300);
+  feedEl ||= threatFeed();
   document.getElementById("strip").replaceChildren(
     h("div.strip-brand", {}, h("a.mark", { href: href("pano"), "aria-label": "Durum Odası · Pano", title: "Pano" }, mark),
-      h("span.wordmark.wordmark-full", {}, "Durum Odası")),
+      h("span.wordmark.wordmark-full", {}, "Durum Odası", h("small", {}, "harekât merkezi"))),
+    feedEl,
     h("div.strip-live"));
   refreshStrip();
+  startAmbience();
+  const profile = store.get("profile");
+  if (profile) arrive(profile);
+  if (setting("ambient")) setAmbient(true);
   if (shellBuilt) return;
   shellBuilt = true;
   store.on("net", refreshStrip);
@@ -89,6 +96,7 @@ export function buildShell() {
 }
 
 let shellBuilt = false;
+let feedEl = null;
 
 // Sefer bakiyesi seritte durur: her gezinmede (en sik 4 sn'de bir) hafif uctan tazelenir.
 let balance = null;
@@ -251,6 +259,10 @@ function soundPanel(anchor) {
     el.append(
       h("div.micro", { style: { padding: "6px 14px" } }, "Ses"),
       slider("master", "Ana ses"), slider("board", "Tahta"), slider("feedback", "Geri bildirim"), slider("ui", "Arayüz"),
+      h("label.check", { style: { padding: "6px 14px" } },
+        h("input", { type: "checkbox", checked: !!setting("ambient"),
+          onchange: (e) => { saveSetting("ambient", e.target.checked); setAmbient(e.target.checked); } }),
+        "Oda sesi (çok kısık uğultu)"),
       h("div.row", { style: { padding: "6px 14px" } },
         h("button.btn.sm", { onclick: () => sound.preview() }, "Önizle"),
         h("button.btn.sm", { onclick: () => { toggleMute(); refreshStrip(); } }, setting("muted") ? "Sesi aç" : "Sustur"),

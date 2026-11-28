@@ -12,6 +12,7 @@ import { theatreMap } from "./theatre.js";
 import { sheet, emptyState, skeleton, resultBadge, sparkline, curveToWp, keyScope, opCode, accCell } from "./common.js";
 
 let keys = null;
+let miniMap = null;
 
 function greeting() {
   const hr = new Date().getHours();
@@ -71,6 +72,8 @@ export async function mount(el) {
 }
 
 export function unmount() {
+  miniMap?.cancel();
+  miniMap = null;
   keys?.dispose();
 }
 
@@ -93,6 +96,7 @@ function situation(player, c, profile) {
   const live = (c.active || [])[0];
   const fresh = !profile.games && !cleared && !(c.ledger || []).some((row) => row.kind !== "start");
   const map = theatreMap(c, { compact: true, onSelect: (key) => navigate("sefer", [key]) });
+  miniMap = map;
   const go = live
     ? h("button.btn.primary.lg", { onclick: () => navigate("oyna", [String(live.live_id)]) }, "Göreve dön", h("span.kbd", {}, "⏎"))
     : next ? h("button.btn.primary.lg", { onclick: () => navigate("sefer", ["gorev", next.m.key]) },
@@ -117,7 +121,7 @@ function situation(player, c, profile) {
           !live ? h("div.small.faint", {}, `${next.m.kind_tr} · güç ${next.m.engine_elo || next.m.elo} · ödül +${next.m.reward} puan`) : null))
         : h("p.notice.good", {}, "Tüm bölgeler temizlendi."),
       h("div.row.room-actions", {}, go, h("button.btn.lg", { onclick: () => navigate("sefer") }, icon("sefer", "sm"), "Haritayı aç"))),
-    h("a.room-map", { href: "#/sefer", "aria-label": "Sefer haritasını aç", onclick: (e) => { if (!e.target.closest(".tm-node")) { e.preventDefault(); navigate("sefer"); } } }, map.el));
+    h("div.room-map", { onclick: (e) => { if (!e.target.closest(".wm-mark, .wm-pool")) navigate("sefer"); } }, map.el));
 }
 
 /** Dikkat bekleyenler: yarim oyun, tekrar bekleyen vaka, bulmaca ve kart. Bos ise hic gosterilmez. */
