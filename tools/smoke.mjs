@@ -259,6 +259,15 @@ async function newFeatures() {
   check(r.status === 200 && r.data.regions[0].key === "tr" && r.data.current === "tr-01-g1041", `sefer: ${r.data.regions.length} bölge, bakiye ${r.data.balance}`);
   let balance = r.data.balance;
   const home = r.data.regions[0].missions;
+  const chapters = r.data.chapters;
+  check(chapters[0].key === "us" && chapters.length >= 7 && chapters.slice(1).every((c) => c.main.length >= 3 && c.main.length <= 6 && c.period),
+        `anlatı: ${chapters.length} bölüm, ana hatlar ${chapters.slice(1).map((c) => c.main.length).join("/")}, açık dosya ${r.data.cases_board.total}`);
+  check(chapters[1].status === "locked" && chapters[1].facts.length > 0 && chapters[1].facts.every((f) => f.sources.length > 0),
+        `bölüm 1 kilitli: ${chapters[1].title} (${chapters[1].period.from}–${chapters[1].period.to}), kaynaklı bilgiler`);
+  r = rt.call("GET", `/api/campaign/missions/${chapters[1].main[0].key}`, undefined, pid);
+  check(r.status === 200 && r.data.scenario.fiction === true && r.data.intel.facts.length > 0 &&
+        r.data.intel.facts.every((f) => f.sources.every((s) => s.url.startsWith("http"))),
+        `görev dosyası: senaryo (kurgu) ve istihbarat notu (${r.data.intel.facts.length} kaynaklı bilgi, ${r.data.intel.techniques.map((t) => t.id).join(" ")})`);
   r = rt.call("POST", `/api/campaign/missions/${home[0].key}/start`, {}, pid);
   const exercise = r.data.live_id;
   check(r.status === 200 && r.data.campaign?.kind === "tatbikat" && r.data.adversary?.id === "G1041", `görev başladı: ${r.data.campaign?.title}`);
@@ -274,6 +283,8 @@ async function newFeatures() {
   r = rt.call("GET", `/api/campaign/result/${exercise}`, undefined, pid);
   check(r.status === 200 && r.data.result.delta > 0 && r.data.result.unlocked.some((u) => u.key === home[1].key),
         `sonuç kaydedildi: +${r.data.result.delta}, açılan ${r.data.result.unlocked.map((u) => u.key).join(", ")}`);
+  check(r.data.result.debrief?.lines?.length > 0 && r.data.result.debrief.lines.some((l) => l.analogy),
+        `görev sonu değerlendirmesi: ${r.data.result.debrief?.lines?.length} satır, benzetmeler etiketli`);
   r = rt.call("POST", `/api/campaign/missions/${home[1].key}/start`, {}, pid);
   const removed = home[1].handicap.removed[0];
   const startBoard = r.data.fens[0].split(" ")[0];

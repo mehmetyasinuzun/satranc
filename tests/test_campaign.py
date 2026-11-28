@@ -21,12 +21,12 @@ needs_engine = pytest.mark.skipif(not engine.engine_available(), reason="Stockfi
 
 
 def test_regions_derived_from_roster():
+    """Eski ekranlar icin ulke gorunumu: her grup tam bir bolgeye yerlesik, us bolgesi ilk."""
     regions = campaign.regions()
-    assert regions[0]["code"] == "TR" and regions[0]["kind"] == "start" and regions[0]["opens_after"] is None
+    assert regions[0]["code"] == "TR" and regions[0]["kind"] == "start"
     side = [r for r in regions if r["kind"] == "unattributed"]
-    assert len(side) == 1 and side[0]["name"] == "Atfedilmemiş" and side[0]["opens_after"] == "tr"
+    assert len(side) == 1 and side[0]["name"] == "Atfedilmemiş" and side[-1] is regions[-1]
     assert all(m["attribution"].startswith("Atıf yok") for m in side[0]["missions"])
-
     groups = [g for g in adversary.all_groups() if g["kind"] == adversary.KIND_ATTACK]
     placed = [gid for r in regions for gid in r["groups"]]
     assert sorted(placed) == sorted(g["id"] for g in groups)  # her grup tam bir bolgeye yerlesik
@@ -34,19 +34,79 @@ def test_regions_derived_from_roster():
     for region in regions:
         countries = {g["country"] for g in groups if g["id"] in region["groups"]}
         assert countries == {region["code"]}
-        missions = region["missions"]
-        assert len(missions) >= campaign.config()["min_ladder"]
-        assert len({m["key"] for m in missions}) == len(missions)
-        assert all(m["home_region"] == home_of[m["adversary"]] for m in missions)
-        if region["kind"] == "start":
-            continue
-        assert {m["adversary"] for m in missions} == set(region["groups"]) and not region["visitors"]
-        assert missions[0]["kind"] == "savunma" and missions[-1]["kind"] == "saldiri" and missions[-1]["final"]
-    main = [m["elo"] for r in regions if r["track"] == "main" for m in r["missions"]]
-    assert main == sorted(main) and main[0] == 900 and main[-1] == 2400
-    # Ana hat: Turkiye, sonra grup sayisi azdan coga.
-    sizes = [len(r["groups"]) for r in regions if r["track"] == "main"][1:]
-    assert sizes == sorted(sizes)
+        assert all(m["home_region"] == home_of[m["adversary"]] for m in region["missions"])
+        if region["kind"] != "start":
+            assert {m["adversary"] for m in region["missions"]} == set(region["groups"]) and not region["visitors"]
+
+
+def _run(keys):
+    regions = [campaign.mission(k)["region"] for k in keys]
+    best = run = 1 if regions else 0
+    for a, b in zip(regions, regions[1:]):
+        run = run + 1 if a == b else 1
+        best = max(best, run)
+    return best
+
+
+def test_chapters_follow_the_sourced_timeline():
+    chapters = campaign.chapters()
+    story = campaign.story()
+    assert chapters[0]["key"] == "us" and chapters[0]["number"] == 0 and len(chapters) == len(story["chapters"]) + 1
+    periods = [c["period"] for c in chapters[1:]]
+    assert periods == sorted(periods, key=lambda p: p["from"]) and all(p["from"] <= p["to"] for p in periods)
+    groups = [g for g in adversary.all_groups() if g["kind"] == adversary.KIND_ATTACK]
+    non_home = [m for m in campaign.missions_by_key().values() if m["chapter"] != "us"]
+    # Her grup (us ulkesininki haric) us disinda tam bir gorevde; us ulkesininki tatbikatta.
+    assert sorted(m["adversary"] for m in non_home) == sorted(g["id"] for g in groups if g["country"] != "TR")
+    for ch in chapters[1:]:
+        assert 3 <= len(ch["main"]) <= 6, ch["key"]
+        assert _run(ch["main"]) == 1  # ana hatta ayni ulke arka arkaya gelmez
+        assert ch["groups"] and ch["regions"] and ch["lesson"]["title"] and ch["briefing"]
+        for key in ch["main"] + ch["optional"] + ch["cases"]:
+            m = campaign.mission(key)
+            year = m["timeline"]["year"]
+            clamp = max(periods[0]["from"], min(periods[-1]["to"], year))
+            assert ch["period"]["from"] <= clamp <= ch["period"]["to"], (key, year)
+            assert m["timeline"]["basis"] in ("active_since", "campaign", "first_report")
+            assert m["timeline"]["source"]["url"].startswith("http")
+        assert all(campaign.mission(k)["line"] == "case" and campaign.mission(k)["region"] == "atfedilmemis"
+                   for k in ch["cases"])
+        assert all(campaign.mission(k)["region"] != "atfedilmemis" for k in ch["main"] + ch["optional"])
+        main = [campaign.mission(k) for k in ch["main"]]
+        assert main[-1]["final"] and main[-1]["kind"] == "saldiri" and main[-1]["title"].startswith("Bölüm operasyonu")
+    # Buyuk bolgeler duvar degil: bir bolumun ana hattinda bir ulkeden en fazla iki gorev.
+    for ch in chapters[1:]:
+        counts = {}
+        for k in ch["main"]:
+            counts[campaign.mission(k)["region"]] = counts.get(campaign.mission(k)["region"], 0) + 1
+        assert max(counts.values()) <= 2
+    main_elos = [campaign.mission(k)["elo"] for ch in chapters for k in ch["main"]]
+    assert main_elos == sorted(main_elos) and main_elos[0] == 900 and main_elos[-1] == 2400
+    assert len(campaign.missions_by_key()) == len(groups) + len(chapters[0]["main"]) - 1
+
+
+def test_fiction_and_facts_are_separate():
+    for m in campaign.missions_by_key().values():
+        sc = m["scenario"]
+        assert sc["fiction"] is True and "SENARYO" in sc["label"] and "kurgu" in sc["disclaimer"]
+        assert m["adversary_name"] not in sc["text"] or m["exercise"]  # kurgu gercek gruba eylem yuklemez
+        assert "benzetme" in sc["analogy"].lower()
+    for gid in ("G0007", "G0006", "G0017", "G1041"):
+        note = campaign.intel_note(gid)
+        record = adversary.get(gid)
+        assert 1 <= len(note["facts"]) <= 3
+        assert bool(note["techniques"]) == bool(record["techniques"])  # teknigi kayitli olmayan grup icin uydurma yok
+        for fact in note["facts"]:
+            assert fact["sources"] and all(s["url"].startswith("http") for s in fact["sources"])
+            if fact.get("quote"):
+                sentences = {t["sentence"] for t in record["extracted"]["targets"]}
+                since = record["extracted"]["active_since"]
+                assert fact["quote"] in sentences | ({since["sentence"]} if since else set())
+        for t in note["techniques"]:
+            assert t["id"] in record["techniques"] or t["id"].split(".")[0] in {x.split(".")[0] for x in record["techniques"]}
+    for ch in campaign.chapters()[1:]:
+        for fact in campaign.chapter_facts(ch):
+            assert fact["text"] and fact["sources"]
 
 
 def test_home_base_defends_against_groups_that_targeted_turkiye():
@@ -85,7 +145,7 @@ def test_mission_definitions_are_playable():
         for removed in m["handicap"]["removed"]:
             assert board.piece_at(chess.parse_square(removed["square"])) is None
         assert m["time_control"]["base_sec"] > 0 and m["reward"] > 0
-        assert m["title"] and "düşman" in m["brief"]
+        assert m["title"] and "düşman" in m["brief"].replace("D", "d")
 
 
 def test_handicap_positions():
@@ -211,7 +271,10 @@ def test_full_mission_cycle(client, database):
     lid = _win(client, ph, database, first["key"])
     result = client.get(f"/api/campaign/result/{lid}", headers=ph).json()
     assert result["result"]["delta"] == 15 and result["balance"] == balance + 15
-    assert {"type": "mission", "key": second["key"], "title": second["title"]} in result["result"]["unlocked"]
+    assert {"type": "mission", "key": second["key"], "title": second["title"], "line": "main"} in result["result"]["unlocked"]
+    debrief = result["result"]["debrief"]
+    assert debrief["lines"][0]["kind"] == "outcome" and any(line["analogy"] for line in debrief["lines"])
+    assert "benzetme" in debrief["note"].lower()
     assert result["summary"] is not None and result["mission"]["key"] == first["key"]
     st = client.get("/api/campaign", headers=ph).json()
     assert [m["status"] for m in st["regions"][0]["missions"]] == ["won", "available", "locked", "locked", "locked"]

@@ -27,7 +27,7 @@ import chess
 
 from core import config
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
@@ -415,6 +415,11 @@ MIGRATIONS: list[tuple[int, list[tuple[str, str, str]]]] = [
         # Alarm: oyuncunun sirasinda motorla dogrulanmis kazandiran an (etkin olan ve gecmisi).
         ("live_games", "alarm", "TEXT"),
         ("live_games", "alarms", "TEXT"),
+    ]),
+    (8, [
+        # Seferin anlati katmani: gorev sonu degerlendirmesi ve bolumlere tasinan eski gorev anahtarlari.
+        ("campaign_results", "debrief", "TEXT"),
+        ("campaign_progress", "legacy_keys", "TEXT"),
     ]),
 ]
 
