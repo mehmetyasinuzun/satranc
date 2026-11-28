@@ -81,7 +81,7 @@ export const SCENARIOS = [
   {
     name: "Sefer: brifing ve görev", view: "sefer", widths: [360, 1440],
     async run(doc, expect, win) {
-      expect(await until(() => doc.querySelector(".tm-node.home"), 6000), "Haritada üs (Türkiye) görünmüyor");
+      expect(await until(() => doc.querySelector(".wm-mark.home"), 6000), "Haritada üs (Türkiye) görünmüyor");
       expect(doc.querySelector(".cp-balance"), "Bakiye görünmüyor");
       const go = await until(() => [...doc.querySelectorAll(".cp-current button")].find((b) => /Brifinge geç/.test(b.textContent)));
       expect(go, "Sıradaki görev kartında 'Brifinge geç' yok");

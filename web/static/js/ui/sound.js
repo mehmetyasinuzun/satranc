@@ -264,3 +264,59 @@ export function scrubTick() {
   lastTick = now;
   sound.tick();
 }
+
+// ---------------------------------------------------------------- oda sesi
+// Istege bagli, cok kisik ortam: iki alcak sinus (havalandirma ugultusu) + filtreli hava
+// gurultusu, yavas bir nefesle. Varsayilan kapali; sessiz ayari ana kazanc uzerinden uyar;
+// sekme gizlenince kisilir. Dosya yok, hepsi sentez.
+let ambient = null;
+
+export function setAmbient(on) {
+  const c = ensure();
+  if (!c) return;
+  const now = c.currentTime;
+  if (on && !ambient) {
+    const out = c.createGain();
+    out.gain.setValueAtTime(0.0001, now);
+    out.gain.exponentialRampToValueAtTime(document.hidden ? 0.0001 : 0.05, now + 2.5);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 420;
+    const hum = [55, 82.4, 110.3].map((f, i) => {
+      const o = c.createOscillator();
+      o.type = "sine"; o.frequency.value = f;
+      const g = c.createGain(); g.gain.value = [0.5, 0.22, 0.12][i];
+      o.connect(g).connect(lp);
+      o.start();
+      return o;
+    });
+    const air = c.createBufferSource();
+    air.buffer = noise; air.loop = true;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 0.6;
+    const airGain = c.createGain(); airGain.gain.value = 0.06;
+    air.connect(bp).connect(airGain).connect(out);
+    air.start();
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 0.07;
+    const lfoGain = c.createGain(); lfoGain.gain.value = 0.012;
+    lfo.connect(lfoGain).connect(out.gain);
+    lfo.start();
+    lp.connect(out).connect(buses.ui);
+    ambient = { out, nodes: [...hum, air, lfo] };
+  } else if (!on && ambient) {
+    const { out, nodes } = ambient;
+    ambient = null;
+    out.gain.cancelScheduledValues(now);
+    out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), now);
+    out.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+    setTimeout(() => nodes.forEach((n) => { try { n.stop(); } catch { /* */ } }), 900);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!ambient || !ctx) return;
+  const now = ctx.currentTime;
+  ambient.out.gain.cancelScheduledValues(now);
+  ambient.out.gain.setValueAtTime(Math.max(0.0001, ambient.out.gain.value), now);
+  ambient.out.gain.exponentialRampToValueAtTime(document.hidden ? 0.0001 : 0.05, now + 0.6);
+});

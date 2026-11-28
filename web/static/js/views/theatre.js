@@ -1,204 +1,457 @@
-// Harekat haritasi: Turkiye ussunu merkeze alan sematik bir menzil ekrani (SVG).
+// Harekat haritasi: gercek dunya haritasi (Natural Earth, kamu mali) uzerinde sefer.
 //
-// Yerlesim: her bolgenin dugumu, Ankara'dan o ulkenin baskentine olan GERCEK YONDE,
-// uzakligin karekokuyle sikistirilmis mesafede durur (menzil halkalari km etiketli).
-// Sikisan dugumler (Iran-Pakistan-Hindistan, Cin-Kore'ler) elle birkac birim aralandi.
-// Sinir cizilmez, kita cizilmez: bu bir siyasi harita degil, atif haritasidir.
-// "Atfedilmemis" bir yer degildir: haritanin kosesinde ayri bir havuz olarak durur.
+// Veri: /static/data/world.json (tools/build-world-map.py uretir; Natural Earth izdusumu).
+// Katmanlar:
+//   svg.wm-geo     ulkeler, enlem-boylam agi, ussten disari rota yaylari (kaydirma/yakinlastirma
+//                  sirasinda GPU donusumuyle tasinir, durunca viewBox'a islenip keskinlesir)
+//   div.wm-marks   bolge isaretleri: sabit boyutlu dugmeler (kucuk ulkeler icin guvenilir hedef),
+//                  sikisinca aralanir ve gercek noktaya ince bir cizgiyle baglanir
+//   div.wm-pool    "Atfedilmemis": harita disinda bir panel; bir yer degil, atifsiz gruplar
+//   div.wm-slot    ileride bolum/olay panelinin oturacagi yer (bos ise gorunmez)
+// Siyasi bir harita degildir: Natural Earth'un varsayilan gorunumu kullanilir, sinir iddiasi eklenmez.
 //
-// theatreMap(data, { selected, onSelect, compact }) -> { el, select(key), celebrate(changes) }
-// Veri: GET /api/campaign (web/routes/campaign.py).
+// theatreMap(data, { selected, onSelect, compact }) -> { el, select(key), celebrate(changes), slot, ready, cancel() }
 
-import { svg } from "../ui/dom.js";
-import { animate, reduced, token, tokenMs } from "../ui/motion.js";
+import { h, svg } from "../ui/dom.js";
+import { animate, loop, reduced, token, tokenMs } from "../ui/motion.js";
 import * as fx from "../ui/fx.js";
 
-// [x, y] birim, us (0,0). Yon: python ile Ankara'dan baskente kerteriz; r = 210 * sqrt(km / 11000).
-const POS = {
-  tr: [0, 0], lb: [10, 54], ru: [14, -86], ae: [86, 60], ir: [74, 8], pk: [124, -16], in: [140, 32],
-  vn: [186, 2], cn: [138, -72], kp: [172, -106], kr: [204, -72], ng: [-92, 96], br: [-196, 62],
-};
-// Ad etiketi yerlesimi: varsayilan dugumun alti; sikisik yerlerde yan ya da ust.
-const LABEL = { tr: [-26, 3, "end"], cn: [-25, 3, "end"], ir: [-25, 3, "end"], kp: [0, -27, "middle"], pk: [0, -27, "middle"] };
-const SHORT = { ae: "BAE", tr: "Türkiye · Üs" };
-const POOL = [-236, -140];     // atfedilmemis havuzun sol ust kosesi
-// [km, yaricap, etiketin kerterizi]: etiketler bos kalan kuzeybati ve guneybatiya dizilir.
-const RINGS = [[1000, 63, 300], [3000, 110, 300], [6000, 155, 318], [10000, 200, 235]];
-const HEX = (r) => Array.from({ length: 6 }, (_, i) => {
-  const a = (Math.PI / 3) * i + Math.PI / 6;
-  return `${i ? "L" : "M"}${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
-}).join("") + "Z";
-const STATUS = { locked: "kilitli", open: "açık", cleared: "temizlendi" };
-
-/** Iki dugum arasinda hafif kavisli rota (saat yonunde bukulur). */
-function arc([x1, y1], [x2, y2]) {
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  const dx = x2 - x1, dy = y2 - y1;
-  const bend = 0.16;
-  return `M${x1},${y1} Q${(mx - dy * bend).toFixed(1)},${(my + dx * bend).toFixed(1)} ${x2},${y2}`;
+// Natural Earth izdusumu: tools/build-world-map.py ile ayni sabitler.
+const X_MAX = Math.PI * 0.8707;
+const SCALE = 1000 / (2 * X_MAX);
+function project(lon, lat) {
+  const lam = (lon * Math.PI) / 180;
+  const phi = (lat * Math.PI) / 180;
+  const p2 = phi * phi, p4 = p2 * p2;
+  const x = lam * (0.8707 - 0.131979 * p2 - 0.013791 * p4 + 0.003971 * p4 * p4 * p2 - 0.001529 * p4 * p4 * p4);
+  const y = phi * (1.007226 + 0.015085 * p2 - 0.044475 * p4 * p2 + 0.028874 * p4 * p4 - 0.005916 * p4 * p4 * p2);
+  return [(x + X_MAX) * SCALE, -y * SCALE];
 }
 
+let worldPromise = null;
+/** Dunya verisi bir kez yuklenir; tum haritalar paylasir. */
+export function loadWorld() {
+  worldPromise ||= fetch("/static/data/world.json").then((r) => {
+    if (!r.ok) throw new Error(`Harita verisi alınamadı (${r.status})`);
+    return r.json();
+  }).catch((e) => { worldPromise = null; throw e; });
+  return worldPromise;
+}
+
+const STATUS_TEXT = { locked: "Kilitli", open: "Açık", cleared: "Temizlendi" };
 export function regionStatusText(r) {
   if (r.kind === "start") return r.status === "cleared" ? "Üs · güvende" : "Üs";
   if (r.kind === "unattributed") return r.status === "locked" ? "Kapalı havuz" : r.status === "cleared" ? "Temizlendi" : "Açık havuz";
-  return { locked: "Kilitli", open: "Açık", cleared: "Temizlendi" }[r.status] || r.status;
+  return STATUS_TEXT[r.status] || r.status;
 }
+const SHORT = { ae: "BAE", tr: "Türkiye" };
 
 export function theatreMap(data, { selected = null, onSelect = null, compact = false } = {}) {
   const regions = data.regions || [];
-  const main = regions.filter((r) => r.track === "main").sort((a, b) => a.order - b.order);
+  const home = regions.find((r) => r.kind === "start");
   const pool = regions.find((r) => r.kind === "unattributed");
-  const currentRegion = regions.find((r) => (r.missions || []).some((m) => m.key === data.current));
-  const nodes = {};
+  const current = regions.find((r) => (r.missions || []).some((m) => m.key === data.current));
+  const placed = regions.filter((r) => r.code);
 
-  const root = svg("svg", { class: `tm${compact ? " tm-compact" : ""}`, viewBox: "-250 -150 500 290",
-    role: "group", "aria-label": "Sefer haritası: Türkiye üssünden yön ve uzaklığa göre bölgeler" });
-  const defs = svg("defs", {}, svg("radialGradient", { id: "tm-glow" },
-    svg("stop", { offset: "0", "stop-color": "var(--dost)", "stop-opacity": ".22" }),
-    svg("stop", { offset: "1", "stop-color": "var(--dost)", "stop-opacity": "0" })));
+  const geo = svg("svg", { class: "wm-geo", "aria-hidden": "true", preserveAspectRatio: "xMidYMid meet" });
+  const marks = h("div.wm-marks");
+  const slot = h("div.wm-slot", { hidden: true });
+  const controls = compact ? null : h("div.wm-controls", {},
+    h("button.wm-btn", { type: "button", "aria-label": "Yakınlaştır", title: "Yakınlaştır (+)", onclick: () => zoomBy(1.6) }, "+"),
+    h("button.wm-btn", { type: "button", "aria-label": "Uzaklaştır", title: "Uzaklaştır (−)", onclick: () => zoomBy(1 / 1.6) }, "−"),
+    h("button.wm-btn.wide", { type: "button", "aria-label": "Aktif cepheye sığdır", title: "Aktif cephe (0)", onclick: () => flyTo(theatreBounds()) }, "Cephe"),
+    h("button.wm-btn.wide", { type: "button", "aria-label": "Tüm dünyayı göster", title: "Dünya (D)", onclick: () => flyTo(worldBounds) }, "Dünya"));
+  const poolEl = pool ? h(`button.wm-pool.s-${pool.status}${current?.key === pool.key ? ".now" : ""}`, {
+    type: "button", "data-key": pool.key,
+    "aria-label": `${pool.name}: bir yer değil, hiçbir kaynağın bir ülkeye atfetmediği gruplar; ${regionStatusText(pool).toLocaleLowerCase("tr-TR")}, ${pool.won}/${pool.total} görev`,
+    onclick: () => onSelect?.(pool.key),
+  }, h("span.wm-pool-dots", { "aria-hidden": "true" }, Array.from({ length: 18 }, () => h("i"))),
+  h("span.wm-pool-text", {}, h("b", {}, pool.name), compact ? null : h("small", {}, "harita dışı · atıfsız gruplar"),
+    h("small.mono", {}, `${pool.won}/${pool.total}`))) : null;
+  const el = h(`div.wm${compact ? ".wm-compact" : ""}`, {
+    tabindex: compact ? null : "0", role: "region",
+    "aria-label": compact ? "Sefer haritası (küçük)" : "Sefer haritası. Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır; klavyede oklar kaydırır, artı ve eksi yakınlaştırır, 0 aktif cepheye döner.",
+  }, h("div.wm-stage", {}, geo), marks, poolEl, slot, controls,
+  h("div.wm-loading", { "aria-hidden": "true" }, h("div.busy-line")));
 
-  // ---- menzil halkalari, kerteriz cizgileri, kuzey
-  const grid = svg("g", { class: "tm-grid", "aria-hidden": "true" },
-    svg("circle", { class: "tm-glow", r: 90, fill: "url(#tm-glow)" }));
-  for (let b = 0; b < 360; b += 30) {
-    const a = (b * Math.PI) / 180;
-    grid.appendChild(svg("line", { class: "tm-bearing", x1: 0, y1: 0, x2: (230 * Math.sin(a)).toFixed(1), y2: (-230 * Math.cos(a)).toFixed(1) }));
+  // ---- kamera: dunya birimlerinde merkez + piksel/birim
+  let W = 0, H = 0;
+  let cam = { x: 500, y: -40, k: 1 };
+  let committed = { ...cam };
+  let worldBounds = [0, -255, 1000, 180];
+  let ready = false;
+  let dirty = false;
+  let commitTimer = 0;
+  let tween = 0;
+  const loops = [];
+  const nodes = {};          // bolge anahtari -> isaret dugmesi
+  const paths = {};          // ulke kodu -> path
+  const markList = [];       // { key, x, y, el, leader }
+  let minK = 0.3, maxK = 14;
+
+  const clampCam = () => {
+    cam.k = Math.min(maxK, Math.max(minK, cam.k));
+    const [x0, y0, x1, y1] = worldBounds;
+    const halfW = W / 2 / cam.k, halfH = H / 2 / cam.k;
+    cam.x = (x1 - x0) / 2 <= halfW ? (x0 + x1) / 2 : Math.min(x1 - halfW, Math.max(x0 + halfW, cam.x));
+    cam.y = (y1 - y0) / 2 <= halfH ? (y0 + y1) / 2 : Math.min(y1 - halfH, Math.max(y0 + halfH, cam.y));
+  };
+  const toScreen = (x, y) => [(x - cam.x) * cam.k + W / 2, (y - cam.y) * cam.k + H / 2];
+
+  function schedule() {
+    if (dirty) return;
+    dirty = true;
+    requestAnimationFrame(draw);
   }
-  for (const [km, r, at] of RINGS) {
-    grid.appendChild(svg("circle", { class: "tm-ring", r }));
-    if (!compact) {
-      const a = (at * Math.PI) / 180;
-      grid.appendChild(svg("text", { class: "tm-ring-label mono", x: (r * Math.sin(a) + 3).toFixed(1), y: (-r * Math.cos(a) - 3).toFixed(1) },
-        `${km.toLocaleString("tr-TR")} km`));
+
+  function draw() {
+    dirty = false;
+    if (!ready || !W) return;
+    // Hareket sirasinda: islenmis goruntu GPU'da olceklenir (yeniden cizim yok).
+    const s = cam.k / committed.k;
+    const tx = (committed.x - cam.x) * cam.k;
+    const ty = (committed.y - cam.y) * cam.k;
+    geo.style.transform = s === 1 && !tx && !ty ? "" : `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    placeMarks();
+    clearTimeout(commitTimer);
+    commitTimer = setTimeout(commit, 140);
+  }
+
+  /** Durunca: kamera viewBox'a islenir, donusum sifirlanir (keskin cizim). */
+  function commit() {
+    if (!ready || tween) return;
+    committed = { ...cam };
+    const w = W / cam.k, hgt = H / cam.k;
+    geo.setAttribute("viewBox", `${(cam.x - w / 2).toFixed(2)} ${(cam.y - hgt / 2).toFixed(2)} ${w.toFixed(2)} ${hgt.toFixed(2)}`);
+    geo.style.transform = "";
+    el.style.setProperty("--wm-k", cam.k.toFixed(3));
+  }
+
+  /** Isaretler: gercek noktada, sikisinca birbirinden itilir (ekran uzayinda, 6 tur). */
+  function placeMarks() {
+    const R = compact ? 15 : 21;
+    const pts = markList.map((m) => { const [sx, sy] = toScreen(m.x, m.y); return { m, ax: sx, ay: sy, x: sx, y: sy }; });
+    for (let it = 0; it < 6; it++) {
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i], b = pts[j];
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let d = Math.hypot(dx, dy);
+          if (d >= R * 1.6) continue;
+          if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+          const push = (R * 1.6 - d) / 2;
+          a.x -= (dx / d) * push; a.y -= (dy / d) * push;
+          b.x += (dx / d) * push; b.y += (dy / d) * push;
+        }
+      }
+    }
+    for (const p of pts) {
+      const off = p.x < -40 || p.y < -40 || p.x > W + 40 || p.y > H + 40;
+      p.m.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+      p.m.el.classList.toggle("off", off);
+      p.m.el.classList.toggle("flip", p.x > W - 130);
+      const lx = p.ax - p.x, ly = p.ay - p.y;
+      const len = Math.hypot(lx, ly);
+      if (len > 3) {
+        p.m.leader.style.transform = `rotate(${Math.atan2(ly, lx).toFixed(3)}rad) scaleX(${len.toFixed(1)})`;
+        p.m.leader.style.opacity = "1";
+      } else p.m.leader.style.opacity = "0";
     }
   }
-  grid.appendChild(svg("text", { class: "tm-north", x: 0, y: -134, "text-anchor": "middle" }, "K"));
-  grid.appendChild(svg("path", { class: "tm-north-tick", d: "M0,-130V-122" }));
 
-  // ---- rota (ana hat) ve yan cephe baglantisi
-  const route = svg("g", { class: "tm-route", "aria-hidden": "true" });
-  const segments = [];
-  for (let i = 1; i < main.length; i++) {
-    const from = POS[main[i - 1].key], to = POS[main[i].key];
-    if (!from || !to) continue;
-    const reached = main[i].status !== "locked";
-    const frontier = reached && main[i].status === "open";
-    const seg = svg("path", { class: `tm-seg${reached ? " reached" : ""}${frontier ? " frontier" : ""}`, d: arc(from, to), pathLength: 1 });
-    segments.push(seg);
-    route.appendChild(seg);
+  // ---- kamera hareketleri
+  function boundsOf(keys) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const key of keys) {
+      const r = regions.find((x) => x.key === key);
+      const c = r?.code && countryFor(r.code);
+      if (!c) continue;
+      const [bx0, by0, bx1, by1] = c.b;
+      // Buyuk ulkelerde (Rusya, Cin) butun ulke degil, isaretin cevresi.
+      const big = bx1 - bx0 > 90;
+      const [cx, cy] = c.c;
+      x0 = Math.min(x0, big ? cx - 30 : bx0); y0 = Math.min(y0, big ? cy - 20 : by0);
+      x1 = Math.max(x1, big ? cx + 30 : bx1); y1 = Math.max(y1, big ? cy + 20 : by1);
+    }
+    return Number.isFinite(x0) ? [x0, y0, x1, y1] : worldBounds;
   }
-  if (pool) {
-    const [px, py] = POOL;
-    route.appendChild(svg("path", { class: `tm-seg side${pool.status !== "locked" ? " reached" : ""}`,
-      d: `M0,0 Q${px / 2 + 40},${py / 2 - 10} ${px + 110},${py + 26}`, pathLength: 1 }));
+  function theatreBounds() {
+    const keys = [home?.key, current?.key, selectedKey,
+      ...regions.filter((r) => r.code && r.status !== "locked").map((r) => r.key)].filter(Boolean);
+    return boundsOf([...new Set(keys)]);
   }
-
-  // ---- dugumler
-  const layer = svg("g", { class: "tm-nodes" });
-  const nodeFor = (r) => {
-    const pos = POS[r.key];
-    if (!pos) return null;
-    const pct = r.total ? r.won / r.total : 0;
-    const name = r.kind === "start" ? `${r.name} · üs` : r.name;
-    const a = svg("a", {
-      class: `tm-node s-${r.status}${r.kind === "start" ? " home" : ""}`, href: `#/sefer/${r.key}`, "data-key": r.key,
-      transform: `translate(${pos[0]} ${pos[1]})`,
-      "aria-label": `${name}: ${regionStatusText(r).toLocaleLowerCase("tr-TR")}, ${r.won}/${r.total} görev${r.key === currentRegion?.key ? ", sıradaki görev burada" : ""}`,
-    },
-    svg("circle", { class: "tm-hit", r: 26 }),
-    svg("circle", { class: "tm-track", r: 19 }),
-    svg("circle", { class: "tm-arc", r: 19, pathLength: 100, "stroke-dasharray": `${(pct * 100).toFixed(1)} 100`, transform: "rotate(-90)" }),
-    svg("path", { class: "tm-hex", d: HEX(14) }),
-    svg("text", { class: "tm-code", y: 3.6, "text-anchor": "middle" }, r.code || r.key.toUpperCase()),
-    compact ? null : svg("text", { class: "tm-name", x: (LABEL[r.key] || [0])[0], y: (LABEL[r.key] || [0, 33])[1],
-      "text-anchor": (LABEL[r.key] || [0, 0, "middle"])[2] }, SHORT[r.key] || r.name),
-    r.status === "locked" ? svg("path", { class: "tm-lock", d: "M9,-17h7v6h-7zM10.5,-17v-2.2a2,2 0 0 1 4,0v2.2" }) : null,
-    r.status === "cleared" ? svg("path", { class: "tm-check", d: "M8.5,-15.5l2.6,2.6l5,-5.2" }) : null);
-    nodes[r.key] = a;
-    return a;
-  };
-  for (const r of main) { const n = nodeFor(r); if (n) layer.appendChild(n); }
-
-  // Atfedilmemis: yer degil, havuz. 81 grup -> 27 nokta (her nokta ~3 grup).
-  if (pool) {
-    const [px, py] = POOL;
-    const dots = [];
-    const shown = Math.min(27, Math.ceil((pool.total || 27) / 3));
-    for (let i = 0; i < shown; i++) dots.push(svg("circle", { class: "tm-pool-dot", cx: px + 12 + (i % 9) * 7, cy: py + 30 + Math.floor(i / 9) * 7, r: 1.8 }));
-    const a = svg("a", { class: `tm-node tm-pool s-${pool.status}`, href: `#/sefer/${pool.key}`, "data-key": pool.key,
-      "aria-label": `${pool.name}: bir yer değil, hiçbir kaynağın bir ülkeye atfetmediği gruplar; ${regionStatusText(pool).toLocaleLowerCase("tr-TR")}, ${pool.won}/${pool.total} görev` },
-    svg("rect", { class: "tm-pool-box tm-hex", x: px, y: py, width: 110, height: 56, rx: 4 }),
-    svg("text", { class: "tm-pool-title", x: px + 8, y: py + 13 }, pool.name),
-    compact ? null : svg("text", { class: "tm-pool-sub", x: px + 8, y: py + 22 }, "yer değil · atıfsız gruplar"),
-    ...dots);
-    nodes[pool.key] = a;
-    layer.appendChild(a);
+  function camFor([x0, y0, x1, y1], pad = compact || W < 600 ? 24 : 56) {
+    // En az bir "cephe" genisligi: yakin iki ulkede bile cevre gorunsun (yaklasik 60 x 30 derece).
+    const minW = 170, minH = 90;
+    if (x1 - x0 < minW) { const c = (x0 + x1) / 2; x0 = c - minW / 2; x1 = c + minW / 2; }
+    if (y1 - y0 < minH) { const c = (y0 + y1) / 2; y0 = c - minH / 2; y1 = c + minH / 2; }
+    const k = Math.min((W - pad * 2) / Math.max(1, x1 - x0), (H - pad * 2) / Math.max(1, y1 - y0));
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: Math.min(maxK, Math.max(minK, k)) };
   }
-
-  // ---- siradaki hedef isaretcisi
-  let marker = null;
-  if (currentRegion && POS[currentRegion.key] && currentRegion.kind !== "unattributed") {
-    const [x, y] = POS[currentRegion.key];
-    const c = 25, l = 7;
-    marker = svg("g", { class: "tm-next", transform: `translate(${x} ${y})`, "aria-hidden": "true" },
-      svg("path", { class: "tm-next-br", d: `M${-c},${-c + l}V${-c}H${-c + l}M${c - l},${-c}H${c}V${-c + l}M${c},${c - l}V${c}H${c - l}M${-c + l},${c}H${-c}V${c - l}` }),
-      svg("circle", { class: "tm-next-ping", r: 22 }),
-      compact ? null : svg("text", { class: "tm-next-label", y: -30, "text-anchor": "middle" }, "Sıradaki"));
-  } else if (currentRegion && pool && currentRegion.key === pool.key) {
-    nodes[pool.key]?.classList.add("tm-has-next");
+  function flyTo(bounds, { instant = false } = {}) {
+    const target = camFor(bounds);
+    cancelAnimationFrame(tween);
+    tween = 0;
+    if (instant || reduced() || !ready) {
+      cam = target; clampCam(); schedule(); return;
+    }
+    const from = { ...cam };
+    const d = tokenMs("--t-choreo", 480) * 1.4;
+    const t0 = performance.now();
+    // Yakinlasma logaritmik: uzaklasip yaklasirken hiz esit hissedilir.
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / d);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      cam = { x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e,
+        k: Math.exp(Math.log(from.k) + (Math.log(target.k) - Math.log(from.k)) * e) };
+      clampCam();
+      schedule();
+      if (t < 1) tween = requestAnimationFrame(step);
+      else { tween = 0; commit(); }
+    };
+    tween = requestAnimationFrame(step);
+  }
+  function zoomBy(f, sx = W / 2, sy = H / 2) {
+    const wx = cam.x + (sx - W / 2) / cam.k, wy = cam.y + (sy - H / 2) / cam.k;
+    cam.k *= f;
+    clampCam();
+    cam.x = wx - (sx - W / 2) / cam.k;
+    cam.y = wy - (sy - H / 2) / cam.k;
+    clampCam();
+    schedule();
   }
 
-  root.append(defs, grid, route, layer, marker);
+  // ---- etkilesim (kucuk haritada yok: sayfa kaydirmasini tutmasin)
+  const pointers = new Map();
+  let gesture = null;
+  let moved = 0;
+  if (!compact) {
+    el.addEventListener("wheel", (e) => {
+      if (!ready) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomBy(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".wm-mark, .wm-pool, .wm-controls, .wm-slot") || e.button > 0) return;
+      cancelAnimationFrame(tween); tween = 0;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      el.setPointerCapture(e.pointerId);
+      moved = 0;
+      gesture = null;
+    });
+    el.addEventListener("pointermove", (e) => {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      const prev = { ...p };
+      p.x = e.clientX; p.y = e.clientY;
+      if (pointers.size === 1) {
+        moved += Math.abs(p.x - prev.x) + Math.abs(p.y - prev.y);
+        cam.x -= (p.x - prev.x) / cam.k;
+        cam.y -= (p.y - prev.y) / cam.k;
+        clampCam();
+        schedule();
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const r = el.getBoundingClientRect();
+        const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        if (gesture?.dist) zoomBy(dist / gesture.dist, mx, my);
+        gesture = { dist };
+        moved += 10;
+      }
+    });
+    const end = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) gesture = null;
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("keydown", (e) => {
+      if (e.target !== el) return;
+      const pan = 80 / cam.k;
+      const keys = { ArrowLeft: [-pan, 0], ArrowRight: [pan, 0], ArrowUp: [0, -pan], ArrowDown: [0, pan] };
+      if (keys[e.key]) { cam.x += keys[e.key][0]; cam.y += keys[e.key][1]; clampCam(); schedule(); }
+      else if (e.key === "+" || e.key === "=") zoomBy(1.4);
+      else if (e.key === "-" || e.key === "_") zoomBy(1 / 1.4);
+      else if (e.key === "0") flyTo(theatreBounds());
+      else if (e.key === "d" || e.key === "D") flyTo(worldBounds);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+  geo.addEventListener("click", (e) => {
+    if (moved > 6) return;
+    const p = e.target.closest?.("path[data-region]");
+    if (p) onSelect?.(p.dataset.region);
+  });
 
-  // ---- secim ve tiklama
-  const select = (key) => {
+  // ---- cizim
+  let countryIndex = null;
+  const countryFor = (a2) => countryIndex?.get(a2);
+
+  function build(world) {
+    countryIndex = new Map(world.countries.map((c) => [c.a2, c]));
+    const [vx, vy, vw, vh] = world.viewBox;
+    worldBounds = [vx, vy, vx + vw, vy + vh];
+    const byCode = new Map(placed.map((r) => [r.code, r]));
+    // enlem-boylam agi: 30 derecede bir, ayni izdusumle
+    let grid = "";
+    for (let lon = -180; lon <= 180; lon += 30) {
+      for (let lat = -60; lat <= 84; lat += 4) { const [x, y] = project(lon, lat); grid += `${lat === -60 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`; }
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      for (let lon = -180; lon <= 180; lon += 6) { const [x, y] = project(lon, lat); grid += `${lon === -180 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`; }
+    }
+    const land = svg("g", { class: "wm-land" });
+    for (const c of world.countries) {
+      const r = byCode.get(c.a2);
+      const cls = r ? `wm-c wm-r s-${r.status}${r.kind === "start" ? " home" : ""}${r.key === current?.key ? " now" : ""}` : "wm-c";
+      const p = svg("path", { class: cls, d: c.d, "data-a2": c.a2, "data-region": r?.key || null });
+      paths[c.a2] = p;
+      land.appendChild(p);
+    }
+    // rotalar: ussten her bolgeye disari dogru yay (yukari bukulen, buyuk daire hissi)
+    const routes = svg("g", { class: "wm-routes" });
+    const hc = home?.code && countryFor(home.code);
+    if (hc) {
+      const [hx, hy] = hc.c;
+      for (const r of placed) {
+        if (r === home) continue;
+        const c = countryFor(r.code);
+        if (!c) continue;
+        const [x, y] = c.c;
+        const dx = x - hx, dy = y - hy;
+        const len = Math.hypot(dx, dy);
+        const bend = Math.min(0.35, 18 / Math.max(len, 1) + 0.12);
+        const qx = (hx + x) / 2 + dy * bend * (dx >= 0 ? 1 : -1) * 0.6;
+        const qy = (hy + y) / 2 - Math.abs(dx) * bend * 0.5 - len * 0.05;
+        const state = r.status === "cleared" ? "done" : r.key === current?.key ? "frontier" : r.status === "open" ? "open" : "ahead";
+        const arc = svg("path", { class: `wm-arc ${state}`, d: `M${hx} ${hy}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x} ${y}` });
+        routes.appendChild(arc);
+        if (state === "frontier") {
+          // Akan iz: ekran pikselinde kesikli cizgi (non-scaling-stroke ile pathLength birlikte guvenilmez).
+          const flow = svg("path", { class: "wm-arc-flow", d: arc.getAttribute("d") });
+          routes.appendChild(flow);
+          loops.push(loop(flow, [{ strokeDashoffset: 0 }, { strokeDashoffset: -24 }], { duration: 900 }));
+        }
+      }
+    }
+    geo.setAttribute("viewBox", world.viewBox.join(" "));
+    geo.append(svg("path", { class: "wm-grid", d: grid }), land, routes);
+
+    // isaretler
+    for (const r of placed) {
+      const c = countryFor(r.code);
+      if (!c) continue;
+      const pct = r.total ? Math.round((r.won / r.total) * 100) : 0;
+      const leader = h("i.wm-leader", { "aria-hidden": "true" });
+      const btn = h(`button.wm-mark.s-${r.status}${r.kind === "start" ? ".home" : ""}${r.key === current?.key ? ".now" : ""}`, {
+        type: "button", "data-key": r.key, style: { "--p": `${pct}` },
+        "aria-label": `${r.kind === "start" ? `${r.name} · üs` : r.name}: ${regionStatusText(r).toLocaleLowerCase("tr-TR")}, ${r.won}/${r.total} görev${r.key === current?.key ? ", sıradaki hedef burada" : ""}`,
+        onclick: () => onSelect?.(r.key),
+      }, leader,
+      h("span.wm-pin", { "aria-hidden": "true" }, h("span.wm-ring"), h("span.wm-code", {}, r.code)),
+      compact ? null : h("span.wm-label", { "aria-hidden": "true" }, SHORT[r.key] || r.name,
+        r.key === current?.key ? h("em", {}, "Sıradaki") : null));
+      marks.appendChild(btn);
+      nodes[r.key] = btn;
+      markList.push({ key: r.key, x: c.c[0], y: c.c[1], el: btn, leader });
+      if (r.key === current?.key) {
+        loops.push(loop(btn.querySelector(".wm-ring"), [{ transform: "scale(1)", opacity: 0.7 }, { transform: "scale(2.1)", opacity: 0 }],
+          { duration: 2400, easing: token("--e-decel") }));
+      }
+    }
+    ready = true;
+    el.classList.add("ready");
+    select(selectedKey);
+  }
+
+  // ---- boyut
+  const ro = new ResizeObserver(() => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const first = !W;
+    W = r.width; H = r.height;
+    el.classList.toggle("narrow", W < 600);
+    minK = Math.min(W / (worldBounds[2] - worldBounds[0]), H / (worldBounds[3] - worldBounds[1])) * 0.95;
+    if (first && ready) { cam = camFor(theatreBounds()); clampCam(); committed = { ...cam }; commit(); intro(); }
+    clampCam();
+    schedule();
+  });
+  ro.observe(el);
+
+  const readyPromise = loadWorld().then((world) => {
+    if (!el.isConnected && !W) { /* henuz eklenmedi; olcum gelince cizilir */ }
+    build(world);
+    el.querySelector(".wm-loading")?.remove();
+    if (W) { cam = camFor(theatreBounds()); clampCam(); committed = { ...cam }; commit(); schedule(); intro(); }
+  }).catch((e) => {
+    el.querySelector(".wm-loading")?.replaceChildren(h("p.small.faint", {}, e.message));
+  });
+
+  // ---- giris: ulkeler belirir, rotalar ussten disari cizilir, isaretler yerine oturur
+  let introduced = false;
+  function intro() {
+    if (introduced || reduced()) return;
+    introduced = true;
+    const d = tokenMs("--t-view", 320);
+    animate(geo.querySelector(".wm-land"), [{ opacity: 0 }, { opacity: 1 }], { duration: d * 2 });
+    [...geo.querySelectorAll(".wm-arc")].forEach((a, i) => animate(a, [{ opacity: 0 }, { opacity: getComputedStyle(a).opacity }],
+      { duration: d * 1.6, delay: 200 + i * 45, easing: token("--e-decel"), fill: "backwards" }));
+    markList.forEach((m, i) => animate(m.el.querySelector(".wm-pin"), [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }],
+      { duration: d, delay: 260 + i * 40, easing: token("--e-overshoot"), fill: "backwards" }));
+  }
+
+  // ---- secim
+  let selectedKey = selected;
+  function select(key) {
+    selectedKey = key;
     for (const [k, n] of Object.entries(nodes)) {
       n.classList.toggle("sel", k === key);
       if (k === key) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
     }
-  };
-  if (selected) select(selected);
-  root.addEventListener("click", (e) => {
-    const a = e.target.closest?.("a.tm-node");
-    if (!a || !onSelect) return;
-    e.preventDefault();
-    onSelect(a.dataset.key);
-  });
-
-  // ---- giris: halkalar, rota ve dugumler kisa bir sirayla belirir (yalniz opaklik/olcek/cizgi)
-  const intro = () => {
-    if (reduced()) return;
-    const d = tokenMs("--t-view", 320);
-    animate(grid, [{ opacity: 0 }, { opacity: 1 }], { duration: d });
-    const reachedSegs = segments.filter((s) => s.classList.contains("reached"));
-    reachedSegs.forEach((s, i) => animate(s, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-      { duration: d, delay: 120 + i * 70, easing: token("--e-inout"), fill: "backwards" }));
-    Object.values(nodes).forEach((n, i) => animate(n.querySelector(".tm-hex"), [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "none" }],
-      { duration: d, delay: 60 + i * 28, easing: token("--e-decel"), fill: "backwards" }));
-    if (marker) {
-      animate(marker.querySelector(".tm-next-br"), [{ opacity: 0, transform: "scale(1.5)" }, { opacity: 1, transform: "none" }],
-        { duration: tokenMs("--t-choreo", 480), delay: 380, easing: token("--e-decel"), fill: "backwards" });
-      animate(marker.querySelector(".tm-next-ping"), [{ opacity: 0.8, transform: "scale(.7)" }, { opacity: 0, transform: "scale(1.6)" }],
-        { duration: tokenMs("--t-ping", 560) * 1.4, delay: 640, easing: token("--e-decel"), fill: "both" });
+    poolEl?.classList.toggle("sel", pool?.key === key);
+    if (poolEl) { if (pool?.key === key) poolEl.setAttribute("aria-current", "true"); else poolEl.removeAttribute("aria-current"); }
+    for (const p of Object.values(paths)) p.classList.toggle("sel", !!key && p.dataset.region === key);
+    // Secilen bolge ekran disindaysa kamera ona kayar.
+    const r = regions.find((x) => x.key === key);
+    const c = r?.code && countryFor(r.code);
+    if (c && W && ready) {
+      const [sx, sy] = toScreen(c.c[0], c.c[1]);
+      if (sx < 40 || sy < 40 || sx > W - 40 || sy > H - 40) flyTo(boundsOf([home?.key, key].filter(Boolean)));
     }
-  };
-  requestAnimationFrame(intro);
+  }
 
-  /** Donuste degisenleri oynat: yeni temizlenen bolge ele gecer, ilerleyen bolge kisa bir halka atar. */
-  const celebrate = ({ cleared = [], advanced = [] } = {}) => {
+  /** Donuste degisenleri oynat: yeni temizlenen ulke ele gecer, ilerleyen bolge halkasi parlar. */
+  function celebrate({ cleared = [], advanced = [] } = {}) {
     const handles = [];
-    cleared.forEach((key, i) => {
-      const hex = nodes[key]?.querySelector(".tm-hex");
-      if (hex) setTimeout(() => handles.push(fx.territory(hex, { kind: "dost", sound: i === 0 })), 520 + i * 300);
-    });
-    advanced.filter((k) => !cleared.includes(k)).forEach((key) => {
-      const ring = nodes[key]?.querySelector(".tm-arc");
-      if (ring && !reduced()) animate(ring, [{ opacity: 0.2 }, { opacity: 1 }], { duration: tokenMs("--t-reveal", 640), delay: 520 });
+    readyPromise.then(() => {
+      cleared.forEach((key, i) => {
+        const r = regions.find((x) => x.key === key);
+        const p = r?.code && paths[r.code];
+        if (!p) return;
+        setTimeout(() => {
+          if (!el.isConnected) return;
+          if (i === 0) flyTo(boundsOf([home?.key, key].filter(Boolean)));
+          handles.push(fx.territory(p, { kind: "dost", sound: i === 0 }));
+        }, 700 + i * 380);
+      });
+      advanced.filter((k) => !cleared.includes(k)).forEach((key) => {
+        const ring = nodes[key]?.querySelector(".wm-pin");
+        if (ring) handles.push(fx.attention(ring, { kind: "onay", times: 1 }));
+      });
     });
     return handles;
-  };
+  }
 
-  // Dar ekranda harita yana kayar: once siradaki hedef ortalanir.
-  const focus = POS[currentRegion?.key] || [0, 0];
-  return { el: root, select, celebrate, nodes, center: (focus[0] + 250) / 500 };
+  function cancel() {
+    ro.disconnect();
+    cancelAnimationFrame(tween);
+    clearTimeout(commitTimer);
+    loops.forEach((a) => a?.cancel());
+  }
+
+  return { el, select, celebrate, slot, ready: readyPromise, cancel, flyTo: () => flyTo(theatreBounds()) };
 }
