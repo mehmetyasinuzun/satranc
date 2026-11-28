@@ -1,7 +1,7 @@
-// Sefer: bolge haritasi, bolge gorev merdiveni, gorev brifingi ve puan defteri.
-// Harita sematiktir (gercek izdusum degil): Turkiye ussunden baslayan ana hat ve
-// "Atfedilmemis" yan cephesi. Atif her yerde atif olarak yazilir.
-// Rotalar: #/sefer · #/sefer/<bolge> · #/sefer/gorev/<gorev> · #/sefer/defter
+// Sefer: bolumlerle ilerleyen harekat. Gercek dunya haritasi (Natural Earth), bolum dosyasi,
+// ana hat yolu, yan gorevler, acik dosyalar panosu, gorev dosyasi (senaryo = kurgu,
+// istihbarat notu = kaynakli bilgi) ve puan defteri. Atif her yerde atif olarak yazilir.
+// Rotalar: #/sefer · #/sefer/<bolum|bolge> · #/sefer/gorev/<gorev> · #/sefer/defter
 // Veri: web/routes/campaign.py.
 
 import { h, icon } from "../ui/dom.js";
@@ -18,6 +18,8 @@ import { createCaseCard } from "./cases.js";
 import { theatreMap, regionStatusText } from "./theatre.js";
 import { recall, remember } from "../core/store.js";
 import * as fx from "../ui/fx.js";
+import { chapterNav, chapterHead, mainPath, optionalList, casesBoard, fictionDoc, intelDoc, chapterClosed } from "./story.js";
+import { debriefCard } from "./debrief.js";
 
 let keys = null;
 let el = null;
@@ -39,10 +41,11 @@ export async function mount(root, args) {
 export async function update(args) {
   // Harita acikken bolge secimi sayfayi yeniden kurmaz: panel yerinde degisir.
   if (theatre && el.contains(theatre.map.el) && args[0] && !["defter", "gorev"].includes(args[0])) {
-    selectRegion(args[0]);
+    if (theatre.data.chapters?.some((c) => c.key === args[0])) selectChapter(args[0]);
+    else selectRegion(args[0]);
     return;
   }
-  if (theatre && el.contains(theatre.map.el) && !args.length) return;
+  if (theatre && el.contains(theatre.map.el) && !args.length) { selectChapter(theatre.data.chapter || theatre.chapter); return; }
   cleanup();
   el.replaceChildren();
   await render(args);
@@ -140,8 +143,10 @@ function currentMission(data) {
 function changesSinceLastVisit(data) {
   const seen = recall("sefer.seen", null);
   const now = Object.fromEntries(data.regions.map((r) => [r.key, { won: r.won, status: r.status }]));
-  remember("sefer.seen", { regions: now, balance: data.balance });
-  if (!seen?.regions) return { cleared: [], advanced: [], balanceFrom: null };
+  const chapters = Object.fromEntries((data.chapters || []).map((c) => [c.key, c.status]));
+  remember("sefer.seen", { regions: now, chapters, balance: data.balance });
+  if (!seen?.regions) return { cleared: [], advanced: [], chapters: [], balanceFrom: null };
+  const closedChapters = (data.chapters || []).filter((c) => c.status === "cleared" && seen.chapters && seen.chapters[c.key] && seen.chapters[c.key] !== "cleared").map((c) => c.key);
   const cleared = [];
   const advanced = [];
   for (const r of data.regions) {
@@ -150,26 +155,36 @@ function changesSinceLastVisit(data) {
     if (r.status === "cleared" && before.status !== "cleared") cleared.push(r.key);
     if (r.won > before.won) advanced.push(r.key);
   }
-  return { cleared, advanced, balanceFrom: seen.balance ?? null };
+  return { cleared, advanced, chapters: closedChapters, balanceFrom: seen.balance ?? null };
 }
 
-function renderMap(data, selectedKey) {
-  const main = data.regions.filter((r) => r.track === "main");
-  const cleared = main.filter((r) => r.status === "cleared").length;
+const regionNameOf = (data) => (key, code = false) => {
+  const r = data.regions.find((x) => x.key === key);
+  return code ? r?.code || "" : r ? (r.kind === "start" ? "Türkiye · üs" : r.name) : key;
+};
+
+function renderMap(data, arg) {
+  const chapters = data.chapters || [];
   const now = currentMission(data);
   const active = data.active || [];
-  const initial = selectedKey && data.regions.some((r) => r.key === selectedKey) ? selectedKey
-    : now?.r.key || data.regions[0]?.key;
-  const map = theatreMap(data, { selected: initial, onSelect: (key) => navigate("sefer", [key]) });
+  const changes = changesSinceLastVisit(data);
+  const isChapter = (k) => chapters.some((c) => c.key === k);
+  // Yeni kapanan bolum varsa once o gorunur, an oynar, sonra yeni bolume gecilir.
+  const justClosed = changes.chapters.length ? chapters.find((c) => c.key === changes.chapters[changes.chapters.length - 1]) : null;
+  const currentKey = data.chapter || chapters.filter((c) => c.status !== "locked").at(-1)?.key || chapters[0]?.key;
+  const chapterKey = isChapter(arg) ? arg : justClosed?.key || currentKey;
+  const chapter = chapters.find((c) => c.key === chapterKey);
+  const map = theatreMap(data, { selected: isChapter(arg) ? null : arg, onSelect: (key) => navigate("sefer", [key]), highlight: chapter?.regions || null });
   const panel = h("aside.tm-panel", { "aria-live": "polite" });
   const balance = balanceChip(data.balance);
-  theatre = { data, map, panel, key: null };
+  const nav = h("div.ch-nav-slot");
+  theatre = { data, map, panel, nav, key: null, chapter: null };
   effects.push(map);
 
   el.append(
     h("div.view-head.cp-head", {},
       h("h1.view-title", {}, "Sefer"),
-      h("span.view-sub", {}, `Türkiye üssünden dünyaya: ${cleared}/${main.length} bölge temizlendi.`),
+      h("span.view-sub.ch-sub", {}, chapter ? `Bölüm ${chapter.number}/${chapters.length - 1} · ${chapter.title}` : "Türkiye üssünden dünyaya"),
       h("span.grow"), balance),
     active.length ? h("div.resume", {}, icon("oyna"), h("div.grow", {}, h("b", {}, "Süren sefer görevin var"),
       h("div.small.faint", {}, active.map((a) => missionTitle(data, a.mission)).join(", "))),
@@ -177,39 +192,74 @@ function renderMap(data, selectedKey) {
     now ? h("section.cp-current", { "aria-label": "Sıradaki görev" },
       h("div.cp-current-row", {},
         h("span.cp-current-mark", { "aria-hidden": "true" }, now.r.code || "?"),
-        h("div.grow", {}, h("div.micro", {}, `Sıradaki hedef · ${now.r.name}`), h("b.cp-current-title", {}, now.m.title),
+        h("div.grow", {}, h("div.micro", {}, `Sıradaki hedef · ${now.m.line_tr || "Görev"} · ${now.r.name}`), h("b.cp-current-title", {}, now.m.title),
           h("div.small", {}, kindTag(now.m), ` güç ${strength(now.m)} · ${tc(now.m.time_control)} · ödül +${now.m.reward} puan`)),
-        h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", now.m.key]) }, "Brifinge geç", h("span.kbd", {}, "⏎"))))
-      : h("p.notice.good", {}, "Açık görev kalmadı: tüm bölgeler temizlendi."),
+        h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", now.m.key]) }, "Görev dosyası", h("span.kbd", {}, "⏎"))))
+      : h("p.notice.good", {}, "Açık görev kalmadı: tüm bölümler kapandı."),
+    nav,
     h("div.tm-layout", {},
       h("section.tm-stage", { "aria-label": "Sefer haritası" },
         map.el,
-        h("ol.tm-list", { "aria-label": "Bölgeler" }, data.regions.map((r) => h("li", {},
-          h(`button.tm-chip.s-${r.status}${r.kind === "start" ? ".home" : ""}`, { type: "button", "data-key": r.key,
-            onclick: () => navigate("sefer", [r.key]) },
-          h("span.mono", {}, r.code || "—"), h("span", {}, r.kind === "start" ? "Üs" : r.name), h("span.mono.faint", {}, `${r.won}/${r.total}`))))),
         h("div.tm-legend", {},
           h("span.tm-key.home", {}, "Üs"), h("span.tm-key.open", {}, "Açık"), h("span.tm-key.cleared", {}, "Temizlendi"),
-          h("span.tm-key.locked", {}, "Kilitli"), h("span.tm-key.next", {}, "Sıradaki hedef")),
+          h("span.tm-key.locked", {}, "Kilitli"), h("span.tm-key.next", {}, "Sıradaki hedef"), h("span.tm-key.lit", {}, "Bu bölümün bölgeleri")),
         h("p.small.faint.cp-legend", {},
           "Bir bölgenin haritadaki yeri, MITRE ATT&CK kayıtlarının o grupları hangi ülkeyle ilişkilendirdiğini (atıf) gösterir; ",
           "ülke ya da halkı düşman değildir. Siyasi bir harita değildir: sınırlar Natural Earth'ün varsayılan görünümüdür. ",
-          "Atfedilmemiş bir yer değil, hiçbir kaynağın bir ülkeye bağlamadığı grupların havuzudur (harita dışında). ",
+          "Atfedilmemiş gruplar bir yer değildir: aşağıdaki açık dosyalar panosundadır. ",
           h("a", { href: href("vaka") }, "Vaka sorularıyla puan topla"), " · ",
           h("a", { href: href("sefer", ["defter"]) }, "Puan defteri")),
         h("p.small.faint.wm-credit", {}, "Harita verisi: ",
           h("a", { href: "https://www.naturalearthdata.com/", target: "_blank", rel: "noopener noreferrer" }, "Natural Earth"),
           " (kamu malı) · Natural Earth izdüşümü")),
-      panel));
-  selectRegion(initial, { quiet: true });
-  const changes = changesSinceLastVisit(data);
+      panel),
+    casesBoard(data.cases_board, chapters));
+  if (isChapter(arg) || !arg) selectChapter(chapterKey, { quiet: true, fly: false });
+  else { selectChapter(chapterKey, { quiet: true, fly: false, panel: false }); selectRegion(arg, { quiet: true }); }
   effects.push(...map.celebrate(changes));
   if (changes.balanceFrom !== null && changes.balanceFrom !== data.balance) {
     const num = balance.querySelector("b");
     effects.push(fx.countTo(num, data.balance, { from: changes.balanceFrom, sound: false }));
   }
-  if (now) keys.key("enter", () => navigate("sefer", ["gorev", now.m.key]), "Sıradaki görevin brifingi");
-  keys.key("escape", () => { if (theatre?.key !== initial) navigate("sefer"); }, "Haritaya dön");
+  if (justClosed) {
+    const next = chapters.find((c) => c.number === justClosed.number + 1);
+    setTimeout(() => {
+      if (!theatre || !el.contains(map.el)) return;
+      effects.push(chapterClosed(map.el.parentElement, justClosed, next, { onNext: () => { if (next && theatre) selectChapter(next.key, { open: true }); } }));
+    }, 450);
+  }
+  if (now) keys.key("enter", () => navigate("sefer", ["gorev", now.m.key]), "Sıradaki görevin dosyası");
+  keys.key("escape", () => navigate("sefer", [currentKey]), "Güncel bölüme dön");
+}
+
+/** Bölüm seçimi: şerit, harita vurgusu ve panel yerinde değişir. */
+function selectChapter(key, { quiet = false, fly = true, panel = true, open = false } = {}) {
+  if (!theatre) return;
+  const data = theatre.data;
+  const c = (data.chapters || []).find((x) => x.key === key);
+  if (!c) return;
+  const changed = theatre.chapter !== key;
+  theatre.chapter = key;
+  theatre.nav.replaceChildren(chapterNav(data.chapters, key, (k) => navigate("sefer", [k])));
+  const sub = el.querySelector(".ch-sub");
+  if (sub) sub.textContent = `Bölüm ${c.number}/${data.chapters.length - 1} · ${c.title}`;
+  // Harita yeniden boyanmasi panel kurulumundan sonraki kareye kalir: iki is ayni karede birikmesin.
+  if (changed || open) {
+    const map = theatre.map;
+    requestAnimationFrame(() => setTimeout(() => { if (theatre?.map === map) map.highlight(c.regions, { fly }); }, 0));
+  }
+  if (!panel) return;
+  theatre.key = null;
+  theatre.map.select(null);
+  const regionName = regionNameOf(data);
+  const p = theatre.panel;
+  p.replaceChildren(
+    chapterHead(c, { current: key === data.chapter }),
+    mainPath(c, { regionName, current: data.current }),
+    optionalList(c, { regionName }),
+    c.cases?.length ? h("p.small.ch-cases-link", {}, `Bu bölümle ${c.cases.length} açık dosya geldi · `,
+      h("a", { href: "#acik-dosyalar", onclick: (e) => { e.preventDefault(); el.querySelector("#acik-dosyalar")?.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "panoya git")) : null);
+  if (!quiet || open) effects.push(fx.dossier(p, { kind: c.status === "locked" ? "dikkat" : "dost", stagger: true, sound: false }));
 }
 
 /** Bolge paneli: haritadan ayrilmadan gorev merdiveni. */
@@ -219,9 +269,9 @@ function selectRegion(key, { quiet = false } = {}) {
   if (!r || theatre.key === key) return;
   theatre.key = key;
   theatre.map.select(key);
-  el.querySelectorAll(".tm-chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.key === key)));
   const p = theatre.panel;
   p.replaceChildren(
+    h("button.btn.ghost.sm.ch-back", { type: "button", onclick: () => navigate("sefer", [theatre.chapter || theatre.data.chapter || ""]) }, icon("back", "sm"), "Bölüme dön"),
     h("div.tm-panel-head", {},
       h(`span.tm-badge.s-${r.status}${r.kind === "start" ? ".home" : ""}`, { "aria-hidden": "true" }, r.code || "?"),
       h("div.grow", {}, h("h2.tm-panel-title", {}, r.name),
@@ -267,11 +317,12 @@ function missionRow(m) {
 
 async function renderBriefing(key) {
   el.append(skeleton(6));
-  let data, caseData;
+  let data, caseData, file;
   try {
-    [data, caseData] = await Promise.all([
+    [data, caseData, file] = await Promise.all([
       api.get("/api/campaign"),
       api.get(`/api/campaign/missions/${encodeURIComponent(key)}/case`).catch(() => null),
+      api.get(`/api/campaign/missions/${encodeURIComponent(key)}`).catch(() => null),
     ]);
   } catch (e) {
     el.replaceChildren(emptyState("Brifing alınamadı", e.message));
@@ -343,15 +394,22 @@ async function renderBriefing(key) {
     caseSlot.append(sheet("Brifing sorusu", [h("p.small.faint", {}, "Bu düşmanın kaydından soru üretilemedi.")]));
   }
 
+  const back = file?.chapter || m.chapter || region.key;
+  const backLabel = file?.chapter_title ? `Bölüm ${file.chapter_number ?? ""} · ${file.chapter_title}` : region.name;
+  const debrief = file?.last_debrief ? debriefCard(file.last_debrief, { title: "Son görevin değerlendirmesi", compact: true }) : null;
   el.append(
-    h("div.adv-back", {}, h("button.btn.ghost.sm", { onclick: () => navigate("sefer", [region.key]) }, icon("back", "sm"), region.name)),
-    h("div.view-head.cp-head", {},
-      h("h1.view-title", {}, "Görev brifingi"),
+    h("div.adv-back", {}, h("button.btn.ghost.sm", { onclick: () => navigate("sefer", [back]) }, icon("back", "sm"), backLabel)),
+    h("div.view-head.cp-head.mf-titlebar", {},
+      h("h1.view-title", {}, "Görev dosyası"),
+      h("span.mf-line", {}, file?.line_tr || m.line_tr || "Görev"),
+      file?.timeline?.year ? h("span.mf-year.mono", { title: file.timeline.source?.name || "" }, String(file.timeline.year)) : null,
       h("span.view-sub", {}, m.title),
       h("span.grow"), balanceSlot),
+    h("div.mf-docs", {}, fictionDoc(file?.scenario || m.scenario), intelDoc(file?.intel)),
+    debrief,
     h("div.orders.cp-brief", {},
       h("div.form", {},
-        sheet("Görev", [
+        sheet("Tahta ve kurallar", [
           h("p.prose", {}, m.brief),
           // Kanit cumlesi brifingde alintilanmadiysa ayrica gosterilir.
           m.evidence?.sentence && !m.brief?.includes(m.evidence.sentence) ? h("blockquote.adv-quote", { lang: "en" }, m.evidence.sentence) : null,
@@ -372,9 +430,10 @@ async function renderBriefing(key) {
           restoreNote) : null,
         actorSlot,
         start,
-        h("button.btn.ghost.wide", { onclick: () => navigate("sefer", [region.key]) }, icon("back", "sm"), "Bölgeye dön"))));
+        h("button.btn.ghost.wide", { onclick: () => navigate("sefer", [back]) }, icon("back", "sm"), "Bölüme dön"))));
+  effects.push(fx.dossier(el.querySelector(".mf-docs"), { kind: "dost", sound: false }));
   keys.key("enter", () => { if (!caseCard || caseCard.done || !el.contains(document.activeElement?.closest?.(".cs-card"))) begin(); }, "Göreve başla");
-  keys.key("escape", () => navigate("sefer", [region.key]), "Bölgeye dön");
+  keys.key("escape", () => navigate("sefer", [back]), "Bölüme dön");
 }
 
 // ---------------------------------------------------------------- defter

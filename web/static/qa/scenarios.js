@@ -83,10 +83,10 @@ export const SCENARIOS = [
     async run(doc, expect, win) {
       expect(await until(() => doc.querySelector(".wm-mark.home"), 6000), "Haritada üs (Türkiye) görünmüyor");
       expect(doc.querySelector(".cp-balance"), "Bakiye görünmüyor");
-      const go = await until(() => [...doc.querySelectorAll(".cp-current button")].find((b) => /Brifinge geç/.test(b.textContent)));
-      expect(go, "Sıradaki görev kartında 'Brifinge geç' yok");
+      const go = await until(() => [...doc.querySelectorAll(".cp-current button")].find((b) => /Görev dosyası/.test(b.textContent)));
+      expect(go, "Sıradaki görev kartında 'Görev dosyası' yok");
       go.click();
-      expect(await until(() => /Görev brifingi/i.test(doc.querySelector(".view-title")?.textContent || ""), 6000), "Brifing açılmadı");
+      expect(await until(() => /Görev dosyası/i.test(doc.querySelector(".view-title")?.textContent || ""), 6000), "Görev dosyası açılmadı");
       const option = await until(() => doc.querySelector(".cs-option:not(:disabled)"), 4000);
       if (option) {
         option.click();

@@ -6,7 +6,11 @@
 
 import { ICON_NAMES, brandMark } from "/static/js/ui/dom.js";
 import { runChecks, motionChecks } from "/static/qa/checks.js";
-import { SCENARIOS } from "/static/qa/scenarios.js";
+import { SCENARIOS as BASE_SCENARIOS } from "/static/qa/scenarios.js";
+import { STORY_SCENARIOS } from "/static/qa/scenarios-story.js";
+
+// Anlati senaryolari ayri dosyada (P17); iki liste burada birlesir.
+const SCENARIOS = [...BASE_SCENARIOS, ...STORY_SCENARIOS];
 
 const params = new URLSearchParams(location.search);
 // Otomatik kosuda hangi profilin gorulecegi (iframe'ler ayni kokenden localStorage okur).
