@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "about": "Seferin anlati katmani. Bu dosyada yalnizca KURGU (senaryo) ve CTI dersi metinleri durur; gercek gruplarla ilgili hicbir bilgi burada yazilmaz. Bilgiler calisma aninda core/adversary.py kadrosundan, kaynaklariyla okunur.",
+  "layout": "chapters-1",
+  "home": {
+    "key": "us",
+    "title": "Üs: Türkiye",
+    "lesson": {
+      "title": "Önce kimin seni hedef aldığını oku",
+      "text": "Savunma, kayıtları okumakla başlar. Bu bölümdeki savunma görevlerinin düşmanları, MITRE ATT&CK kayıtlarında Türkiye'deki hedeflere yöneldiği yazan gruplardır; her brifingde o kaydın cümlesi alıntılanır."
+    },
+    "briefing": "Durum Odası açıldı. İlk iş bir tatbikat: kırmızı takım sana bir düşmanın düşünme biçimini gösterecek. Ardından üssü, kayıtlarda Türkiye'yi hedef aldığı yazan gruplara karşı savunacaksın."
+  },
+  "chapters": [
+    {
+      "key": "b1", "title": "İlk izler", "from": 2004, "to": 2009, "fact": "since_wording",
+      "lesson": {
+        "title": "Görülme tarihi, başlangıç tarihi değildir",
+        "text": "Kayıtlar çoğu zaman \"en az şu yıldan beri\" der. CTI'da bir grubun ne zaman başladığını değil, ne zamandan beri görüldüğünü bilirsin. İlk raporun tarihi operasyonun değil, gözlemin tarihidir."
+      },
+      "briefing": "Arşivin en eski klasörleri açılıyor. Bu bölümdeki grupların kayıtlı izleri 2004 ile 2009 arasına uzanıyor. Her görevden önce istihbarat notunu oku: düşmanın kim olduğunu değil, kayıtlarda nasıl göründüğünü öğreneceksin."
+    },
+    {
+      "key": "b2", "title": "Kalıcı erişim", "from": 2010, "to": 2012, "fact": "tactic:persistence",
+      "lesson": {
+        "title": "Sızmak bir an, kalmak bir süreçtir",
+        "text": "Kalıcılık taktiği, düşmanın yeniden başlatmalardan ve parola değişikliklerinden sonra da ağda kalabilmesidir. Satrançta karşılığı, bir kez ele geçirdiğin ileri karakolu bırakmamaktır."
+      },
+      "briefing": "İkinci klasör. Kayıtları 2010 ile 2012 arasında başlayan gruplar. Bu bölümde düşmanı yalnızca durdurmak yetmez; tahtada tuttuğun kareyi bırakmamayı da öğreneceksin."
+    },
+    {
+      "key": "b3", "title": "Çok adlı düşmanlar", "from": 2013, "to": 2014, "fact": "aliases",
+      "lesson": {
+        "title": "Aynı grup, farklı adlar",
+        "text": "Her güvenlik şirketi izlediği gruba kendi adını verir; ATT&CK bu adları takma ad olarak toplar. Bir raporu okurken önce \"bu ad kimin adlandırması?\" diye sor."
+      },
+      "briefing": "Kalabalık bir dönem: kayıtları 2013 ile 2014 arasında başlayan gruplar. Ana hat kısa tutuldu; geri kalan gruplar yan görev olarak bekliyor. Aynı düşmanın farklı adlarla karşına çıkabileceğini unutma."
+    },
+    {
+      "key": "b4", "title": "Kampanyalar", "from": 2015, "to": 2017, "fact": "campaigns",
+      "lesson": {
+        "title": "Grup ile kampanya ayrı şeylerdir",
+        "text": "Kampanya, belli bir dönemde belli hedeflere yönelik bir dizi operasyondur; grup ise o operasyonların arkasındaki aktördür. Bir kampanyayı bir gruba bağlamak ayrı bir kanıt ister."
+      },
+      "briefing": "Kayıtları 2015 ile 2017 arasında başlayan gruplar. Bu dönemin notlarında kampanya kayıtlarına daha sık rastlayacaksın; her birinin başlangıç ve bitiş tarihine bak."
+    },
+    {
+      "key": "b5", "title": "Ortak araçlar", "from": 2018, "to": 2020, "fact": "shared_software",
+      "lesson": {
+        "title": "Aynı araç, aynı grup demek değildir",
+        "text": "Bir yazılım birden fazla grubun kaydında geçebilir. Ortak araç bir ipucudur; atıf için tek başına yetmez."
+      },
+      "briefing": "Kayıtları 2018 ile 2020 arasında başlayan gruplar. Bu bölümde bazı araçlar birden çok düşmanın elinde görünüyor; izlere bakarken aceleyle isim koyma."
+    },
+    {
+      "key": "b6", "title": "Güncel cephe", "from": 2021, "to": 2026, "fact": "latest_campaign",
+      "lesson": {
+        "title": "Kanıtın da bir tarihi vardır",
+        "text": "İstihbarat bayatlar. Bir grubun son görüldüğü tarih, bugün ne yaptığını söylemez; her notun altındaki kaynağın tarihine bak."
+      },
+      "briefing": "En yeni klasörler: kayıtları 2021 ve sonrasında başlayan gruplar. Burada kesin bilgi azdır, bu yüzden her notun kaynağını ve tarihini oku."
+    }
+  ],
+  "main_size": {"base": 4, "steps": [18, 24], "max": 6},
+  "cases": {
+    "title": "Açık dosyalar",
+    "text": "Bu gruplar MITRE ATT&CK'te hiçbir ülkeye atfedilmiyor. Dosyalar, kayıtlarındaki tarihe göre ilgili bölümle birlikte açılır; atıf yapmadan, yalnızca izlere bakarak çalışırsın."
+  },
+  "labels": {
+    "scenario": "Olay dosyası · SENARYO (kurgu)",
+    "scenario_disclaimer": "Bu olay dosyası oyun için yazılmış bir kurgudur. Gerçek bir kurum, kişi ya da gerçek bir saldırı anlatılmıyor; gerçek ve kaynaklı bilgiler istihbarat notundadır.",
+    "analogy": "Karşındaki düşman, {group} grubunun ATT&CK'te kayıtlı tekniklerinden türetilen tarzla oynuyor. Bu bir benzetmedir.",
+    "intel": "İstihbarat notu · KAYITLI BİLGİ",
+    "intel_note": "Buradaki her bilgi MITRE ATT&CK kaydından ya da kaydın kaynak listesinden alıntıdır; kaynağı yanında verilir.",
+    "debrief": "Görev sonu değerlendirmesi",
+    "debrief_note": "Benzetme notu: satranç taktikleri ATT&CK tekniklerinin kendisi değildir. Bu değerlendirme, tahtadaki kararlarını grubun kayıtlı davranışıyla karşılaştırmak için kurulmuş bir benzetmedir."
+  },
+  "scenarios": {
+    "tatbikat": [
+      "Tatbikat. Durum Odası'nın kırmızı takımı kurgusal bir hedef üzerinde çalışıyor. Bu bir alıştırmadır: gerçek bir saldırı ya da gerçek bir hedef yok. Amaç, bir düşmanın tahtada nasıl düşündüğünü güvenli bir ortamda görmek."
+    ],
+    "home": [
+      "Kurgusal bir kamu hizmeti ağında, kimsenin tanımadığı bir hesap gece saatlerinde yönetici paneline girmeye çalıştı. Ekip olay müdahalesi için Durum Odası'nı çağırdı. Hattı sen tutacaksın.",
+      "Kurgusal bir lojistik şirketinin e-posta sunucusunda, kargo bildirimine benzeyen ekler taşıyan bir dalga yakalandı. İlk açılan ekten sonra ağda alışılmadık bir trafik başladı."
+    ],
+    "savunma": [
+      "Kurgusal bir lojistik şirketinin güvenlik ekibi gece yarısı, aylardır kullanılmayan bir hesaptan art arda oturum açma denemeleri gördü. Ekip olay müdahalesi için Durum Odası'nı çağırdı.",
+      "Kurgusal bir hastanenin e-posta sunucusunda, faturaya benzeyen ekler taşıyan bir dalga yakalandı. İlk açılan ekten sonra ağda alışılmadık bir trafik başladı.",
+      "Kurgusal bir su işletmesinin uzaktan erişim ağ geçidinde yamalanmamış bir açık bulundu ve biri onu çoktan denemiş. Erişimi kapatmadan önce düşmanın ne kadar ilerlediğini anlamalısın.",
+      "Kurgusal bir üniversitenin araştırma sunucularından gece saatlerinde büyük arşiv dosyaları dışarı çıkıyor. Sızıntıyı durdurmak için önce düşmanın hangi yoldan geldiğini bulmalısın.",
+      "Kurgusal bir yazılım firmasının güncelleme sunucusunda imzası tutmayan bir paket görüldü. Paket müşterilere ulaşmadan zinciri kırman gerekiyor.",
+      "Kurgusal bir enerji dağıtım şirketinin kontrol odasında operatör ekranları birkaç saniyeliğine donuyor. Henüz hasar yok, ama biri sistemi tanımaya çalışıyor."
+    ],
+    "saldiri": [
+      "Durum Odası, kurgusal bir oltalama altyapısının komuta sunucusunu tespit etti. Sunucu kapanmadan önce düşmanın ağını haritalayıp kesin bir hamleyle dağıtmalısın.",
+      "Kurgusal bir ortak çalışmada, düşmanın kullandığı sahte alan adları zinciri ortaya çıktı. Zincir çözülürken düşman dağınık; ilk hamle sende.",
+      "Kurgusal bir tuzak ağı düşmanın araçlarından birini yakaladı. Araç incelendi, zaafı biliniyor; şimdi bu bilgiyi kullanma sırası sende.",
+      "Düşmanın yanal hareket için kullandığı ele geçirilmiş bir hesap fark edildi ve izleniyor. Hesabı kapatmadan önce onun üzerinden düşmanın altyapısına ulaşmalısın.",
+      "Kurgusal bir bilgi paylaşım platformuna, düşmanın izlerini taşıyan yeni bir örnek düştü. Analiz ekibi hazır; operasyonun zamanlaması sende.",
+      "Düşmanın veri taşıdığı ara sunucu bulundu. Sunucu el değiştirmeden önce hamleyi sen yapacaksın."
+    ],
+    "final": [
+      "Bölüm operasyonu. Bu dönemin dosyalarında topladığın bilgiler tek bir kurgusal operasyonda birleşiyor: düşmanın altyapısına karşı son hamle. Kazanırsan bir sonraki dönemin klasörleri açılır.",
+      "Bölüm operasyonu. Kurgusal bir uluslararası ortak çalışma, düşmanın aylardır kullandığı altyapıyı görünür kıldı. Şimdi ya da hiç.",
+      "Bölüm operasyonu. Analiz ekibinin uzun süredir izlediği bir altyapı nihayet tek bir noktada toplandı. Bu kurgusal operasyonda ilk ve son hamle sende."
+    ],
+    "case": [
+      "Açık dosya. Kurgusal bir şirketin ağında bu grubun tekniklerine benzeyen izler bulundu. Grubun kaydında hiçbir ülkeye atıf yok; atıf yapmadan, yalnızca izleri izleyerek oyna.",
+      "Açık dosya. Kurgusal bir olayda bırakılmış izler var, ama kimin bıraktığını bilmiyoruz. Bilmediğini bilerek oyna.",
+      "Açık dosya. Kayıtlar bu grubun ne yaptığını anlatıyor, kim olduğunu anlatmıyor. Kurgusal olaydaki izleri takip et, sonuç çıkarmakta acele etme."
+    ]
+  },
+  "debrief": {
+    "outcome": "{outcome}. Resmi sonuç: {result}{termination}.",
+    "forecast": "Tahmin: {n} sorudan {hits} tanesinde düşmanın hamlesini doğru ya da yakın okudun.",
+    "forecast_none": "Bu görevde tahmin sorusu çıkmadı.",
+    "forecast_analogy": "Benzetme: düşmanın hamlesini önceden okumak, CTI'da bir grubun davranışını kayıtlarından kestirmeye benzer. Bu grubun kaydında en çok tekniğin düştüğü taktik: {tactic}.",
+    "alarm_solved": "Alarm: {kind} zamanında fark edildi ({solution}).",
+    "alarm_missed": "Alarm: {kind} kaçırıldı; doğru hamle {solution} idi.",
+    "alarm_analogy": "Benzetme: alarm, olağan dışı bir izi fark edip hemen harekete geçmektir; CTI'da tespit ile müdahale arasındaki süre buna benzer.",
+    "plan": "Plan: beyan ettiğin planlara hamlelerinin {fits}/{n} tanesi uydu.",
+    "board": "Tahtada düşmanın en çok kullandığı satranç tekniği: {technique}.",
+    "techniques": "Grubun kayıtlı imza teknikleri: {list}."
+  }
+}

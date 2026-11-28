@@ -1,20 +1,27 @@
-"""Sefer: tehdit gruplarina karsi bolge bolge ilerleyen gorev zinciri.
+"""Sefer: kaynakli bir zaman cizelgesinde bolum bolum ilerleyen gorev zinciri.
 
-Kurallar (sayilar ve metinler ``data/campaign/campaign.json``):
+Kurallar (sayilar ``data/campaign/campaign.json``, anlati ``data/campaign/story.json``):
 
-* **Bolgeler kadrodan turetilir.** ``core.adversary`` ATT&CK gruplarinin atfedildigi
-  her ulke bir bolgedir; baslangic Turkiye, ana hatta sonra grup sayisi az olandan
-  coga dogru (esitlikte ulke kodu). Atfedilmemis gruplar ayri bir yan cephedir;
-  baslangic bolgesi temizlenince acilir. Katalog disi devlet birimleri seferde yok.
-* **Her bolge bir merdivendir.** Gruplar teknik sayisina gore (azdan coga) siralanir;
-  en az ``min_ladder`` gorev olur (tek gruplu bolgede ayni grup farkli gorevlerle
-  doner). Gorevler sirayla acilir; bolgenin tum gorevleri kazanilinca sonraki acilir.
-* **Gorev:** savunma (siyahsin, eksik taslarla baslarsin) ya da saldiri (beyazsin,
-  dusman eksik taslarla baslar); zorluk motor gucunden; saat zorluktan.
+* **Bolumler kayitli tarihlerden.** Her grubun yili ``core.adversary`` kaydindan okunur
+  ("en az su yildan beri" cumlesi, kampanyanin ilk gorulmesi ya da kaynak listesindeki
+  en eski rapor; ``timeline_year``). Bolumler donemlere gore dolar; once us bolumu
+  (tatbikat + Turkiye'yi hedef aldigi kaynakli gruplara karsi savunmalar).
+* **Kisa ana hat, istege bagli yan gorevler.** Her bolumun 3-6 gorevlik ana hatti
+  ulkeler arasinda sirayla secilir; geri kalan gruplar yan gorevdir. Sonraki bolum ana
+  hat bitince acilir; yan gorevler acik kalir ve oder. Atfedilmemis gruplar "acik
+  dosyalar" panosunda kendi donemlerinin bolumuyle acilir. Katalog disi devlet birimleri
+  seferde yok.
+* **Kurgu ile bilgi ayri.** Her gorevin ``scenario`` alani acikca kurgudur; gercek
+  bilgiler ``intel_note`` ile kadrodan, kaynaklariyla gelir. Gorev sonu degerlendirmesi
+  (``debrief``) tahtadakini grubun kayitli davranisina bir benzetme olarak baglar.
+* **Gorev:** savunma (siyahsin, eksik taslarla baslarsin), saldiri (beyazsin, dusman
+  eksik baslar) ya da tatbikat (esit); zorluk motor gucunden; saat zorluktan.
 * **Kaybetmek cikmaz sokak degildir:** gorev acik kalir, her kayip motoru biraz
   zayiflatir (``loss_relief``), puan bakiyesi hicbir zaman eksiye dusmez.
 * **Puan defteri:** her kazanc ve harcama bir satir. Ceza bakiyeyi sifirin altina
   indiremez; satin alma bakiye yetmiyorsa reddedilir.
+* **Eski ilerleme:** sema 7'nin bolge merdiveni anahtarlari ``ensure_layout`` ile bir kez
+  bolum gorevlerine tasinir (zaferler, defter ve bakiye korunur).
 
 Olcum: sefer oyunlari eksik tasla basladigi icin ``assisted`` sayilir; profil
 metriklerine girmez, hatalardan bulmaca uretimi onlari yine kullanir. Sefer kendi
@@ -27,13 +34,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 from collections import defaultdict
 from typing import Any, Optional, Sequence
 
 import chess
 
-from core import adversary
+from core import adversary, style
 
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                            "data", "campaign", "campaign.json")
@@ -154,11 +162,81 @@ def restore_choice(removed: Sequence[dict[str, str]]) -> Optional[dict[str, str]
     return sorted(removed, key=lambda r: (-VALUES[r["piece"]], r["square"]))[0]
 
 
-# ---------------------------------------------------------------- bolgeler ve gorevler
+# ---------------------------------------------------------------- anlati: bolumler ve gorevler
+#
+# Sefer, kaynakli bir zaman cizelgesinde ilerleyen bolumlerden olusur. Her grubun
+# tarihi kadrodaki kayittan okunur (``timeline_year``); bolumler ``story.json``'daki
+# donemlere gore dolar. Her bolumun kisa bir ana hatti (3-6 gorev, ulkeler sirayla
+# karisik) ve istege bagli yan gorevleri vardir; atfedilmemis gruplar "acik dosyalar"
+# panosunda kendi donemlerinin bolumuyle acilir. Us bolumu (tatbikat + Turkiye'yi
+# hedef aldigi kaynakli gruplara karsi savunmalar) her zaman ilk bolumdur.
+
+STORY_PATH = os.path.join(os.path.dirname(CONFIG_PATH), "story.json")
+HOME_CHAPTER = "us"
+LINE_TR = {"main": "Ana hat", "optional": "Yan görev", "case": "Açık dosya"}
+_REF_YEAR = re.compile(r"\((\d{4})[,)]")
+
+
+def story() -> dict[str, Any]:
+    with _cache_lock:
+        if "story" not in _cache:
+            with open(STORY_PATH, encoding="utf-8") as fh:
+                _cache["story"] = json.load(fh)
+        return _cache["story"]
+
+
+def layout_version() -> str:
+    return str(story()["layout"])
 
 
 def _groups() -> list[dict[str, Any]]:
     return [g for g in adversary.all_groups() if g["kind"] == adversary.KIND_ATTACK]
+
+
+def _attack_source(record: dict[str, Any]) -> dict[str, str]:
+    return {"name": "MITRE ATT&CK", "url": record["url"], "title": f"{record['name']} ({record['id']})"}
+
+
+def timeline_year(group_id: str) -> dict[str, Any]:
+    """Grubun zaman cizelgesindeki yili ve dayanagi (hepsi kaynakli, hicbiri tahmin degil).
+
+    Oncelik: ATT&CK aciklamasindaki "en az su yildan beri" cumlesi ya da kayitli bir
+    kampanyanin ilk gorulme tarihi (hangisi erkense); ikisi de yoksa kaynak
+    listesindeki en eski raporun yili ("ilk kamuya acik rapor").
+    """
+    record = adversary.get(group_id) or {}
+    options: list[dict[str, Any]] = []
+    since = (record.get("extracted") or {}).get("active_since")
+    if since:
+        options.append({"year": int(since["value"]), "basis": "active_since", "quote": since.get("sentence"),
+                        "source": _attack_source(record)})
+    for camp in record.get("campaigns") or []:
+        if camp.get("first_seen"):
+            options.append({"year": int(camp["first_seen"][:4]), "basis": "campaign", "campaign": camp["name"],
+                            "first_seen": camp["first_seen"], "last_seen": camp.get("last_seen"),
+                            "source": {"name": "MITRE ATT&CK", "url": camp.get("url") or record.get("url"),
+                                       "title": camp["name"]}})
+    if options:
+        return min(options, key=lambda o: (o["year"], o["basis"] != "active_since"))
+    reports = []
+    for ref in record.get("references") or []:
+        found = _REF_YEAR.search(ref.get("title") or "")
+        if found and ref.get("url"):
+            reports.append((int(found.group(1)), ref))
+    if reports:
+        year, ref = min(reports, key=lambda r: (r[0], r[1]["name"]))
+        return {"year": year, "basis": "first_report", "report": ref["name"],
+                "source": {"name": ref["name"], "url": ref["url"], "title": ref.get("title", "")}}
+    return {"year": None, "basis": None, "source": _attack_source(record)}
+
+
+def _chapter_index(year: Optional[int], chapters: list[dict[str, Any]]) -> int:
+    if year is None:
+        return len(chapters) - 1
+    for i, ch in enumerate(chapters):
+        if ch["from"] <= year <= ch["to"]:
+            return i
+    return 0 if year < chapters[0]["from"] else len(chapters) - 1
 
 
 def _targets_of(group_id: str, code: str) -> Optional[dict[str, Any]]:
@@ -175,12 +253,11 @@ def _by_techniques(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _home_plan(start: str, own: list[dict[str, Any]], groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Us bolgesi: once tatbikat (us ulkesine atfedilen grup kirmizi takim olur), sonra
+    """Us bolumu: once tatbikat (us ulkesine atfedilen grup kirmizi takim olur), sonra
     kaydinda us ulkesini hedef aldigi yazan gruplara karsi savunmalar.
 
-    Savunmalardaki gruplar kendi bolgelerine yerlesik kalir (``placed: False``); burada
-    yenilmeleri o bolgedeki gorevi saymaz. Kaynakli hedef uc grubu bulmazsa savunmalar
-    tekrar eder (zorluk sira ile artar), baglanti uydurulmaz.
+    Savunmalardaki gruplar baska yerlere yerlesiktir (``placed: False``) ve kendi
+    donemlerinin bolumunde ayrica bir gorev olarak durur; buradaki zafer onu saymaz.
     """
     cfg = config()
     plan = [{"group": g, "kind": "tatbikat", "placed": True} for g in _by_techniques(own)]
@@ -196,138 +273,514 @@ def _home_plan(start: str, own: list[dict[str, Any]], groups: list[dict[str, Any
     return plan
 
 
-def _region_plan(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Sefer bolgesi: savunma ve saldiri sirayla, son gorev bolge operasyonu (saldiri)."""
-    groups = _by_techniques(groups)
-    size = max(len(groups), int(config()["min_ladder"]))
-    plan = []
-    for i in range(size):
-        final = i == size - 1
-        plan.append({"group": groups[i % len(groups)], "kind": "saldiri" if final or i % 2 == 1 else "savunma",
-                     "placed": True, "final": final})
-    return plan
+def _main_size(n: int) -> int:
+    rule = story()["main_size"]
+    size = int(rule["base"]) + sum(1 for step in rule["steps"] if n >= int(step))
+    return max(1, min(n, size, int(rule["max"])))
 
 
-def regions() -> list[dict[str, Any]]:
-    """Bolgeler, ana hat sirasiyla; en sonda atfedilmemis yan cephe. Her biri gorevleriyle.
-
-    ``groups``: bolgeye **yerlesik** gruplar (her grup tam bir bolgede). Us bolgesindeki
-    savunma gorevlerinin dusmanlari baska bolgelere yerlesiktir (``visitors``).
-    """
-    with _cache_lock:
-        if "regions" in _cache:
-            return _cache["regions"]
-    cfg = config()
-    groups = _groups()
-    by_country: dict[Optional[str], list[dict[str, Any]]] = defaultdict(list)
-    for group in groups:
-        by_country[group["country"]].append(group)
-    start = cfg["start_region"]
-    if start not in by_country:
-        raise ValueError(f"Başlangıç bölgesine ({start}) atfedilen grup yok.")
-    others = sorted((c for c in by_country if c and c != start), key=lambda c: (len(by_country[c]), c))
-    main = [start, *others]
-    plans = {code: (_home_plan(start, by_country[code], groups) if code == start else _region_plan(by_country[code]))
-             for code in main}
-
-    out: list[dict[str, Any]] = []
-    main_total = sum(len(p) for p in plans.values())
-    index = 0
-    for order, code in enumerate(main):
-        name = adversary.country_name(code)
-        text = cfg["text"]["region_start"] if code == start else cfg["text"]["region_attributed"].format(country=name)
-        region = {"key": code.lower(), "code": code, "name": name, "track": "main", "order": order,
-                  "kind": "start" if code == start else "attributed", "description": text,
-                  "opens_after": main[order - 1].lower() if order else None,
-                  "groups": sorted(g["id"] for g in by_country[code])}
-        region["missions"] = _ladder(region, plans[code], index, main_total,
-                                     cfg["strength"]["main_from"], cfg["strength"]["main_to"])
-        index += len(region["missions"])
-        out.append(region)
-    if by_country.get(None):
-        plan = _region_plan(by_country[None])
-        region = {"key": UNATTRIBUTED, "code": None, "name": "Atfedilmemiş", "track": "side",
-                  "order": len(out), "kind": "unattributed", "description": cfg["text"]["region_unattributed"],
-                  "opens_after": start.lower(), "groups": sorted(g["id"] for g in by_country[None])}
-        region["missions"] = _ladder(region, plan, 0, len(plan),
-                                     cfg["strength"]["side_from"], cfg["strength"]["side_to"])
-        out.append(region)
-    home_of = {gid: r["key"] for r in out for gid in r["groups"]}
-    for region in out:
-        region["visitors"] = sorted({m["adversary"] for m in region["missions"] if not m["placed"]})
-        for m in region["missions"]:
-            m["home_region"] = home_of.get(m["adversary"])
-    with _cache_lock:
-        _cache["regions"] = out
+def _spread(groups: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ayni ulkeden gorevler arka arkaya gelmesin (mumkunse); son siradaki sabit kalir."""
+    out = list(groups)
+    for i in range(1, len(out) - 1):
+        if out[i]["country"] == out[i - 1]["country"]:
+            for j in range(i + 1, len(out) - 1):
+                if out[j]["country"] != out[i - 1]["country"]:
+                    out[i], out[j] = out[j], out[i]
+                    break
     return out
 
 
-def _ladder(region: dict[str, Any], plan: list[dict[str, Any]], first: int, total: int,
-            elo_from: int, elo_to: int) -> list[dict[str, Any]]:
-    cfg = config()
+def _chapter_plan(groups: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """(ana hat, yan gorevler). Ana hat ulkeler arasinda sirayla secilir: Turkce dosyasi
+    olan ve teknigi cok olan gruplar once; sira kolaydan zora, en zor grup bolum operasyonu."""
+    ranked = sorted(groups, key=lambda g: (not g.get("has_dossier"), -(g.get("technique_count") or 0), g["id"]))
+    queues: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for g in ranked:
+        queues[g["country"] or ""].append(g)
+    order = sorted(queues, key=lambda c: (-len(queues[c]), c))
+    size = _main_size(len(groups))
+    picked: list[dict[str, Any]] = []
+    while len(picked) < size:
+        for code in order:
+            if queues[code] and len(picked) < size:
+                picked.append(queues[code].pop(0))
+    main = _spread(_by_techniques(picked))
+    chosen = {g["id"] for g in main}
+    optional = _by_techniques([g for g in groups if g["id"] not in chosen])
+    return main, optional
+
+
+def _build() -> dict[str, Any]:
+    with _cache_lock:
+        if "built" in _cache:
+            return _cache["built"]
+    cfg, st = config(), story()
+    groups = _groups()
+    start = cfg["start_region"]
+    own = [g for g in groups if g["country"] == start]
+    if not own:
+        raise ValueError(f"Başlangıç bölgesine ({start}) atfedilen grup yok.")
+    chapters_cfg = st["chapters"]
+    per_chapter: list[list[dict[str, Any]]] = [[] for _ in chapters_cfg]
+    cases: list[list[dict[str, Any]]] = [[] for _ in chapters_cfg]
+    years: dict[str, dict[str, Any]] = {}
+    for g in groups:
+        if g["country"] == start:
+            continue  # us ulkesinin grubu tatbikatta (yerlesik); dusman bolumlerine girmez
+        years[g["id"]] = timeline_year(g["id"])
+        idx = _chapter_index(years[g["id"]]["year"], chapters_cfg)
+        (per_chapter if g["country"] else cases)[idx].append(g)
+
+    plans = [_chapter_plan(gs) for gs in per_chapter]
+    home = _home_plan(start, own, groups)
+    main_total = len(home) + sum(len(main) for main, _ in plans)
+    s = cfg["strength"]
+
+    def main_elo(i: int) -> int:
+        step = i / (main_total - 1) if main_total > 1 else 0.0
+        return int(round((s["main_from"] + (s["main_to"] - s["main_from"]) * step) / 10.0) * 10)
+
+    chapters: list[dict[str, Any]] = []
+    missions: dict[str, dict[str, Any]] = {}
+    counter = 0
+    home_ch = {"key": HOME_CHAPTER, "number": 0, "title": st["home"]["title"], "period": None,
+               "lesson": st["home"]["lesson"], "briefing": st["home"]["briefing"], "opens_after": None,
+               "main": [], "optional": [], "cases": []}
+    for i, entry in enumerate(home):
+        key = f"tr-{i + 1:02d}-{entry['group']['id'].lower()}"  # sema 7 anahtarlari aynen korunur
+        m = _mission(key, entry, home_ch, "main", i, main_elo(counter), region_key=start.lower())
+        counter += 1
+        missions[key] = m
+        home_ch["main"].append(key)
+    chapters.append(home_ch)
+    for n, (ch_cfg, (main, optional)) in enumerate(zip(chapters_cfg, plans), start=1):
+        ch = {"key": ch_cfg["key"], "number": n, "title": ch_cfg["title"],
+              "period": {"from": ch_cfg["from"], "to": ch_cfg["to"]}, "lesson": ch_cfg["lesson"],
+              "briefing": ch_cfg["briefing"], "fact_kind": ch_cfg["fact"],
+              "opens_after": chapters[-1]["key"], "main": [], "optional": [], "cases": []}
+        elos = []
+        for i, g in enumerate(main):
+            final = i == len(main) - 1
+            kind = "saldiri" if final or i % 2 == 1 else "savunma"
+            key = f"{ch['key']}-a{i + 1:02d}-{g['id'].lower()}"
+            elo = main_elo(counter)
+            counter += 1
+            elos.append(elo)
+            missions[key] = _mission(key, {"group": g, "kind": kind, "placed": True, "final": final},
+                                     ch, "main", i, elo, year=years[g["id"]])
+            ch["main"].append(key)
+        mid = elos[len(elos) // 2] if elos else int(s["main_from"])
+        for i, g in enumerate(optional):
+            kind = "saldiri" if i % 2 == 1 else "savunma"
+            key = f"{ch['key']}-y{i + 1:02d}-{g['id'].lower()}"
+            missions[key] = _mission(key, {"group": g, "kind": kind, "placed": True}, ch, "optional", i, mid,
+                                     year=years[g["id"]])
+            ch["optional"].append(key)
+        step = (n - 1) / (len(chapters_cfg) - 1) if len(chapters_cfg) > 1 else 0.0
+        case_elo = int(round((s["side_from"] + (s["side_to"] - s["side_from"]) * step) / 10.0) * 10)
+        for i, g in enumerate(_by_techniques(cases[n - 1])):
+            key = f"dosya-{g['id'].lower()}"
+            missions[key] = _mission(key, {"group": g, "kind": "saldiri" if i % 2 else "savunma", "placed": True},
+                                     ch, "case", i, case_elo, year=years[g["id"]], region_key=UNATTRIBUTED)
+            ch["cases"].append(key)
+        ch["groups"] = sorted({missions[k]["adversary"] for k in ch["main"] + ch["optional"] + ch["cases"]})
+        ch["regions"] = sorted({missions[k]["region"] for k in ch["main"] + ch["optional"] + ch["cases"]})
+        chapters.append(ch)
+    home_ch["groups"] = sorted({missions[k]["adversary"] for k in home_ch["main"]})
+    home_ch["regions"] = sorted({missions[k]["region"] for k in home_ch["main"]})
+    placed_in = {m["adversary"]: m["region"] for m in missions.values() if m["placed"]}
+    for m in missions.values():
+        m["home_region"] = placed_in.get(m["adversary"])
+    built = {"chapters": chapters, "missions": missions}
+    with _cache_lock:
+        _cache["built"] = built
+    return built
+
+
+def _mission(key: str, entry: dict[str, Any], chapter: dict[str, Any], line: str, index: int, elo: int,
+             year: Optional[dict[str, Any]] = None, region_key: Optional[str] = None) -> dict[str, Any]:
+    cfg, st = config(), story()
     text = cfg["text"]
-    missions = []
-    for i, entry in enumerate(plan):
-        group, kind, final = entry["group"], entry["kind"], bool(entry.get("final"))
-        step = (first + i) / (total - 1) if total > 1 else 0.0
-        elo = int(round((elo_from + (elo_to - elo_from) * step) / 10.0) * 10)
-        difficulty = difficulty_for(elo)
-        key = f"{region['key']}-{i + 1:02d}-{group['id'].lower()}"
-        user_white = kind != "savunma"
-        # Eksik taraf hep siyah: savunmada oyuncu (siyah, ilk hamle dusmanin), saldiride dusman.
-        # Tatbikat esit materyalle oynanir.
-        position = build_position(chess.BLACK, cfg["handicap"][kind][str(difficulty)], seed=key)
-        country = group["country"]
-        missing = describe_removed(position["removed"])
-        evidence = entry.get("evidence")
-        if kind == "tatbikat":
-            title, brief = text["tatbikat_title"], text["tatbikat_brief"]
-        elif entry.get("home"):
-            title = text["home_final_title"] if final else text["savunma_title"]
-            brief = text["home_defense_brief"]
-        else:
-            title = text["final_title"] if final else text[f"{kind}_title"]
-            brief = text[f"{kind}_brief"]
-        fill = {"group": group["name"], "missing": missing,
-                "evidence": evidence["sentence"] if evidence else ""}
-        missions.append({
-            "key": key, "region": region["key"], "index": i, "final": final,
-            "adversary": group["id"], "adversary_name": group["name"],
-            "kind": kind, "kind_tr": KIND_TR[kind], "exercise": kind == "tatbikat",
-            "placed": bool(entry["placed"]), "evidence": evidence,
-            "user_color": "white" if user_white else "black",
-            "difficulty": difficulty, "elo": elo,
-            "time_control": dict(cfg["time_controls"][str(difficulty)]),
-            "handicap": {"side": "user" if kind == "savunma" else "enemy" if kind == "saldiri" else None,
-                         "removed": position["removed"], "deficit": position["deficit"]},
-            "start_fen": position["fen"],
-            "reward": int(cfg["economy"]["win"][str(difficulty)]),
-            "title": title.format(**fill),
-            "brief": brief.format(**fill),
-            "attribution": (text["attribution"].format(country=adversary.country_name(country))
-                            if country else text["unattributed"]),
-        })
-    return missions
+    group, kind, final = entry["group"], entry["kind"], bool(entry.get("final"))
+    difficulty = difficulty_for(elo)
+    user_white = kind != "savunma"
+    # Eksik taraf hep siyah: savunmada oyuncu (siyah, ilk hamle dusmanin), saldiride dusman.
+    position = build_position(chess.BLACK, cfg["handicap"][kind][str(difficulty)], seed=key)
+    country = group["country"]
+    missing = describe_removed(position["removed"])
+    evidence = entry.get("evidence")
+    if kind == "tatbikat":
+        title, brief, pool = text["tatbikat_title"], text["tatbikat_brief"], "tatbikat"
+    elif entry.get("home"):
+        title = text["home_final_title"] if final else text["savunma_title"]
+        brief, pool = text["home_defense_brief"], "home"
+    elif line == "case":
+        title, brief, pool = "Açık dosya: {group}", text[f"{kind}_brief"], "case"
+    else:
+        title = ("Bölüm operasyonu: {group}" if final else text[f"{kind}_title"])
+        brief, pool = text[f"{kind}_brief"], "final" if final else kind
+    fill = {"group": group["name"], "missing": missing, "evidence": evidence["sentence"] if evidence else ""}
+    options = st["scenarios"][pool]
+    scenario_text = options[int(_hash("senaryo", key), 16) % len(options)]
+    labels = st["labels"]
+    return {
+        "key": key, "chapter": chapter["key"], "chapter_number": chapter["number"], "line": line,
+        "line_tr": LINE_TR[line], "index": index, "final": final,
+        "region": region_key or (country.lower() if country else UNATTRIBUTED),
+        "adversary": group["id"], "adversary_name": group["name"],
+        "kind": kind, "kind_tr": KIND_TR[kind], "exercise": kind == "tatbikat",
+        "placed": bool(entry["placed"]), "evidence": evidence,
+        "timeline": year,
+        "user_color": "white" if user_white else "black",
+        "difficulty": difficulty, "elo": elo,
+        "time_control": dict(cfg["time_controls"][str(difficulty)]),
+        "handicap": {"side": "user" if kind == "savunma" else "enemy" if kind == "saldiri" else None,
+                     "removed": position["removed"], "deficit": position["deficit"]},
+        "start_fen": position["fen"],
+        "reward": int(cfg["economy"]["win"][str(difficulty)]),
+        "title": title.format(**fill),
+        "brief": brief.format(**fill),
+        "scenario": {"label": labels["scenario"], "text": scenario_text.format(**fill),
+                     "analogy": labels["analogy"].format(**fill), "disclaimer": labels["scenario_disclaimer"],
+                     "fiction": True},
+        "attribution": (text["attribution"].format(country=adversary.country_name(country))
+                        if country else text["unattributed"]),
+    }
+
+
+def chapters() -> list[dict[str, Any]]:
+    return _build()["chapters"]
 
 
 def missions_by_key() -> dict[str, dict[str, Any]]:
-    with _cache_lock:
-        cached = _cache.get("by_key")
-    if cached is None:
-        cached = {m["key"]: m for r in regions() for m in r["missions"]}
-        with _cache_lock:
-            _cache["by_key"] = cached
-    return cached
+    return _build()["missions"]
 
 
 def mission(key: str) -> Optional[dict[str, Any]]:
     return missions_by_key().get(key)
 
 
+def regions() -> list[dict[str, Any]]:
+    """Eski ekranlar icin ulke gorunumu: her bolge, oraya yerlesik grubun gorevleri (bolum sirasiyla).
+
+    ``groups``: bolgeye yerlesik gruplar (her grup tam bir bolgede); ``visitors``: us
+    bolgesindeki savunmalarin baska yere yerlesik dusmanlari.
+    """
+    with _cache_lock:
+        if "regions" in _cache:
+            return _cache["regions"]
+    cfg = config()
+    start = cfg["start_region"].lower()
+    by_region: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for m in missions_by_key().values():
+        by_region[m["region"]].append(m)
+    first_chapter = {key: min(m["chapter_number"] for m in ms) for key, ms in by_region.items()}
+    order = sorted(by_region, key=lambda k: (k != start, k == UNATTRIBUTED, first_chapter[k], k))
+    out = []
+    groups = _groups()
+    for i, key in enumerate(order):
+        ms = sorted(by_region[key], key=lambda m: (m["chapter_number"], ["main", "optional", "case"].index(m["line"]),
+                                                     m["index"]))
+        code = None if key == UNATTRIBUTED else key.upper()
+        if key == start:
+            kind, description, name = "start", cfg["text"]["region_start"], adversary.country_name(code)
+        elif code is None:
+            kind, description, name = "unattributed", cfg["text"]["region_unattributed"], "Atfedilmemiş"
+        else:
+            kind, name = "attributed", adversary.country_name(code)
+            description = cfg["text"]["region_attributed"].format(country=name)
+        placed = sorted(g["id"] for g in groups if (g["country"] or "").lower() == key
+                        or (code is None and not g["country"]))
+        out.append({"key": key, "code": code, "name": name, "track": "side" if code is None else "main",
+                    "order": i, "kind": kind, "description": description, "opens_after": None,
+                    "groups": placed, "visitors": sorted({m["adversary"] for m in ms if not m["placed"]}),
+                    "missions": ms, "chapters": sorted({m["chapter"] for m in ms},
+                                                       key=lambda c: next(x["number"] for x in chapters() if x["key"] == c))})
+    with _cache_lock:
+        _cache["regions"] = out
+    return out
+
+
 def effective_elo(m: dict[str, Any], losses: int) -> int:
     """Her kayip motoru biraz zayiflatir (en fazla ``max_relief_losses`` kayip kadar)."""
     s = config()["strength"]
     return max(int(s["floor"]), int(m["elo"]) - int(s["loss_relief"]) * min(int(losses), int(s["max_relief_losses"])))
+
+
+# ---------------------------------------------------------------- istihbarat notu (kaynakli bilgi)
+
+
+def _cite(record: dict[str, Any], keys: Sequence[str], dossier_sources: Sequence[dict[str, Any]]) -> list[dict[str, str]]:
+    """Turkce dosyadaki ``cite`` anahtarlarini kaynaklara cevirir (dosyalardaki kuralla ayni)."""
+    refs = {r["name"]: r for r in record.get("references") or []}
+    own = {s["name"]: s for s in dossier_sources or []}
+    camps = {c["id"]: c for c in record.get("campaigns") or []}
+    out = []
+    for key in keys or []:
+        if key == "attack":
+            out.append(_attack_source(record))
+        elif key.startswith("attack:") and key[7:] in camps:
+            camp = camps[key[7:]]
+            out.append({"name": "MITRE ATT&CK", "url": camp.get("url") or record["url"], "title": camp["name"]})
+        elif key in own:
+            out.append({"name": key, "url": own[key].get("url", ""), "title": own[key].get("title", "")})
+        elif key in refs:
+            out.append({"name": key, "url": refs[key].get("url", ""), "title": refs[key].get("title", "")})
+    return out
+
+
+def _rarity() -> dict[str, int]:
+    with _cache_lock:
+        if "rarity" in _cache:
+            return _cache["rarity"]
+    count: dict[str, int] = defaultdict(int)
+    for g in _groups():
+        for tid in (adversary.get(g["id"]) or {}).get("techniques") or []:
+            count[tid] += 1
+    with _cache_lock:
+        _cache["rarity"] = dict(count)
+    return _cache["rarity"]
+
+
+def intel_note(group_id: str) -> dict[str, Any]:
+    """Gorev brifingi icin 2-3 kaynakli bilgi ve imza teknikleri. Hicbir cumle uydurulmaz:
+    Turkce dosya varsa onun ozeti (kendi atiflariyla), yoksa ATT&CK aciklamasindan alintilar."""
+    record = adversary.get(group_id)
+    if record is None:
+        return {"facts": [], "techniques": []}
+    labels = story()["labels"]
+    dossier = adversary.dossier(group_id)
+    hand = dossier.get("dossier") if dossier.get("source") == "dossier-tr" else None
+    facts: list[dict[str, Any]] = []
+    if hand and (hand.get("summary") or {}).get("text"):
+        facts.append({"kind": "summary", "text": hand["summary"]["text"],
+                      "sources": _cite(record, hand["summary"].get("cite") or [], hand.get("sources") or [])})
+    when = timeline_year(group_id)
+    if when.get("basis") == "active_since":
+        facts.append({"kind": "since", "text": f"ATT&CK açıklaması grubun etkinliğini {when['year']} yılına kadar götürüyor:",
+                      "quote": when.get("quote"), "sources": [when["source"]]})
+    elif when.get("basis") == "campaign":
+        facts.append({"kind": "campaign", "text": f"ATT&CK'te kayıtlı kampanya: {when['campaign']} "
+                      f"({when['first_seen'][:7]} – {(when.get('last_seen') or '?')[:7]}).", "sources": [when["source"]]})
+    elif when.get("basis") == "first_report":
+        facts.append({"kind": "first_report", "text": f"Kaynak listesindeki en eski rapor: {when['report']} ({when['year']}).",
+                      "sources": [when["source"]]})
+    target = next((t for t in (record.get("extracted") or {}).get("targets") or [] if t.get("sentence")), None)
+    if target and all(f.get("quote") != target["sentence"] for f in facts):
+        facts.append({"kind": "targets", "text": "ATT&CK açıklamasında hedeflerle ilgili cümle:",
+                      "quote": target["sentence"], "sources": [_attack_source(record)]})
+    if len(facts) < 3 and record.get("campaigns"):
+        camp = max(record["campaigns"], key=lambda c: (c.get("last_seen") or "", c["id"]))
+        if not any(f["kind"] == "campaign" for f in facts):
+            facts.append({"kind": "campaign", "text": f"ATT&CK'te kayıtlı kampanya: {camp['name']} "
+                          f"({(camp.get('first_seen') or '?')[:7]} – {(camp.get('last_seen') or '?')[:7]}).",
+                          "sources": [{"name": "MITRE ATT&CK", "url": camp.get("url") or record["url"], "title": camp["name"]}]})
+    if not facts:
+        facts.append({"kind": "record", "text": f"{record['name']} MITRE ATT&CK'te {group_id} kimliğiyle kayıtlı.",
+                      "sources": [_attack_source(record)]})
+    techniques = []
+    if hand and hand.get("signature_techniques"):
+        for t in hand["signature_techniques"][:3]:
+            techniques.append({"id": t["id"], "name": t.get("name"), "why": t.get("why"),
+                               "url": f"https://attack.mitre.org/techniques/{t['id'].replace('.', '/')}",
+                               "sources": _cite(record, t.get("cite") or [], hand.get("sources") or [])})
+    else:
+        rarity = _rarity()
+        try:
+            listed = adversary.techniques(group_id)
+        except KeyError:
+            listed = []
+        for t in sorted(listed, key=lambda t: (rarity.get(t["id"], 0), t["id"]))[:3]:
+            techniques.append({"id": t["id"], "name": t["name"], "why": None, "url": t["url"],
+                               "tactics": t["tactics"], "sources": [_attack_source(record)]})
+    return {"label": labels["intel"], "note": labels["intel_note"], "facts": facts[:3], "techniques": techniques,
+            "attribution": (config()["text"]["attribution"].format(country=adversary.country_name(record["country"]))
+                            if record.get("country") else config()["text"]["unattributed"]),
+            "dossier": dossier.get("source")}
+
+
+def chapter_facts(chapter: dict[str, Any]) -> list[dict[str, Any]]:
+    """Bolum brifingine eklenen sayisal ve alintili bilgiler (hepsi kadrodan, kaynakli)."""
+    if chapter["key"] == HOME_CHAPTER:
+        return []
+    with _cache_lock:
+        cached = _cache.setdefault("chapter_facts", {}).get(chapter["key"])
+    if cached is not None:
+        return cached
+    groups = [adversary.get(g) for g in chapter["groups"]]
+    attributed = [g for g in groups if g.get("country")]
+    countries = sorted({g["country"] for g in attributed}, key=lambda c: (-sum(1 for g in attributed if g["country"] == c), c))
+    attack = {"name": "MITRE ATT&CK", "url": "https://attack.mitre.org/groups/", "title": "ATT&CK grup kayıtları"}
+    facts = [{"kind": "count", "text": f"Bu bölümde {len(groups)} grup var; {len(attributed)} tanesi ATT&CK'te bir ülkeye "
+              f"atfediliyor ({', '.join(adversary.country_name(c) for c in countries)}), {len(groups) - len(attributed)} tanesi atfedilmemiş.",
+              "sources": [attack]}]
+    kind = chapter.get("fact_kind") or ""
+    if kind == "since_wording":
+        quoted = [(timeline_year(g["id"]), g) for g in groups]
+        quoted = [(w, g) for w, g in quoted if w.get("basis") == "active_since"]
+        if quoted:
+            w, g = min(quoted, key=lambda x: (x[0]["year"], x[1]["id"]))
+            facts.append({"kind": "since", "text": f"Bölümün en eski kayıtlı izi: {g['name']}.", "quote": w["quote"],
+                          "sources": [w["source"]]})
+    elif kind.startswith("tactic:"):
+        tactic = kind.split(":", 1)[1]
+        with_tactic = [g for g in groups if adversary.tactic_profile(g["id"]).get(tactic)] if groups else []
+        facts.append({"kind": "tactic", "text": f"Bu bölümdeki {len(groups)} grubun {len(with_tactic)} tanesinin kaydında "
+                      f"'{style.TACTIC_LABELS.get(tactic, tactic)}' taktiğine düşen en az bir teknik var.", "sources": [attack]})
+    elif kind == "aliases":
+        g = max(groups, key=lambda g: (len(g.get("aliases") or []), g["id"]))
+        names = [a["alias"] if isinstance(a, dict) else a for a in g.get("aliases") or []]
+        facts.append({"kind": "aliases", "text": f"{g['name']} için ATT&CK kaydında {len(names)} farklı ad var: "
+                      f"{', '.join(names[:6])}{'…' if len(names) > 6 else ''}.", "sources": [_attack_source(g)]})
+    elif kind == "campaigns":
+        n = sum(len(g.get("campaigns") or []) for g in groups)
+        with_camp = sum(1 for g in groups if g.get("campaigns"))
+        facts.append({"kind": "campaigns", "text": f"Bu bölümdeki grupların {with_camp} tanesi için ATT&CK'te toplam {n} "
+                      f"kampanya kaydı var.", "sources": [attack]})
+    elif kind == "shared_software":
+        users: dict[str, set[str]] = defaultdict(set)
+        for g in groups:
+            for sid in g.get("software") or []:
+                users[sid].add(g["id"])
+        shared = sorted(((sid, ids) for sid, ids in users.items() if len(ids) > 1), key=lambda x: (-len(x[1]), x[0]))
+        if shared:
+            sid, ids = shared[0]
+            name = adversary._data().software.get(sid, {}).get("name", sid)
+            facts.append({"kind": "software", "text": f"{name} yazılımı bu bölümdeki {len(ids)} grubun ATT&CK kaydında geçiyor: "
+                          f"{', '.join(sorted(adversary.get(i)['name'] for i in ids))}.", "sources": [attack]})
+    elif kind == "latest_campaign":
+        camps = [(c, g) for g in groups for c in g.get("campaigns") or [] if c.get("last_seen")]
+        if camps:
+            c, g = max(camps, key=lambda x: (x[0]["last_seen"], x[0]["id"]))
+            facts.append({"kind": "latest", "text": f"Bölümün en yeni kampanya kaydı: {c['name']} ({g['name']}), "
+                          f"son görülme {c['last_seen'][:7]}.",
+                          "sources": [{"name": "MITRE ATT&CK", "url": c.get("url") or g["url"], "title": c["name"]}]})
+    with _cache_lock:
+        _cache["chapter_facts"][chapter["key"]] = facts
+    return facts
+
+
+# ---------------------------------------------------------------- gorev sonu degerlendirmesi (benzetme)
+
+
+def debrief(database: Any, live: dict[str, Any], m: dict[str, Any], outcome: str) -> dict[str, Any]:
+    """Tahtada olanlari (tahmin, alarm, plan, matris) grubun kayitli davranisiyla bir benzetme olarak baglar."""
+    st = story()
+    t = st["debrief"]
+    lines: list[dict[str, Any]] = []
+    termination = live.get("termination")
+    lines.append({"kind": "outcome", "analogy": False, "text": t["outcome"].format(
+        outcome=OUTCOME_TR[outcome], result=live.get("result") or "*", termination=f" ({termination})" if termination else "")})
+    try:
+        profile = adversary.tactic_profile(m["adversary"])
+    except KeyError:
+        profile = {}
+    top = max(profile.items(), key=lambda kv: (kv[1], kv[0]))[0] if any(profile.values()) else None
+    forecasts = [r for r in live.get("forecasts") or [] if r.get("grade") in ("exact", "candidate", "miss")]
+    if forecasts:
+        hits = sum(1 for r in forecasts if r["grade"] != "miss")
+        lines.append({"kind": "forecast", "analogy": False, "text": t["forecast"].format(n=len(forecasts), hits=hits)})
+        if top:
+            lines.append({"kind": "forecast", "analogy": True, "text": t["forecast_analogy"].format(
+                tactic=style.TACTIC_LABELS.get(top, top))})
+    else:
+        lines.append({"kind": "forecast", "analogy": False, "text": t["forecast_none"]})
+    for a in live.get("alarms") or []:
+        label = "mat fırsatı" if a.get("kind") == "mate" else "materyal fırsatı"
+        key = "alarm_solved" if a.get("solved") and a.get("in_time") else "alarm_missed"
+        lines.append({"kind": "alarm", "analogy": False, "text": t[key].format(kind=label, solution=a.get("solution_san") or "?")})
+    if live.get("alarms"):
+        lines.append({"kind": "alarm", "analogy": True, "text": t["alarm_analogy"]})
+    marks = [r for r in live.get("adherence") or [] if r.get("fits") in (True, False)]
+    if marks:
+        lines.append({"kind": "plan", "analogy": False, "text": t["plan"].format(
+            fits=sum(1 for r in marks if r["fits"]), n=len(marks))})
+    if live.get("game_id"):
+        from profiling import matrix
+        rows = database.user_moves(int(live["player_id"]), include_opponent=True, include_assisted=True,
+                                   game_id=int(live["game_id"]))
+        if rows:
+            report = matrix.for_game(rows)
+            red = report["totals"]["by_technique"]
+            best = max(red.items(), key=lambda kv: (kv[1]["red"], kv[0]))
+            if best[1]["red"]:
+                label = next(x["label"] for x in matrix.TECHNIQUES if x["key"] == best[0])
+                lines.append({"kind": "board", "analogy": False, "text": t["board"].format(technique=label)})
+    techniques = intel_note(m["adversary"])["techniques"]
+    if techniques:
+        lines.append({"kind": "techniques", "analogy": True, "text": t["techniques"].format(
+            list=", ".join(f"{x['id']} {x['name']}" for x in techniques))})
+    return {"label": st["labels"]["debrief"], "lines": lines, "note": st["labels"]["debrief_note"],
+            "techniques": techniques, "top_tactic": top and {"key": top, "label": style.TACTIC_LABELS.get(top, top)}}
+
+
+# ---------------------------------------------------------------- sema 7 ilerlemesini bolumlere tasima
+
+_OLD_KEY = re.compile(r"^[a-z]+-\d{2}-(g\d{4})$")
+
+
+def _new_key_for(old: str) -> Optional[str]:
+    if old in missions_by_key():
+        return old
+    found = _OLD_KEY.match(old or "")
+    if not found:
+        return None
+    gid = found.group(1).upper()
+    targets = [m["key"] for m in missions_by_key().values() if m["adversary"] == gid and m["chapter"] != HOME_CHAPTER]
+    return targets[0] if len(targets) == 1 else None
+
+
+def ensure_layout(database: Any) -> dict[str, Any]:
+    """Eski (bolge merdiveni) gorev anahtarlarini bolum gorevlerine tasir; bir kez calisir.
+
+    Ayni grubun eski gorevleri (kucuk bolgelerde tekrar eden merdiven) tek gorevde
+    toplanir: zafer, kayip, beraberlik sayilari eklenir, eski anahtarlar
+    ``legacy_keys`` sutununda saklanir. Defter satirlari silinmez; yalnizca
+    ``mission_key`` yeni anahtara cevrilir, bakiye degismez.
+    """
+    want = layout_version()
+    if database.get_meta("campaign_layout") == want:
+        return {"migrated": 0}
+    moved = 0
+    with database.tx() as conn:
+        if conn.execute("SELECT value FROM meta WHERE key='campaign_layout'").fetchone() == (want,):
+            return {"migrated": 0}
+        mapping: dict[str, str] = {}
+        for table in ("campaign_progress", "campaign_results", "campaign_ledger", "live_games", "case_issued", "case_results"):
+            column = "campaign_mission" if table == "live_games" else "mission_key"
+            for (key,) in conn.execute(f"SELECT DISTINCT {column} FROM {table} WHERE {column} IS NOT NULL").fetchall():
+                new = _new_key_for(key)
+                if new and new != key:
+                    mapping[key] = new
+        rows = conn.execute("SELECT * FROM campaign_progress").fetchall()
+        merged: dict[tuple[int, str], dict[str, Any]] = {}
+        for r in rows:
+            r = dict(r)
+            new = mapping.get(r["mission_key"], r["mission_key"])
+            slot = merged.setdefault((r["player_id"], new), {"wins": 0, "draws": 0, "losses": 0, "last_result": None,
+                                                              "last_live_id": None, "updated_at": "", "legacy": []})
+            for col in ("wins", "draws", "losses"):
+                slot[col] += int(r.get(col) or 0)
+            if (r.get("updated_at") or "") >= slot["updated_at"]:
+                slot.update(last_result=r.get("last_result"), last_live_id=r.get("last_live_id"),
+                            updated_at=r.get("updated_at") or "")
+            if r["mission_key"] != new:
+                slot["legacy"].append(r["mission_key"])
+                moved += 1
+            slot["legacy"].extend(json.loads(r.get("legacy_keys") or "[]"))
+        conn.execute("DELETE FROM campaign_progress")
+        for (pid, key), s in merged.items():
+            conn.execute("INSERT INTO campaign_progress(player_id, mission_key, wins, draws, losses, last_result, "
+                         "last_live_id, updated_at, legacy_keys) VALUES (?,?,?,?,?,?,?,?,?)",
+                         (pid, key, s["wins"], s["draws"], s["losses"], s["last_result"], s["last_live_id"],
+                          s["updated_at"] or None, json.dumps(sorted(set(s["legacy"]))) if s["legacy"] else None))
+        for old, new in mapping.items():
+            for table in ("campaign_results", "campaign_ledger", "case_issued", "case_results"):
+                conn.execute(f"UPDATE {table} SET mission_key = ? WHERE mission_key = ?", (new, old))
+            conn.execute("UPDATE live_games SET campaign_mission = ? WHERE campaign_mission = ?", (new, old))
+        conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('campaign_layout', ?)", (want,))
+    return {"migrated": moved, "keys": len(mapping)}
 
 
 # ---------------------------------------------------------------- defter
@@ -477,41 +930,49 @@ def progress(database: Any, player_id: int) -> dict[str, dict[str, Any]]:
     return {r["mission_key"]: dict(r) for r in rows}
 
 
-def statuses(prog: dict[str, dict[str, Any]]) -> tuple[dict[str, str], dict[str, str]]:
-    """(bolge durumu, gorev durumu): locked / open / cleared ve locked / available / won."""
-    region_status: dict[str, str] = {}
+def statuses(prog: dict[str, dict[str, Any]]) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    """(bolge, gorev, bolum) durumlari.
+
+    Bolum: ``locked`` / ``open`` / ``cleared`` (ana hattin tumu kazanildi). Ilk bolum
+    acik; sonraki, oncekinin ana hatti bitince acilir. Gorev: ``won`` (bolum kilitli
+    olsa bile kazanilmis gorev kazanilmis gorunur), ``available``, ``locked``. Ana hat
+    sirayla; yan gorevler ve acik dosyalar bolumu acilinca hepsi acik.
+    """
+    won = {k for k, p in prog.items() if int(p.get("wins") or 0) > 0}
+    chapter_status: dict[str, str] = {}
     mission_status: dict[str, str] = {}
-    cleared: dict[str, bool] = {}
+    previous_cleared = True
+    for ch in chapters():
+        is_open = previous_cleared
+        main_won = all(k in won for k in ch["main"])
+        chapter_status[ch["key"]] = "cleared" if is_open and main_won else "open" if is_open else "locked"
+        prev = True
+        for key in ch["main"]:
+            mission_status[key] = "won" if key in won else "available" if is_open and prev else "locked"
+            prev = key in won
+        for key in ch["optional"] + ch["cases"]:
+            mission_status[key] = "won" if key in won else "available" if is_open else "locked"
+        previous_cleared = is_open and main_won
+    region_status: dict[str, str] = {}
     for region in regions():
-        after = region["opens_after"]
-        is_open = after is None or cleared.get(after, False)
-        prev_won = True
-        all_won = True
-        for m in region["missions"]:
-            won = int((prog.get(m["key"]) or {}).get("wins") or 0) > 0
-            if not is_open:
-                mission_status[m["key"]] = "locked"
-            elif won:
-                mission_status[m["key"]] = "won"
-            elif prev_won:
-                mission_status[m["key"]] = "available"
-            else:
-                mission_status[m["key"]] = "locked"
-            prev_won = won
-            all_won = all_won and won
-        cleared[region["key"]] = is_open and all_won
-        region_status[region["key"]] = "cleared" if cleared[region["key"]] else "open" if is_open else "locked"
-    return region_status, mission_status
+        states = [mission_status[m["key"]] for m in region["missions"]]
+        region_status[region["key"]] = ("cleared" if all(s == "won" for s in states)
+                                        else "open" if any(s != "locked" for s in states) else "locked")
+    return region_status, mission_status, chapter_status
 
 
-def _requirement(region: dict[str, Any], m: dict[str, Any], region_status: dict[str, str],
-                 mission_status: dict[str, str]) -> Optional[str]:
+def _chapter(key: str) -> dict[str, Any]:
+    return next(ch for ch in chapters() if ch["key"] == key)
+
+
+def _requirement(m: dict[str, Any], mission_status: dict[str, str], chapter_status: dict[str, str]) -> Optional[str]:
     if mission_status[m["key"]] != "locked":
         return None
-    if region_status[region["key"]] == "locked":
-        before = next(r for r in regions() if r["key"] == region["opens_after"])
-        return f"Önce {before['name']} bölgesindeki tüm görevleri kazan."
-    previous = region["missions"][m["index"] - 1]
+    ch = _chapter(m["chapter"])
+    if chapter_status[ch["key"]] == "locked":
+        before = _chapter(ch["opens_after"])
+        return f"\"{ch['title']}\" bölümüyle açılır: önce \"{before['title']}\" bölümünün ana hattını tamamla."
+    previous = mission(ch["main"][m["index"] - 1])
     return f"Önce \"{previous['title']}\" görevini kazan."
 
 
@@ -530,7 +991,8 @@ def _official(live: dict[str, Any]) -> bool:
 
 
 def settle(database: Any, live: dict[str, Any]) -> Optional[dict[str, Any]]:
-    """Bitmis sefer oyununu bir kez kaydeder: sonuc, puan, ilerleme, acilan gorevler."""
+    """Bitmis sefer oyununu bir kez kaydeder: sonuc, puan, ilerleme, acilan gorevler, degerlendirme."""
+    ensure_layout(database)
     key = live.get("campaign_mission")
     m = mission(key) if key else None
     if m is None or not _official(live):
@@ -547,7 +1009,7 @@ def settle(database: Any, live: dict[str, Any]) -> Optional[dict[str, Any]]:
              utcnow()))
         if cur.rowcount == 0:
             return None
-    before_regions, before_missions = statuses(progress(database, pid))
+    before = statuses(progress(database, pid))
     previous = progress(database, pid).get(key) or {}
     first_win = outcome == "win" and not int(previous.get("wins") or 0)
     column = {"win": "wins", "draw": "draws", "loss": "losses"}[outcome]
@@ -570,13 +1032,17 @@ def settle(database: Any, live: dict[str, Any]) -> Optional[dict[str, Any]]:
         delta = -int(economy["loss"])
         reason = f"{m['title']}: kayıp"
     row = post(database, pid, delta, reason, "mission", mission_key=key, live_id=live_id) if delta else None
-    after_regions, after_missions = statuses(progress(database, pid))
-    unlocked = [{"type": "mission", "key": k, "title": mission(k)["title"]}
-                for k, s in after_missions.items() if s == "available" and before_missions.get(k) == "locked"]
+    after = statuses(progress(database, pid))
+    unlocked = [{"type": "mission", "key": k, "title": mission(k)["title"], "line": mission(k)["line"]}
+                for k, s in after[1].items() if s == "available" and before[1].get(k) == "locked"]
+    unlocked += [{"type": "chapter", "key": ch["key"], "name": ch["title"]} for ch in chapters()
+                 if after[2][ch["key"]] != "locked" and before[2][ch["key"]] == "locked"]
     unlocked += [{"type": "region", "key": r["key"], "name": r["name"]} for r in regions()
-                 if after_regions[r["key"]] != "locked" and before_regions[r["key"]] == "locked"]
-    database.execute("UPDATE campaign_results SET delta = ?, unlocked = ? WHERE live_id = ?",
-                     (row["delta"] if row else 0, json.dumps(unlocked, ensure_ascii=False), live_id))
+                 if after[0][r["key"]] != "locked" and before[0][r["key"]] == "locked"]
+    report = debrief(database, live, m, outcome)
+    database.execute("UPDATE campaign_results SET delta = ?, unlocked = ?, debrief = ? WHERE live_id = ?",
+                     (row["delta"] if row else 0, json.dumps(unlocked, ensure_ascii=False),
+                      json.dumps(report, ensure_ascii=False), live_id))
     return result_row(database, live_id)
 
 
@@ -586,12 +1052,14 @@ def result_row(database: Any, live_id: int) -> Optional[dict[str, Any]]:
         return None
     data = dict(row)
     data["unlocked"] = json.loads(data.get("unlocked") or "[]")
+    data["debrief"] = json.loads(data["debrief"]) if data.get("debrief") else None
     data["outcome_tr"] = OUTCOME_TR[data["outcome"]]
     return data
 
 
 def sync(database: Any, player_id: int) -> list[dict[str, Any]]:
     """Kaydedilmemis bitmis sefer oyunlarini kaydeder (resmi sonuc ilk bitiste belli olur)."""
+    ensure_layout(database)
     rows = database.query(
         "SELECT id FROM live_games WHERE player_id = ? AND campaign_mission IS NOT NULL "
         "AND id NOT IN (SELECT live_id FROM campaign_results) "
@@ -616,27 +1084,76 @@ def mission_view(m: dict[str, Any], status: str, prog: Optional[dict[str, Any]],
     return view
 
 
+def mission_detail(database: Any, player_id: int, key: str) -> Optional[dict[str, Any]]:
+    """Tek gorev: brifing, senaryo, istihbarat notu, son degerlendirme."""
+    ensure_layout(database)
+    m = mission(key)
+    if m is None:
+        return None
+    prog = progress(database, player_id)
+    _, mission_status, chapter_status = statuses(prog)
+    view = mission_view(m, mission_status[key], prog.get(key), _requirement(m, mission_status, chapter_status))
+    view["intel"] = intel_note(m["adversary"])
+    last = database.query_one("SELECT live_id FROM campaign_results WHERE player_id = ? AND mission_key = ? "
+                              "ORDER BY created_at DESC, live_id DESC LIMIT 1", (player_id, key))
+    view["last_debrief"] = (result_row(database, int(last["live_id"])) or {}).get("debrief") if last else None
+    ch = _chapter(m["chapter"])
+    view["chapter_title"] = ch["title"]
+    return view
+
+
 def state(database: Any, player_id: int, active: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     sync(database, player_id)
     bal = balance(database, player_id)
     prog = progress(database, player_id)
-    region_status, mission_status = statuses(prog)
+    region_status, mission_status, chapter_status = statuses(prog)
+
+    def view(key: str) -> dict[str, Any]:
+        m = mission(key)
+        return mission_view(m, mission_status[key], prog.get(key), _requirement(m, mission_status, chapter_status))
+
+    out_chapters = []
+    for ch in chapters():
+        main = [view(k) for k in ch["main"]]
+        optional = [view(k) for k in ch["optional"]]
+        before = _chapter(ch["opens_after"]) if ch["opens_after"] else None
+        out_chapters.append({
+            "key": ch["key"], "number": ch["number"], "title": ch["title"], "period": ch["period"],
+            "lesson": ch["lesson"], "briefing": ch["briefing"], "facts": chapter_facts(ch),
+            "status": chapter_status[ch["key"]], "regions": ch["regions"], "groups": ch["groups"],
+            "requirement": (None if chapter_status[ch["key"]] != "locked"
+                            else f"Önce \"{before['title']}\" bölümünün ana hattını tamamla."),
+            "main": main, "optional": optional, "cases": [k for k in ch["cases"]],
+            "main_total": len(main), "main_won": sum(1 for x in main if x["status"] == "won"),
+            "optional_total": len(optional), "optional_won": sum(1 for x in optional if x["status"] == "won"),
+        })
+    board_missions = [view(k) for ch in chapters() for k in ch["cases"]]
     out_regions = []
     for region in regions():
-        missions = [mission_view(m, mission_status[m["key"]], prog.get(m["key"]),
-                                 _requirement(region, m, region_status, mission_status))
-                    for m in region["missions"]]
+        missions = [view(m["key"]) for m in region["missions"]]
         won = sum(1 for m in missions if m["status"] == "won")
-        beaten = len({m["adversary"] for m in missions if m["status"] == "won"})
+        beaten = len({m["adversary"] for m in missions if m["status"] == "won" and m["placed"]})
+        first_locked = next((m for m in missions if m["status"] == "locked"), None)
         out_regions.append({**{k: v for k, v in region.items() if k != "missions"},
                             "status": region_status[region["key"]], "missions": missions,
                             "won": won, "total": len(missions), "groups_beaten": beaten,
-                            "requirement": (None if region_status[region["key"]] != "locked" else
-                                            _requirement(region, region["missions"][0], region_status, mission_status))})
-    current = next((m for r in out_regions for m in r["missions"] if m["status"] == "available"), None)
+                            "requirement": (first_locked["requirement"] if region_status[region["key"]] == "locked"
+                                            and first_locked else None)})
+    current = next((m for ch in out_chapters for m in ch["main"] if m["status"] == "available"), None)
+    current = current or next((m for ch in out_chapters for m in ch["optional"] if m["status"] == "available"), None)
+    open_chapter = next((ch for ch in out_chapters if ch["status"] == "open"), None)
     economy = config()["economy"]
+    st = story()
     return {
+        "layout": layout_version(),
         "balance": bal,
+        "chapters": out_chapters,
+        "chapter": open_chapter["key"] if open_chapter else None,
+        "cases_board": {"title": st["cases"]["title"], "text": st["cases"]["text"],
+                        "total": len(board_missions),
+                        "unlocked": sum(1 for m in board_missions if m["status"] != "locked"),
+                        "won": sum(1 for m in board_missions if m["status"] == "won"),
+                        "missions": board_missions},
         "regions": out_regions,
         "current": current["key"] if current else None,
         "ledger": ledger(database, player_id, 20),
@@ -660,7 +1177,11 @@ def time_purchases(database: Any, player_id: int, live_id: int) -> int:
 
 def live_block(database: Any, live: dict[str, Any]) -> Optional[dict[str, Any]]:
     """Oyun durumundaki ``campaign`` blogu."""
+    ensure_layout(database)
     key = live.get("campaign_mission")
+    if key and mission(key) is None:
+        live = database.get_live_game(int(live["id"])) or live  # tasinmis anahtar
+        key = live.get("campaign_mission")
     m = mission(key) if key else None
     if m is None:
         return None
@@ -673,7 +1194,8 @@ def live_block(database: Any, live: dict[str, Any]) -> Optional[dict[str, Any]]:
         "SELECT reason FROM campaign_ledger WHERE player_id = ? AND live_id = ? AND kind = 'restore'", (pid, live_id))
     return {
         "mission": m["key"], "title": m["title"], "kind": m["kind"], "kind_tr": m["kind_tr"],
-        "region": m["region"], "difficulty": m["difficulty"], "brief": m["brief"],
+        "region": m["region"], "chapter": m["chapter"], "chapter_title": _chapter(m["chapter"])["title"],
+        "line": m["line"], "difficulty": m["difficulty"], "brief": m["brief"], "scenario": m["scenario"],
         "attribution": m["attribution"], "handicap": m["handicap"], "restored": bool(restored),
         "balance": balance(database, pid),
         "prices": {"hint": price("hint"), "plan": price("plan"), "time": price("time")},

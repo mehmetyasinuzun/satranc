@@ -60,7 +60,7 @@ def start_mission(key: str, payload: Optional[StartRequest] = None, pid: int = D
     if m is None:
         raise HTTPException(404, "Böyle bir sefer görevi yok.")
     campaign.sync(database, pid)
-    _, mission_status = campaign.statuses(campaign.progress(database, pid))
+    _, mission_status, _ = campaign.statuses(campaign.progress(database, pid))
     if mission_status[key] == "locked":
         raise HTTPException(409, "Bu görev henüz açılmadı.")
     for item in _active(pid):
@@ -184,16 +184,29 @@ def campaign_color(live: dict[str, Any]) -> chess.Color:
     return chess.WHITE if live["user_color"] == "white" else chess.BLACK
 
 
+@router.get("/missions/{key}")
+def mission_detail(key: str, pid: int = Depends(player_id)) -> dict[str, Any]:
+    """Tek gorev: brifing, olay dosyasi (kurgu), istihbarat notu (kaynakli), son degerlendirme."""
+    detail = campaign.mission_detail(db(), pid, key)
+    if detail is None:
+        raise HTTPException(404, "Böyle bir sefer görevi yok.")
+    return detail
+
+
 @router.get("/result/{live_id}")
 def mission_result(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
-    """Gorev sonucu: resmi sonuc, puan hareketleri, acilan gorev ve bolgeler, gorev ozeti."""
+    """Gorev sonucu: resmi sonuc, puan hareketleri, acilan gorev ve bolumler, degerlendirme, gorev ozeti."""
     database = db()
-    live = _campaign_live(pid, live_id)
+    _campaign_live(pid, live_id)
     campaign.sync(database, pid)
+    live = database.get_live_game(live_id, pid)  # anahtar tasinmis olabilir
     result = campaign.result_row(database, live_id)
     if result is None:
         raise HTTPException(409, "Görev henüz bitmedi.")
     m = campaign.mission(live["campaign_mission"])
+    if m is not None and live.get("game_id"):
+        # Oyun sonradan analiz edildiyse degerlendirme tahtadaki teknikleri de anar.
+        result["debrief"] = campaign.debrief(database, live, m, result["outcome"])
     state = play._state(database.get_live_game(live_id, pid))
     return {
         "mission": m and {k: v for k, v in m.items() if k != "start_fen"},
