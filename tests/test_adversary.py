@@ -304,3 +304,75 @@ def test_unknown_technique_id_is_marked_not_invented(monkeypatch):
     assert t == {"id": "T9999.999", "name": None, "tactics": [], "parent": None, "parent_name": None,
                  "url": None, "known": False}
     assert sum(adversary.tactic_profile("X0002").values()) == 0
+
+
+# --------------------------------------------------------------------------
+# Teknik ve taktik sozlugu
+# --------------------------------------------------------------------------
+TURKISH_LETTERS = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
+
+
+def _glossary_raw():
+    with open(adversary.TECHNIQUES_TR_PATH, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _tool():
+    spec = importlib.util.spec_from_file_location("techniques_tr", os.path.join(ROOT, "tools", "techniques-tr.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_glossary_covers_every_used_technique_and_all_tactics():
+    raw = _raw()
+    used = {t for g in raw["groups"] for t in g["techniques"]}
+    used |= {t for a in adversary.extra_actors() for t in a["techniques"]}
+    need = used | {raw["techniques"][t]["parent"] for t in used if raw["techniques"][t]["parent"]}
+    glossary = _glossary_raw()
+    assert set(glossary["techniques"]) == need
+    assert set(glossary["tactics"]) == set(raw["tactic_order"])  # sira attack-groups.json'daki tactic_order'da
+    assert set(glossary["techniques"]) <= set(raw["techniques"])  # bilinmeyen kimlik yok
+    for g in adversary.all_groups(include_extra=True):
+        for t in adversary.techniques(g["id"]):
+            assert adversary.technique_info(t["id"]) is not None, (g["id"], t["id"])
+
+
+def test_glossary_texts_are_turkish_and_complete():
+    glossary = _glossary_raw()
+    table = _raw()["techniques"]
+    for tid, e in glossary["techniques"].items():
+        assert e["id"] == tid and e["name_en"] == table[tid]["name"] and e["tactics"] == table[tid]["tactics"]
+        assert e["url"].startswith("https://attack.mitre.org/techniques/") and e["summary_en"]
+        for key in ("summary_tr", "explain_tr", "detect_tr"):
+            assert e[key].strip() and TURKISH_LETTERS.search(e[key]), (tid, key)
+        assert "\n" not in e["summary_tr"]
+        assert e["detection"] and all(re.fullmatch(r"DET\d{4}", d) for d in e["detection"])
+    for short, e in glossary["tactics"].items():
+        assert e["url"].startswith("https://attack.mitre.org/tactics/TA")
+        for key in ("name_tr", "summary_tr", "explain_tr"):
+            assert e[key].strip(), (short, key)
+        assert TURKISH_LETTERS.search(e["summary_tr"] + e["explain_tr"])
+
+
+def test_glossary_validator_passes():
+    assert _tool().check() == []
+
+
+def test_technique_and_tactic_info_api():
+    info = adversary.technique_info("t1566.001")
+    assert info["name_en"] == "Spearphishing Attachment" and info["parent"] == "T1566"
+    assert info["url"] == "https://attack.mitre.org/techniques/T1566/001"
+    assert info["summary_tr"] and info["explain_tr"] and info["detect_tr"] and info["summary_en"]
+    assert adversary.technique_info("T9999") is None and adversary.technique_info("") is None
+    tactic = adversary.tactic_info("initial-access")
+    assert tactic["name_en"] == "Initial Access" and tactic["name_tr"] and tactic["id"] == "TA0001"
+    assert adversary.tactic_info("TA0001") == tactic
+    assert adversary.tactic_info("no-such-tactic") is None
+    info["summary_tr"] = "degisti"
+    assert adversary.technique_info("T1566.001")["summary_tr"] != "degisti"  # kopya doner
+
+
+@pytest.mark.skipif(not os.path.isfile(STIX), reason="ATTACK_STIX ile STIX dosyasinin yolu verilmedi")
+def test_glossary_derived_fields_match_stix():
+    assert _tool().check(STIX) == []
