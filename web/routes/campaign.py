@@ -122,7 +122,7 @@ def mission_case(key: str, pid: int = Depends(player_id)) -> dict[str, Any]:
         raise HTTPException(404, "Böyle bir sefer görevi yok.")
     question = cases_route.issue(db(), pid, seed=f"briefing:{key}", pool=[m["adversary"]],
                                  difficulty=min(3, max(1, (int(m["difficulty"]) + 1) // 2)),
-                                 origin="briefing", mission_key=key)
+                                 origin="briefing", mission_key=key, refresh_unshown=True)
     return {"mission": key, "adversary": m["adversary"], "case": question,
             "answered": bool(question and question["answered"])}
 

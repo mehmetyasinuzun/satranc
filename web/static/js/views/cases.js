@@ -1,5 +1,6 @@
 // Vaka: tek tek tehdit istihbarati sorulari (olay, takma ad, atif, teknik, zaman).
-// Soru sunucuda uretilir ve notlanir; sure sunucuda olculur (hizli cevap bonus alir).
+// Soru sunucuda uretilir ve notlanir; sure sunucuda olculur (hizli cevap bonus alir). Sayac,
+// kart ekranda gercekten gorununce baslar: kart sunucuya "gosterildi" der, sunucu o ani yazar (#14).
 // Cevaptan sonra neden dogru oldugu, secilen secenegin neden uymadigi ve kaynaklar gosterilir.
 // Soru karti (createCaseCard) gorev brifinginde de kullanilir. Veri: web/routes/cases.py.
 
@@ -57,8 +58,9 @@ function bullets(items) {
  * onAnswered(result) cevap notlaninca cagrilir. ``keyed``: 1-4 tuslari secer.
  */
 export function createCaseCard({ question, onAnswered, keyed = null, nextLabel = null, onNext = null }) {
-  const started = performance.now();
+  let started = null; // sunucu "gosterildi" anini yazana kadar sayac 0:00'da bekler
   let timer = null;
+  let frame = 0;
   let done = false;
   const time = h("b.cs-time.mono", { role: "timer", "aria-live": "off" }, "0:00");
   const bonus = h("span.small.faint");
@@ -85,14 +87,36 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
 
   const maxBonus = bonusNow(question.difficulty, 0) || 1;
   const tick = () => {
-    const ms = performance.now() - started;
+    const ms = started === null ? 0 : performance.now() - started;
     time.textContent = clock(ms);
     const b = bonusNow(question.difficulty, ms);
     bonus.textContent = `· hız bonusu şu an +${b}`;
     fuse.style.transform = `scaleX(${(b / maxBonus).toFixed(3)})`;
   };
   tick();
-  timer = setInterval(tick, 1000);
+  // Kart sayfaya eklenip gorunur olunca (yazi tipleri ve yerlesim bittikten sonra) sunucuya bildirilir;
+  // sayac sunucunun yazdigi andan baslar. Bildirim basarisiz olursa sunucu verilis anindan olcer.
+  let shown = null;
+  const report = () => {
+    shown ||= (async () => {
+      cancelAnimationFrame(frame);
+      let r = null;
+      try { r = await api.post(`/api/cases/${encodeURIComponent(question.id)}/shown`, {}); } catch { /* sunucu verilisten olcer */ }
+      started = performance.now() - (Number(r?.elapsed_ms) || 0);
+      if (!done) { tick(); timer = setInterval(tick, 1000); }
+    })();
+    return shown;
+  };
+  const ready = () => {
+    if (!el_.isConnected || !el_.getClientRects().length || document.visibilityState !== "visible") {
+      frame = requestAnimationFrame(ready);
+      return;
+    }
+    Promise.resolve(document.fonts?.ready).catch(() => {}).then(() => {
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(report); });
+    });
+  };
+  frame = requestAnimationFrame(ready);
   keyed?.((n) => { if (!done && options[n - 1]) options[n - 1].click(); });
 
   async function answer(choice) {
@@ -101,6 +125,7 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
     clearInterval(timer);
     options.forEach((b) => { b.disabled = true; });
     let r;
+    await report(); // cevap veren soruyu gormustur: bildirim gitmediyse simdi gider, cevaptan once ulasir
     try {
       r = await api.post("/api/cases/answer", { question, choice });
     } catch (e) {
@@ -110,7 +135,7 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
     }
     bonus.textContent = "";
     bonusBar.classList.add("spent");
-    time.textContent = clock(r.elapsed_ms ?? performance.now() - started);
+    time.textContent = clock(r.elapsed_ms ?? (started === null ? 0 : performance.now() - started));
     for (const b of options) {
       if (b.dataset.id === r.answer?.id) b.classList.add("cs-right");
       else if (b.dataset.id === r.chosen?.id) b.classList.add("cs-wrong");
@@ -152,7 +177,7 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
   return {
     el: el_,
     get done() { return done; },
-    destroy() { clearInterval(timer); effects.forEach((e) => e.cancel()); },
+    destroy() { clearInterval(timer); cancelAnimationFrame(frame); effects.forEach((e) => e.cancel()); },
   };
 }
 

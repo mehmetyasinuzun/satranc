@@ -137,3 +137,77 @@ def test_mission_briefing_case(client, database):
     assert campaign.ledger(database, pid, 1)[0]["mission_key"] == m["key"]
     assert client.get(f"/api/campaign/missions/{m['key']}/case", headers=ph).json()["answered"] is True
     assert client.get("/api/campaign/missions/yok-01/case", headers=ph).status_code == 404
+
+
+# ---------------------------------------------------------------- #14: sure ekranda gorunmeden islemesin
+
+
+def _backdate(database, pid, qid, column, seconds):
+    database.execute(f"UPDATE case_issued SET {column} = {column} - ? WHERE player_id = ? AND question_id = ?",
+                     (seconds, pid, qid))
+
+
+def test_slow_display_does_not_cost_bonus(client, database):
+    ph, pid = _profile(client, "Yavaş Telefon")
+    full = cases.speed_bonus(1, 0)
+    # Kontrol: gorunme bildirimi yok, soru 9 sn sonra ekrana geldi; sure verilisten olculur (eski davranis).
+    q = client.get("/api/cases/next", headers=ph).json()["case"]
+    _backdate(database, pid, q["id"], "issued_at", 9)
+    late = client.post("/api/cases/answer", json={"question": q, "choice": _right(q)}, headers=ph).json()
+    assert late["timing"]["from"] == "issued" and late["elapsed_ms"] >= 9000 and late["speed_bonus"] < full * 0.6
+    # Duzeltme: ayni gecikme, ama kart gorununce bildirildi; bonus tam.
+    q = client.get("/api/cases/next", headers=ph).json()["case"]
+    _backdate(database, pid, q["id"], "issued_at", 9)
+    shown = client.post(f"/api/cases/{q['id']}/shown", json={}, headers=ph).json()
+    assert shown["recorded"] is True and shown["from"] == "shown" and shown["elapsed_ms"] < 1000
+    assert 8500 <= shown["display_gap_ms"] <= 10_000
+    fast = client.post("/api/cases/answer", json={"question": q, "choice": _right(q)}, headers=ph).json()
+    assert fast["timing"]["from"] == "shown" and fast["elapsed_ms"] < 1500
+    assert fast["speed_bonus"] >= full - 3 and fast["points"] > late["points"]
+
+
+def test_shown_cannot_be_backdated_or_reused(client, database):
+    ph, pid = _profile(client, "Sayaç Sıfırlayıcı")
+    q = client.get("/api/cases/next", headers=ph).json()["case"]
+    issued = database.query_one("SELECT issued_at FROM case_issued WHERE player_id = ? AND question_id = ?",
+                                (pid, q["id"]))["issued_at"]
+    # Istemcinin gonderdigi zaman alanlari yok sayilir; an sunucu saatidir ve verilisten once olamaz.
+    first = client.post(f"/api/cases/{q['id']}/shown", json={"shown_at": 0, "elapsed_ms": 0, "started_at": 1},
+                        headers=ph).json()
+    assert first["recorded"] is True and first["shown_at"] >= issued and first["started_at"] >= issued
+    # Zaman gecti (6 sn); ikinci bildirim sayaci sifirlamaz.
+    _backdate(database, pid, q["id"], "shown_at", 6)
+    again = client.post(f"/api/cases/{q['id']}/shown", json={}, headers=ph).json()
+    assert again["recorded"] is False and again["elapsed_ms"] >= 6000
+    out = client.post("/api/cases/answer", json={"question": q, "choice": _right(q)}, headers=ph).json()
+    assert out["elapsed_ms"] >= 6000 and out["timing"]["from"] == "shown"
+    assert out["speed_bonus"] < cases.speed_bonus(1, 0)
+    after = client.post(f"/api/cases/{q['id']}/shown", json={}, headers=ph).json()
+    assert after["answered"] is True and after["recorded"] is False
+
+    # Cok gec bildirim (sinir 30 sn): sayac en gec verilis + 30 sn'den baslar, bildirimden degil.
+    q = client.get("/api/cases/next", headers=ph).json()["case"]
+    _backdate(database, pid, q["id"], "issued_at", 100)
+    late = client.post(f"/api/cases/{q['id']}/shown", json={}, headers=ph).json()
+    assert late["from"] == "capped" and 69_000 <= late["elapsed_ms"] <= 71_000
+    assert client.post("/api/cases/case-yok/shown", json={}, headers=ph).status_code == 404
+
+
+def test_briefing_case_timer_starts_when_shown(client, database):
+    ph, pid = _profile(client, "Brifing Sayacı")
+    m = campaign.regions()[0]["missions"][1]
+    q = client.get(f"/api/campaign/missions/{m['key']}/case", headers=ph).json()["case"]
+    assert q["shown"] is False
+    # Brifing gunler sonra yeniden acildi, henuz gosterilmedi: verilis ani yenilenir.
+    _backdate(database, pid, q["id"], "issued_at", 3 * 86400)
+    again = client.get(f"/api/campaign/missions/{m['key']}/case", headers=ph).json()["case"]
+    row = database.query_one("SELECT issued_at FROM case_issued WHERE player_id = ? AND question_id = ?",
+                             (pid, q["id"]))
+    assert again["id"] == q["id"] and time.time() - row["issued_at"] < 5
+    shown = client.post(f"/api/cases/{q['id']}/shown", json={}, headers=ph).json()
+    assert shown["from"] == "shown" and shown["elapsed_ms"] < 1000
+    # Gosterildikten sonra yeniden istemek sayaci geri almaz.
+    _backdate(database, pid, q["id"], "shown_at", 7)
+    client.get(f"/api/campaign/missions/{m['key']}/case", headers=ph)
+    out = client.post("/api/cases/answer", json={"question": q, "choice": _right(q)}, headers=ph).json()
+    assert out["elapsed_ms"] >= 7000 and out["mission_key"] == m["key"]

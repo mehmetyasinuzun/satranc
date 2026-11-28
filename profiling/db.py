@@ -27,7 +27,7 @@ import chess
 
 from core import config
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
@@ -420,6 +420,10 @@ MIGRATIONS: list[tuple[int, list[tuple[str, str, str]]]] = [
         # Seferin anlati katmani: gorev sonu degerlendirmesi ve bolumlere tasinan eski gorev anahtarlari.
         ("campaign_results", "debrief", "TEXT"),
         ("campaign_progress", "legacy_keys", "TEXT"),
+    ]),
+    (9, [
+        # Vaka suresi sorunun ekranda gorundugu andan olculur (#14): sunucu saatiyle, bir kez.
+        ("case_issued", "shown_at", "REAL"),
     ]),
 ]
 

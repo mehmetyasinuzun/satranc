@@ -2,9 +2,14 @@
 
 Soru uretimi ve puanlama ``training.cases``. Sunucu her verdigi soruyu
 ``case_issued`` tablosuna yazar: cevap yalnizca bu oyuncuya verilmis ve henuz
-cevaplanmamis bir soruya kabul edilir, sure sunucuda olculur (istemcinin
-bildirdigi sure kullanilmaz), soru ``params``'tan yeniden uretilip
-karsilastirilir (degistirilmis soru 400). Dogru/yanlis cevap istihbarat
+cevaplanmamis bir soruya kabul edilir, soru ``params``'tan yeniden uretilip
+karsilastirilir (degistirilmis soru 400).
+
+Sure sunucuda olculur (istemcinin bildirdigi sure kullanilmaz). Baslangic, sorunun
+ekranda gorundugu an: istemci kart gorununce ``POST /api/cases/{id}/shown`` der,
+sunucu o ani **kendi saatiyle ve bir kez** yazar (#14). Istemci zaman gonderemez,
+ikinci cagri sayaci sifirlamaz; gorunme bildirimi verilmezse ya da verilis ile
+gorunme arasi ``MAX_DISPLAY_GAP_MS``'yi asarsa sayac en gec o sinirdan baslar. Dogru/yanlis cevap istihbarat
 puanina ``training.campaign.case_intel`` ile cevrilir; gunluk tavan vardir.
 """
 
@@ -24,6 +29,9 @@ router = APIRouter(prefix="/api/cases", tags=["cases"])
 
 #: Zorluk icin bakilan son cevap sayisi ve gereken en az ornek.
 WINDOW, MIN_SAMPLES = 10, 5
+#: Soru verildikten sonra ekrana gelmesi icin taninan en uzun sure (yavas telefon, yuklu tarayici).
+#: Gorunme bildirimi daha gec gelirse (ya da hic gelmezse) sayac en gec buradan baslar.
+MAX_DISPLAY_GAP_MS = 30_000
 
 
 class AnswerRequest(BaseModel):
@@ -60,8 +68,13 @@ def difficulty_for(database: Any, pid: int) -> int:
 
 def issue(database: Any, pid: int, *, seed: str, kind: Optional[str] = None, pool: Optional[list[str]] = None,
           exclude: tuple[str, ...] = (), difficulty: Optional[int] = None, origin: str = "practice",
-          mission_key: Optional[str] = None) -> Optional[dict[str, Any]]:
-    """Bir soru uretir ve bu oyuncuya verildigini kaydeder. Uygun soru yoksa None."""
+          mission_key: Optional[str] = None, refresh_unshown: bool = False) -> Optional[dict[str, Any]]:
+    """Bir soru uretir ve bu oyuncuya verildigini kaydeder. Uygun soru yoksa None.
+
+    ``refresh_unshown``: ayni soru (gorev brifingi) yeniden istenirse ve henuz ekranda
+    gosterilmedi / cevaplanmadiysa verilis ani yenilenir; gunler sonra acilan brifing
+    sayaci eskiden baslatmaz. Gosterildikten sonra hicbir istek sayaci geri almaz.
+    """
     level = difficulty or difficulty_for(database, pid)
     question = None
     for d in dict.fromkeys((level, 1, 2, 3)):  # havuz dar ise once istenen zorluk, sonra digerleri
@@ -72,12 +85,38 @@ def issue(database: Any, pid: int, *, seed: str, kind: Optional[str] = None, poo
             continue
     if question is None:
         return None
+    now = time.time()
     database.execute(
         "INSERT OR IGNORE INTO case_issued(player_id, question_id, issued_at, origin, mission_key) VALUES (?,?,?,?,?)",
-        (pid, question["id"], time.time(), origin, mission_key))
-    row = database.query_one("SELECT answered FROM case_issued WHERE player_id = ? AND question_id = ?",
+        (pid, question["id"], now, origin, mission_key))
+    if refresh_unshown:
+        database.execute("UPDATE case_issued SET issued_at = ? WHERE player_id = ? AND question_id = ? "
+                         "AND shown_at IS NULL AND answered = 0", (now, pid, question["id"]))
+    row = database.query_one("SELECT answered, shown_at FROM case_issued WHERE player_id = ? AND question_id = ?",
                              (pid, question["id"]))
-    return {**question, "origin": origin, "mission_key": mission_key, "answered": bool(row and row["answered"])}
+    return {**question, "origin": origin, "mission_key": mission_key, "answered": bool(row and row["answered"]),
+            "shown": bool(row and row["shown_at"] is not None)}
+
+
+def _timing(issued: Any, now: float) -> dict[str, Any]:
+    """Sayacin basladigi an ve dayanagi.
+
+    ``shown``: gorunme bildirimi verilis + ``MAX_DISPLAY_GAP_MS`` icinde geldi, oradan.
+    ``capped``: bildirim daha gec geldi; sayac verilis + ``MAX_DISPLAY_GAP_MS``'den baslar.
+    ``issued``: bildirim hic gelmedi; eskisi gibi verilis anindan.
+    """
+    issued_at = float(issued["issued_at"])
+    cap = issued_at + MAX_DISPLAY_GAP_MS / 1000.0
+    shown_at = None if issued["shown_at"] is None else float(issued["shown_at"])
+    if shown_at is None:
+        start, basis = issued_at, "issued"
+    elif shown_at <= cap:
+        start, basis = shown_at, "shown"
+    else:
+        start, basis = cap, "capped"
+    return {"from": basis, "started_at": start, "issued_at": issued_at, "shown_at": shown_at,
+            "display_gap_ms": None if shown_at is None else int(max(0.0, shown_at - issued_at) * 1000),
+            "elapsed_ms": int(max(0.0, now - start) * 1000)}
 
 
 def _issued_count(database: Any, pid: int) -> int:
@@ -113,7 +152,8 @@ def answer(database: Any, pid: int, question: dict[str, Any], choice: str) -> di
         raise HTTPException(409, "Bu vaka sana verilmedi; önce /api/cases/next ile soru al.")
     if issued["answered"]:
         raise HTTPException(409, "Bu vaka zaten cevaplandı.")
-    elapsed_ms = max(0.0, (time.time() - float(issued["issued_at"])) * 1000.0)
+    timing = _timing(issued, time.time())
+    elapsed_ms = float(timing["elapsed_ms"])
     try:
         graded = cases.grade(question, choice, elapsed_ms=elapsed_ms)
     except (ValueError, LookupError) as exc:
@@ -140,7 +180,7 @@ def answer(database: Any, pid: int, question: dict[str, Any], choice: str) -> di
         row = campaign.post(database, pid, delta, f"Vaka ({label}): {'doğru' if graded['correct'] else 'yanlış'}",
                             "case", mission_key=mission_key)
     record = {**graded, "intel_delta": row["delta"] if row else 0, "origin": issued["origin"],
-              "mission_key": mission_key}
+              "mission_key": mission_key, "timing": timing}
     database.execute(
         "INSERT INTO case_results(player_id, created_at, question_id, kind, difficulty, correct, points, intel_delta, "
         "elapsed_ms, card_key, mission_key, data) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -148,6 +188,31 @@ def answer(database: Any, pid: int, question: dict[str, Any], choice: str) -> di
          record["intel_delta"], int(elapsed_ms), graded["card_key"], mission_key,
          json.dumps(record, ensure_ascii=False)))
     return {**record, "intel_capped": capped, "balance": campaign.balance(database, pid), "card": card}
+
+
+@router.post("/{question_id}/shown")
+def case_shown(question_id: str, pid: int = Depends(player_id)) -> dict[str, Any]:
+    """Soru ekranda gorundu: sunucu o ani kendi saatiyle bir kez yazar (#14).
+
+    Govdedeki hicbir alan okunmaz (istemci zaman bildiremez). Ikinci ve sonraki
+    cagrilar ilk ani dondurur; sayac sifirlanmaz. Cevaplanmis soruda bir sey degismez.
+    """
+    database = db()
+    issued = database.query_one("SELECT * FROM case_issued WHERE player_id = ? AND question_id = ?",
+                                (pid, question_id))
+    if issued is None:
+        raise HTTPException(404, "Bu vaka sana verilmedi.")
+    now = time.time()
+    first = False
+    if not issued["answered"]:
+        cur = database.execute("UPDATE case_issued SET shown_at = ? WHERE player_id = ? AND question_id = ? "
+                               "AND shown_at IS NULL AND answered = 0", (now, pid, question_id))
+        first = cur.rowcount > 0
+        issued = database.query_one("SELECT * FROM case_issued WHERE player_id = ? AND question_id = ?",
+                                    (pid, question_id))
+    timing = _timing(issued, now)
+    return {"question_id": question_id, "recorded": first, "answered": bool(issued["answered"]),
+            "server_time": now, **timing}
 
 
 @router.post("/answer")
