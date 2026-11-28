@@ -46,7 +46,7 @@ export function regionStatusText(r) {
 }
 const SHORT = { ae: "BAE", tr: "Türkiye" };
 
-export function theatreMap(data, { selected = null, onSelect = null, compact = false } = {}) {
+export function theatreMap(data, { selected = null, onSelect = null, compact = false, highlight = null } = {}) {
   const regions = data.regions || [];
   const home = regions.find((r) => r.kind === "start");
   const pool = regions.find((r) => r.kind === "unattributed");
@@ -176,6 +176,7 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
     return Number.isFinite(x0) ? [x0, y0, x1, y1] : worldBounds;
   }
   function theatreBounds() {
+    if (lit?.size) return boundsOf([home?.key, ...lit].filter(Boolean));
     const keys = [home?.key, current?.key, selectedKey,
       ...regions.filter((r) => r.code && r.status !== "locked").map((r) => r.key)].filter(Boolean);
     return boundsOf([...new Set(keys)]);
@@ -365,6 +366,7 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
     }
     ready = true;
     el.classList.add("ready");
+    applyHighlight();
     select(selectedKey);
   }
 
@@ -402,6 +404,23 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
       { duration: d * 1.6, delay: 200 + i * 45, easing: token("--e-decel"), fill: "backwards" }));
     markList.forEach((m, i) => animate(m.el.querySelector(".wm-pin"), [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }],
       { duration: d, delay: 260 + i * 40, easing: token("--e-overshoot"), fill: "backwards" }));
+  }
+
+  // ---- bolum vurgusu: bolumun bolgeleri yanar, digerleri geri cekilir
+  let lit = highlight ? new Set(highlight) : null;
+  function applyHighlight() {
+    el.classList.toggle("lit", !!lit);
+    for (const [k, n] of Object.entries(nodes)) n.classList.toggle("inch", !!lit?.has(k));
+    for (const p of Object.values(paths)) {
+      const k = p.dataset.region;
+      p.classList.toggle("inch", !!(k && lit?.has(k)));
+    }
+  }
+  function highlightKeys(keys, { fly = true } = {}) {
+    lit = keys ? new Set(keys) : null;
+    if (!ready) return;
+    applyHighlight();
+    if (fly && keys?.length) flyTo(boundsOf([home?.key, ...keys].filter((k) => k && regions.find((r) => r.key === k)?.code)));
   }
 
   // ---- secim
@@ -453,5 +472,5 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
     loops.forEach((a) => a?.cancel());
   }
 
-  return { el, select, celebrate, slot, ready: readyPromise, cancel, flyTo: () => flyTo(theatreBounds()) };
+  return { el, select, celebrate, slot, ready: readyPromise, cancel, highlight: highlightKeys, flyTo: () => flyTo(theatreBounds()) };
 }
