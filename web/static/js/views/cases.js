@@ -186,24 +186,21 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
 async function render(query) {
   const kind = query.tur || "";
   el.append(skeleton(4));
-  let next, summary, catalog;
+  let next;
   try {
-    [next, summary, catalog] = await Promise.all([
-      api.get(`/api/cases/next${qs({ kind: kind || null })}`),
-      api.get("/api/cases/summary"),
-      api.get("/api/cases/catalog").catch(() => ({})),
-    ]);
+    next = await api.get(`/api/cases/next${qs({ kind: kind || null })}`);
   } catch (e) {
     el.replaceChildren(emptyState("Vaka sorusu alınamadı", e.message));
     return;
   }
+  // Soru hemen gosterilir; ozet ve tur dugmeleri arkadan gelir (#24).
+  const later = Promise.all([api.get("/api/cases/summary").catch(() => null), api.get("/api/cases/catalog").catch(() => ({}))]);
   el.replaceChildren();
-  const kinds = catalog.kinds_tr || {};
-  const seg = h("div.seg", { role: "group", "aria-label": "Soru türü" },
-    [["", "Karışık"], ...Object.entries(kinds)].map(([value, label]) => h("button", {
-      "aria-pressed": String(kind === value),
-      onclick: () => navigate("vaka", [], { tur: value || null }),
-    }, label)));
+  const segButton = ([value, label]) => h("button", {
+    "aria-pressed": String(kind === value),
+    onclick: () => navigate("vaka", [], { tur: value || null }),
+  }, label);
+  const seg = h("div.seg", { role: "group", "aria-label": "Soru türü" }, segButton(["", "Karışık"]));
   const sessionLine = h("p.small.faint.cs-session");
   const drawSession = () => {
     sessionLine.textContent = session.n
@@ -211,9 +208,13 @@ async function render(query) {
       : "Bu oturumda henüz soru cevaplamadın.";
   };
   drawSession();
-  const summarySlot = h("div");
+  const summarySlot = h("div", {}, skeleton(2));
   const drawSummary = (s) => summarySlot.replaceChildren(summaryBlock(s));
-  drawSummary(summary);
+  later.then(([summary, catalog]) => {
+    seg.append(...Object.entries(catalog?.kinds_tr || {}).map(segButton));
+    if (summary) drawSummary(summary);
+    else summarySlot.replaceChildren();
+  });
 
   const host = h("div");
   if (!next?.case) {

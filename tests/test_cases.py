@@ -406,3 +406,34 @@ def test_glossary_text_edits_do_not_invalidate_issued_questions():
     bad["options"][0]["label"] = "T0000 Uydurma"
     with pytest.raises(ValueError):
         cases.grade(bad, bad["options"][0]["id"])
+
+
+# ---------------------------------------------------------------- #24: katalog onceden hesaplanir
+
+
+def test_precomputed_catalog_is_fresh():
+    """Parmak izi tutmuyorsa: `.venv/bin/python tools/build-case-catalog.py` ile yenileyin."""
+    with open(cases.CATALOG_PATH, encoding="utf-8") as fh:
+        data = json.load(fh)
+    assert data["fingerprint"] == cases.catalog_fingerprint(), \
+        "training/case_catalog.json eskimis: tools/build-case-catalog.py ile yeniden uretin"
+    pre = cases._precomputed()
+    assert pre is not None and set(pre["kinds"]) == set(cases.KINDS)
+    assert all(set(v) == set(cases.DIFFICULTIES) for v in pre["kinds"].values())
+    assert pre["total"] == {d: sum(pre["kinds"][k][d] for k in cases.KINDS) for d in cases.DIFFICULTIES}
+    for kind, subs in cases.SUBFORMS.items():
+        for d in cases.DIFFICULTIES:
+            assert pre["kinds"][kind][d] == sum(pre["subforms"][s][d] for s in subs)
+
+
+def test_catalog_uses_file_and_falls_back_when_stale(monkeypatch):
+    monkeypatch.setattr(cases, "_catalog_cache", None)
+    monkeypatch.setattr(cases, "count_catalog", lambda: pytest.fail("dosya tazeyken canli sayim yapilmamali"))
+    assert cases.catalog() == cases._precomputed()
+    # Parmak izi tutmazsa (kaynak ya da veri degisti) eski davranis: canli sayim.
+    monkeypatch.setattr(cases, "_catalog_cache", None)
+    monkeypatch.setattr(cases, "catalog_fingerprint", lambda: "baska")
+    sentinel = {"version": cases.VERSION, "kinds": {}, "subforms": {}, "total": {}}
+    monkeypatch.setattr(cases, "count_catalog", lambda: sentinel)
+    assert cases.catalog() == sentinel
+    monkeypatch.setattr(cases, "_catalog_cache", None)

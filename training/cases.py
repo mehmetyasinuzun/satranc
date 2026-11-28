@@ -44,6 +44,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import random
 import re
 import threading
@@ -174,11 +175,13 @@ class _Index:
         self.max_year = max(years)
 
     def _attack(self, gid: str) -> _Actor:
-        rec = adversary.get(gid)
+        # Kadro kayitlari salt okunur kullanilir: ``adversary.get``/``dossier`` her cagrida
+        # derin kopya uretir ve indeksin kurulus suresinin cogu buydu (#24). Indeks bu
+        # kayitlari degistirmez; tuttugu her yapi burada yeniden kurulur.
+        rec = adversary._lookup(gid)
         refs = {r["name"]: r["url"] for r in rec.get("references", []) if r.get("url")}
         page = {"name": f"MITRE ATT&CK {gid}", "url": rec["url"]}
-        doss = adversary.dossier(gid)
-        hand = doss.get("dossier") if doss["source"] == "dossier-tr" else None
+        hand = adversary._data().dossiers.get(gid)
         dsrc = {s["name"]: s["url"] for s in (hand or {}).get("sources", [])}
 
         def cite(names: Iterable[str]) -> list[dict]:
@@ -226,7 +229,7 @@ class _Index:
             if t["parent"]:
                 actor.sub_roots.add(t["parent"])
             if t["id"] not in self.tech:
-                gloss = adversary.technique_info(t["id"]) or {}
+                gloss = adversary._techniques_tr()["techniques"].get(t["id"]) or {}
                 self.tech[t["id"]] = {"name": t["name"], "tactics": t["tactics"], "url": t["url"],
                                       "summary_tr": gloss.get("summary_tr", ""),
                                       "explain_tr": gloss.get("explain_tr", ""),
@@ -1100,30 +1103,79 @@ def summary(history: Iterable[dict]) -> dict:
     }
 
 
+#: Onceden hesaplanmis katalog (``tools/build-case-catalog.py``). Katalogu canli saymak her
+#: kurulabilir soru maddesini kurmak demektir (yerelde ~50 sn, tarayicida dakikalar; #24).
+CATALOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "case_catalog.json")
+
+
+def catalog_fingerprint() -> str:
+    """Katalogun dayandigi her girdinin parmak izi: bu modulun kaynagi ve kadro veri dosyalari.
+
+    Biri degisirse onceden hesaplanmis dosya kullanilmaz; katalog canli sayilir (eski davranis)
+    ve ``tests/test_cases.py`` dosyanin yenilenmesini ister.
+    """
+    digest = hashlib.sha256(f"cases-catalog|v{VERSION}".encode())
+    for path in (os.path.abspath(__file__), adversary.GROUPS_PATH, adversary.DOSSIERS_PATH,
+                 adversary.EXTRA_PATH, adversary.TECHNIQUES_TR_PATH):
+        digest.update(os.path.basename(path).encode())
+        if os.path.exists(path):
+            with open(path, "rb") as fh:
+                digest.update(fh.read())
+    return digest.hexdigest()
+
+
+def _int_keys(d: dict) -> dict:
+    return {int(k): v for k, v in d.items()}
+
+
+def _precomputed() -> Optional[dict]:
+    if not os.path.exists(CATALOG_PATH):
+        return None
+    try:
+        with open(CATALOG_PATH, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if data.get("fingerprint") != catalog_fingerprint():
+        return None
+    c = data["catalog"]
+    return {"version": c["version"],
+            "kinds": {k: _int_keys(v) for k, v in c["kinds"].items()},
+            "subforms": {k: _int_keys(v) for k, v in c["subforms"].items()},
+            "total": _int_keys(c["total"])}
+
+
+def count_catalog() -> dict:
+    """Katalogu canli sayar (yavas): her madde gercekten kurulabiliyor mu diye denenir."""
+    kinds: dict[str, dict] = {}
+    subs: dict[str, dict] = {}
+    for kind in KINDS:
+        kinds[kind] = {}
+        for d in DIFFICULTIES:
+            count = Counter()
+            for item in _items(kind, d):
+                rng = random.Random(f"catalog|{_canon(list(item))}|{d}")
+                if _BUILDERS[item[0]](item, d, rng) is not None:
+                    count[item[0]] += 1
+            kinds[kind][d] = sum(count.values())
+            for sub in SUBFORMS[kind]:
+                subs.setdefault(sub, {})[d] = count[sub]
+    return {"version": VERSION, "kinds": kinds, "subforms": subs,
+            "total": {d: sum(kinds[k][d] for k in KINDS) for d in DIFFICULTIES}}
+
+
 def catalog() -> dict:
     """Her tur, alt bicim ve zorlukta uretilebilen ayri soru sayisi.
 
     Bir soru maddesi (alt bicim, konu dusman, cevap) gercekten kurulabiliyorsa
     sayilir; celdirici ve ipucu secimi tohuma gore degistigi icin ayni madde
     farkli tohumlarla farkli seceneklerle gelebilir, bu cesitlilik sayilmaz.
+
+    Parmak izi tutan onceden hesaplanmis dosya varsa ondan okunur (aninda); yoksa
+    canli sayilir ve sonuc oturum boyunca saklanir.
     """
     global _catalog_cache
     with _lock:
-        if _catalog_cache is not None:
-            return copy.deepcopy(_catalog_cache)
-        kinds: dict[str, dict] = {}
-        subs: dict[str, dict] = {}
-        for kind in KINDS:
-            kinds[kind] = {}
-            for d in DIFFICULTIES:
-                count = Counter()
-                for item in _items(kind, d):
-                    rng = random.Random(f"catalog|{_canon(list(item))}|{d}")
-                    if _BUILDERS[item[0]](item, d, rng) is not None:
-                        count[item[0]] += 1
-                kinds[kind][d] = sum(count.values())
-                for sub in SUBFORMS[kind]:
-                    subs.setdefault(sub, {})[d] = count[sub]
-        _catalog_cache = {"version": VERSION, "kinds": kinds, "subforms": subs,
-                          "total": {d: sum(kinds[k][d] for k in KINDS) for d in DIFFICULTIES}}
+        if _catalog_cache is None:
+            _catalog_cache = _precomputed() or count_catalog()
         return copy.deepcopy(_catalog_cache)

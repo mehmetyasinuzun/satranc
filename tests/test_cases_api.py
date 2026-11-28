@@ -211,3 +211,12 @@ def test_briefing_case_timer_starts_when_shown(client, database):
     client.get(f"/api/campaign/missions/{m['key']}/case", headers=ph)
     out = client.post("/api/cases/answer", json={"question": q, "choice": _right(q)}, headers=ph).json()
     assert out["elapsed_ms"] >= 7000 and out["mission_key"] == m["key"]
+
+
+def test_catalog_endpoint_is_fast(client):
+    """#24: katalog istegi soruyu bekletmesin (onceden hesaplanmis dosya)."""
+    cases._catalog_cache = None
+    started = time.time()
+    out = client.get("/api/cases/catalog").json()
+    assert time.time() - started < 2.0
+    assert out["total"] == {str(k): v for k, v in cases._precomputed()["total"].items()} and out["kinds_tr"]
