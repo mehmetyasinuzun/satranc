@@ -23,3 +23,6 @@ node_modules/
 dist/
 .cache/
 .wrangler/
+
+# Tarayici testleri (e2e/, Playwright)
+e2e-output/
