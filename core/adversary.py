@@ -32,6 +32,7 @@ GROUPS_PATH = os.path.join(DATA_DIR, "attack-groups.json")
 DOSSIERS_PATH = os.path.join(DATA_DIR, "dossiers-tr.json")
 EXTRA_PATH = os.path.join(DATA_DIR, "extra-actors.json")
 LICENSE_PATH = os.path.join(DATA_DIR, "LICENSE-MITRE-ATTACK.txt")
+TECHNIQUES_TR_PATH = os.path.join(DATA_DIR, "techniques-tr.json")
 
 #: ``by_country`` ve ``countries`` icin atfi bilinmeyen gruplarin kovasi.
 UNKNOWN = "unknown"
@@ -387,3 +388,45 @@ def attribution() -> dict[str, str]:
 def country_name(code: Optional[str]) -> str:
     """ISO kodunun Turkce adi; bilinmiyorsa 'Bilinmiyor'."""
     return COUNTRY_TR.get(code or UNKNOWN, code or COUNTRY_TR[UNKNOWN])
+
+
+# --------------------------------------------------------------------------
+# Teknik ve taktik sozlugu (Turkce aciklamalar)
+# --------------------------------------------------------------------------
+_glossary: Optional[dict[str, Any]] = None
+_glossary_lock = threading.Lock()
+
+
+def _techniques_tr() -> dict[str, Any]:
+    """``techniques-tr.json``: kadronun kullandigi teknikler ve tum taktikler; ilk kullanimda yuklenir."""
+    global _glossary
+    with _glossary_lock:
+        if _glossary is None:
+            data = _read_optional(TECHNIQUES_TR_PATH, {})
+            tactics = data.get("tactics", {})
+            _glossary = {
+                "techniques": data.get("techniques", {}),
+                "tactics": tactics,
+                "tactic_ids": {t["id"].upper(): short for short, t in tactics.items() if t.get("id")},
+            }
+        return _glossary
+
+
+def technique_info(tid: str) -> Optional[dict[str, Any]]:
+    """Teknigin Ingilizce adi ve url'si ile Turkce ozeti, aciklamasi ve tespit notu; sozlukte yoksa None.
+
+    Donen alanlar: ``id``, ``name_en``, ``url``, ``tactics``, ``parent``,
+    ``summary_en`` (ATT&CK aciklamasinin ilk cumlesi), ``detection`` (ATT&CK tespit
+    stratejisi kimlikleri), ``summary_tr``, ``explain_tr``, ``detect_tr``.
+    """
+    entry = _techniques_tr()["techniques"].get((tid or "").strip().upper())
+    return copy.deepcopy(entry) if entry else None
+
+
+def tactic_info(shortname: str) -> Optional[dict[str, Any]]:
+    """Taktigin Ingilizce ve Turkce adi, url'si, ozeti ve aciklamasi; kisa ad ("initial-access") ya da TA kimligi kabul edilir."""
+    glossary = _techniques_tr()
+    key = (shortname or "").strip()
+    short = key.lower() if key.lower() in glossary["tactics"] else glossary["tactic_ids"].get(key.upper())
+    entry = glossary["tactics"].get(short) if short else None
+    return copy.deepcopy(entry) if entry else None
