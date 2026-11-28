@@ -74,3 +74,10 @@
   :root:not([data-motion="full"]) .mx-hit { transition: none; }
 }
 :root[data-motion="reduced"] .mx-hit { transition: none; }
+
+/* Satir basi teknik cipi (views/ttp.js, satranc cesidi): kod ustte, ad altta; tablo hucresine sigar. */
+.mx-tech .ttp-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%;
+  border-color: transparent; background: transparent; padding: 2px var(--s-1); }
+.mx-tech .ttp-chip:hover, .mx-tech .ttp-chip.is-open { border-color: var(--alt); background: color-mix(in srgb, var(--alt) 10%, transparent); }
+.mx-tech .ttp-id { font: 500 var(--fs-micro)/1.2 var(--f-mono); }
+.mx-tech .ttp-name { color: var(--ink-1); font-weight: 500; white-space: normal; }

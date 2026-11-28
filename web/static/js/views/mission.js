@@ -16,6 +16,7 @@ import { renderOpeningTree } from "./openingTree.js";
 import { sheet, fmtSan } from "./common.js";
 import { adversaryBrief } from "./adversaryPicker.js";
 import * as fx from "../ui/fx.js";
+import { adversaryTechniques, signatureChips } from "./ttp.js";
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const GRADE_TR = { exact: "Tam isabet", candidate: "Yakın", miss: "Tutmadı", skip: "Geçildi" };
@@ -378,6 +379,23 @@ function intentRow(label, r) {
 }
 
 /** Gorev sonu: tahmin ozeti, plan uyumu ve (analiz bitince) bu oyunun teknik matrisi. */
+/**
+ * Dusmanin imza teknikleri (yan serit ve gorev raporu): her teknik bir cip; uzerine gelince ya da
+ * dokununca Turkce aciklamasi, nasil fark edildigi ve bu dusmana ozgu notu acilir. Teknik yoksa kendini kaldirir.
+ */
+export function adversaryTtp(actor, { title = "Düşmanın imza teknikleri", hint = true, cls = "" } = {}) {
+  const list = h("div.ms-ttp-list", {}, h("div.ttp-skel", { "aria-hidden": "true" }, h("i"), h("i.short")));
+  const el = h(`section.ms-ttp${cls}`, { "aria-label": title },
+    h("div.micro", {}, title),
+    hint ? h("p.small.faint.ms-ttp-hint", {}, "Üstüne gel ya da dokun: ne olduğu, nasıl fark edildiği.") : null,
+    list);
+  adversaryTechniques(actor?.id).then((items) => {
+    if (!items.length) { el.remove(); return; }
+    list.replaceChildren(signatureChips(items));
+  });
+  return el;
+}
+
 export function missionReport(summary, actor = null) {
   const f = summary.forecast || {};
   const hit = f.hit || {};
@@ -406,6 +424,7 @@ export function missionReport(summary, actor = null) {
     actor ? h("p.small.ms-rep-actor", {}, `Düşman: ${actor.name} · ${actor.kind_tr || "tür bilinmiyor"} · atfedilen ülke ${actor.country_tr || "bilinmiyor"}`,
       actor.style_label ? ` · tarz: ${actor.style_label}` : "", " ",
       h("button.btn.sm.ghost", { onclick: () => navigate("dusmanlar", [actor.id]) }, icon("doc", "sm"), "Dosyayı aç")) : null,
+    actor ? adversaryTtp(actor, { title: "Bu düşmanın imza teknikleri", hint: false, cls: ".ms-ttp-report" }) : null,
     h("div.ms-rep", {},
       h("section.ms-rep-block", {},
         h("div.micro", {}, "Düşmanı okuma"),
