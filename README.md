@@ -91,6 +91,24 @@ npx wrangler dev   # dist/'i COOP/COEP başlıklarıyla yerelde sunar
 - Ayarlar → Veri: yedeği indir / yedekten yükle (tek SQLite dosyası).
 - `main`'e her gönderimde Cloudflare Workers otomatik derler ve yayınlar (`wrangler.jsonc`).
 
+### Tarayıcı testleri
+
+`e2e/` klasöründeki Playwright testleri tarayıcı sürümünü gerçek motorlarda uçtan uca dener: WebKit (Safari'nin motoru) iPhone dikey ve yatay ile iPad, Chromium Android telefon (Pixel 7), Firefox masaüstü, Chromium 1280×800 ve 1920×1080. Telefon ve tablette dokunma, masaüstünde fare ve klavye kullanılır.
+
+```bash
+npx playwright install chromium webkit firefox   # bir kez; tarayıcılar kullanıcı önbelleğine iner
+npm run build
+npm run e2e                                       # dist/'in bir kopyasını COOP/COEP başlıklarıyla sunar ve dener
+E2E_URL=https://satranc.mehmetyasinuzun.com.tr npm run e2e   # yayındaki siteye karşı
+npm run e2e -- --project=webkit-iphone e2e/03-input.spec.mjs  # tek profil, tek senaryo
+```
+
+- Senaryolar: soğuk açılış ve yeni sürüm bildirimi, ilk açılıştan ilk göreve, gerçek girdiyle oyun (dokunma, sürükle-bırak, klavye, ön-hamle, terfi, tahtayı çevirme), görev özellikleri (tahmin, plan, alarm, terk), yön değişimi ve %200 metin, kalıcılık ve yedek, diğer ekranlar, başarım.
+- Çıktılar `e2e-output/` altında (depoya girmez): `summary.md` (geçti/kaldı matrisi, bulgular, ölçümler), `shots/<profil>/` ekran görüntüleri, `metrics/` ham ölçümler, `html/` Playwright raporu.
+- Testler bir bulgu bulunca hemen durmaz: bulgu önem derecesiyle (`kritik`, `yuksek`, `orta`, `dusuk`) kaydedilir; yalnız kritik bulgular testi kırar.
+- `E2E_URL` ile yayındaki siteye bağlanırken hiçbir şey sunucuya yazılmaz; veri yalnız test tarayıcısının kendi deposuna gider. Yeni sürüm bildirimi testi yalnız yerelde çalışır.
+- WebKit ve Firefox'ta Playwright çok adımlı dokunma göndermez: oralarda dokunarak sürükleme, sayfada `pointerType: "touch"` işaretçi olaylarıyla taklit edilir. Sanal klavye ve iPhone güvenli alanı da taklit edilemez; klavye görünür alanı kısaltarak, güvenli alan stil kuralları okunarak denetlenir.
+
 ---
 
 ## Kullanım
