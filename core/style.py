@@ -36,7 +36,7 @@ Iki secim kurali:
 
 * ``choose``          -- referans motorun en iyi hamlesi: tarz en fazla ``margin_wp``
                          kaybettirir (tam guclu rakip).
-* ``choose_anchored`` -- referans guc sinirli motorun hamlesi (capa): tarz yalnizca
+* ``choose_anchored`` -- referans guc modelinin hamlesi (capa, ``core.humanlike``): tarz yalnizca
                          capaya iki yonde de ``margin_wp`` yakin bir adayla onu
                          degistirir; rakibin gucu degismez.
 
@@ -724,8 +724,9 @@ def choose_anchored(board: chess.Board, anchor: chess.Move | str, lines: Any,
                     seed: Optional[int | str] = None, balance: float = 0.0) -> dict[str, Any]:
     """Guc sinirli rakip icin tarz secimi: referans motorun en iyisi degil, **capa** hamledir.
 
-    ``anchor``: guc sinirli motorun (``EnginePool.play(elo=...)``) sectigi hamle; rakibin
-    gucunu o belirler. Tarz yalnizca capanin kazanma olasiligina iki yonde de ``margin_wp``
+    ``anchor``: guc modelinin (``EnginePool.play(elo=...)``, yani ``core.humanlike``:
+    o cevrimici derecedeki insan gibi hata yapan secim) sectigi hamle; rakibin gucunu
+    o belirler. Tarz yalnizca bu capanin etrafinda secer, gucu degistirmez. Tarz yalnizca capanin kazanma olasiligina iki yonde de ``margin_wp``
     kadar yakin bir adayla onu degistirebilir: ne belirgin daha kotu ne belirgin daha iyi,
     boylece 1200'luk rakip 1200 civarinda kalir.
 
