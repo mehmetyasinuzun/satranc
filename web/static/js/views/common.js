@@ -236,6 +236,8 @@ export function boardStage(container, { orientation = "white", interactive = fal
   board.destroy = () => { detach(); destroyBoard?.(); };
   board.on("flip", () => { api_.orientation = board.orientation; api_.placePlates(); });
   api_.placePlates();
+  // Ilk olcum hemen: tahta ilk karede son boyunda cizilir (ResizeObserver + rAF bir kare gecikir).
+  if (holder.isConnected) refit();
   return api_;
 }
 

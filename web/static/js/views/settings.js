@@ -9,7 +9,9 @@ import { toast, confirm } from "../ui/overlays.js";
 import { sound, applyVolume } from "../ui/sound.js";
 import { applyTheme } from "../shell.js";
 import { keyScope, sheet } from "./common.js";
-import { browserRuntime, requestPersistentStorage, storageStatus, whenSaved } from "../runtime/bridge.js";
+import { browserRuntime, storageStatus, storageEstimate } from "../runtime/bridge.js";
+import { askPersistence, downloadBackup, downloadPgn, restoreFlow, loadSafetyCopy, dropSafetyCopy } from "../core/vault.js";
+import { bytes } from "../core/vaultPolicy.js";
 
 let keys = null;
 
@@ -149,22 +151,29 @@ function soundSheet() {
   ]);
 }
 
+// ---------------------------------------------------------------- veri koruma
+// Veri bu tarayicida durur; burada ne kadar guvende oldugu ve yedegi tek yerde gorunur.
+
 function storageRow() {
   const state = h("span.chip", {}, "…");
-  const action = h("button.btn.sm", { hidden: true, onclick: async () => {
-    const granted = await requestPersistentStorage();
-    toast(granted ? "Kalıcı depolama açıldı." : "Tarayıcı kalıcı depolamaya şimdilik izin vermedi; düzenli yedek al.", granted ? "success" : "info");
-    paint();
-  } }, "Kalıcı yap");
+  const line = h("span.faint", {}, "Durum okunuyor…");
+  const usage = h("span.faint.vault-usage", {});
+  const action = h("button.btn.sm", { style: { display: "none" }, onclick: async () => { action.disabled = true; await askPersistence(); action.disabled = false; } },
+    icon("shield", "sm"), "Kalıcı yap");
   const paint = async () => {
     const { supported, persisted } = await storageStatus();
     state.className = `chip ${persisted ? "onay" : "dikkat"}`;
-    state.textContent = !supported ? "DESTEK YOK" : persisted ? "AÇIK" : "KAPALI";
-    action.hidden = !supported || persisted;
+    state.textContent = !supported ? "DESTEK YOK" : persisted ? "KALICI" : "SİLİNEBİLİR";
+    line.textContent = !supported ? "Bu tarayıcı kalıcı depolamayı desteklemiyor; düzenli yedek al."
+      : persisted ? "Tarayıcı bu veriyi silmeyecek." : "Tarayıcı yer daralınca bu veriyi silebilir.";
+    // .btn display kurali [hidden]i ezer: gorunurluk dogrudan ayarlanir.
+    action.style.display = !supported || persisted ? "none" : "";
+    const { usage: used, quota } = await storageEstimate();
+    usage.textContent = used === null ? "" : `Kullanılan ${bytes(used)}${quota ? ` · tarayıcının ayırdığı alan ${bytes(quota)}` : ""}`;
   };
   paint();
-  return row("Kalıcı depolama", "Açıkken tarayıcı yer darlığında bile bu siteyi silmez. Kapalıysa yedek almayı ihmal etme.",
-    h("div.row", {}, state, action));
+  window.addEventListener("satranc:storage-status", paint);
+  return row("Depolama", h("span.vault-lines", {}, line, usage), h("div.row", {}, state, action));
 }
 
 function backupRows() {
@@ -172,44 +181,49 @@ function backupRows() {
   const paint = async () => {
     try {
       const info = await api.get("/api/backup/info");
-      last.textContent = info.last_backup ? `Son yedek: ${dateShort(info.last_backup)} (${relTime(info.last_backup)})` : "Henüz yedek alınmadı.";
+      let since = 0;
+      try { since = JSON.parse(localStorage.getItem("satranc.vault") || "{}").gamesSince || 0; } catch { /* */ }
+      last.textContent = info.last_backup
+        ? `Son yedek ${dateShort(info.last_backup)} (${relTime(info.last_backup)})${since ? ` · o günden beri ${since} oyun` : ""}.`
+        : "Henüz yedek alınmadı.";
     } catch { last.textContent = ""; }
   };
   paint();
-  const download = h("button.btn.sm", { onclick: async () => {
-    try {
-      const { blob, name } = await api.blob("/api/backup");
-      const a = h("a", { href: URL.createObjectURL(blob), download: name || "satranc-yedek.sqlite" });
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-      toast("Yedek indirildi.", "success");
-      paint();
-    } catch (e) { toast(e.message, "error"); }
-  } }, icon("download", "sm"), "Yedeği indir");
+  window.addEventListener("satranc:backup", paint);
+  const download = h("button.btn.sm.primary", { onclick: () => downloadBackup(download) },
+    icon("download", "sm"), h("span.vault-btn-label", {}, "Yedeği indir"));
+  const pgn = h("button.btn.sm", { onclick: () => downloadPgn(pgn) }, icon("doc", "sm"), h("span.vault-btn-label", {}, "Oyunları PGN olarak indir"));
   const picker = h("input", { type: "file", accept: ".sqlite,.db,application/vnd.sqlite3,application/x-sqlite3", hidden: true });
   picker.addEventListener("change", async () => {
     const file = picker.files?.[0];
     picker.value = "";
-    if (!file) return;
-    const buffer = await file.arrayBuffer();
-    const header = new TextDecoder().decode(new Uint8Array(buffer, 0, Math.min(16, buffer.byteLength)));
-    if (header !== "SQLite format 3\u0000") { toast("Bu dosya bir SQLite yedeği değil.", "error"); return; }
-    if (!(await confirm("Yedekten yükle", `${file.name} yüklenecek. Şu anki tüm profiller, oyunlar, bulmacalar ve repertuarlar bu yedektekilerle değiştirilir.`,
-      { ok: "Üzerine yaz ve yükle", danger: true }))) return;
-    try {
-      const result = await api.upload("/api/backup/restore", buffer);
-      if (browserRuntime) await whenSaved();
-      toast(`Yedek yüklendi: ${result.players} profil, ${result.games} oyun.`, "success");
-      try { localStorage.removeItem("satranc.lastProfile"); } catch { /* */ }
-      setTimeout(() => { location.hash = "#/"; location.reload(); }, 600);
-    } catch (e) { toast(e.message, "error"); }
+    if (file) await restoreFlow(await file.arrayBuffer(), { fileName: file.name });
   });
+  const safety = h("div.vault-safety-slot");
+  const paintSafety = async () => {
+    const copy = await loadSafetyCopy();
+    if (!copy) { safety.replaceChildren(); return; }
+    const s = copy.summary || { profiles: [], games: 0 };
+    const back = h("button.btn.sm", { onclick: () => restoreFlow(copy.data.slice(0), { fromSafety: true }) }, icon("undo", "sm"), "Bu kopyaya dön");
+    const save = h("button.btn.sm.ghost", { onclick: () => {
+      const a = h("a", { href: URL.createObjectURL(new Blob([copy.data])), download: `satranc-guvenlik-kopyasi-${copy.at.slice(0, 10)}.sqlite`, hidden: true });
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } }, icon("download", "sm"), "İndir");
+    const drop = h("button.btn.sm.ghost", { onclick: async () => {
+      if (!(await confirm("Güvenlik kopyasını sil", "Geri yükleme öncesindeki verinin kopyası silinecek.", { ok: "Sil", danger: true }))) return;
+      await dropSafetyCopy(); paintSafety();
+    } }, icon("trash", "sm"), "Sil");
+    safety.replaceChildren(row("Geri yükleme öncesi kopya",
+      `${dateShort(copy.at)} (${relTime(copy.at)}) · ${s.profiles.length} profil, ${s.games} oyun. Son yüklemeden önceki verin; bu tarayıcıda saklanıyor.`,
+      h("div.row.vault-safety", {}, back, save, drop)));
+  };
+  paintSafety();
   return [
-    row("Yedek", h("span", {}, "Tüm profiller ve verilerin tek bir SQLite dosyası olarak. ", last),
-      download),
-    row("Yedekten yükle", "Daha önce indirdiğin .sqlite yedeğini geri yükler; mevcut verinin yerine geçer.",
-      h("div", {}, picker, h("button.btn.sm", { onclick: () => picker.click() }, "Dosya seç"))),
+    row("Yedek", h("span.vault-lines", {}, h("span.faint", {}, "Tüm profiller, oyunlar, bulmacalar ve sefer ilerlemesi tek bir dosyada. "), last),
+      h("div.row.vault-backup", {}, download, pgn)),
+    row("Yedekten yükle", "Önce yedeğin içeriği gösterilir; onaylarsan şu anki verinin yerine geçer ve önceki verin bir kopya olarak saklanır.",
+      h("div", {}, picker, h("button.btn.sm", { onclick: () => picker.click() }, icon("undo", "sm"), "Dosya seç"))),
+    safety,
   ];
 }
 

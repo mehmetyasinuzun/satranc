@@ -21,6 +21,7 @@ import { createCampaignPlay } from "./campaignPlay.js";
 import { createStateBand, stateOf } from "./playState.js";
 import * as fx from "../ui/fx.js";
 import { setEngineThinking } from "../shell.js";
+import { onGameEnd as vaultGameEnd } from "../core/vault.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState } from "./common.js";
 
 let keys = null;
@@ -297,8 +298,14 @@ function scaleFor(list) {
 
 async function mountGame(liveId) {
   let state;
-  // Yuklenirken bos ekran yerine tahta yerinde bir iskelet.
-  const skel = h("div.ps-skel", {}, h("div.skel.ps-skel-band"), h("div.skel.ps-skel-board"));
+  // Odak kipi ilk karede kararlasir (kenar cubugu kayarak kapanmaz): iskelet de, tahta da son
+  // genislikte cizilir, ilk hamlede bir sey yer degistirmez.
+  const focusOn = setting("playFocus") !== false;
+  setFocusInstant(focusOn);
+  // Yuklenirken bos ekran yerine tahtanin son yerinde ve boyunda bir iskelet (ayni izgara).
+  const skelCol = h("div.board-col", {}, h("div.skel.ps-skel-band.ps-skel-narrow"), h("div.ps-skel-plate"), h("div.skel.ps-skel-board"), h("div.ps-skel-plate"));
+  const skel = h(`div.split.play-layout.ps-skel${focusOn ? ".focus" : ""}`, { "aria-busy": "true" }, skelCol,
+    h("section.ps-rail", {}, h("div.skel.ps-skel-band")));
   el.append(skel);
   try {
     state = await api.get(`/api/play/${liveId}`);
@@ -330,7 +337,7 @@ async function mountGame(liveId) {
   // Yan serit: oyunun durumuna gore degisen her sey (bant, alarm, tahmin, plan, harita, puan, rapor).
   // Tahta sutununda yalniz plakalar, tahta ve komuta seridi durur: hicbir panel tahtayi oynatmaz.
   const rail = h("section.ps-rail", { "aria-label": "Görev durumu" });
-  const layout = h("div.split.play-layout", {}, boardCol, rail, panel);
+  const layout = h(`div.split.play-layout${focusOn ? ".focus" : ""}`, {}, boardCol, rail, panel);
   el.append(title, layout);
 
   const stage = boardStage(boardCol, { orientation: state.user_color, interactive: false, evalbar: false, plates, premove: setting("premove") });
@@ -504,6 +511,15 @@ function browse(index) {
 }
 
 // ---------------------------------------------------------------- odak modu
+
+/** Odak kipini gecis animasyonu olmadan uygular (oyun ekranina giriste); Z ile degisim animasyonlu kalir. */
+function setFocusInstant(on) {
+  const root = document.documentElement;
+  root.dataset.focusInstant = "1";
+  root.dataset.focus = on ? "1" : "";
+  void root.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => { delete root.dataset.focusInstant; }));
+}
 
 function applyFocus(on) {
   if (!ctx) return;
@@ -1061,6 +1077,8 @@ function showEnd(state, { replay = true } = {}) {
   }
   ctx.endCard = { analysisBox, reviewBtn };
   ctx.campaign?.showResult(inner.querySelector(".row"), { card: inner, animate: replay });
+  // Veri koruma: sonuc sirasi bitince kalici depolama istegi (bir kez) ya da yedek hatirlatmasi.
+  if (replay) vaultGameEnd(state, { rail: ctx.ui.rail });
   keys.key("v", () => togglePeek(), "Sonuç kartını gizle / göster");
   if (replay) {
     // Son hamle ve devrilen sah once gorulsun; sonuc karti 1,8 sn sonra gelir.
