@@ -213,6 +213,7 @@ async function main() {
   await newFeatures();
   await glossary();
   await caseTiming();
+  await licences();
   console.log("duman testi geçti");
   process.exit(0);
 }
@@ -430,5 +431,36 @@ async function caseTiming() {
   const key = rt.call("GET", "/api/campaign", undefined, pid).data.regions[0].missions[1].key;
   [r, ms] = timed(() => rt.call("GET", `/api/campaign/missions/${key}/case`, undefined, pid));
   check(r.status === 200 && ms < 1000, `görev brifingi vakası ${ms} ms`);
+  rt.close();
+}
+
+// 9. Lisanslar (#48): bildirim ve kaynak dosyalari dist/'te, Hakkinda ekraninin verisi calisma ortaminda.
+async function licences() {
+  console.log("9. lisanslar ve Hakkında");
+  const { gunzipSync } = await import("node:zlib");
+  const notices = readFileSync(join(DIST, "THIRD-PARTY-NOTICES.txt"), "utf8");
+  for (const needle of ["GNU GENERAL PUBLIC LICENSE", "Mozilla Public License Version 2.0", "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+    "SIL OPEN FONT LICENSE Version 1.1", "The MITRE Corporation", "Colin M.L. Burnett", "Natural Earth", "CC0 1.0 Universal"]) {
+    check(notices.includes(needle), `THIRD-PARTY-NOTICES.txt: ${needle}`);
+  }
+  const source = readFileSync(join(DIST, "engine", "SOURCE.txt"), "utf8");
+  check(/stockfish\.js\/tree\/v\d+\.\d+\.\d+/.test(source) && source.includes("official-stockfish/Stockfish/tree/sf_"),
+        "engine/SOURCE.txt: stockfish.js ve Stockfish kaynak adresleri");
+  check(readFileSync(join(DIST, "engine", "Copying.txt"), "utf8").includes("Version 3, 29 June 2007"), "engine/Copying.txt: GPL-3.0");
+  const bundle = gunzipSync(readFileSync(join(DIST, "py", "app.tar.gz"))).toString("latin1");
+  check(bundle.includes("chess/LICENSE.txt") && bundle.includes("GNU GENERAL PUBLIC LICENSE"), "app.tar.gz: chess/LICENSE.txt");
+  const sw = readFileSync(join(DIST, "sw.js"), "utf8");
+  check(sw.includes('"/THIRD-PARTY-NOTICES.txt"') && sw.includes('"/engine/SOURCE.txt"'), "sw.js: bildirimler çevrimdışı önbellekte");
+  const about = readFileSync(join(DIST, "static", "js", "views", "about.js"), "utf8");
+  check(about.includes("/THIRD-PARTY-NOTICES.txt") && about.includes("/engine/SOURCE.txt") && about.includes("github.com/mehmetyasinuzun/satranc"),
+        "about.js: bildirim, motor kaynağı ve depo bağlantıları");
+  const rt = await startRuntime(null);
+  let r = rt.call("GET", "/api/adversaries?limit=500");
+  const groups = (r.data.adversaries || []).filter((a) => a.kind === "attack-group").length;
+  check(r.status === 200 && groups > 0, `Hakkında verisi: ${groups} ATT&CK grubu, ${(r.data.adversaries || []).length - groups} devlet birimi`);
+  r = rt.call("GET", "/api/tactics");
+  check(r.status === 200 && r.data.tactics.length > 0, `Hakkında verisi: ${r.data.tactics.length} taktik`);
+  r = rt.call("GET", "/api/adversaries/attribution");
+  check(r.status === 200 && /MITRE/.test(r.data.copyright), "Hakkında verisi: MITRE telif satırı");
   rt.close();
 }
