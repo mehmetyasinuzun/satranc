@@ -16,6 +16,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Query
 
 from core import adversary, style
+from web.routes.techniques import tactic_brief, tactics_info, technique_brief
 
 router = APIRouter(prefix="/api/adversaries", tags=["adversaries"])
 
@@ -133,6 +134,13 @@ def actor_dossier(actor: str) -> dict[str, Any]:
     data["kind"] = record["kind"]
     data["kind_tr"] = KIND_TR.get(record["kind"], record["kind"])
     data["group"] = _with_kind(data["group"])
+    hand = data.get("dossier") or {}
+    for item in hand.get("signature_techniques") or []:
+        item["summary_tr"] = technique_brief(item.get("id"))["summary_tr"]
+    facts = data.get("facts")
+    if facts and facts.get("tactic_profile") is not None:
+        # Taktik sayilarinin yanina Turkce adlar (matris sirasiyla); eski sozluk alani aynen kalir.
+        facts["tactic_profile_info"] = [{**tactic_brief(k), "count": n} for k, n in facts["tactic_profile"].items()]
     return data
 
 
@@ -149,6 +157,9 @@ def actor_techniques(actor: str) -> dict[str, Any]:
         items = adversary.techniques(record["id"])
     except KeyError:
         items = []
+    for item in items:
+        item["summary_tr"] = technique_brief(item["id"])["summary_tr"]
+        item["tactics_info"] = tactics_info(item.get("tactics"))
     return {"id": record["id"], "techniques": items}
 
 
@@ -168,5 +179,6 @@ def actor_style(actor: str) -> dict[str, Any]:
         "reasoning": data["reasoning"],
         "axis_labels": dict(style.AXIS_LABELS),
         "tactic_labels": dict(style.TACTIC_LABELS),
+        "tactics_info": {k: tactic_brief(k) for k in data["tactic_profile"]},
         "analogy_note": style.ANALOGY_NOTE,
     }
