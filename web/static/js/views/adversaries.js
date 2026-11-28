@@ -261,13 +261,21 @@ async function renderDossier(id) {
   const countryNode = g.country_tr && g.country
     ? h("div", {}, h("b", {}, g.country_tr),
       country?.matched ? h("span.small.faint", {}, " · kaynaktaki ifade: ", wordingQuote(country)) : null,
-      country?.sentence ? h("blockquote.adv-quote", { lang: "en" }, country.sentence) : null,
+      // Ingilizce kanit cumlesi kaynak alintisidir: acilir kutuda, Turkce bilgiden sonra (#13).
+      country?.sentence ? h("details.adv-src", {}, h("summary", {}, "Kaynaktaki cümle (İngilizce)"),
+        h("blockquote.adv-quote", { lang: "en" }, country.sentence)) : null,
       actor?.parent ? h("p.small", {}, "Bağlı olduğu kurum: ", h("span", { lang: "en" }, actor.parent.text), " ",
         actor.parent.source_url ? h("a", { href: actor.parent.source_url, target: "_blank", rel: "noopener noreferrer" }, "(kaynak)") : null) : null)
     : null;
-  const sponsor = ex.sponsor ? h("div", {}, h("span", { lang: "en" }, ex.sponsor.text),
-    ex.sponsor.wording?.length ? h("span.small.faint", {}, ` · ifade: `, h("q", { lang: "en" }, ex.sponsor.wording.join(", "))) : null) : null;
-  const motives = (g.motivations || []).map((m) => MOTIVE_TR[m] || m).join(", ");
+  const sponsor = ex.sponsor ? h("div", {},
+    h("span", {}, ex.sponsor.wording?.length ? "Kaynak bunu kesin değil, nitelemeyle yazıyor." : "Kaynakta belirtiliyor."),
+    h("details.adv-src", {}, h("summary", {}, "Kaynaktaki ifade (İngilizce)"),
+      h("q", { lang: "en" }, ex.sponsor.text),
+      ex.sponsor.wording?.length ? h("span.small.faint", {}, " · niteleme: ", h("q", { lang: "en" }, ex.sponsor.wording.join(", "))) : null)) : null;
+  // Amac: once ATT&CK'in motivasyon alani; yoksa Turkce dosyanin "Amac" bolumunun ilk cumlesi (#13).
+  const firstSentence = (text) => String(text || "").split(/(?<=[.!?])\s/)[0];
+  const motives = (g.motivations || []).map((m) => MOTIVE_TR[m] || m).join(", ")
+    || (dos?.mission?.length ? firstSentence(dos.mission[0].text) : "");
 
   const playBtn = h("button.btn.primary", { onclick: () => navigate("oyna", [], { dusman: d.id, yeni: "1" }) },
     icon("oyna", "sm"), "Bu düşmana karşı oyna");
@@ -310,7 +318,7 @@ async function renderDossier(id) {
         sheet("Künye", [h("dl.kv.adv-kv", {},
           field("Tür", d.kind_tr),
           field("Atfedilen ülke", countryNode),
-          ex.sponsor ? field("Kimin adına (kaynaktaki ifade)", sponsor) : null,
+          ex.sponsor ? field("Kimin adına", sponsor) : null,
           field("Faaliyet başlangıcı", ex.active_since ? sinceText(ex.active_since) : g.active_since ? sinceYear(g.active_since) : actor?.established || null),
           field("Amaç", motives || null),
           field("Takma adlar", aliasNodes.length ? h("div.chips", {}, aliasNodes) : null))]),
