@@ -342,7 +342,10 @@ def engine_reply(board: chess.Board, live: dict[str, Any], budget_ms: Optional[i
     movetime = live.get("movetime_ms") or 600
     if budget_ms is not None:
         movetime = max(50, min(movetime, budget_ms // 20))
-    result = interactive_pool().play(board, elo=live.get("engine_elo"), movetime_ms=movetime)
+    base = live.get("base_ms")
+    pressure = max(0.0, min(1.0, (0.1 - budget_ms / base) / 0.1)) if budget_ms is not None and base else 0.0
+    result = interactive_pool().play(board, elo=live.get("engine_elo"), movetime_ms=movetime,
+                                     seed=f"{live.get('id')}:{board.ply()}", pressure=pressure)
     if result.move is None or result.move not in board.legal_moves:
         return None, "none"
     if weights is not None and (budget_ms is None or budget_ms >= STYLE_MIN_BUDGET_MS):

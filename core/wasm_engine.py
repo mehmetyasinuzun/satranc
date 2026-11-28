@@ -112,6 +112,7 @@ class UciEngine:
         self.values: dict[str, Any] = {}
         self.search: Optional[_Search] = None
         self.closed = False
+        self.game: Any = None
         try:
             self._send("uci")
             for line in self._until(lambda ln: ln == "uciok", _STARTUP_TIMEOUT):
@@ -232,8 +233,14 @@ class UciEngine:
         multipv: Optional[int] = None,
         root_moves: Optional[Sequence[chess.Move]] = None,
         info: chess.engine.Info = chess.engine.INFO_ALL,
+        game: Any = None,
         **_: Any,
     ):
+        if game is not None and game is not self.game:
+            # python-chess ile ayni anlam: yeni oyun -> karma tablosu temizlenir.
+            self.game = game
+            self._send("ucinewgame")
+            self._sync()
         self.start(board, limit, multipv=multipv, root_moves=root_moves, info=info)
         search = self.finish(_search_timeout(limit))
         infos = search.infos or [{}]

@@ -31,7 +31,7 @@ from typing import Callable, Iterator, Optional, Sequence
 import chess
 import chess.engine
 
-from . import config
+from . import config, humanlike
 
 # ---------------------------------------------------------------------------
 # Motor konumu
@@ -300,30 +300,22 @@ def deeper(profile: AnalysisProfile) -> AnalysisProfile:
 class Strength:
     """Oynayan motorun gucu.
 
-    Stockfish'in ``UCI_Elo`` alt siniri 1320'dir; daha dusuk seviyeler
-    ``Skill Level`` + sig derinlikle uretilir.
+    ``elo`` bir **insanin cevrimici (Lichess) derecesi** olarak okunur: o derecedeki
+    insan kadar ve onun gibi hata yapan rakip (``core.humanlike``). Stockfish'in kendi
+    ``UCI_Elo``/``Skill Level`` ayarlari motor listelerine gore ayarli oldugu icin
+    kullanilmaz; dusuk seviyelerde insandan cok daha az hata yapiyordu.
     """
 
     key: str
     elo: Optional[int]           # None = sinirsiz
     label: str
-    skill: Optional[int] = None  # 0-20, elo < 1320 icin
-    depth: Optional[int] = None
+    skill: Optional[int] = None  # geriye donuk uyumluluk; kullanilmiyor
+    depth: Optional[int] = None  # geriye donuk uyumluluk; kullanilmiyor
 
 
-STRENGTHS: tuple[Strength, ...] = (
-    Strength("800", 800, "acemi", skill=0, depth=1),
-    Strength("1000", 1000, "yeni başlayan", skill=3, depth=3),
-    Strength("1200", 1200, "başlangıç", skill=6, depth=5),
-    Strength("1320", 1320, "başlangıç+"),
-    Strength("1500", 1500, "kulüp altı"),
-    Strength("1700", 1700, "kulüp"),
-    Strength("1900", 1900, "güçlü kulüp"),
-    Strength("2100", 2100, "uzman"),
-    Strength("2400", 2400, "usta"),
-    Strength("2700", 2700, "büyükusta"),
-    Strength("max", None, "tam güç"),
-)
+STRENGTHS: tuple[Strength, ...] = tuple(
+    Strength(str(level.elo), level.elo, level.label) for level in humanlike.LEVELS
+) + (Strength("max", None, "tam güç"),)
 
 
 def strength_for(elo: Optional[int]) -> Strength:
@@ -337,9 +329,6 @@ def strength_for(elo: Optional[int]) -> Strength:
 # ---------------------------------------------------------------------------
 # Motor havuzu
 # ---------------------------------------------------------------------------
-
-#: Odunc veren her motorun geri donmeden once sifirlanacak secenekleri.
-_RESET_OPTIONS = {"UCI_LimitStrength": False, "Skill Level": 20}
 
 
 class EnginePool:
@@ -544,36 +533,34 @@ class EnginePool:
         board: chess.Board,
         elo: Optional[int] = None,
         movetime_ms: int = 500,
+        seed: Optional[str] = None,
+        pressure: float = 0.0,
     ) -> chess.engine.PlayResult:
-        """Motorun hamlesini uretir. ``elo`` verilirse guc sinirlanir.
+        """Motorun hamlesini uretir.
 
-        Guc ayarlari odunc alinan motora uygulanir ve **motor havuza donmeden
-        once sifirlanir**; aksi halde sonraki analiz zayiflatilmis motorla
-        yapilirdi.
+        ``elo`` verilirse insan benzeri model oynar (``core.humanlike``): tum yasal
+        hamleler dugum sinirli tek aramayla puanlanir, secim o derecedeki insanin
+        hata dagilimini izler. ``seed`` (oyun kimligi + ply) ayni girdide ayni hamleyi
+        verir; ``pressure`` (0-1) sure baskisidir. ``movetime_ms`` yalnizca tam
+        gucte kullanilir. ``info["humanlike"]`` secimin ayrintisini tasir.
         """
-        strength = strength_for(elo) if elo is not None else STRENGTHS[-1]
-        limit = chess.engine.Limit(
-            time=max(0.02, movetime_ms / 1000.0),
-            depth=strength.depth,
-        )
+        if elo is not None:
+            level = humanlike.level_for(int(strength_for(elo).elo or elo))
+            with self.acquire() as engine:
+                # Cok izlekli arama dugum sinirinda bile tekrarlanabilir degil (14 konumun
+                # 14'unde degerler degisti); insan modeli tek izlekle arar, sonra geri alinir.
+                single = "Threads" in engine.options and self.threads_per_engine != 1
+                if single:
+                    engine.configure({"Threads": 1})
+                try:
+                    out = humanlike.choose_move(engine, board, level.elo, seed=seed, pressure=pressure)
+                finally:
+                    if single:
+                        engine.configure({"Threads": self.threads_per_engine})
+            return chess.engine.PlayResult(out["move"], None, {"humanlike": out})
+        limit = chess.engine.Limit(time=max(0.02, movetime_ms / 1000.0))
         with self.acquire() as engine:
-            options: dict[str, object] = {}
-            if strength.skill is not None and "Skill Level" in engine.options:
-                options["Skill Level"] = strength.skill
-                options["UCI_LimitStrength"] = False
-            elif strength.elo is not None and "UCI_LimitStrength" in engine.options:
-                low = int(engine.options["UCI_Elo"].min or 1320)
-                high = int(engine.options["UCI_Elo"].max or 3190)
-                options["UCI_LimitStrength"] = True
-                options["UCI_Elo"] = max(low, min(high, strength.elo))
-            try:
-                if options:
-                    engine.configure(options)
-                return engine.play(board, limit, info=chess.engine.INFO_SCORE)
-            finally:
-                reset = {k: v for k, v in _RESET_OPTIONS.items() if k in engine.options}
-                if reset:
-                    engine.configure(reset)
+            return engine.play(board, limit, info=chess.engine.INFO_SCORE)
 
 
 def prepare_eval(
