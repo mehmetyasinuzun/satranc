@@ -212,6 +212,7 @@ async function main() {
 
   await newFeatures();
   await glossary();
+  await caseTiming();
   console.log("duman testi geçti");
   process.exit(0);
 }
@@ -410,5 +411,24 @@ async function glossary() {
   check(r.status === 200 && r.data.name_tr === "İlk erişim", `taktik: ${r.data.id} ${r.data.name_tr}`);
   r = rt.call("GET", "/api/techniques/T9999");
   check(r.status === 404, "bilinmeyen teknik 404");
+  rt.close();
+}
+
+// 8. Vaka hizi (#24): soru, katalog, ozet ve gorev brifingi vakasi boş bir tarayici veritabaninda.
+async function caseTiming() {
+  console.log("8. vaka hızı (#24)");
+  const rt = await startRuntime(null);
+  const pid = rt.call("POST", "/api/profiles", { name: "Vaka Hızı", rating_estimate: 1500 }).data.profile.id;
+  let [r, ms] = timed(() => rt.call("GET", "/api/cases/next", undefined, pid));
+  check(r.status === 200 && r.data.case && ms < 1000, `ilk vaka sorusu ${ms} ms (sınır 1000 ms)`);
+  [r, ms] = timed(() => rt.call("GET", "/api/cases/catalog", undefined, pid));
+  check(r.status === 200 && r.data.total?.["1"] > 0 && ms < 1000, `katalog ${ms} ms (toplam ${Object.values(r.data.total).join("/")})`);
+  [r, ms] = timed(() => rt.call("GET", "/api/cases/summary", undefined, pid));
+  check(r.status === 200 && ms < 1000, `özet ${ms} ms`);
+  [r, ms] = timed(() => rt.call("GET", "/api/cases/next", undefined, pid));
+  check(r.status === 200 && r.data.case && ms < 1000, `ikinci vaka sorusu ${ms} ms`);
+  const key = rt.call("GET", "/api/campaign", undefined, pid).data.regions[0].missions[1].key;
+  [r, ms] = timed(() => rt.call("GET", `/api/campaign/missions/${key}/case`, undefined, pid));
+  check(r.status === 200 && ms < 1000, `görev brifingi vakası ${ms} ms`);
   rt.close();
 }
