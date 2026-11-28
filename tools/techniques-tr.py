@@ -37,6 +37,8 @@ FORMAT_VERSION = 1
 TURKISH = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 TECH_TR = ("summary_tr", "explain_tr", "detect_tr")
 TACTIC_TR = ("name_tr", "summary_tr", "explain_tr")
+#: Tek satirlik ozetin ust siniri (arayuzde ipucu satirina sigmasi icin).
+SUMMARY_MAX = 120
 
 
 def _load(path: str) -> dict:
@@ -165,8 +167,9 @@ def check(stix_path: str | None = None) -> list[str]:
                 problems.append(f"{tid}: {key} bos")
             elif not TURKISH.search(text):
                 problems.append(f"{tid}: {key} Turkce gorunmuyor")
-        if "\n" in (entry.get("summary_tr") or ""):
-            problems.append(f"{tid}: summary_tr tek satir olmali")
+        summary = entry.get("summary_tr") or ""
+        if "\n" in summary or len(summary) > SUMMARY_MAX:
+            problems.append(f"{tid}: summary_tr tek satir ve en fazla {SUMMARY_MAX} karakter olmali")
     if set(data.get("tactics", {})) != set(tactic_order):
         problems.append("taktik listesi ATT&CK taktikleriyle ayni degil")
     for short, entry in data.get("tactics", {}).items():
