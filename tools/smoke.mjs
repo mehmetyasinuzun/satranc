@@ -211,6 +211,7 @@ async function main() {
         "depolama riski: ret, gizli pencere, normal");
 
   await newFeatures();
+  await glossary();
   console.log("duman testi geçti");
   process.exit(0);
 }
@@ -396,4 +397,18 @@ open(path, "rb").read()
   r = rt3.call("GET", `/api/play/${r.data.active.length ? r.data.active[0].live_id : 1}`, undefined, 1);
   check(r.status === 200 && r.data.uci.length >= 2, "eski oyun yeni durum alanlarıyla açılıyor");
   rt3.close();
+}
+
+// 7. TTP sozlugu: teknik ve taktik kayitlari paketten yuklenir (profil gerekmez).
+async function glossary() {
+  console.log("7. TTP sözlüğü");
+  const rt = await startRuntime(null);
+  let r = rt.call("GET", "/api/techniques/T1566.001");
+  check(r.status === 200 && r.data.summary_tr && r.data.tactics_info[0]?.name_tr === "İlk erişim" && r.data.used_by_count > 0,
+        `teknik: ${r.data.id} ${r.data.name_en}: ${r.data.summary_tr}`);
+  r = rt.call("GET", "/api/tactics/TA0001");
+  check(r.status === 200 && r.data.name_tr === "İlk erişim", `taktik: ${r.data.id} ${r.data.name_tr}`);
+  r = rt.call("GET", "/api/techniques/T9999");
+  check(r.status === 404, "bilinmeyen teknik 404");
+  rt.close();
 }

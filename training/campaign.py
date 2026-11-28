@@ -543,6 +543,17 @@ def _rarity() -> dict[str, int]:
     return _cache["rarity"]
 
 
+def _tactic_tr(key: Optional[str]) -> dict[str, Any]:
+    """Taktigin sozlukteki kaydi (kimlik, Ingilizce ve Turkce ad, url); yoksa adlar None."""
+    info = adversary.tactic_info(key or "") if key else None
+    return {k: (info or {}).get(k) for k in ("id", "name_en", "name_tr", "url")} | {"shortname": key}
+
+
+def _summary_tr(tid: Optional[str]) -> Optional[str]:
+    info = adversary.technique_info(tid or "") if tid else None
+    return info.get("summary_tr") if info else None
+
+
 def intel_note(group_id: str) -> dict[str, Any]:
     """Gorev brifingi icin 2-3 kaynakli bilgi ve imza teknikleri. Hicbir cumle uydurulmaz:
     Turkce dosya varsa onun ozeti (kendi atiflariyla), yoksa ATT&CK aciklamasindan alintilar."""
@@ -583,6 +594,7 @@ def intel_note(group_id: str) -> dict[str, Any]:
     if hand and hand.get("signature_techniques"):
         for t in hand["signature_techniques"][:3]:
             techniques.append({"id": t["id"], "name": t.get("name"), "why": t.get("why"),
+                               "summary_tr": _summary_tr(t["id"]),
                                "url": f"https://attack.mitre.org/techniques/{t['id'].replace('.', '/')}",
                                "sources": _cite(record, t.get("cite") or [], hand.get("sources") or [])})
     else:
@@ -593,7 +605,9 @@ def intel_note(group_id: str) -> dict[str, Any]:
             listed = []
         for t in sorted(listed, key=lambda t: (rarity.get(t["id"], 0), t["id"]))[:3]:
             techniques.append({"id": t["id"], "name": t["name"], "why": None, "url": t["url"],
-                               "tactics": t["tactics"], "sources": [_attack_source(record)]})
+                               "summary_tr": _summary_tr(t["id"]), "tactics": t["tactics"],
+                               "tactics_info": [_tactic_tr(k) for k in t["tactics"]],
+                               "sources": [_attack_source(record)]})
     return {"label": labels["intel"], "note": labels["intel_note"], "facts": facts[:3], "techniques": techniques,
             "attribution": (config()["text"]["attribution"].format(country=adversary.country_name(record["country"]))
                             if record.get("country") else config()["text"]["unattributed"]),
@@ -712,7 +726,8 @@ def debrief(database: Any, live: dict[str, Any], m: dict[str, Any], outcome: str
         lines.append({"kind": "techniques", "analogy": True, "text": t["techniques"].format(
             list=", ".join(f"{x['id']} {x['name']}" for x in techniques))})
     return {"label": st["labels"]["debrief"], "lines": lines, "note": st["labels"]["debrief_note"],
-            "techniques": techniques, "top_tactic": top and {"key": top, "label": style.TACTIC_LABELS.get(top, top)}}
+            "techniques": techniques,
+            "top_tactic": top and {"key": top, "label": style.TACTIC_LABELS.get(top, top), **_tactic_tr(top)}}
 
 
 # ---------------------------------------------------------------- sema 7 ilerlemesini bolumlere tasima
