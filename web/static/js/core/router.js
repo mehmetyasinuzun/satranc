@@ -21,6 +21,7 @@ const VIEWS = {
   aktar: () => import("../views/import.js"),
   dosya: () => import("../views/dossier.js"),
   ayarlar: () => import("../views/settings.js"),
+  hakkinda: () => import("../views/about.js"),
 };
 
 let current = { name: null, module: null, el: null, key: null };

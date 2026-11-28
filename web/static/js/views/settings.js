@@ -90,6 +90,8 @@ function appearanceSheet() {
     row("Değerlendirme", "Grafik ve çubuk kimin açısından.", seg("evalView", [["self", "Benim açım"], ["white", "Beyaz açısı"]])),
     row("Arayüz denetimi", "Her ekranı 5 genişlik ve 2 temada tarar: taşma, okunurluk, dokunma, ikon, hareket. Tutarlılık göstergesi.",
       h("a.btn.sm", { href: "/static/qa/index.html?oto=1", target: "_blank", rel: "noopener" }, icon("shield", "sm"), "Denetimi aç")),
+    row("Hakkında ve lisanslar", "Oyun, veri kaynakları ve kullanılan bileşenlerin lisansları.",
+      h("button.btn.sm", { onclick: () => navigate("hakkinda") }, "Aç")),
   ]);
 }
 

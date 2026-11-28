@@ -305,16 +305,25 @@ docs/        veri-kaynaklari.md
 | Bileşen | Kullanım | Lisans | Kaynak |
 |---|---|---|---|
 | MITRE ATT&CK® Enterprise v20.1 | Tehdit grupları, teknikler, taktikler, kampanyalar | MITRE ATT&CK lisansı ([`data/adversaries/LICENSE-MITRE-ATTACK.txt`](data/adversaries/LICENSE-MITRE-ATTACK.txt)) | [attack-stix-data](https://github.com/mitre-attack/attack-stix-data) |
-| Stockfish 19 (stockfish.js 19.0.1, lite tek iş parçacıklı WASM) | Tarayıcıdaki motor (`dist/engine/`) | GPL-3.0 (lisans metni `dist/engine/Copying.txt` olarak dağıtılır) | [official-stockfish/Stockfish](https://github.com/official-stockfish/Stockfish), [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), [npm: stockfish](https://www.npmjs.com/package/stockfish) |
+| Stockfish 19 (stockfish.js 19.0.1, lite tek iş parçacıklı WASM) | Tarayıcıdaki motor (`dist/engine/`) | GPL-3.0 (lisans metni `dist/engine/Copying.txt`, kaynak kod yönergeleri `dist/engine/SOURCE.txt`) | [stockfish.js v19.0.1](https://github.com/nmrugg/stockfish.js/tree/v19.0.1), [Stockfish sf_19](https://github.com/official-stockfish/Stockfish/tree/sf_19), [npm: stockfish](https://www.npmjs.com/package/stockfish) |
 | Stockfish (yerel) | Yerel sunucu sürümünde motor; depoya dahil değil, ayrıca kurulur | GPL-3.0 | [stockfishchess.org](https://stockfishchess.org/) |
 | python-chess 1.11.2 | Satranç kuralları, PGN, UCI | GPL-3.0-or-later | [niklasf/python-chess](https://github.com/niklasf/python-chess) |
-| Pyodide 314.0.7 | Tarayıcıda Python | MPL-2.0 (içindeki CPython: PSF lisansı) | [pyodide/pyodide](https://github.com/pyodide/pyodide) |
+| Pyodide 314.0.7 | Tarayıcıda Python | MPL-2.0 | [pyodide/pyodide](https://github.com/pyodide/pyodide) |
+| CPython 3.14.2 (Pyodide içinde) ve içerdiği C kütüphaneleri | Python yorumlayıcısı ve standart kütüphane | PSF-2.0; bzip2 lisansı, liblzma ve SQLite kamu malı | [python/cpython](https://github.com/python/cpython) |
+| Emscripten 5.0.3 çalışma zamanı (musl libc, libc++) | Derlenmiş motor ve yorumlayıcı | MIT / NCSA; libc++: Apache-2.0 WITH LLVM-exception | [emscripten-core/emscripten](https://github.com/emscripten-core/emscripten) |
 | FastAPI, Starlette, Pydantic ve bağımlılıkları | Uygulama katmanı (tarayıcıda Pyodide paketleri olarak) | MIT, BSD-3-Clause, MPL-2.0 (certifi), PSF-2.0 (typing_extensions); her paketin lisans dosyası kendi tekerleğindedir | PyPI |
 | Açılış kitabı | 3865 açılış (`data/openings/`) | CC0 | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) |
 | Dünya haritası | Sefer haritası (`web/static/data/world.json`, `tools/build-world-map.py` ile üretilir) | Kamu malı | [Natural Earth](https://www.naturalearthdata.com/), Made with Natural Earth |
 | IBM Plex yazı tipleri | Arayüz | SIL Open Font License 1.1 ([`web/static/fonts/OFL.txt`](web/static/fonts/OFL.txt)) | [IBM/plex](https://github.com/IBM/plex) |
-| cburnett taş seti | Tahta taşları (`web/static/pieces/`) | Colin M.L. Burnett; lichess-org/lila lisans listesinde GPLv2+ | [lila COPYING.md](https://github.com/lichess-org/lila/blob/master/COPYING.md) |
+| cburnett taş seti | Tahta taşları (`web/static/pieces/`) | Colin M.L. Burnett. Wikimedia Commons'taki özgün eser GFDL 1.2+, CC BY-SA 3.0, BSD ve GPL 2+ lisanslarıyla yayımlanmış ("istediğin lisansı seçebilirsin"); lichess-org/lila GPLv2+ olarak listeler. Burada GPL sürüm 2 ya da sonrası ile kullanılır, GPL-3.0 metniyle dağıtılır | [Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), [lila COPYING.md](https://github.com/lichess-org/lila/blob/master/COPYING.md) |
 | Lichess yaklaşımı | Kazanma olasılığı formülü ve hamle isabeti eğrisi | — | [lichess.org](https://lichess.org) |
+
+Sitede dağıtılan her üçüncü taraf bileşenin listesi ve lisans metinleri, derlemede
+`tools/build-web.mjs` tarafından üretilen `dist/THIRD-PARTY-NOTICES.txt` dosyasındadır
+(sitede `/THIRD-PARTY-NOTICES.txt` adresinde). Metinler resmî
+kaynaklarından, sürüme sabitlenmiş adres ve SHA-256 ile alınır; python-chess'in kendi
+`LICENSE.txt` dosyası da uygulama paketinin içinde dağıtılır. Oyundaki **Hakkında ve
+lisanslar** ekranı aynı bilgileri özetler.
 
 MITRE ATT&CK verisi için telif satırı: *© 2026 The MITRE Corporation. This work is
 reproduced and distributed with the permission of The MITRE Corporation.* MITRE ATT&CK ve
