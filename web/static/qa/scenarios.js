@@ -355,6 +355,58 @@ export const SCENARIOS = [
       await call(win, "DELETE", `/api/play/${game.live_id}`);
     },
   },
+  // ---------------------------------------------------------------- P19b: TTP karti (views/ttp.js)
+  {
+    // Teknik cipi: tiklayinca kart acilir, ekranda kalir, Esc kapatir ve odak cipe doner; matristeki satranc
+    // teknigi cipi disari dokununca kapanir. (Teknik ucu henuz yoksa kart "aciklama yok" der; yine de acilir.)
+    name: "TTP kartı: teknik cipi ve açıklama", view: "pano", widths: [375, 1280],
+    async run(doc, expect, win) {
+      const pop = () => doc.querySelector(".ttp-pop.in");
+      const inView = (el) => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= win.innerWidth && r.top >= 0 && r.bottom <= win.innerHeight; };
+      // Acilis tanitimi (gorsel isci) ilk tusu kendisi yakalar: once oyuncu gibi gecilir.
+      const intro = doc.querySelector(".arrival");
+      if (intro) { intro.click(); await until(() => !doc.querySelector(".arrival"), 3000); }
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission", adversary: "G0034" });
+      win.location.hash = `#/oyna/${game.live_id}`;
+      const chip = await until(() => doc.querySelector(".ps-rail .ms-ttp .ttp-chip"), 10000);
+      expect(chip, "Yan şeritte düşmanın teknik cipleri yok");
+      if (chip) {
+        chip.scrollIntoView({ block: "center", behavior: "instant" });
+        await sleep(150);
+        chip.click();
+        const card = await until(pop, 4000);
+        expect(card, "Teknik cipine tıklayınca kart açılmadı");
+        expect(chip.getAttribute("aria-expanded") === "true", "Cip açık olduğunu bildirmiyor (aria-expanded)");
+        if (card) {
+          await sleep(400);
+          expect(inView(card), "Teknik kartı ekranın dışına taşıyor");
+          expect(/T1485/.test(card.textContent) && card.getAttribute("role") === "dialog", "Kartta teknik kimliği ya da rolü yok");
+          chip.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          const closed = await until(() => !doc.querySelector(".ttp-pop"), 2000);
+          expect(closed && doc.activeElement === chip, `Esc kartı kapatmadı ya da odak cipe dönmedi (kart ${closed ? "kapandı" : "açık"}, `
+            + `odak ${doc.activeElement?.tagName}.${doc.activeElement?.className || ""}, tanıtım ${doc.querySelector(".arrival") ? "var" : "yok"})`);
+          chip.click();
+          if (await until(pop, 3000)) { await sleep(400); await auditHere(doc, expect, "TTP kartı"); }
+        }
+      }
+      await call(win, "DELETE", `/api/play/${game.live_id}`);
+      win.location.hash = "#/istihbarat";
+      const row = await until(() => doc.querySelector(".mx-tech .ttp-chip"), 10000);
+      if (row) {
+        row.scrollIntoView({ block: "center", behavior: "instant" });
+        await sleep(150);
+        row.click();
+        const card = await until(pop, 3000);
+        expect(card && /Tahtada nasıl fark edilir/i.test(card.textContent), "Matristeki satranç tekniği kartı açılmadı");
+        if (card) {
+          await sleep(400);
+          expect(inView(card), "Satranç tekniği kartı ekranın dışına taşıyor");
+          doc.body.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, clientX: 2, clientY: 2 }));
+          expect(await until(() => !doc.querySelector(".ttp-pop"), 2000), "Dışarı dokununca kart kapanmadı");
+        }
+      }
+    },
+  },
   {
     name: "Açılış seçimi", view: "oyna?acilis=1", widths: [375, 1280],
     async run(doc, expect) {

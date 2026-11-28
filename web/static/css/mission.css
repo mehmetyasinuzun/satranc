@@ -63,3 +63,10 @@
 @media (max-width: 599px) {
   .ms-rep { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Dusmanin imza teknikleri (yan serit ve gorev raporu): cipler views/ttp.js'ten */
+.ms-ttp { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.ms-ttp-hint { margin: 0; }
+.ms-ttp-list .ttp-list { gap: var(--s-1) var(--s-1); }
+.ms-ttp-list .ttp-chip { max-width: 100%; }
+.ms-ttp-report { margin: var(--s-2) 0 var(--s-4); }

@@ -1,3 +1,5 @@
+/* TTP karti bileseni (views/ttp.js); index.html bu tur gorsel iscide, bu yuzden buradan yuklenir. */
+@import url("ttp.css");
 /* Oyun ekrani: durum bandi, iki tarafin kimligi, tahta cercevesinin durum rengi, olay sirasi
  * (muhur, puan, acilanlar), panellerin gelisi ve dar ekran duzeni.
  * Durumlar (.play-layout[data-state]): mine · read · alarm · plan · thinking · overtime · over.

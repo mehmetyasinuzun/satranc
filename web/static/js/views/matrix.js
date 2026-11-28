@@ -3,6 +3,7 @@
 // Bilesendir (yonlendirilen gorunum degil); veri profiling/matrix.py'den gelir.
 
 import { h } from "../ui/dom.js";
+import { ttpChip } from "./ttp.js";
 
 const LEVELS = 4;
 
@@ -52,7 +53,8 @@ export function renderMatrix(data, { onCell, hideEmptyRows = false } = {}) {
     if (hideEmptyRows && !sum.red && !sum.blue) continue;
     const typical = new Set(t.stages || []);
     rows.push(h("tr", {},
-      h("th.mx-tech", { scope: "row" }, h("span.mx-code", {}, t.code), h("span.mx-name", {}, t.label)),
+      // Satir basi bir cip: uzerine gelince / dokununca teknigin ne oldugu ve tahtada nasil fark edildigi acilir.
+      h("th.mx-tech", { scope: "row" }, ttpChip({ id: t.code, name: t.label, key: t.key }, { kind: "chess", attack: t.attack || null })),
       stages.map((s) => {
         const cell = byKey.get(`${s.key}|${t.key}`) || blank(s.key, t.key);
         const label = cellLabel(s, t, cell);

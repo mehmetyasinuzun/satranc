@@ -14,7 +14,7 @@ import { miniBoard } from "../board/extras.js";
 import { parseFen } from "../board/board.js";
 import { createPlanner } from "./planner.js";
 import { createOpeningPicker, fenAfter } from "./openingPicker.js";
-import { createMission, missionNote, openBriefing, overtimeBanner, overtimeEnd, outcomeOf } from "./mission.js";
+import { createMission, missionNote, openBriefing, overtimeBanner, overtimeEnd, outcomeOf, adversaryTtp } from "./mission.js";
 import { createAdversaryPicker } from "./adversaryPicker.js";
 import { createAlarm } from "./alarm.js";
 import { createCampaignPlay } from "./campaignPlay.js";
@@ -399,6 +399,8 @@ async function mountGame(liveId) {
       applyState: (s, opts) => applyState(s, opts) } });
     rail.append(ctx.campaign.el);
   }
+  // Dusman secildiyse imza teknikleri yan seritte: oyun sirasinda da yerinde ogrenilir.
+  if (state.adversary) rail.append(adversaryTtp(state.adversary, { cls: ".sheet" }));
   if (ctx.mission) rail.append(...ctx.mission.sheets);
   const wide = window.matchMedia(WIDE);
   // Genis ekranda degerlendirme altyazisi da yan seritte (bandin altinda) okunur; komuta seridi tek satir kalir.
