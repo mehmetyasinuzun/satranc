@@ -175,6 +175,41 @@ async function main() {
   check(r.data.counts.games === 2 && r.data.counts.repertoires === 1, "profil, oyunlar ve repertuar geri geldi");
   rt3.close();
 
+  console.log("3b. veri koruma: önizleme, güvenlik kopyası, PGN, kurallar");
+  const rt4 = await startRuntime(null);
+  r = rt4.call("POST", "/api/backup/preview", backup);
+  check(r.status === 200 && r.data.compatible && r.data.games === 2 && r.data.profiles.length === 1 && r.data.profiles[0].name === "Duman Testi",
+        `önizleme: ${r.data.profiles?.map((p) => `${p.name} (${p.games} oyun, ${p.puzzles} bulmaca)`).join(", ")}, alındığı tarih ${r.data.saved_at}`);
+  r = rt4.call("POST", "/api/backup/preview", new TextEncoder().encode("bozuk dosya".repeat(20)));
+  check(r.status === 400, "önizleme: geçersiz dosya reddedildi, hiçbir şey değişmedi");
+  r = rt4.call("GET", "/api/backup/summary");
+  check(r.status === 200 && r.data.games === 0 && r.data.profiles.length === 0, "şu anki veri özeti (boş tarayıcı)");
+  rt4.call("POST", "/api/backup/restore", backup);
+  r = rt4.call("GET", "/api/backup/info");
+  const stamped = r.data.last_backup;
+  r = rt4.call("GET", "/api/backup?safety=1");
+  check(r.status === 200 && rt4.call("GET", "/api/backup/info").data.last_backup === stamped,
+        "güvenlik kopyası alındı; son yedek tarihi değişmedi");
+  r = rt4.call("GET", "/api/backup/pgn", undefined, pid);
+  const pgnText = String(r.data);
+  check(r.status === 200 && (pgnText.match(/\[Event /g) || []).length === 2 && !pgnText.includes("[%eval"),
+        `tüm oyunlar okunur PGN (${(pgnText.match(/\[Event /g) || []).length} oyun)`);
+  rt4.close();
+  const policy = await import(pathToFileURL(join(ROOT, "web", "static", "js", "core", "vaultPolicy.js")));
+  const now = Date.parse("2026-11-28T12:00:00Z");
+  const ago = (d) => new Date(now - d * 86400000).toISOString();
+  check(policy.backupName("Ayşe Gül", now) === "satranc-ayse-gul-2026-11-28.sqlite"
+        && policy.backupName("Ayşe Gül", now, "pgn") === "satranc-ayse-gul-oyunlar-2026-11-28.pgn", "yedek dosya adı: profil ve tarih");
+  check(policy.reminderDue({ gamesSince: 5 }, now) && !policy.reminderDue({ gamesSince: 4 }, now)
+        && policy.reminderDue({ gamesSince: 1, regionCleared: true }, now), "hatırlatma: 5 oyun ya da temizlenen bölge");
+  check(!policy.reminderDue({ gamesSince: 9, lastReminder: ago(3) }, now) && policy.reminderDue({ gamesSince: 9, lastReminder: ago(8) }, now),
+        "hatırlatma: en fazla haftada bir");
+  check(!policy.reminderDue({ gamesSince: 9, lastBackup: ago(2) }, now) && policy.reminderDue({ gamesSince: 9, lastBackup: ago(10) }, now),
+        "hatırlatma: taze yedek varken susar");
+  check(policy.storageRisk({ openFailed: true }) === "refused" && policy.storageRisk({ quota: 120 * 2 ** 20 }) === "ephemeral"
+        && policy.storageRisk({ quota: 120 * 2 ** 20, persisted: true }) === null && policy.storageRisk({ quota: 60 * 2 ** 30 }) === null,
+        "depolama riski: ret, gizli pencere, normal");
+
   await newFeatures();
   console.log("duman testi geçti");
   process.exit(0);

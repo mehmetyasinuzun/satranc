@@ -8,6 +8,7 @@ import { navigate, href } from "../core/router.js";
 import { toast, tooltip } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
 import * as fx from "../ui/fx.js";
+import { onCampaignResult } from "../core/vault.js";
 
 // Bakiye baglantisi (puan defteri). campaign.js'e bagli kalmamak icin burada: oyun ekrani
 // sefer ekranlarinin modullerini yuklemez.
@@ -136,6 +137,7 @@ export function createCampaignPlay({ liveId, hooks }) {
         endRow?.prepend(h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", next]) }, "Sıradaki görev"));
       }
       const unlocked = res.unlocked || [];
+      onCampaignResult(res);
       // Sonuc kartinda olay sirasi: muhurden sonra puan sayar, acilanlar tek tek gelir.
       if (card) {
         const deltaEl = h("b.mono.ps-cp-delta", {}, "0");

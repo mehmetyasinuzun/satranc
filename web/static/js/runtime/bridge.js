@@ -7,6 +7,8 @@ const ENGINE_URL = "/engine/stockfish-19-lite-single.js";
 const DB_NAME = "satranc";
 const DB_STORE = "files";
 const DB_KEY = "satranc.db";
+const LOCK = "satranc-veri";
+const CHANNEL = "satranc-veri";
 
 let started = null;
 let worker = null;
@@ -19,6 +21,9 @@ const outbox = [];
 const pending = new Map();
 const engines = new Map();
 let flushTimer = null;
+// Tek yazar: veriyi yalniz kilidi tutan sekme kaydeder. Kilit baska sekmeye gecince bu sekme durur.
+let revoked = false;
+const storage = { openFailed: false, saveFailed: false };
 
 function status(text, detail = "", ratio = null) {
   if (ready) return;
@@ -67,14 +72,21 @@ async function loadDatabase() {
     }
   } catch (error) {
     console.warn("[satranc] kayıtlı veri okunamadı:", error);
+    storage.openFailed = true;
     return null;
   }
+}
+
+/** Depolama sorunu (gizli pencere, ret, yer yok): oyuncuya bir kez, sade bir dille soylenir. */
+function storageIssue(detail) {
+  import("../core/vault.js").then((m) => m.warnStorage(detail)).catch(() => {});
 }
 
 let saving = null;
 let queued = null;
 
 async function saveDatabase(buffer) {
+  if (revoked) return;
   queued = buffer;
   if (saving) return;
   while (queued) {
@@ -95,28 +107,114 @@ async function saveDatabase(buffer) {
       await saving;
     } catch (error) {
       console.error("[satranc] veri kaydedilemedi:", error);
+      if (!storage.saveFailed) {
+        storage.saveFailed = true;
+        storageIssue({ saveFailed: true });
+      }
     }
   }
   saving = null;
 }
 
+// ---------------------------------------------------------------- tek sekme kilidi
+// Iki sekme ayni veritabanini yazarsa sonra kaydeden oncekinin ilerlemesini ezer. Kilit (Web Locks)
+// yalniz bir sekmede durur; ikinci sekme bekler ya da "burada devam et" ile kilidi devralir. Devralmadan
+// once eski sekmeden son durumunu kaydetmesi istenir (BroadcastChannel), sonra eski sekme durur.
+let channel = null;
+
+function lockPanel(kind, onTakeOver) {
+  document.querySelector(".vault-lock")?.remove();
+  const panel = document.createElement("div");
+  panel.className = "vault-lock";
+  panel.setAttribute("role", "alertdialog");
+  panel.setAttribute("aria-modal", "true");
+  const waiting = kind === "waiting";
+  panel.innerHTML = `<div class="vault-lock-card">
+      <div class="vault-lock-mark" aria-hidden="true"><span></span></div>
+      <p class="vault-lock-kicker">${waiting ? "Veri tek sekmede yazılır" : "Bu sekme durduruldu"}</p>
+      <h2 class="vault-lock-title">${waiting ? "Uygulama başka bir sekmede açık" : "Uygulama başka bir sekmede açıldı"}</h2>
+      <p class="vault-lock-text">${waiting
+        ? "İki sekme aynı anda kaydederse ilerleme bozulabilir. Diğer sekmeyi kapatınca burası kendiliğinden açılır."
+        : "İlerlemen bozulmasın diye bu sekme kaydetmeyi bıraktı. Son durum diğer sekmede kayıtlı."}</p>
+      <div class="vault-lock-actions"><button class="btn primary" type="button">${waiting ? "Bu sekmede devam et" : "Bu sekmeye geri al"}</button></div>
+      <p class="vault-lock-note">${waiting ? "Diğer sekme önce son durumunu kaydeder, sonra durur." : "Geri alınca diğer sekme kendini durdurur."}</p>
+    </div>`;
+  const button = panel.querySelector("button");
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    button.textContent = waiting ? "Devralınıyor…" : "Yeniden açılıyor…";
+    onTakeOver();
+  });
+  document.body.append(panel);
+  requestAnimationFrame(() => panel.classList.add("in"));
+  setTimeout(() => button.focus(), 60);
+  return panel;
+}
+
+/** Kilit baska sekmeye gecti: bu sekme yazmayi birakir, motorlari kapatir ve durumu soyler. */
+function revoke() {
+  if (revoked) return;
+  revoked = true;
+  for (const engine of engines.values()) engine.terminate();
+  engines.clear();
+  worker?.terminate();
+  fail(new Error("Uygulama başka bir sekmede açıldı."));
+  lockPanel("revoked", () => location.reload());
+}
+
+/** Diger sekme devralmak istiyor: son durumu kaydet, haber ver, dur. */
+async function yieldTab() {
+  if (revoked) return;
+  try {
+    worker?.postMessage({ t: "flush" });
+    await new Promise((r) => setTimeout(r, 250));
+    await whenSaved();
+  } finally {
+    channel?.postMessage({ t: "yielded" });
+    revoke();
+  }
+}
+
+function askToYield() {
+  return new Promise((resolve) => {
+    const done = () => { channel?.removeEventListener("message", onMessage); resolve(); };
+    const onMessage = (event) => { if (event.data?.t === "yielded") done(); };
+    channel?.addEventListener("message", onMessage);
+    channel?.postMessage({ t: "yield" });
+    setTimeout(done, 2000);           // eski sekme donmussa beklemeden devral
+  });
+}
+
 function holdTabLock() {
   if (!navigator.locks) return Promise.resolve();
+  channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(CHANNEL) : null;
+  channel?.addEventListener("message", (event) => { if (event.data?.t === "yield" && ready) yieldTab(); });
   return new Promise((resolve) => {
+    let held = false;
     const hold = () => {
+      held = true;
+      document.querySelector(".vault-lock")?.remove();
       resolve();
       return new Promise(() => {});
     };
-    navigator.locks.request("satranc-veri", { ifAvailable: true }, (lock) => {
+    const lost = (error) => { if (held && error?.name === "AbortError") revoke(); };
+    navigator.locks.request(LOCK, { ifAvailable: true }, (lock) => {
       if (lock) return hold();
-      status("Uygulama başka bir sekmede açık.",
-        "Veriler tek sekmede tutulur; diğer sekmeyi kapatınca bu sekme kendiliğinden açılır.");
-      navigator.locks.request("satranc-veri", () => {
+      status("Uygulama başka bir sekmede açık.", "Diğer sekmeyi kapatınca bu sekme kendiliğinden açılır.");
+      lockPanel("waiting", async () => {
+        await askToYield();
+        navigator.locks.request(LOCK, { steal: true }, () => {
+          status("Motor hazırlanıyor…", "", 0);
+          return hold();
+        }).catch(lost);
+      });
+      navigator.locks.request(LOCK, () => {
+        if (held) return new Promise(() => {});
         status("Motor hazırlanıyor…", "", 0);
         return hold();
-      });
+      }).catch(lost);
       return null;
-    });
+    }).catch(lost);
   });
 }
 
@@ -214,8 +312,9 @@ async function start() {
   }
   status("Motor hazırlanıyor…", "Bağlantı kuruluyor…", 0);
   await holdTabLock();
-  navigator.storage?.persist?.().catch(() => {});
+  // Kalici depolama acilista istenmez: ilk biten oyundan sonra, nedeni anlatilarak istenir (core/vault.js).
   const db = await loadDatabase();
+  checkStorage();
   const shared = createRing(8 * 1024 * 1024);
   writer = new RingWriter(shared);
   worker = new Worker(new URL("./pyworker.js", import.meta.url), { type: "module" });
@@ -249,6 +348,30 @@ export function bridgeFetch(path, { method = "GET", headers = {}, body, signal }
 
 export async function whenSaved() {
   while (saving) await saving.catch(() => {});
+}
+
+/** Gizli pencere / ret / yer darligi isaretleri; varsa bir kez uyarilir. */
+async function checkStorage() {
+  const { storageRisk } = await import("../core/vaultPolicy.js");
+  let persisted = false;
+  let quota = null;
+  try { persisted = await navigator.storage?.persisted?.() || false; } catch { /* */ }
+  try { quota = (await navigator.storage?.estimate?.())?.quota ?? null; } catch { /* */ }
+  const risk = storageRisk({ openFailed: storage.openFailed, persisted, quota });
+  if (risk) storageIssue({ risk, quota });
+}
+
+export async function storageEstimate() {
+  try {
+    const { usage = null, quota = null } = await navigator.storage?.estimate?.() || {};
+    return { usage, quota };
+  } catch {
+    return { usage: null, quota: null };
+  }
+}
+
+export function storageProblems() {
+  return { ...storage, revoked };
 }
 
 export async function storageStatus() {

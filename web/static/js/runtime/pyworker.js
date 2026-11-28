@@ -106,5 +106,6 @@ self.onmessage = async (event) => {
   }
   if (!browser) return;
   if (msg.t === "poke") call("service");
+  else if (msg.t === "flush") call("flush");
   else if (msg.t === "req") call("service", msg.req, msg.body);
 };

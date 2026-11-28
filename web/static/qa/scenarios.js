@@ -260,6 +260,102 @@ export const SCENARIOS = [
     },
   },
   {
+    // Kurulum ekranindan yeni oyuna: tahta ilk karesinden ilk hamlesine kadar tek boy ve tek yerde (kenar cubugu
+    // kayarak kapanmaz, olcum gecikmez). Ilk hamle tahtaya gercek isaretci olaylariyla yapilir.
+    name: "Oyun ekranı: ilk hamlede tahta yerinde", view: "oyna", widths: [375, 1280, 1440],
+    async run(doc, expect, win) {
+      await until(() => doc.querySelector(".view-oyna"), 6000);
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission" });
+      const boxes = [];
+      let watching = true;
+      const watch = async () => {
+        while (watching) {
+          const r = doc.querySelector(".play-layout .bd")?.getBoundingClientRect() || doc.querySelector(".ps-skel-board")?.getBoundingClientRect();
+          if (r && r.width > 0 && r.height > 0) {
+            const k = [r.left, r.top, r.width, r.height].map(Math.round).join(",");
+            if (boxes[boxes.length - 1] !== k) boxes.push(k);
+          }
+          await sleep(16);
+        }
+      };
+      const watcher = watch();
+      win.location.hash = `#/oyna/${game.live_id}`;
+      expect(await until(() => ["mine", "plan"].includes(doc.querySelector(".play-layout")?.dataset.state), 8000), "Oyun açılmadı");
+      await sleep(600);
+      const root = doc.querySelector(".play-layout .bd");
+      root.setPointerCapture = () => {};
+      const at = (sq) => {
+        const r = root.getBoundingClientRect();
+        const z = r.width / 8;
+        return { clientX: r.left + ("abcdefgh".indexOf(sq[0]) + 0.5) * z, clientY: r.top + (8 - Number(sq[1]) + 0.5) * z };
+      };
+      for (const sq of ["e2", "e4"]) {
+        for (const type of ["pointerdown", "pointerup"]) {
+          root.dispatchEvent(new win.PointerEvent(type, { ...at(sq), button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
+        }
+        await sleep(60);
+      }
+      let played = null;
+      for (let i = 0; i < 40 && !(played?.san?.length >= 2); i++) {
+        played = await call(win, "GET", `/api/play/${game.live_id}`);
+        await sleep(250);
+      }
+      expect(played?.san?.[0] === "e4", `İlk hamle oynanmadı (${played?.san?.join(" ") || "hamle yok"})`);
+      await sleep(400);
+      watching = false;
+      await watcher;
+      expect(boxes.length === 1, `Tahta ilk karesinden ilk hamleye kadar yer ya da boy değiştirdi: ${boxes.join(" → ")}`);
+      await call(win, "DELETE", `/api/play/${game.live_id}`);
+    },
+  },
+  {
+    // Veri koruma: Ayarlar -> Veri satirlari, yedekten yuklemede onizleme (iki sutun, onay), hicbir sey yuklenmeden vazgecilir.
+    name: "Ayarlar: veri koruma ve geri yükleme önizlemesi", view: "ayarlar", widths: [375, 1280],
+    async run(doc, expect, win) {
+      const download = await until(() => [...doc.querySelectorAll("button")].find((b) => /Yedeği indir/.test(b.textContent)), 6000);
+      expect(download, "Ayarlar → Veri: 'Yedeği indir' yok");
+      expect([...doc.querySelectorAll("button")].some((b) => /PGN olarak indir/.test(b.textContent)), "Ayarlar → Veri: PGN dışa aktarma yok");
+      expect(await until(() => /Son yedek|Henüz yedek alınmadı/.test(doc.body.textContent), 4000), "Son yedek tarihi görünmüyor");
+      const res = await win.fetch("/api/backup?safety=1", { headers: { "X-Profile-Id": String(win.localStorage.getItem("satranc.lastProfile") || "") } });
+      const file = new win.File([await res.arrayBuffer()], "satranc-denetim-2026-11-28.sqlite", { type: "application/vnd.sqlite3" });
+      const input = doc.querySelector("input[type=file][accept*=sqlite]");
+      const dt = new win.DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      input.dispatchEvent(new win.Event("change", { bubbles: true }));
+      const box = await until(() => doc.querySelector(".vault-restore"), 20000);
+      expect(box, `Yedekten yüklerken önizleme açılmadı (dosya ${file.size} bayt, girdi ${input ? "var" : "yok"}, `
+        + `uyarı: ${[...doc.querySelectorAll(".toast")].map((t) => t.textContent).join(" / ") || "yok"})`);
+      expect(box && box.querySelectorAll(".vault-col").length === 2 && box.querySelectorAll(".vault-prof").length >= 2,
+        "Önizleme şu anki veriyi ve yedeği profil profil göstermiyor");
+      expect([...(box?.querySelectorAll("button") || [])].some((b) => /Yedeği yükle/.test(b.textContent)), "Önizlemede onay düğmesi yok");
+      expect(/kopyası bu tarayıcıda saklanır/.test(box?.textContent || ""), "Önizleme güvenlik kopyasını söylemiyor");
+      await auditHere(doc, expect, "Geri yükleme önizlemesi");
+      [...box.querySelectorAll("button")].find((b) => b.textContent.trim() === "Vazgeç")?.click();
+      expect(await until(() => !doc.querySelector(".vault-restore"), 3000), "Vazgeç önizlemeyi kapatmadı");
+    },
+  },
+  {
+    // Anlamli ilerlemeden sonra oyun sonunda yan seritte sakin bir yedek hatirlatmasi.
+    name: "Oyun sonu: yedek hatırlatması", view: "oyna", widths: [375, 1280],
+    async run(doc, expect, win) {
+      win.localStorage.setItem("satranc.vault", JSON.stringify({ gamesSince: 6, persistAsked: new Date().toISOString() }));
+      const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission" });
+      win.location.hash = `#/oyna/${game.live_id}`;
+      const resign = await until(() => doc.querySelector(".ps-resign:not(:disabled)"), 8000);
+      resign.click();
+      await sleep(250);
+      resign.click();
+      const card = await until(() => doc.querySelector(".ps-rail .vault-nudge"), 12000);
+      expect(card, "Oyun sonunda yedek hatırlatması çıkmadı");
+      expect(card && [...card.querySelectorAll("button")].some((b) => /Yedeği indir/.test(b.textContent)), "Hatırlatmada tek tık yedek düğmesi yok");
+      await auditHere(doc, expect, "Yedek hatırlatması");
+      [...(card?.querySelectorAll("button") || [])].find((b) => b.textContent.trim() === "Sonra")?.click();
+      win.localStorage.removeItem("satranc.vault");
+      await call(win, "DELETE", `/api/play/${game.live_id}`);
+    },
+  },
+  {
     name: "Açılış seçimi", view: "oyna?acilis=1", widths: [375, 1280],
     async run(doc, expect) {
       const card = await until(() => doc.querySelector(".op-card"));
