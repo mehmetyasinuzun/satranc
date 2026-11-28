@@ -205,9 +205,9 @@ def _cites(d):
     yield "summary", d["summary"]["cite"]
 
 
-def test_24_dossiers_every_statement_traceable():
+def test_every_group_has_a_dossier_and_every_statement_is_traceable():
     dossiers = _dossiers()
-    assert len(dossiers) == 24
+    assert set(dossiers) == {g["id"] for g in _raw()["groups"]}
     raw = {g["id"]: g for g in _raw()["groups"]}
     techniques = _raw()["techniques"]
     for gid, d in dossiers.items():
@@ -235,12 +235,18 @@ def test_24_dossiers_every_statement_traceable():
         names = set(g["aliases"]) | {g["name"]}
         assert all(a["alias"] in names for a in d["aliases"]), gid
         assert d["summary"]["text"] and d["history"] and d["mission"] and d["targets"]
+        assert d["name"] == g["name"], gid
+        assert min(3, len(g["techniques"])) <= len(d["signature_techniques"]) <= 10, gid
+        for r in d["relations"]:
+            assert r["group"] in raw and r["group"] != gid and r["text"], (gid, r)
 
 
-def test_dossier_flag_says_which_text_is_returned():
+def test_dossier_flag_says_which_text_is_returned(monkeypatch):
     tr = adversary.dossier("APT28")
     assert tr["source"] == "dossier-tr" and tr["lang"] == "tr" and tr["dossier"]["name"] == "APT28"
-    plain = adversary.dossier("G0002")  # Moafee: Turkce dosya yok
+    # Turkce dosyasi olmayan bir grup (artik hepsinde var): yapisal bilgiler ve Ingilizce aciklama doner.
+    monkeypatch.delitem(adversary._data().dossiers, "G0002")
+    plain = adversary.dossier("G0002")
     assert plain["source"] == "attack-facts" and plain["lang"] == "en" and plain["dossier"] is None
     assert plain["facts"]["description_en"].startswith("Moafee")
     assert adversary.sources("G0007")[0]["url"] == "https://attack.mitre.org/groups/G0007"
@@ -265,6 +271,9 @@ def test_extra_actors_are_labelled_and_sourced():
         for key in ("parent", "established"):
             if a.get(key):
                 assert a[key]["source_url"].startswith("https://")
+        assert a["summary_tr"]
+        if a.get("parent"):
+            assert a["parent"]["text_tr"]
         assert adversary.get(a["name"])["id"] == a["id"]
         assert adversary.dossier(a["id"])["source"] == "extra-actor"
         assert adversary.sources(a["id"])
