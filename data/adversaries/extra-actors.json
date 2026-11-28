@@ -14,7 +14,8 @@
    "country": "IL",
    "parent": {
     "text": "Israel Defence Forces Military Intelligence Directorate",
-    "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html"
+    "source_url": "https://www.aol.com/news/factbox-israels-secretive-cyber-warfare-125513547.html",
+    "text_tr": "İsrail ordusu (IDF) Askeri İstihbarat Müdürlüğü"
    },
    "established": null,
    "summary_tr": "Unit 8200, İsrail ordusunun (IDF) Askeri İstihbarat Müdürlüğü'ne bağlı sinyal istihbaratı ve siber harp birimidir; IDF'nin en büyük tekil birimi olarak tanımlanır ve ABD'deki NSA ile İngiltere'deki GCHQ'nun muadili sayılır. Stuxnet saldırısına katıldığı iddia edilmiş, İsrail bunu hiçbir zaman doğrulamamıştır. Birimin adı Filistinlilere yönelik gözetim, 7 Ekim 2023 istihbarat başarısızlığı ve 2025'te ortaya çıkan Microsoft Azure kullanımıyla da gündeme gelmiştir.",
@@ -95,7 +96,8 @@
    "country": "US",
    "parent": {
     "text": "National Security Agency (NSA)",
-    "source_url": "https://www.aljazeera.com/news/2013/12/29/report-reveals-nsa-hacking-tactics"
+    "source_url": "https://www.aljazeera.com/news/2013/12/29/report-reveals-nsa-hacking-tactics",
+    "text_tr": "ABD Ulusal Güvenlik Ajansı (NSA)"
    },
    "established": null,
    "summary_tr": "Tailored Access Operations (TAO), ABD Ulusal Güvenlik Ajansı NSA'nın yabancı bilgisayar ağlarına sızmak için özel araçlar geliştiren ve kullanan birimidir. Birimin yöntemleri 2013'te Der Spiegel'in yayımladığı NSA belgeleriyle kamuoyuna yansıdı; 2016'da adı Computer Network Operations olarak değiştirildi ve 2026'da yeniden TAO adına dönüldü. Çin 2022'de bir üniversiteye yönelik saldırıyı TAO'ya bağladı; NSA bu suçlamaya yorum yapmadı.",
@@ -162,7 +164,8 @@
    "country": "GB",
    "parent": {
     "text": "GCHQ ile Savunma Bakanlığı (MOD) ortaklığı; SIS ve Dstl de ortak",
-    "source_url": "https://www.gov.uk/government/organisations/national-cyber-force/about"
+    "source_url": "https://www.gov.uk/government/organisations/national-cyber-force/about",
+    "text_tr": "GCHQ ile Savunma Bakanlığı (MOD) ortaklığı; SIS ve Dstl de ortak"
    },
    "established": {
     "year": 2020,
@@ -230,7 +233,8 @@
    "country": "FR",
    "parent": {
     "text": "Chef d'état-major des armées (Fransa Genelkurmay Başkanı)",
-    "source_url": "https://warontherocks.com/2019/04/a-close-look-at-frances-new-military-cyber-strategy/"
+    "source_url": "https://warontherocks.com/2019/04/a-close-look-at-frances-new-military-cyber-strategy/",
+    "text_tr": "Fransa Genelkurmay Başkanı (Chef d'état-major des armées)"
    },
    "established": {
     "year": 2017,
@@ -300,7 +304,8 @@
    "country": "DE",
    "parent": {
     "text": "Bundeswehr",
-    "source_url": "https://phys.org/news/2017-03-german-military-cyber.html"
+    "source_url": "https://phys.org/news/2017-03-german-military-cyber.html",
+    "text_tr": "Bundeswehr (Alman ordusu)"
    },
    "established": {
     "year": 2017,
@@ -368,7 +373,8 @@
    "country": "KR",
    "parent": {
     "text": "Ministry of National Defense (Güney Kore Milli Savunma Bakanlığı)",
-    "source_url": "https://www.koreatimes.co.kr/southkorea/defense/20171130/cyber-command-attempted-to-influence-2012-election"
+    "source_url": "https://www.koreatimes.co.kr/southkorea/defense/20171130/cyber-command-attempted-to-influence-2012-election",
+    "text_tr": "Güney Kore Milli Savunma Bakanlığı"
    },
    "established": {
     "year": 2010,
