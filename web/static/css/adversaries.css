@@ -90,7 +90,7 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink
 }
 @media (max-width: 1023px) {
   .adv-layout { grid-template-columns: minmax(0, 1fr); }
-  .adv-side { position: static; order: -1; }   /* dar ekranda kunye ve tarz once */
+  .adv-side { position: static; }   /* dar ekranda once Turkce dosya, kunye ve tarz sonra (#13) */
 }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) .adv-card { transition: none; }
@@ -147,3 +147,9 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink
 .adv-side .adv-kv dt:first-child { margin-top: 0; }
 .adv-side .adv-kv dd { margin: 0; }
 .adv-side .chips .chip { display: inline-flex; flex-wrap: wrap; gap: 0 4px; }
+
+/* Ingilizce kaynak alintilari acilir kutuda (#13) */
+.adv-src { margin-top: var(--s-1); }
+.adv-src summary { cursor: pointer; font-size: var(--fs-xs); color: var(--ink-2); }
+.adv-src summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.adv-src q { display: block; margin-top: var(--s-1); font: italic 400 var(--fs-sm)/1.5 var(--f-serif); color: var(--ink-2); }
