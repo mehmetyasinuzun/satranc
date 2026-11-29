@@ -177,6 +177,18 @@ for (const scheme of ["light", "dark"]) {
         for (const r of l.text) expect(r, `adım ${step}: metin karşıtlığı düşük`).toBeGreaterThanOrEqual(4.5);
       }
     }
+    // Tur acikken gelen bildirim (or. "Yeni sürüm var" / Yenile) kartin altinda kalmaz, dokunulabilir.
+    await page.evaluate(() => import("/static/js/ui/overlays.js").then(({ toast }) =>
+      toast("Deneme bildirimi", "info", { duration: 60_000, action: { label: "Tamam", run: () => {} } })));
+    const t = page.locator(".toast", { hasText: "Deneme bildirimi" });
+    await t.waitFor();
+    await page.waitForTimeout(400);
+    const hit = await t.getByRole("button", { name: "Tamam" }).evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!e && (e === b || b.contains(e));
+    });
+    expect(hit, "bildirim tur kartının altında kalıyor").toBe(true);
     // Karartma hedef disini gercekten karartir: dolgu alfasi yeterli.
     const shade = await page.evaluate(() => getComputedStyle(document.querySelector(".tour-shade path")).fill);
     const alpha = Number((shade.match(/[\d.]+/g) || [])[3] ?? 1);

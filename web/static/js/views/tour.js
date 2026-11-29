@@ -399,4 +399,6 @@ function place(el) {
     el.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
   }
   card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  // Bildirimler (or. "Yeni sürüm var") kartin altinda kalmasin: kart alt yaridaysa ustte cikarlar (tour.css).
+  ui.root.classList.toggle("card-low", y + ch / 2 > oy + vh / 2);
 }
