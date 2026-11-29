@@ -74,15 +74,46 @@ function call(name, ...args) {
   }
 }
 
+/**
+ * Onbellekteki bayt kodu arsivi (tools/build-web.mjs), yalnizca acilan app.tar.gz ile ayni surumun
+ * onbelleginden: service worker guncellenirken eski ve yeni onbellek bir arada durur ve karma
+ * denetimsiz .pyc baska surumun kaynagiyla karismamali. Yoksa null: moduller kaynaktan derlenir.
+ */
+async function cachedBytecode(bundle) {
+  if (!self.caches || !crypto.subtle) return null;
+  try {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bundle)).subarray(0, 8);
+    const hash = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+    for (const name of await caches.keys()) {
+      if (!name.startsWith("satranc-")) continue;
+      const cache = await caches.open(name);
+      const index = await cache.match("/__surum.json");
+      if (!index || (await index.json())["/py/app.tar.gz"] !== hash) continue;
+      const pyc = await cache.match("/py/app-pyc.tar.gz");
+      if (pyc) return await pyc.arrayBuffer();
+    }
+  } catch (error) {
+    console.warn("[satranc] bayt kodu önbelleği okunamadı:", error);
+  }
+  return null;
+}
+
 async function init({ ring: shared, db, cores, mobile }) {
   ring = new RingReader(shared);
+  // Uygulama paketi ve onbellekteki bayt kodu Pyodide acilirken iner/okunur.
+  const bundle = fetch("/py/app.tar.gz", { cache: "no-cache" }).then((res) => {
+    if (!res.ok) throw new Error(`Uygulama paketi alınamadı (HTTP ${res.status}).`);
+    return res.arrayBuffer();
+  });
+  const bytecode = bundle.then(cachedBytecode, () => null);
+  bundle.catch(() => {});   // hata asagida await ile yuzeye cikar
   progress("Python çalışma ortamı indiriliyor…", 0.05);
   const py = await loadPyodide({ indexURL: "/py/" });
   progress("Analiz modülleri yükleniyor…", 0.55);
   await py.loadPackage(PACKAGES, { messageCallback: () => {} });
-  const bundle = await fetch("/py/app.tar.gz", { cache: "no-cache" });
-  if (!bundle.ok) throw new Error(`Uygulama paketi alınamadı (HTTP ${bundle.status}).`);
-  py.unpackArchive(await bundle.arrayBuffer(), "gztar", { extractDir: "/app" });
+  py.unpackArchive(await bundle, "gztar", { extractDir: "/app" });
+  const pyc = await bytecode;
+  if (pyc) py.unpackArchive(pyc, "gztar", { extractDir: "/app" });
   py.FS.mkdirTree("/data");
   if (db) py.FS.writeFile("/data/satranc.db", new Uint8Array(db));
   py.registerJsModule("satranc_host", host);

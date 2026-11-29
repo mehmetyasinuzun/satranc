@@ -45,6 +45,11 @@ function status(text, detail = "", ratio = null) {
   if (ratio !== null) bar.value = ratio;
 }
 
+/** Acilis ilerlemesi pencerede "satranc:boot" olayi olarak da yayilir (giris ekrani cubugu icin). */
+function bootEvent(detail) {
+  window.dispatchEvent(new CustomEvent("satranc:boot", { detail }));
+}
+
 function clearStatus() {
   document.querySelector("[data-runtime-status]")?.remove();
 }
@@ -281,10 +286,12 @@ function onWorkerMessage(event) {
       break;
     case "progress":
       status("Motor hazırlanıyor…", msg.text, msg.ratio ?? null);
+      bootEvent({ text: msg.text, ratio: msg.ratio ?? null, ready: false });
       break;
     case "ready":
       ready = true;
       clearStatus();
+      bootEvent({ text: "", ratio: 1, ready: true });
       for (const item of backlog.splice(0)) send(item);
       break;
     case "fatal":
