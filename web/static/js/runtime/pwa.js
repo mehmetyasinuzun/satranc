@@ -18,8 +18,10 @@ export function registerServiceWorker() {
   navigator.serviceWorker.register("/sw.js").then((registration) => {
     const offer = (worker) => {
       if (!worker || !controlledAtLoad) return;
+      // Kalici ve tek: sonraki bildirimler onu atmaz; ikinci teklif ayni bildirimi en yeni worker'a baglar.
       toast("Yeni sürüm var.", "info", {
-        duration: 24 * 3600 * 1000,
+        sticky: true,
+        key: "surum",
         action: { label: "Yenile", run: () => { requested = true; worker.postMessage({ t: "skip" }); } },
       });
     };

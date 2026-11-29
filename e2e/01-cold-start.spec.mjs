@@ -83,6 +83,35 @@ test("Yeni sürüm bildirimi", async ({ browser }, testInfo) => {
     f.check(shown, "yuksek", "Yeni sürüm yayınlanınca 'Yeni sürüm var.' bildirimi çıkmadı");
     let reloaded = false;
     if (shown) {
+      // #87: bildirim kalici. Arkasindan dort siradan bildirim gelir; yigin en cok 3, guncelleme bildirimi kalir.
+      await page.evaluate(async () => {
+        const { toast } = await import("/static/js/ui/overlays.js");
+        for (const t of ["Kayıt tamamlandı.", "Başarım açıldı.", "Görev güncellendi.", "Puan eklendi."]) toast(t, "success", { duration: 60_000 });
+      });
+      await page.waitForTimeout(400);
+      const stack = await page.evaluate(() => {
+        const items = [...document.querySelectorAll("#toasts .toast:not(.leaving)")];
+        const box = document.getElementById("toasts").getBoundingClientRect();
+        return { n: items.length, texts: items.map((t) => t.textContent),
+          inView: items.every((t) => { const r = t.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }),
+          overflow: document.documentElement.scrollWidth > innerWidth + 1 || box.height > innerHeight };
+      });
+      expect(stack.n, `yığın: ${stack.texts.join(" | ")}`).toBeLessThanOrEqual(3);
+      expect(stack.texts.filter((t) => t.includes("Yeni sürüm var.")), "güncelleme bildirimi kalır").toHaveLength(1);
+      expect(stack.inView && !stack.overflow, "yığın ekranda, taşmıyor").toBe(true);
+      await expect(page.locator("#toasts").getByRole("button", { name: "Yenile" })).toBeVisible();
+      // Ikinci guncelleme (daha yeni surum): yeni bildirim acilmaz, mevcut olan en yeni worker'a baglanir.
+      const firstWaiting = await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting?.scriptURL);
+      server.setSwTag("e2e3");
+      await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const before = reg.waiting;
+        await reg.update();
+        for (let i = 0; i < 600 && (!reg.waiting || reg.waiting === before); i++) await new Promise((r) => setTimeout(r, 100));
+      });
+      expect(firstWaiting).toBeTruthy();
+      await page.waitForTimeout(400);
+      await expect(page.locator("#toasts").getByText("Yeni sürüm var."), "tek güncelleme bildirimi").toHaveCount(1);
       const nav = page.waitForEvent("framenavigated", { timeout: 30_000 }).then(() => true, () => false);
       await page.locator("#toasts").getByRole("button", { name: "Yenile" }).click();
       reloaded = await nav;
@@ -97,6 +126,10 @@ test("Yeni sürüm bildirimi", async ({ browser }, testInfo) => {
       return { waiting: Boolean(reg?.waiting), url };
     }).catch((e) => ({ error: e.message }));
     f.check(!after.waiting, "orta", "Yenilemeden sonra hâlâ bekleyen service worker var");
+    // #87: tek bildirimin "Yenile"si en yeni surume gecirir (eski, artik gecersiz worker'a degil).
+    expect(reloaded, "'Yenile' sayfayı yeniden yükledi").toBe(true);
+    expect(await page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith("satranc-"))), "etkin sürüm en yenisi")
+      .toEqual([expect.stringMatching(/-e2e3$/)]);
     shots.push(await shot(page, testInfo, "yenilendi"));
     record(testInfo, { shown, reloaded, after, errors: log.errors, shots, findings: f.items });
   } finally {
