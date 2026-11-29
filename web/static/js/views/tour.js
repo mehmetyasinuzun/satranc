@@ -75,6 +75,13 @@ let state = null;       // { i, seen: {stepId: true}, active }
 let ui = null;          // { root, shade, ring, card, ... }
 let current = null;     // { step, el, mode, since }
 let raf = 0;
+let lastScroll = 0;     // son kaydirma olayi (yumusak kaydirma suruyor mu)
+const onScroll = () => { lastScroll = Math.max(lastScroll, performance.now()); schedule(); };
+// Turun kendi kaydirmasi: tarayici ilk kaydirma olayini gec verebilir (Firefox), cagri da kaydirma sayilir.
+function scrollToEl(el, block) {
+  lastScroll = performance.now() + 250;
+  el.scrollIntoView({ block, behavior: reduced() ? "auto" : "smooth" });
+}
 
 function save() { remember(KEY, state); }
 export const tourActive = () => !!state?.active;
@@ -157,9 +164,9 @@ function mount() {
   ui = { root, shade, hole, ring, card, progress, bar, title, text, tryLine, back, next, navBtn };
   window.addEventListener("hashchange", schedule);
   window.addEventListener("resize", schedule);
-  window.addEventListener("scroll", schedule, true);
+  window.addEventListener("scroll", onScroll, true);
   window.visualViewport?.addEventListener("resize", schedule);
-  window.visualViewport?.addEventListener("scroll", schedule);
+  window.visualViewport?.addEventListener("scroll", onScroll);
   document.addEventListener("click", onClick, true);
   ui.mo = new MutationObserver(schedule);
   ui.mo.observe(document.getElementById("main") || document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class", "aria-expanded"] });
@@ -173,9 +180,9 @@ function unmount() {
   ui.mo.disconnect();
   window.removeEventListener("hashchange", schedule);
   window.removeEventListener("resize", schedule);
-  window.removeEventListener("scroll", schedule, true);
+  window.removeEventListener("scroll", onScroll, true);
   window.visualViewport?.removeEventListener("resize", schedule);
-  window.visualViewport?.removeEventListener("scroll", schedule);
+  window.visualViewport?.removeEventListener("scroll", onScroll);
   document.removeEventListener("click", onClick, true);
   ui.root.remove();
   ui = null;
@@ -315,16 +322,28 @@ function showElsewhere(step) {
 function show(step, el, opts = {}) {
   ui.root.classList.remove("is-waiting", "no-target");
   fill(step, opts);
+  // Onceki adimin yumusak kaydirmasi surerken olcum yanlis cikar (#77): suren kaydirma hemen yeni hedefe
+  // cevrilir, sayfa durunca oge yeniden olculur ve gerekirse bir kez daha kaydirilir.
+  const still = performance.now() - lastScroll;
   if (el && current && current.el !== el) {
     current.el = el;
-    const r = el.getBoundingClientRect();
-    const vh = window.visualViewport?.height || innerHeight;
-    // Uzun oge ekrana sigmaz: basi gorunsun, kart alt kisminda kalir.
-    const tall = r.height > vh * 0.5;
-    if (r.top < 60 || r.bottom > vh - 60) el.scrollIntoView({ block: tall ? "start" : "center", behavior: reduced() ? "auto" : "smooth" });
+    current.settled = false;
+    if (still < 150) bringIntoView(el, true);
+  }
+  if (el && current && !current.settled) {
+    if (still < 150) setTimeout(schedule, 160 - still);
+    else { current.settled = true; bringIntoView(el); }
   }
   if (!el) ui.root.classList.add("no-target");
   place(el);
+}
+
+function bringIntoView(el, force = false) {
+  const r = el.getBoundingClientRect();
+  const vh = window.visualViewport?.height || innerHeight;
+  // Uzun oge ekrana sigmaz: basi gorunsun, kart alt kisminda kalir.
+  const tall = r.height > vh * 0.5;
+  if (force || r.top < 60 || r.bottom > vh - 60) scrollToEl(el, tall ? "start" : "center");
 }
 
 function place(el) {
@@ -390,13 +409,15 @@ function place(el) {
     // genis ekran: once ogenin alti/ustu, sonra yanlari, sonra tahtanin yanlari
     spots = [[cx(hole.x), cy(hole.y + hole.h + gap)], [cx(hole.x), cy(hole.y - gap - ch)],
       [cx(hole.x + hole.w + gap), cy(hole.y)], [cx(hole.x - gap - cw), cy(hole.y)]];
-    if (board?.width) spots.push([cx(board.right + gap), cy(hole.y)], [cx(board.left - gap - cw), cy(hole.y)]);
+    // tahtanin yanlari; yanda yer yoksa (tablet dikey) tahtanin alti ve ustu
+    if (board?.width) spots.push([cx(board.right + gap), cy(hole.y)], [cx(board.left - gap - cw), cy(hole.y)],
+      [cx(hole.x), cy(board.bottom + gap)], [cx(hole.x), cy(board.top - gap - ch)]);
   } else spots = [[ox + (vw - cw) / 2, oy + Math.max(8, (vh - ch) / 2)]];
   [x, y] = spots.reduce((best, p) => (score(p) < score(best) ? p : best));
   // Kart her yerde ogeye biniyor ama oge kartla birlikte ekrana sigabilir: ogeyi bir kez en uste kaydir, kart altina yerlesir.
-  if (el && hole && current && !current.refit && score([x, y]) > 0 && hole.h + ch + gap * 2 <= oy + vh - topY) {
+  if (el && hole && current?.settled && !current.refit && score([x, y]) > 0 && hole.h + ch + gap * 2 <= oy + vh - topY) {
     current.refit = true;
-    el.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+    scrollToEl(el, "start");
   }
   card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   // Bildirimler (or. "Yeni sürüm var") kartin altinda kalmasin: kart alt yaridaysa ustte cikarlar (tour.css).
