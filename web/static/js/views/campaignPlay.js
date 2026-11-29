@@ -156,7 +156,7 @@ export function createCampaignPlay({ liveId, hooks }) {
         // Muhur yaklasik 2 sn sonra basilir (play.js); puan ondan sonra sayar.
         if (animate) setTimeout(run, 2600); else run();
       }
-      resultSlot.replaceChildren(h("section.sheet.cp-result", {},
+      resultSlot.replaceChildren(h("section.sheet.cp-result", { "data-tour": "end-debrief" },
         h("header.sheet-head", {}, h("div.micro", {}, "Sefer sonucu")),
         h("div.cp-result-head", {},
           h(`b.cp-outcome.cp-${res.outcome}`, {}, res.outcome_tr || res.outcome || "Sonuç"),
