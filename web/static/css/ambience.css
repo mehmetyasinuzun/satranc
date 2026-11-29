@@ -11,7 +11,7 @@
 :root[data-shift="aksam"] .amb-vignette { opacity: .8; }
 
 /* ------------------------------------------------------------ marka satiri */
-.wordmark small { display: block; margin-top: 3px; font: 500 9px/1 var(--f-mono); letter-spacing: .16em; color: var(--ink-3); }
+.wordmark small { display: block; margin-top: 3px; font: 500 0.5625rem/1 var(--f-mono); letter-spacing: .16em; color: var(--ink-3); }
 
 /* ------------------------------------------------------------ canli akis (serit) */
 .strip-feed { display: flex; align-items: center; gap: var(--s-2); flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 var(--s-3);
@@ -19,7 +19,7 @@
 .strip-feed ~ .strip-live .spacer { display: none; }
 .feed-clock { flex: none; color: var(--ink-1); font-size: var(--fs-micro); letter-spacing: .04em; }
 .feed-tag { flex: none; padding: 1px 6px; border: 1px solid var(--hasim-line); border-radius: var(--r-1);
-  font: 600 var(--fs-micro)/14px var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-1); }
+  font: 600 var(--fs-micro)/0.875rem var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-1); }
 .feed-view { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
@@ -29,8 +29,8 @@
 .feed-item:hover { color: var(--ink-1); text-decoration: none; }
 .feed-val { color: var(--ink-1); font-family: var(--f-mono); }
 .strip-feed.empty .feed-tag, .strip-feed.empty .feed-view { display: none; }
-@media (max-width: 1119px) { .strip-feed .feed-view, .strip-feed .feed-tag { display: none; } .strip-feed { flex: 0 0 auto; } }
-@media (max-width: 839px) { .strip-feed { display: none; } }
+@media (max-width: 69.9375em) { .strip-feed .feed-view, .strip-feed .feed-tag { display: none; } .strip-feed { flex: 0 0 auto; } }
+@media (max-width: 52.4375em) { .strip-feed { display: none; } }
 
 /* ------------------------------------------------------------ ilk giris */
 .arrival { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; overflow: hidden;
@@ -72,9 +72,15 @@
 
 /* ------------------------------------------------------------ ekran gecisleri (View Transitions) */
 /* Ayni dil: eski ekran hafifce geri cekilip soner, yenisi asagidan yerine oturur. */
-::view-transition-old(root) { animation: vt-out var(--t-panel) var(--e-accel) both; }
-::view-transition-new(root) { animation: vt-in var(--t-view) var(--e-decel) both; }
+/* Gecis kaplamasi dokunmayi tutmaz (#28): dokunus alttaki canli (yeni) ekrana gider. Kisa: 120/240 ms. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: vt-out var(--t-fast) var(--e-accel) both; }
+::view-transition-new(root) { animation: vt-in var(--t-panel) var(--e-decel) both; }
 @keyframes vt-out { to { opacity: 0; transform: scale(.992); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
 .strip .counts { flex: none; white-space: nowrap; flex-wrap: nowrap; }
-@media (max-width: 1279px) { .strip-feed ~ .strip-live .counts { display: none; } }
+@media (max-width: 79.9375em) { .strip-feed ~ .strip-live .counts { display: none; } }
+/* guvenli alanlar (#31): giris katmanlari centik ve durum cubugundan uzak durur */
+.arrival { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.arr-skip { top: calc(var(--s-4) + env(safe-area-inset-top, 0px)); right: calc(var(--s-4) + env(safe-area-inset-right, 0px)); }
+.arq-hello { top: calc(var(--strip) + 14px + env(safe-area-inset-top, 0px)); }

@@ -83,16 +83,16 @@
   --f-cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
   --f-mono: "Figurine", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --f-serif: "Figurine", "IBM Plex Serif", "Iowan Old Style", Georgia, serif;
-  --fs-micro: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-prose: 16px;
-  --fs-md: 18px; --fs-lg: 22px; --fs-xl: 28px; --fs-2xl: 40px; --fs-display: 72px;
+  --fs-micro: 0.6875rem; --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-base: 0.875rem; --fs-prose: 1rem;
+  --fs-md: 1.125rem; --fs-lg: 1.375rem; --fs-xl: 1.75rem; --fs-2xl: 2.5rem; --fs-display: 4.5rem;
   /* tip rolleri (kisayol): ekranlar boyut yerine rol secer.
      baslik = dar Plex, buyuk harf; veri = Plex Mono tablo rakamlari; belge = Plex Serif. */
-  --type-display: 600 clamp(32px, 6vw, var(--fs-display))/1 var(--f-cond);
-  --type-title: 600 var(--fs-lg)/28px var(--f-cond);
-  --type-label: 600 var(--fs-micro)/14px var(--f-cond);
+  --type-display: 600 clamp(2rem, 6vw, var(--fs-display))/1 var(--f-cond);
+  --type-title: 600 var(--fs-lg)/1.75rem var(--f-cond);
+  --type-label: 600 var(--fs-micro)/0.875rem var(--f-cond);
   --type-data: 500 var(--fs-md)/1 var(--f-mono);
-  --type-body: 400 var(--fs-base)/21px var(--f-sans);
-  --type-doc: 400 var(--fs-prose)/26px var(--f-serif);
+  --type-body: 400 var(--fs-base)/1.3125rem var(--f-sans);
+  --type-doc: 400 var(--fs-prose)/1.625rem var(--f-serif);
   --ls-caps: .08em; --ls-stamp: .14em;
 
   /* aralik (4px taban) */
@@ -121,8 +121,8 @@
   --e-glide: cubic-bezier(.25, .8, .25, 1);   /* tas: hizli kalkis, yumusak inis */
   --e-impact: cubic-bezier(.2, 0, .2, 1);
 
-  --rail: 72px;
-  --strip: 36px;
+  --rail: 4.5rem;
+  --strip: 2.25rem;
 }
 
 /* Gunduz Brifingi: basili brifing kagidi */

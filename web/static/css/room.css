@@ -8,8 +8,8 @@
 .room-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--sinyal); }
 .room-main { min-width: 0; }
 .room-main .dateline { color: var(--ink-3); }
-.room-title { font: 600 clamp(26px, 4vw, 40px)/1.08 var(--f-cond); text-transform: uppercase; letter-spacing: .01em; margin: var(--s-2) 0 var(--s-3); overflow-wrap: anywhere; }
-.room-lead { font: var(--type-doc); font-size: var(--fs-md); line-height: 28px; max-width: 58ch; color: var(--ink-1); }
+.room-title { font: 600 clamp(1.625rem, 4vw, 2.5rem)/1.08 var(--f-cond); text-transform: uppercase; letter-spacing: .01em; margin: var(--s-2) 0 var(--s-3); overflow-wrap: anywhere; }
+.room-lead { font: var(--type-doc); font-size: var(--fs-md); line-height: 1.75rem; max-width: 58ch; color: var(--ink-1); }
 .room-stats { display: flex; flex-wrap: wrap; gap: var(--s-5); margin: var(--s-4) 0; }
 .room-stats > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .room-stats b { font: 500 var(--fs-xl)/1 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-1); }
@@ -34,14 +34,14 @@
 .room-attn > .icon { color: var(--ink-2); }
 .room-other .row { gap: var(--s-2); }
 .brief-title { font: var(--type-title); text-transform: uppercase; letter-spacing: .02em; margin: var(--s-3) 0; }
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   .room-hero { grid-template-columns: minmax(0, 1fr); padding: var(--s-4); gap: var(--s-4); }
   .room-map { order: -1; }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .room-hero { padding: var(--s-3); }
   .room-map { order: 1; }   /* telefonda once tek baslangic dugmesi, harita altinda */
-  .room-lead { font-size: var(--fs-prose); line-height: 25px; }
+  .room-lead { font-size: var(--fs-prose); line-height: 1.5625rem; }
   .room-actions .btn { flex: 1 1 100%; }
 }
 
@@ -50,17 +50,17 @@
 .rail-sep { flex: none; height: 1px; margin: var(--s-2) 14px; background: var(--line-3); }
 .rail a.rail-game { color: var(--ink-2); }
 .rail a.rail-game:hover, .rail a.rail-game.active { color: var(--ink-1); }
-.strip-balance { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 1px solid var(--line-2);
+.strip-balance { display: inline-flex; align-items: center; gap: 6px; min-height: 1.5rem; padding: 0 9px; border: 1px solid var(--line-2);
   border-radius: var(--r-pill); color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap; text-decoration: none;
   transition: border-color var(--t-fast) var(--e-standard); }
 .strip-balance b { color: var(--ink-1); font-weight: 600; }
 .strip-balance .icon { color: var(--sinyal); }
 .strip-balance:hover { border-color: var(--sinyal); text-decoration: none; }
-@media (max-width: 839px) {
+@media (max-width: 52.4375em) {
   .rail-sep { display: none; }
 }
-@media (pointer: coarse), (max-width: 599px) {
-  .strip-balance { height: 34px; }
+@media (pointer: coarse), (max-width: 37.4375em) {
+  .strip-balance { min-height: 2.125rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) .strip-balance { transition: none; }
@@ -69,7 +69,7 @@
 
 /* ------------------------------------------------------------ Vaka: sorusturma masasi */
 .cs-card { position: relative; border-left: 3px solid var(--alt); box-shadow: var(--e1); }
-.cs-prompt { font: var(--type-doc); font-size: var(--fs-md); line-height: 28px; }
+.cs-prompt { font: var(--type-doc); font-size: var(--fs-md); line-height: 1.75rem; }
 .cs-fuse { display: block; height: 3px; margin: var(--s-2) 0 0; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
 .cs-fuse i { display: block; height: 100%; background: var(--dikkat); transform-origin: left; transition: transform 1s linear; }
 .cs-fuse.spent i { background: var(--line-3); }
@@ -85,9 +85,9 @@
 .cs-points { position: relative; display: inline-block; font: 600 var(--fs-xl)/1 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-1); }
 .cs-debrief { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-left: 2px solid var(--line-3);
   background: var(--bg-0); border-radius: 0 var(--r-1) var(--r-1) 0; }
-.cs-debrief .cs-bullets { font: var(--type-doc); font-size: var(--fs-base); line-height: 23px; }
+.cs-debrief .cs-bullets { font: var(--type-doc); font-size: var(--fs-base); line-height: 1.4375rem; }
 .cs-debrief-h { color: var(--ink-2); }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .cs-verdict { padding-right: var(--s-3); }
   .cs-score { position: static; transform: none; margin-top: var(--s-2); }
 }
@@ -95,3 +95,5 @@
   :root:not([data-motion="full"]) .cs-fuse i { transition: none; }
 }
 :root[data-motion="reduced"] .cs-fuse i { transition: none; }
+.cs-ev-gloss { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--ink-2); }
+.intel-ttp { display: inline-flex; align-items: center; gap: 2px; }

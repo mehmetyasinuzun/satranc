@@ -72,6 +72,7 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
     tabindex: compact ? null : "0", role: "region",
     "aria-label": compact ? "Sefer haritası (küçük)" : "Sefer haritası. Sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır; klavyede oklar kaydırır, artı ve eksi yakınlaştırır, 0 aktif cepheye döner.",
   }, h("div.wm-stage", {}, geo), marks, poolEl, slot, controls,
+  compact ? null : h("span.wm-hint", { "aria-hidden": "true" }, "İki parmakla kaydır · kıstırarak yakınlaştır"),
   h("div.wm-loading", { "aria-hidden": "true" }, h("div.busy-line")));
 
   // ---- kamera: dunya birimlerinde merkez + piksel/birim
@@ -236,8 +237,9 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
     el.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".wm-mark, .wm-pool, .wm-controls, .wm-slot") || e.button > 0) return;
       cancelAnimationFrame(tween); tween = 0;
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      el.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" });
+      // Dokunmatikte tek parmak sayfayi kaydirir (#30, touch-action: pan-y); harita iki parmakla tasinir.
+      if (e.pointerType !== "touch") el.setPointerCapture(e.pointerId);
       moved = 0;
       gesture = null;
     });
@@ -247,6 +249,7 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
       const prev = { ...p };
       p.x = e.clientX; p.y = e.clientY;
       if (pointers.size === 1) {
+        if (p.touch) return;
         moved += Math.abs(p.x - prev.x) + Math.abs(p.y - prev.y);
         cam.x -= (p.x - prev.x) / cam.k;
         cam.y -= (p.y - prev.y) / cam.k;
@@ -257,8 +260,13 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         const r = el.getBoundingClientRect();
         const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
-        if (gesture?.dist) zoomBy(dist / gesture.dist, mx, my);
-        gesture = { dist };
+        // Iki parmak: kistirma yakinlastirir, birlikte kaydirma haritayi tasir.
+        if (gesture?.dist) {
+          cam.x -= (mx - gesture.mx) / cam.k;
+          cam.y -= (my - gesture.my) / cam.k;
+          zoomBy(dist / gesture.dist, mx, my);
+        }
+        gesture = { dist, mx, my };
         moved += 10;
       }
     });

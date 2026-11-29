@@ -7,6 +7,7 @@ import { h, icon } from "../ui/dom.js";
 import { animate, reduced, token, tokenMs } from "../ui/motion.js";
 import { href, navigate } from "../core/router.js";
 import * as fx from "../ui/fx.js";
+import { ttpChip, tacticBadge } from "./ttp.js";
 
 const STATUS = { locked: "Kilitli", open: "Açık", cleared: "Kapandı" };
 const M_STATUS = { locked: "Kilitli", available: "Sıradaki", won: "Kazanıldı" };
@@ -144,7 +145,8 @@ export function intelDoc(intel) {
     factList(intel.facts),
     intel.techniques?.length ? h("div.mf-techs", {}, h("span.micro", {}, "ATT&CK teknikleri"),
       h("ul", {}, intel.techniques.map((t) => h("li", {},
-        h("a.mono", { href: t.url, target: "_blank", rel: "noopener noreferrer" }, t.id), " ", h("b", { lang: "en" }, t.name),
+        ttpChip(t, { why: t.why || null }),
+        (t.tactics || []).length ? h("span.mf-tactics", {}, t.tactics.map((x) => tacticBadge(x))) : null,
         t.why ? h("span.small", {}, ` · ${t.why}`) : null, sourceLinks(t.sources))))) : null,
     intel.attribution ? h("p.mf-attr", {}, intel.attribution) : null);
 }

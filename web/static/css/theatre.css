@@ -48,10 +48,10 @@
   box-shadow: 0 0 0 3px var(--wm-sea), 0 2px 8px rgb(0 0 0 / .45);
   background-image: conic-gradient(var(--onay) calc(var(--p, 0) * 1%), transparent 0); background-origin: border-box; }
 .wm-pin::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--bg-1); }
-.wm-code { position: relative; font: 600 10px/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-1); }
+.wm-code { position: relative; font: 600 0.625rem/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-1); }
 .wm-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--sinyal); opacity: 0; pointer-events: none; }
 .wm-label { position: absolute; left: 20px; top: -8px; pointer-events: auto; white-space: nowrap; padding: 1px 6px; border-radius: var(--r-1);
-  background: var(--wm-label-bg); font: 600 var(--fs-micro)/14px var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-1); }
+  background: var(--wm-label-bg); font: 600 var(--fs-micro)/0.875rem var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-1); }
 .wm-mark.flip .wm-label { left: auto; right: 20px; }
 .wm-label em { margin-left: 6px; font-style: normal; color: var(--dikkat); letter-spacing: .12em; }
 .wm-leader { position: absolute; left: 0; top: 0; width: 1px; height: 1px; background: var(--ink-3); transform-origin: 0 50%; opacity: 0; }
@@ -72,7 +72,7 @@
 .wm.narrow .wm-controls { top: var(--s-2); right: var(--s-2); }
 .wm.narrow .wm-btn.wide { display: none; }
 .wm-compact .wm-pin { left: -11px; top: -11px; width: 22px; height: 22px; border-width: 1.5px; }
-.wm-compact .wm-code { font-size: 8px; }
+.wm-compact .wm-code { font-size: 0.5rem; }
 
 /* atfedilmemis: harita disi panel */
 .wm-pool { position: absolute; left: var(--s-3); bottom: var(--s-3); display: flex; align-items: center; gap: var(--s-2); max-width: calc(100% - 140px);
@@ -137,7 +137,7 @@
 .tm-badge.s-cleared { background: var(--onay-wash); }
 .tm-badge.home { background: var(--bg-0); border-color: var(--dost); color: var(--dost); }
 .tm-panel .cp-progress { margin: var(--s-3) 0; }
-.tm-desc { font: var(--type-doc); font-size: var(--fs-base); line-height: 23px; color: var(--ink-1); }
+.tm-desc { font: var(--type-doc); font-size: var(--fs-base); line-height: 1.4375rem; color: var(--ink-1); }
 .tm-panel .cp-ladder { margin-top: var(--s-3); }
 .tm-panel .cp-mission { padding: var(--s-3); }
 
@@ -145,10 +145,10 @@
 .cp-current-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 2px solid var(--sinyal);
   font: 600 var(--fs-sm)/1 var(--f-mono); color: var(--ink-1); background: var(--bg-2); }
 
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   .tm-layout { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .tm-stage { padding: var(--s-2); }
   .wm { height: 420px; }
   .wm.wm-compact { height: 240px; }
@@ -167,3 +167,11 @@
 .wm-mark { transition: opacity var(--t-base) var(--e-standard); }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .wm-mark { transition: none; } }
 :root[data-motion="reduced"] .wm-mark { transition: none; }
+
+/* Dokunmatik (#30): tek parmak sayfayi kaydirir, iki parmak haritayi tasir ve yakinlastirir. */
+.wm-hint { display: none; }
+@media (pointer: coarse) {
+  .wm:not(.wm-compact) { touch-action: pan-y; cursor: auto; }
+  .wm-hint { display: block; position: absolute; left: var(--s-2); top: var(--s-2); max-width: calc(100% - 64px); padding: 2px 8px; border-radius: var(--r-1);
+    background: var(--wm-label-bg); color: var(--ink-1); font-size: var(--fs-micro); line-height: 1.5; pointer-events: none; }
+}

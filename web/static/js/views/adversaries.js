@@ -9,6 +9,7 @@ import { navigate, replaceQuery, href } from "../core/router.js";
 import { modal } from "../ui/overlays.js";
 import { keyScope, sheet, emptyState, skeleton } from "./common.js";
 import * as fx from "../ui/fx.js";
+import { ttpChip } from "./ttp.js";
 
 let keys = null;
 let el = null;
@@ -377,14 +378,13 @@ function signatureBlock(dos, techniques, sourceUrl) {
   const url = (id) => techniques.find((t) => t.id === id)?.url || `https://attack.mitre.org/techniques/${id.replace(".", "/")}`;
   const sig = dos?.signature_techniques?.length
     ? h("ul.adv-statements", {}, dos.signature_techniques.map((t) => h("li", {},
-      h("div", {}, h("a.mono", { href: url(t.id), target: "_blank", rel: "noopener noreferrer" }, t.id), " ", h("b", { lang: "en" }, t.name)),
+      h("div", {}, ttpChip({ id: t.id, name: t.name, url: url(t.id) }, { why: t.why || null })),
       t.why ? h("span", {}, t.why) : null, cites(t.cite, sourceUrl))))
     : h("p", {}, blank("seçilmiş imza tekniği kayıtta yok"));
   const all = techniques.length
     ? h("details.adv-all", {}, h("summary", {}, `ATT&CK'te kayıtlı tüm teknikler (${techniques.length})`),
       h("ul.adv-techs", {}, techniques.map((t) => h("li", {},
-        h("a.mono", { href: t.url, target: "_blank", rel: "noopener noreferrer" }, t.id), " ",
-        h("span", { lang: "en" }, t.parent_name ? `${t.parent_name}: ${t.name}` : t.name)))))
+        ttpChip({ id: t.id, name: t.parent_name ? `${t.parent_name}: ${t.name}` : t.name, url: t.url, summary_tr: t.summary_tr, tactics: t.tactics })))))
     : h("p", {}, blank("kayıtlı teknik yok"));
   return h("div", {}, sig, all);
 }
