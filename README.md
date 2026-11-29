@@ -9,6 +9,8 @@ kayıtlardaki davranışla nasıl örtüştüğünü görüyorsun.
 
 **Oyna:** https://satranc.mehmetyasinuzun.com.tr (kurulum yok; tarayıcıda çalışır, veri cihazında kalır)
 
+Sürümler ve değişiklikler: [CHANGELOG.md](CHANGELOG.md) · Oyun rehberi: [docs/oyun-rehberi.md](docs/oyun-rehberi.md)
+
 Oyunun temel kuralı: **uydurma yok.** Düşmanlar hakkındaki her bilgi bir kaynağa
 bağlıdır; kaynağı olmayan alan "bilinmiyor" yazar. Görev senaryoları kurgudur ve
 her yerde kurgu olarak etiketlenir. Hamle değerlendirmesi Stockfish'ten, yorum ve
