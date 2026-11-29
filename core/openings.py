@@ -12,6 +12,7 @@ ve devam hamleleri agacina donusturulur:
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import threading
@@ -33,7 +34,7 @@ CACHE_PATH = os.path.join(DATA_DIR, "_index.json")
 MAX_BOOK_PLY = 36
 
 #: Onbellek bicimi degistiginde artir.
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 
 
 def _normalize(text: str) -> str:
@@ -182,10 +183,17 @@ class OpeningBook:
     # -- onbellek ---------------------------------------------------------
 
     def _signature(self) -> str:
+        """Kaynak dosyalarin iceriginden imza (degistirilme zamani degil).
+
+        Tarayici surumunde dosyalar arsivden zaman damgasiz acilir; zamana bakan imza
+        onbellegi her acilista gecersiz sayip kitabi bastan kuruyordu (P29). Ayni hesap
+        ``tools/build-web.mjs`` icinde de yapilir; ikisi ayni kalmalidir.
+        """
         parts = [f"v{CACHE_VERSION}"]
         for path in self._tsv_files():
-            stat = os.stat(path)
-            parts.append(f"{os.path.basename(path)}:{stat.st_size}:{int(stat.st_mtime)}")
+            with open(path, "rb") as handle:
+                digest = hashlib.sha256(handle.read()).hexdigest()[:16]
+            parts.append(f"{os.path.basename(path)}:{digest}")
         return "|".join(parts)
 
     def _load_cache(self) -> bool:

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -44,15 +44,27 @@ if (!isMainThread && workerData.role === "engine") {
   await main();
 }
 
-async function startRuntime(db) {
+async function startRuntime(db, { probe = null, quiet = false, pyc = true } = {}) {
+  // timing: acilis evreleri (ms); probe(py): web.browser yuklenmeden once olcum icin calisir.
+  const timing = {};
+  let mark = Date.now();
+  const lap = (name) => { timing[name] = Date.now() - mark; mark = Date.now(); };
   const shared = ring.createRing(8 * 1024 * 1024);
   const reader = new ring.RingReader(shared);
   const relay = new Worker(fileURLToPath(import.meta.url), { workerData: { role: "hub", ring: shared } });
   await new Promise((resolve) => relay.once("message", resolve));
   const { loadPyodide } = await import(pathToFileURL(join(DIST, "py", "pyodide.mjs")));
+  lap("hub");
   const py = await loadPyodide({ indexURL: join(DIST, "py") + "/" });
+  lap("pyodide");
   await py.loadPackage(["fastapi", "pydantic", "starlette", "anyio", "httpx", "httpcore", "h11", "certifi", "idna"], { messageCallback: () => {} });
+  lap("packages");
   py.unpackArchive(new Uint8Array(readFileSync(join(DIST, "py", "app.tar.gz"))), "gztar", { extractDir: "/app" });
+  // Sicak acilis: service worker onbellegindeki bayt kodu arsivi (P29) varsa acilir.
+  if (pyc && existsSync(join(DIST, "py", "app-pyc.tar.gz"))) {
+    py.unpackArchive(new Uint8Array(readFileSync(join(DIST, "py", "app-pyc.tar.gz"))), "gztar", { extractDir: "/app" });
+  }
+  lap("unpack");
   py.FS.mkdirTree("/data");
   if (db) py.FS.writeFile("/data/satranc.db", db);
   const state = { responses: new Map(), persisted: null, nextId: 1 };
@@ -68,10 +80,12 @@ async function startRuntime(db) {
     http: () => ({ status: 0, error: "çevrimdışı" }),
   });
   py.runPython("import sys; sys.path.insert(0, '/app')");
+  if (probe) { timing.probe = probe(py); mark = Date.now(); }
   const browser = py.pyimport("web.browser");
   const started = Date.now();
   browser.boot(4);
-  console.log(`  açılış ${Date.now() - started} ms`);
+  lap("boot");
+  if (!quiet) console.log(`  açılış ${Date.now() - started} ms`);
   const call = (method, path, body, profile) => {
     const id = state.nextId++;
     const headers = { "X-Satranc": "1", Accept: "application/json" };
@@ -90,7 +104,7 @@ async function startRuntime(db) {
   const drain = () => { while (browser.run_task()) {} browser.flush(); };
   // py: yalnizca duman testinin saat/sema ayarlari icin (uygulama bunu kullanmaz).
   const python = (code) => py.runPython(code);
-  return { call, drain, state, python, close: () => relay.terminate() };
+  return { call, drain, state, python, timing, close: () => relay.terminate() };
 }
 
 function check(condition, message) {
@@ -99,6 +113,11 @@ function check(condition, message) {
 }
 
 async function main() {
+  if (process.env.SMOKE_ONLY === "acilis") {
+    // Yalnizca acilis suresi olcumu (P29): `SMOKE_ONLY=acilis npm run smoke`.
+    await startupTiming();
+    process.exit(0);
+  }
   const demo = readFileSync(join(ROOT, "data", "demo", "demo_games.pgn"), "utf8");
   const sample = demo.split("[Event ").slice(1, 3).map((g) => "[Event " + g).join("\n\n");
 
@@ -214,6 +233,7 @@ async function main() {
   await glossary();
   await caseTiming();
   await licences();
+  await startupTiming();
   console.log("duman testi geçti");
   process.exit(0);
 }
@@ -462,5 +482,68 @@ async function licences() {
   check(r.status === 200 && r.data.tactics.length > 0, `Hakkında verisi: ${r.data.tactics.length} taktik`);
   r = rt.call("GET", "/api/adversaries/attribution");
   check(r.status === 200 && /MITRE/.test(r.data.copyright), "Hakkında verisi: MITRE telif satırı");
+  rt.close();
+}
+
+// 10. Acilis suresi (P29): evreler, Python iceri aktarmalari, veri dosyalari, ilk istekler.
+function importProbe() {
+  return `
+import importlib, json, time
+out = {}
+def lap(name, fn):
+    t = time.perf_counter()
+    try:
+        fn()
+    except Exception as exc:  # olcum, acilisi durdurmaz
+        out[name] = "hata: " + type(exc).__name__ + ": " + str(exc)[:120]
+        return
+    out[name] = round((time.perf_counter() - t) * 1000)
+for name in ["pydantic", "fastapi", "chess", "core.config", "profiling.db", "core.engine", "core.openings",
+             "core.adversary", "training.cases", "training.campaign", "web.routes.play", "web.app"]:
+    lap("import " + name, lambda name=name: importlib.import_module(name))
+import compileall, glob, os, sys
+site = [p for p in sys.path if p.endswith("site-packages")][0]
+def compile_count(root):
+    return sum(1 for _ in glob.glob(root + "/**/*.py", recursive=True))
+out["py dosyasi: uygulama"] = compile_count("/app")
+out["py dosyasi: paketler"] = compile_count(site)
+out["pyc: paketlerde"] = sum(1 for _ in glob.glob(site + "/**/*.pyc", recursive=True))
+lap("derleme: uygulama (hepsi)", lambda: compileall.compile_dir("/app", quiet=2))
+lap("derleme: paketler (hepsi)", lambda: compileall.compile_dir(site, quiet=2))
+from core import adversary, openings
+lap("veri: kadro", lambda: adversary._data())
+lap("veri: teknik sözlüğü", lambda: adversary._techniques_tr())
+lap("veri: açılış kitabı", lambda: openings.book())
+json.dumps(out)
+`;
+}
+
+async function startupTiming() {
+  console.log("10. açılış süresi (P29)");
+  const kb = (path) => Math.round(statSync(join(DIST, path)).size / 1024);
+  check(true, `indirme: pyodide.asm.wasm ${kb("py/pyodide.asm.wasm")} KB, python_stdlib.zip ${kb("py/python_stdlib.zip")} KB, ` +
+    `app.tar.gz ${kb("py/app.tar.gz")} KB, motor ${kb("engine/stockfish-19-lite-single.wasm")} KB`);
+  const probe = await startRuntime(null, { quiet: true, probe: (py) => JSON.parse(py.runPython(importProbe())) });
+  const steps = Object.entries(probe.timing.probe).map(([k, v]) => `${k} ${v}`).join(", ");
+  probe.close();
+  check(true, `python (ms): ${steps}`);
+  const total = (t) => t.hub + t.pyodide + t.packages + t.unpack + t.boot;
+  const cold = await startRuntime(null, { quiet: true, pyc: false });
+  const c = cold.timing;
+  cold.close();
+  check(true, `soğuk (bayt kodu yok): pyodide ${c.pyodide}, paketler ${c.packages}, arşiv ${c.unpack}, boot ${c.boot} (toplam ${total(c)} ms)`);
+  const rt = await startRuntime(null, { quiet: true });
+  const t = rt.timing;
+  check(true, `sıcak (bayt kodu önbellekte): pyodide ${t.pyodide}, paketler ${t.packages}, arşiv ${t.unpack}, boot ${t.boot} ` +
+    `(toplam ${total(t)} ms; app-pyc ${kb("py/app-pyc.tar.gz")} KB)`);
+  const first = [];
+  const time = (label, fn) => { const s = Date.now(); const r = fn(); first.push(`${label} ${Date.now() - s}`); return r; };
+  time("/api/state", () => rt.call("GET", "/api/state"));
+  const pid = time("profil", () => rt.call("POST", "/api/profiles", { name: "Açılış", rating_estimate: 1500 })).data.profile.id;
+  time("/api/campaign", () => rt.call("GET", "/api/campaign", undefined, pid));
+  time("/api/cases/summary", () => rt.call("GET", "/api/cases/summary", undefined, pid));
+  const game = time("oyun", () => rt.call("POST", "/api/play/new", { color: "white", elo: 1500, movetime_ms: 80 }, pid)).data;
+  time("ilk motor hamlesi", () => rt.call("POST", `/api/play/${game.live_id}/move`, { uci: "e2e4" }, pid));
+  check(true, `ilk istekler (ms): ${first.join(", ")}`);
   rt.close();
 }
