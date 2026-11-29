@@ -35,6 +35,8 @@ async function fits(page, selector) {
       // kartin disinda kalan oran (yer hic yoksa: telefon yatay, oyun ekraninin dar yan paneli)
       shown: 1 - (Math.max(0, Math.min(card.right, r.right) - Math.max(card.left, r.left))
         * Math.max(0, Math.min(card.bottom, r.bottom) - Math.max(card.top, r.top))) / (r.width * r.height),
+      // ogenin basi ekranda (kaydirma yarisi onu ekranin disina itmez, #77)
+      inView: r.top >= strip - 1 && r.top < innerHeight - 20,
       ringOff: Math.round(Math.abs(ring.top + 6 - r.top) + Math.abs(ring.left + 6 - r.left)),
     };
   }, selector);
@@ -47,6 +49,7 @@ async function checkAnchor(page, title, sel, log) {
   log.push({ title, overlap: o, fit });
   if (fit.fits || o === 0) expect(o, `${title}: kart işaret edilen ögeyi örtüyor`).toBe(0);
   else expect(fit.headClear || fit.shown >= 0.25, `${title}: ögenin başı kartın altında`).toBe(true);
+  expect(fit.inView, `${title}: öge ekranın dışında`).toBe(true);
   expect(fit.ringOff, `${title}: halka ögeyle hizalı değil`).toBeLessThan(3);
   // Kartin dugmeleri kartin ve ekranin icinde tam gorunur (uzun metin onlari kesmez).
   const clipped = await page.evaluate(() => {
@@ -260,5 +263,42 @@ test("Tur oyun sonunda sonucu ve özeti gösterir", async ({ page }, testInfo) =
   await page.waitForTimeout(1200);
   await checkAnchor(page, "Oyun sonu özeti", "[data-tour='end-debrief']", log);
   await shot(page, testInfo, "tur-oyun-sonu-ozet");
+  record(testInfo, { log });
+});
+
+// #77: Ileri'ye hizli art arda basilinca onceki adimin yumusak kaydirmasi yeni adimin hedefini ekran disina itmez.
+test("Tur: İleri'ye hızlı basınca hedef ekranda kalır", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const log = [];
+  await readyProfile(page, testInfo);
+  await goto(page, "sefer");
+  await press(page, page.locator(".tour-offer").getByRole("button", { name: "Turu başlat" }));
+  /** Baslik "until" olana dek Ileri/Atla; her basista yalniz baslik degisimini bekler, kaydirmayi beklemez.
+   *  Okuma ve basis tek adimda: hedef baslik geldikten sonra fazladan basis gitmez. */
+  async function rush(until) {
+    for (let i = 0; i < 12; i++) {
+      const t = await page.evaluate((u) => {
+        const title = document.querySelector(".tour-card .tour-title")?.textContent;
+        if (title === u) return null;
+        [...document.querySelectorAll(".tour-actions button")].find((b) => /İleri|Atla/.test(b.textContent))?.click();
+        return title;
+      }, until);
+      if (t === null) break;
+      await page.waitForFunction((prev) => document.querySelector(".tour-card .tour-title")?.textContent !== prev, t, { timeout: 10_000 });
+    }
+    await expect(cardTitle(page)).toHaveText(until);
+  }
+  await rush("Puan bakiyesi");
+  await page.waitForTimeout(1500);
+  await checkAnchor(page, "hızlı: Puan bakiyesi", "a.cp-balance", log);
+  await rush("Sıradaki görev");
+  await page.waitForTimeout(1500);
+  await checkAnchor(page, "hızlı: Sıradaki görev", "[data-tour='next-mission']", log);
+  await page.locator("[data-tour='next-mission']").evaluate((b) => b.click());
+  await expect(cardTitle(page)).toHaveText("Olay dosyası: kurgu", { timeout: 15_000 });
+  await rush("Göreve başla");
+  await page.waitForTimeout(1500);
+  await checkAnchor(page, "hızlı: Göreve başla", "[data-tour='mission-start']", log);
+  expect(await hitsThrough(page, "[data-tour='mission-start']")).toBe("oge");
   record(testInfo, { log });
 });
