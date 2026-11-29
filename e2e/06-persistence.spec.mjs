@@ -15,6 +15,11 @@ async function saved(page) {
 }
 
 test("Kalıcılık ve yedek", async ({ page }, testInfo) => {
+  // Uc tam acilis (ilk, yenileme, geri yukleme sonrasi): Firefox'ta her biri 50-70 sn surebiliyor.
+  // P32 olcumu: bos makinede Playwright Firefox'u ilk acilis 7,1 sn, yenileme 7,8 sn, yeni sekme 6,1 sn
+  // (Chromium 5,7 / 3,1 / 2,6); tek sekme kilidi beklemesi yok. Zaman asimi uygulamadan degil, paralel
+  // yuk altinda Playwright Firefox'unun wasm/Pyodide acilisindan (bkz. p11 raporu): test bu yuzden "yavas".
+  test.slow(testInfo.project.name.startsWith("firefox"), "Firefox'ta açılış yavaş");
   const f = new Findings(testInfo);
   const log = watchConsole(page);
   const shots = [];

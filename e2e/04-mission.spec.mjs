@@ -40,8 +40,16 @@ test("Görev özellikleri", async ({ page }, testInfo) => {
     const to = legal[from]?.includes("a6") ? "a6" : legal[from]?.[0];
     await tapSquare(page, testInfo, from);
     await tapSquare(page, testInfo, to);
-    f.check(await inView(fc), "orta", "Tahmin sorusu paneli kaydırmadan görünmüyor (tahta ile soru aynı ekrana sığmıyor)");
-    const send = fc.getByRole("button", { name: /Tahmini gönder/ });
+    // Dar ekranda soru bantta (tahtanin ustu), eylemler komuta seridinde (tahtanin alti); genis ekranda kart yanda.
+    const dock = page.locator(".fc-dock-send");
+    const docked = page.viewportSize().width < 1100 && await dock.isVisible().catch(() => false);
+    const question = state.data?.mission?.forecast_pending?.text || "";
+    const bandAsks = await page.locator(".board-col > .ps-band").evaluate((el, q) => {
+      const r = el.getBoundingClientRect();
+      return r.top >= -1 && r.bottom <= innerHeight + 1 && q && el.textContent.includes(q.slice(0, 24));
+    }, question).catch(() => false);
+    f.check(await inView(fc) || bandAsks, "orta", "Tahmin sorusu kaydırmadan görünmüyor (tahta ile soru aynı ekrana sığmıyor)");
+    const send = docked ? dock : fc.getByRole("button", { name: /Tahmini gönder/ });
     const ready = await expect(send).toBeEnabled({ timeout: 4000 }).then(() => true, () => false);
     f.check(ready, "yuksek", `Tahmin tahtada ${touch ? "dokunarak" : "tıklayarak"} seçilemedi (${from}→${to}); 'Tahmini gönder' etkin değil`);
     if (ready) {
@@ -104,7 +112,10 @@ test("Görev özellikleri", async ({ page }, testInfo) => {
     const overlap = al && g && !(al.y + al.height <= g.y + 1 || al.y >= g.y + g.h - 1 || al.x >= g.x + g.w - 1 || al.x + al.width <= g.x + 1);
     f.check(!overlap, "yuksek", `Alarm şeridi tahtanın üstüne biniyor (${JSON.stringify(al)} / ${JSON.stringify(g)})`);
     const vp = page.viewportSize();
-    f.check(al && al.y >= 0 && al.y + al.height <= vp.height, "orta", `Alarm şeridi görünür alanın dışında (${JSON.stringify(al)}, ekran ${vp.height})`);
+    // Geri sayim: genis ekranda alarm panelinin halkasi, dar ekranda tahtanin ustundeki bantta.
+    const countdown = page.locator(".al:not([hidden]) [data-fx-ring], .board-col > .ps-band .ps-count").filter({ visible: true }).first();
+    const counting = await inView(countdown);
+    f.check(counting, "orta", `Alarm geri sayımı görünür alanın dışında (alarm ${JSON.stringify(al)}, ekran ${vp.height})`);
   }
   shots.push(await shot(page, testInfo, "d-alarm"));
   await tapSquare(page, testInfo, "a1");
