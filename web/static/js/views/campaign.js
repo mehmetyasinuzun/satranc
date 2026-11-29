@@ -7,7 +7,7 @@
 import { h, icon } from "../ui/dom.js";
 import { api } from "../core/api.js";
 import { navigate, href } from "../core/router.js";
-import { toast } from "../ui/overlays.js";
+import { toast, modal } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
 import { dateShort } from "../core/format.js";
 import { miniBoard } from "../board/extras.js";
@@ -449,6 +449,7 @@ async function renderLedger() {
   }
   el.replaceChildren();
   const rows = data.ledger || [];
+  const seenGames = new Set();   // bir oyunun birden cok satiri olabilir: degerlendirme dugmesi ilkinde
   const earned = rows.filter((r) => r.delta > 0).reduce((s, r) => s + r.delta, 0);
   const spent = rows.filter((r) => r.delta < 0).reduce((s, r) => s - r.delta, 0);
   el.append(
@@ -461,8 +462,22 @@ async function renderLedger() {
       h("thead", {}, h("tr", {}, h("th", {}, "Tarih"), h("th", {}, "Neden"), h("th.num", {}, "Puan"), h("th.num", {}, "Bakiye"))),
       h("tbody", {}, rows.map((r) => h("tr", {},
         h("td.small", {}, dateShort(r.created_at)),
-        h("td", {}, r.reason, r.mission_key ? h("span.small.faint", {}, " · ", h("a", { href: href("sefer", ["gorev", r.mission_key]) }, "göreve git")) : null),
+        h("td", {}, r.reason, r.mission_key ? h("span.small.faint", {}, " · ", h("a", { href: href("sefer", ["gorev", r.mission_key]) }, "göreve git")) : null,
+          r.live_id && !seenGames.has(r.live_id) && seenGames.add(r.live_id) ? h("button.linklike.small.cp-debrief-btn", { type: "button", onclick: () => openDebrief(r.live_id) }, "Değerlendirme") : null),
         h(`td.num.mono.${r.delta >= 0 ? "cp-plus" : "cp-minus"}`, {}, `${r.delta > 0 ? "+" : ""}${r.delta}`),
         h("td.num.mono", {}, String(r.balance)))))))
       : h("p.faint", {}, "Henüz kayıt yok."));
+}
+
+/** Bir sefer oyununun gorev sonu degerlendirmesi (puan defterinden). */
+async function openDebrief(liveId) {
+  let res;
+  try {
+    res = await api.get(`/api/campaign/result/${liveId}`);
+  } catch (e) {
+    toast(e.message, "error");
+    return;
+  }
+  const card = debriefCard(res.result?.debrief, { title: `${res.mission?.title || "Görev"} · değerlendirme`, animate: false });
+  modal(card || h("p.faint", {}, "Bu oyun için değerlendirme yok."), { wide: true, label: "Görev sonu değerlendirmesi" });
 }

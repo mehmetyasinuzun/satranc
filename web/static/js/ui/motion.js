@@ -106,26 +106,17 @@ export function countUp(el, to, { from = 0, format = (v) => Math.round(v), durat
   requestAnimationFrame(step);
 }
 
-/** Gorunum gecisi: destek varsa View Transitions API, yoksa kisa capraz gecis. */
+/** Gorunum gecisi (#28): ekran degisimi girdiyi asla bekletmez. View Transitions API gecis boyunca
+ *  belgeyi isabet testine kapattigi icin (Chromium'da ::view-transition pointer-events: none da
+ *  yetmez) kullanilmaz. Yeni ekran hemen kurulur ve tiklanabilir; yalniz gelen gorunum kisa bir
+ *  opaklik/kayma ile yerine oturur (transform/opacity, isabet testi her an gercek konumda). */
 export async function viewTransition(fn) {
-  if (reduced() || !document.startViewTransition || document.hidden) {
-    await fn();
-    return;
-  }
-  let transition;
-  try {
-    transition = document.startViewTransition(() => fn());
-  } catch {
-    await fn();
-    return;
-  }
-  // Gecis yarida kesilirse (sekme gizli, ardisik gezinme) reddedilen sozler sessizce yutulur.
-  transition.ready.catch(() => {});
-  transition.finished.catch(() => {});
-  // Sayfa cizilmiyorsa (gizli sekme, ekran disi cerceve) gecis eski kareyi hic
-  // yakalayamaz ve gorunum takilir: kisa sure icinde baslamazsa gecis atlanir.
-  const timer = setTimeout(() => { try { transition.skipTransition(); } catch { /* */ } }, 400);
-  try { await transition.updateCallbackDone; } catch { /* yok say */ } finally { clearTimeout(timer); }
+  await fn();
+  if (reduced() || document.hidden) return;
+  const view = document.querySelector("#main > .view");
+  if (!view) return;
+  animate(view, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+    { duration: tokenMs("--t-panel", 240), easing: token("--e-decel") });
 }
 
 /** Daktilo efekti (metin bastan DOM'da; ekran okuyucu hemen okur). */

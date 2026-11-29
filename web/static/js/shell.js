@@ -86,6 +86,7 @@ export function buildShell() {
   store.on("net", refreshStrip);
   document.addEventListener("route:active", syncMore);
   document.addEventListener("route:active", loadBalance);
+  installToastPlacement();
   // Ekranlar bakiye degisince haber verir (vaka cevabi, sefer satin alma): serit hemen tazelenir.
   document.addEventListener("balance:changed", (e) => {
     if (typeof e.detail !== "number" || e.detail === balance) return;
@@ -96,6 +97,55 @@ export function buildShell() {
 }
 
 let shellBuilt = false;
+
+// ---------------------------------------------------------------- bildirimler ve klavye (#34)
+// Yazi alani odaktayken bildirimler alanin ustune binmez: gorunur alanda (klavye acikken
+// visualViewport) alanin hangi yaninda daha cok yer varsa oraya gecer; iki yanda da yer yoksa
+// gorunmez olur ama ekran okuyucu icin canli bolgede kalir.
+const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, select, [contenteditable=true]";
+function placeToasts() {
+  const root = document.documentElement;
+  const el = document.activeElement;
+  if (!el?.matches?.(TYPING) || el.closest(".toasts")) {
+    delete root.dataset.toastSide;
+    delete root.dataset.typing;
+    return;
+  }
+  const vv = window.visualViewport;
+  const top = vv ? vv.offsetTop : 0;
+  const height = vv ? vv.height : window.innerHeight;
+  // Klavye acik ve alan kisa (yatay telefon): alt gezinme cubugu cekilir, alan gorunur alana getirilir.
+  const short = height < 360;
+  if (short !== (root.dataset.typing === "1")) {
+    if (short) root.dataset.typing = "1"; else delete root.dataset.typing;
+  }
+  let r = el.getBoundingClientRect();
+  if (short && (r.top < top || r.bottom > top + height)) {
+    el.scrollIntoView({ block: "center", inline: "nearest" });
+    r = el.getBoundingClientRect();
+  }
+  const above = r.top - top;
+  const below = top + height - r.bottom;
+  if (Math.max(above, below) < 72) {
+    root.dataset.toastSide = "hide";
+  } else if (below >= above) {
+    root.dataset.toastSide = "below";
+    root.style.setProperty("--toast-top", `${Math.round(r.bottom + 8)}px`);
+    root.style.setProperty("--toast-max", `${Math.round(below - 16)}px`);
+  } else {
+    root.dataset.toastSide = "above";
+    root.style.setProperty("--toast-bottom", `${Math.round(window.innerHeight - r.top + 8)}px`);
+    root.style.setProperty("--toast-max", `${Math.round(above - 16)}px`);
+  }
+}
+function installToastPlacement() {
+  const later = () => requestAnimationFrame(placeToasts);
+  document.addEventListener("focusin", later);
+  document.addEventListener("focusout", () => setTimeout(placeToasts, 0));
+  window.addEventListener("resize", later);
+  window.visualViewport?.addEventListener("resize", later);
+  window.visualViewport?.addEventListener("scroll", later);
+}
 let feedEl = null;
 
 // Sefer bakiyesi seritte durur: her gezinmede (en sik 4 sn'de bir) hafif uctan tazelenir.

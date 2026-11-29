@@ -85,10 +85,10 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink
 .ms-rep-actor { margin: 0 0 var(--s-3); color: var(--ink-2); }
 
 /* Dar ekranda parmakla secilen fisler en az 32px */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .adv-countries .chip, .adp-results .chip { min-height: 32px; padding: 6px 10px; }
 }
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   .adv-layout { grid-template-columns: minmax(0, 1fr); }
   .adv-side { position: static; }   /* dar ekranda once Turkce dosya, kunye ve tarz sonra (#13) */
 }
@@ -135,10 +135,10 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink
   text-transform: uppercase; letter-spacing: .04em; padding-bottom: var(--s-1); border-bottom: 1px solid var(--line-1); margin-bottom: var(--s-3); }
 .adv-no { color: var(--ink-3); font-size: var(--fs-sm); }
 .adv-doc .prose, .adv-doc .adv-statements { font: var(--type-doc); }
-.adv-doc .adv-statements { font-size: var(--fs-base); line-height: 24px; gap: var(--s-3); }
+.adv-doc .adv-statements { font-size: var(--fs-base); line-height: 1.5rem; gap: var(--s-3); }
 .adv-doc .adv-cite { font: 500 var(--fs-micro)/1.6 var(--f-mono); letter-spacing: .02em; margin-top: 2px; }
 .adv-doc .adv-cite::before { content: "▸ "; color: var(--ink-3); }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .adv-doc { padding: var(--s-4) var(--s-3) var(--s-5); }
 }
 /* kunye: dar yan sutunda etiket ustte, deger altta (uzun ifadeler ve takma adlar sigsin) */

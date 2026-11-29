@@ -7,7 +7,7 @@ body {
   margin: 0;
   background: var(--bg-0);
   color: var(--ink-1);
-  font: 400 var(--fs-base)/21px var(--f-sans);
+  font: 400 var(--fs-base)/1.3125rem var(--f-sans);
   font-feature-settings: "ss02" 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -22,16 +22,16 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 p { margin: 0 0 var(--s-2); }
 .num, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .tnum { font-variant-numeric: tabular-nums; }
-.prose { font: 400 var(--fs-prose)/26px var(--f-serif); max-width: 64ch; color: var(--ink-1); }
+.prose { font: 400 var(--fs-prose)/1.625rem var(--f-serif); max-width: 64ch; color: var(--ink-1); }
 .prose em { font-style: italic; }
 .micro {
-  font: 600 var(--fs-micro)/14px var(--f-cond);
+  font: 600 var(--fs-micro)/0.875rem var(--f-cond);
   text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3);
 }
 .cond { font-family: var(--f-cond); }
 .dim { color: var(--ink-2); }
 .faint { color: var(--ink-3); }
-.small { font-size: var(--fs-xs); line-height: 16px; }
+.small { font-size: var(--fs-xs); line-height: 1rem; }
 .hidden { display: none !important; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -109,11 +109,11 @@ a:hover > .brand-mark .bm-c, .brand-mark.locked .bm-c { transform: translate(cal
 @keyframes bm-eye { 0% { transform: scale(0); } 60% { transform: scale(1.6); } 100% { transform: scale(1); } }
 @keyframes bm-breathe { from { transform: none; } to { transform: translate(calc(var(--ox) / 8), calc(var(--oy) / 8)); } }
 .wordmark {
-  font: 600 13px/1 var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-1);
+  font: 600 0.8125rem/1 var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-1);
   white-space: nowrap;
 }
 .chip-status {
-  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 1.375rem; padding: 0 8px;
   border: 1px solid var(--line-2); border-radius: var(--r-1); color: var(--ink-2);
   background: transparent; cursor: default; white-space: nowrap;
   transition: border-color var(--t-fast), color var(--t-fast);
@@ -127,13 +127,13 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .strip .counts a { color: var(--ink-2); }
 .strip .counts b { color: var(--ink-1); font-family: var(--f-mono); font-weight: 500; }
 .search-trigger {
-  display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; min-width: 220px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 1.5rem; padding: 0 10px; min-width: 220px;
   border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-0); color: var(--ink-3);
   cursor: pointer;
 }
 .search-trigger:hover { border-color: var(--line-3); color: var(--ink-2); }
 .kbd {
-  font: 500 10px/14px var(--f-mono); padding: 0 4px; border: 1px solid var(--line-3); border-radius: 3px;
+  font: 500 0.625rem/0.875rem var(--f-mono); padding: 0 4px; border: 1px solid var(--line-3); border-radius: 3px;
   color: var(--ink-3); background: var(--bg-2);
 }
 .icon-btn {
@@ -163,14 +163,14 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 
 /* ------------------------------------------------------------ ray */
 .rail-more { display: none; position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  border: 0; background: none; color: var(--ink-3); font: 500 11px/1 var(--f-cond); letter-spacing: .02em; cursor: pointer; }
+  border: 0; background: none; color: var(--ink-3); font: 500 0.6875rem/1 var(--f-cond); letter-spacing: .02em; cursor: pointer; }
 .rail-more:hover, .rail-more.active { color: var(--ink-1); }
 .rail-more .more-ic { display: flex; }
 .rail-more.active::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; background: var(--accent); }
 .more-sheet { min-width: 260px; }
 .more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 8px 8px; }
 .more-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border: 1px solid transparent;
-  border-radius: var(--r-2); background: none; color: var(--ink-2); font: 500 12px/1.1 var(--f-cond); cursor: pointer; }
+  border-radius: var(--r-2); background: none; color: var(--ink-2); font: 500 0.75rem/1.1 var(--f-cond); cursor: pointer; }
 .more-item:hover { background: var(--bg-2); color: var(--ink-1); }
 .more-item.active { border-color: var(--accent); color: var(--ink-1); }
 .rail {
@@ -181,7 +181,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .rail a {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; height: 56px; color: var(--ink-3); text-decoration: none;
-  font: 500 11px/1 var(--f-cond); letter-spacing: .02em;
+  font: 500 0.6875rem/1 var(--f-cond); letter-spacing: .02em;
   transition: color var(--t-fast);
 }
 .rail a:hover { color: var(--ink-1); }
@@ -192,7 +192,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .rail a .badge {
   position: absolute; top: 8px; right: 14px; min-width: 16px; height: 16px; padding: 0 4px;
   border-radius: 8px; background: var(--accent); color: var(--dost-ink);
-  font: 600 10px/16px var(--f-mono); text-align: center;
+  font: 600 0.625rem/1rem var(--f-mono); text-align: center;
 }
 .rail .grow { flex: 1; }
 
@@ -206,7 +206,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
   display: flex; align-items: baseline; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-4);
 }
 .view-title {
-  font: 600 var(--fs-lg)/28px var(--f-cond); letter-spacing: .02em; text-transform: uppercase;
+  font: 600 var(--fs-lg)/1.75rem var(--f-cond); letter-spacing: .02em; text-transform: uppercase;
 }
 .view-sub { color: var(--ink-3); font-size: var(--fs-xs); }
 
@@ -257,7 +257,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 /* ------------------------------------------------------------ dugmeler */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 32px; padding: 0 12px; border-radius: var(--r-2);
+  min-height: 2rem; padding: 0 12px; border-radius: var(--r-2);
   border: 1px solid var(--line-ctl); background: var(--bg-2); color: var(--ink-1);
   font: 500 var(--fs-sm)/1 var(--f-sans); cursor: pointer; white-space: nowrap;
   transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-instant);
@@ -271,8 +271,8 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .btn.danger.armed { background: var(--hasim); color: var(--hasim-ink); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
 .btn.ghost:hover:not(:disabled) { background: var(--bg-2); color: var(--ink-1); border-color: transparent; }
-.btn.lg { height: 40px; padding: 0 18px; font-size: var(--fs-base); }
-.btn.sm { height: 26px; padding: 0 9px; font-size: var(--fs-xs); }
+.btn.lg { min-height: 2.5rem; padding: 0 18px; font-size: var(--fs-base); }
+.btn.sm { min-height: 1.625rem; padding: 0 9px; font-size: var(--fs-xs); }
 .btn.wide { width: 100%; }
 .btn .kbd { margin-left: 4px; }
 .btn.primary .kbd { border-color: rgb(0 0 0 / .25); background: transparent; color: inherit; }
@@ -280,7 +280,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 /* segmentli secim */
 .seg { display: inline-flex; border: 1px solid var(--line-ctl); border-radius: var(--r-2); overflow: hidden; }
 .seg button {
-  height: 30px; padding: 0 11px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+  min-height: 1.875rem; padding: 0 11px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
   font: 500 var(--fs-sm)/1 var(--f-sans); border-right: 1px solid var(--line-2);
 }
 .seg button:last-child { border-right: 0; }
@@ -291,12 +291,12 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field > .micro { margin: 0; }
 input[type="text"], input[type="number"], input[type="search"], select, textarea {
-  height: 32px; padding: 0 10px; width: 100%;
+  min-height: 2rem; padding: 0 10px; width: 100%;
   background: var(--bg-0); border: 1px solid var(--line-ctl); border-radius: var(--r-2);
   color: var(--ink-1); font-size: var(--fs-sm);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
-textarea { height: auto; padding: 8px 10px; font: 400 12px/18px var(--f-mono); resize: vertical; }
+textarea { height: auto; padding: 8px 10px; font: 400 0.75rem/1.125rem var(--f-mono); resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--dost-wash); }
 input::placeholder, textarea::placeholder { color: var(--ink-4); }
 input[type="range"] { width: 100%; accent-color: var(--accent); }
@@ -305,7 +305,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px;
 
 /* fis/etiket */
 .chip {
-  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 1.375rem; padding: 0 8px;
   border: 1px solid var(--line-3); border-radius: var(--r-1); background: transparent;
   color: var(--ink-2); font: 500 var(--fs-xs)/1 var(--f-sans); white-space: nowrap;
 }
@@ -323,7 +323,7 @@ button.chip:hover { color: var(--ink-1); border-color: var(--ink-3); }
 table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 table.data th {
   text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line-2);
-  font: 600 var(--fs-micro)/14px var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
+  font: 600 var(--fs-micro)/0.875rem var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
 }
 table.data td { padding: 7px 8px; border-bottom: 1px solid var(--line-1); vertical-align: middle; }
 table.data tr:last-child td { border-bottom: 0; }
@@ -431,27 +431,27 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
 
 .tip {
   position: fixed; z-index: 260; pointer-events: none; max-width: 300px; padding: 8px 10px;
-  background: var(--bg-2); box-shadow: var(--e2); border-radius: var(--r-2); font-size: var(--fs-xs); line-height: 17px;
+  background: var(--bg-2); box-shadow: var(--e2); border-radius: var(--r-2); font-size: var(--fs-xs); line-height: 1.0625rem;
   color: var(--ink-1);
 }
 
 /* monogram */
 .mono-tile {
   width: 24px; height: 24px; border-radius: var(--r-1); display: inline-flex; align-items: center; justify-content: center;
-  font: 600 10px/1 var(--f-cond); letter-spacing: .04em; color: #fff; flex: none;
+  font: 600 0.625rem/1 var(--f-cond); letter-spacing: .04em; color: #fff; flex: none;
 }
-.mono-tile.lg { width: 40px; height: 40px; font-size: 15px; }
+.mono-tile.lg { width: 40px; height: 40px; font-size: 0.9375rem; }
 .mono-tile { background: oklch(.5 .13 var(--hue, 250)); }
 
 /* muhur (S4) */
 .stamp {
   display: inline-block; padding: 4px 12px; border: 2px solid currentColor; border-radius: 3px;
-  font: 600 18px/1.1 var(--f-cond); letter-spacing: .12em; text-transform: uppercase;
+  font: 600 1.125rem/1.1 var(--f-cond); letter-spacing: .12em; text-transform: uppercase;
   transform: rotate(-6deg); color: var(--hasim);
   -webkit-mask-image: var(--ink-mask, none); mask-image: var(--ink-mask, none);
 }
 .stamp.onay { color: var(--onay); } .stamp.dost { color: var(--dost); } .stamp.dim { color: var(--ink-2); }
-.stamp.small { font-size: 11px; padding: 2px 7px; border-width: 1.5px; }
+.stamp.small { font-size: 0.6875rem; padding: 2px 7px; border-width: 1.5px; }
 
 /* kod adi daktilo imleci */
 .caret::after { content: "▌"; color: var(--accent); margin-left: 1px; animation: blink 400ms steps(1) 4; }
@@ -472,12 +472,12 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
 ::-webkit-scrollbar-thumb:hover { background-color: var(--line-3); }
 
 /* ------------------------------------------------------------ duyarlilik */
-@media (max-width: 1119px) {
+@media (max-width: 69.9375em) {
   /* Ray daralsa da simgeler yazisiz kalmaz: etiket her genislikte okunur. */
   .search-trigger { min-width: 0; }
   .search-trigger .label { display: none; }
 }
-@media (max-width: 839px) {
+@media (max-width: 52.4375em) {
   .app { grid-template-columns: 1fr; grid-template-rows: var(--strip) 1fr 56px; }
   .strip .mark { width: auto; padding: 0 12px; border-right: 0; }
   .rail {
@@ -530,22 +530,22 @@ button.chip:active, .seg button:active { transform: translateY(1px); }
 /* Dokunmatik ve telefon genisligi: her hedef parmakla rahat basilir (en az ~32px). */
 @media (pointer: coarse) {
   .icon-btn { width: 40px; height: 40px; }
-  .btn { height: 40px; }
-  .btn.sm { height: 34px; }
+  .btn { min-height: 2.5rem; }
+  .btn.sm { min-height: 2.125rem; }
   .seg button { height: 38px; }
   .movelist .mv { min-height: 40px; }
 }
-@media (pointer: coarse), (max-width: 599px) {
-  :root { --strip: 48px; }
+@media (pointer: coarse), (max-width: 37.4375em) {
+  :root { --strip: 3rem; }
   .icon-btn { width: 36px; height: 36px; }
-  .btn.sm { height: 32px; }
-  button.chip { height: 30px; padding: 0 10px; }
+  .btn.sm { min-height: 2rem; }
+  button.chip { min-height: 1.875rem; padding: 0 10px; }
   .pill-link { min-height: 30px; padding: 0 2px; }
-  .search-trigger { height: 34px; padding: 0 10px; }
-  .strip .btn.ghost.sm { height: 36px; }
+  .search-trigger { min-height: 2.125rem; padding: 0 10px; }
+  .strip .btn.ghost.sm { min-height: 2.25rem; }
   .op-all summary { min-height: 32px; }
 }
-@media (max-width: 839px) {
+@media (max-width: 52.4375em) {
   .toasts { left: 8px; right: 8px; bottom: calc(64px + env(safe-area-inset-bottom)); align-items: stretch; }
   .toast { max-width: none; }
   .app { grid-template-rows: var(--strip) 1fr calc(56px + env(safe-area-inset-bottom)); }
@@ -554,4 +554,38 @@ button.chip:active, .seg button:active { transform: translateY(1px); }
   .rail a { scroll-snap-align: start; }
   .hide-sm { display: none !important; }
   .seg { max-width: 100%; overflow-x: auto; }
+}
+
+/* ------------------------------------------------------------ guvenli alanlar (#31)
+ * viewport-fit=cover: iPhone yatayda centik/Dynamic Island solda ya da sagda, ana ekran (PWA)
+ * kipinde durum cubugu ustte. Kabuk tum kenarlardan iceri cekilir; serit zemini durum cubugunun
+ * altina kadar uzar (golgeyle, yerlesim degismez). Tam ekran katmanlar da ayni paylari birakir. */
+.app {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+}
+.strip { box-shadow: 0 calc(-1 * env(safe-area-inset-top, 0px)) 0 0 var(--bg-1); }
+.overlay { padding-top: max(12vh, env(safe-area-inset-top, 0px)); padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.toasts { right: calc(var(--s-4) + env(safe-area-inset-right, 0px)); bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px)); }
+.skip-link { left: calc(8px + env(safe-area-inset-left, 0px)); }
+@media (max-width: 52.4375em) {
+  .toasts { left: calc(8px + env(safe-area-inset-left, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* bildirimler odaktaki yazi alaninin ustune binmez (#34; yerlesim shell.js placeToasts) */
+:root[data-toast-side="below"] .toasts { top: var(--toast-top); bottom: auto; max-height: var(--toast-max); overflow: hidden; }
+:root[data-toast-side="above"] .toasts { top: auto; bottom: var(--toast-bottom); max-height: var(--toast-max); overflow: hidden; }
+:root[data-toast-side="hide"] .toasts, :root[data-toast-side="hide"] .toast { opacity: 0; pointer-events: none; }
+
+/* dokunma hedefleri (#33): css/touch.css (en son yuklenir, ekran stillerini dokunmatikte ezer) */
+
+/* alt cubuk etiketleri buyuk yazida birbirine degmez (#32) */
+@media (max-width: 52.4375em) {
+  .rail a span:not(.badge), .rail-more .more-label { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* klavye acik ve gorunur alan kisa: alt gezinme cubugu yazi alanini ortmesin (#34; shell.js) */
+@media (max-width: 52.4375em) {
+  :root[data-typing="1"] .rail { display: none; }
+  :root[data-typing="1"] .app { grid-template-rows: var(--strip) 1fr 0; }
 }

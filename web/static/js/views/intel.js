@@ -10,6 +10,7 @@ import { num, pct, bandOf, plyLabel } from "../core/format.js";
 import { stampIn, reduced } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { keyScope, sheet, emptyState, skeleton, fmtSan } from "./common.js";
+import { ttpChip } from "./ttp.js";
 import { renderMatrix } from "./matrix.js";
 
 let keys = null;
@@ -184,7 +185,8 @@ function dossierBlock(items, games) {
         h("dt", {}, "Kırılma"), h("dd", {}, d.breach_phase ? `çoğunlukla ${PHASE_TR[d.breach_phase] || d.breach_phase}` : "—"),
         h("dt", {}, "Seni cezalandırıyor"), h("dd", {}, d.exploits_you.n ? `%${Math.round((d.exploits_you.rate || 0) * 100)} (${d.exploits_you.k}/${d.exploits_you.n})` : "—"),
         h("dt", {}, "Sen onu cezalandırıyorsun"), h("dd", {}, d.you_exploit.n ? `%${Math.round((d.you_exploit.rate || 0) * 100)} (${d.you_exploit.k}/${d.you_exploit.n})` : "—")),
-      d.ttps.length ? h("div.chips", {}, d.ttps.map((t) => h("span.chip", { title: t.code }, `${t.label} · ${t.count}`))) : null,
+      d.ttps.length ? h("div.chips", {}, d.ttps.map((t) => h("span.intel-ttp", {},
+        ttpChip({ id: t.code, name: t.label, key: t.key }, { kind: "chess" }), h("span.mono.faint", {}, ` · ${t.count}`)))) : null,
       h("button.pill-link", { onclick: () => navigate("analiz", [String(d.last_game)]) },
         `Son karşılaşma: ${games[String(d.last_game)]?.codename || `#${d.last_game}`}`, icon("next", "sm")));
   }));
@@ -280,7 +282,7 @@ function ttpBlock(tt, games) {
       h("tr", {}, h("th", {}, "Kod"), h("th", {}, "Teknik"), h("th.num", {}, "Olay"), h("th.num", {}, "Oyun"),
         h("th", {}, "Erken → geç"), h("th", {}, "Son görülme"), h("th", {}, "Durum")),
       tt.rows.map((r) => h("tr", {},
-        h("td.mono", {}, r.code), h("td", {}, r.label), h("td.num.mono", {}, String(r.count)), h("td.num.mono", {}, String(r.games)),
+        h("td", { colspan: 2 }, ttpChip({ id: r.code, name: r.label, key: r.key }, { kind: "chess" })), h("td.num.mono", {}, String(r.count)), h("td.num.mono", {}, String(r.games)),
         h("td", {}, trend(r)),
         h("td", {}, h("button.pill-link", { onclick: () => navigate("analiz", [String(r.last.game_id)], { ply: r.last.ply }) },
           games[String(r.last.game_id)]?.codename || `#${r.last.game_id}`)),
@@ -291,7 +293,7 @@ function ttpBlock(tt, games) {
       h("button.btn.sm", { onclick: () => navigate("bulmaca", [], { beceri: "tactics_defense" }) }, icon("shield", "sm"), "Kırmızı takım tatbikatı"))]),
     sheet("Mavi · senin kaçırdığın fırsatlar", [
       tt.blue.length ? h("div.stack", {}, tt.blue.map((b) => h("div.row.between", {},
-        h("span", {}, h("span.mono.faint", {}, `${b.code} `), b.label), h("span.mono", {}, String(b.count)))))
+        ttpChip({ id: b.code, name: b.label, key: b.key }, { kind: "chess" }), h("span.mono", {}, String(b.count)))))
         : h("p.faint.small", {}, "Kaçırılan taktik fırsat kaydı yok."),
       h("div.row", { style: { marginTop: "10px" } },
         h("button.btn.sm", { onclick: () => navigate("bulmaca", [], { beceri: "tactics_offense" }) }, icon("target", "sm"), "Mavi takım tatbikatı"))]));

@@ -10,6 +10,7 @@ import { navigate } from "../core/router.js";
 import { toast } from "../ui/overlays.js";
 import { keyScope, sheet, emptyState, skeleton } from "./common.js";
 import * as fx from "../ui/fx.js";
+import { ttpChip } from "./ttp.js";
 
 let keys = null;
 let el = null;
@@ -81,11 +82,25 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
     question.clues?.length ? h("div.cs-evidence", {}, h("div.micro", {}, "Kanıtlar"),
       h("ol.cs-clues", {}, question.clues.map((c, i) => h("li", {},
         h("span.cs-ev-no.mono", { "aria-hidden": "true" }, `K${i + 1}`),
-        h("span", {}, c.type === "actor" && c.value ? h("button.linklike", { onclick: () => navigate("dusmanlar", [c.value]) }, c.label) : c.label))))) : null,
+        h("span", {}, c.type === "actor" && c.value ? h("button.linklike", { onclick: () => navigate("dusmanlar", [c.value]) }, c.label)
+          : c.type === "technique" && c.id ? [ttpChip({ id: c.id, name: c.name, summary_tr: c.summary_tr, tactics: c.tactics, url: c.attack_url }),
+            c.summary_tr ? h("span.cs-ev-gloss", {}, c.summary_tr) : null]
+            : c.label))))) : null,
     h("div.cs-options", { role: "group", "aria-label": "Seçenekler" }, options),
     result);
 
   const maxBonus = bonusNow(question.difficulty, 0) || 1;
+  // Teknik ciplerinin kartlari fareyle ustune gelince acilir. Ekran, imlecin durdugu yerde
+  // cizildiginde tarayici "uzerine geldi" olayini uretir ve kart siklarin ustunu kapatirdi:
+  // kanit kutusunda imlec gercekten hareket edene kadar bu olaylar ciplere ulasmaz.
+  const evidence = el_.querySelector(".cs-evidence");
+  if (evidence) {
+    let moved = false;
+    evidence.addEventListener("pointermove", () => { moved = true; }, { capture: true });
+    for (const type of ["pointerenter", "pointerover"]) {
+      evidence.addEventListener(type, (e) => { if (!moved && e.pointerType === "mouse") e.stopPropagation(); }, { capture: true });
+    }
+  }
   const tick = () => {
     const ms = started === null ? 0 : performance.now() - started;
     time.textContent = clock(ms);
