@@ -28,27 +28,48 @@ export function hasLayer() {
 // ---------------------------------------------------------------- bildirim
 
 let toastRoot = null;
+const TOAST_MAX = 3;
+const keyed = new Map();
 
-export function toast(message, kind = "info", { action = null, duration = 4200 } = {}) {
+/**
+ * Bildirim. sticky: suresi yoktur, sinir onu atmaz (or. "Yeni sürüm var"); yalniz eylemi ya da
+ * dondurulen kapatici kapatir. key: ayni anahtarli bildirim varsa yenisi acilmaz, mevcut olanin metni
+ * ve eylemi guncellenir. Yiginda en cok TOAST_MAX bildirim durur; sinir siradan bildirimleri en
+ * eskiden baslayarak eler (#87).
+ */
+export function toast(message, kind = "info", { action = null, duration = 4200, sticky = false, key = null } = {}) {
   if (!toastRoot) {
     toastRoot = document.getElementById("toasts");
     watchToastPlacement();
   }
-  while (toastRoot.children.length >= 3) toastRoot.firstElementChild.remove();
-  const el = h(`div.toast.${kind}`, { role: kind === "error" ? "alert" : "status" },
-    h("span", {}, message),
-    action ? h("button.btn.sm", { onclick: () => { action.run(); dismiss(); } }, action.label) : null);
+  const same = key && keyed.get(key);
+  if (same?.el.isConnected) {
+    same.update(message, action);
+    return same.dismiss;
+  }
+  const live = () => [...toastRoot.children].filter((c) => !c.classList.contains("leaving"));
+  const plain = live().filter((c) => !c.classList.contains("sticky"));
+  while (plain.length && live().length >= TOAST_MAX) plain.shift().remove();
+  const el = h(`div.toast.${kind}${sticky ? ".sticky" : ""}`, { role: kind === "error" ? "alert" : "status" });
   let timer = null;
   const dismiss = () => {
     clearTimeout(timer);
+    if (key && keyed.get(key)?.el === el) keyed.delete(key);
     el.classList.add("leaving");
     setTimeout(() => el.remove(), 140);
   };
+  const update = (text, act) => {
+    el.replaceChildren(h("span", {}, text),
+      act ? h("button.btn.sm", { onclick: () => { act.run(); dismiss(); } }, act.label) : null);
+  };
+  update(message, action);
+  if (key) keyed.set(key, { el, update, dismiss });
+  toastRoot.appendChild(el);
+  if (sticky) return dismiss;
   // Pencere yuzunden gizliyken (yer yok) sure islemez: bildirim pencere kapaninca gorunur.
   const arm = () => { timer = setTimeout(() => (document.documentElement.dataset.toastLayer === "hide" ? arm() : dismiss()), duration); };
   el.addEventListener("mouseenter", () => clearTimeout(timer));
   el.addEventListener("mouseleave", arm);
-  toastRoot.appendChild(el);
   arm();
   return dismiss;
 }
