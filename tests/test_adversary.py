@@ -377,3 +377,72 @@ def test_technique_and_tactic_info_api():
 @pytest.mark.skipif(not os.path.isfile(STIX), reason="ATTACK_STIX ile STIX dosyasinin yolu verilmedi")
 def test_glossary_derived_fields_match_stix():
     assert _tool().check(STIX) == []
+
+
+# --------------------------------------------------------------------------
+# Operasyon yillari: rapor tarihi olay tarihi sayilmaz (#P30)
+# --------------------------------------------------------------------------
+#: Yili ATT&CK aciklamasinda ya da kampanya kaydinda gecmeyen, ama kaynak raporun kendi metninde
+#: etkinlik tarihi olarak verilen operasyonlar (her biri raporun metniyle tek tek dogrulandi).
+#: Resmi eylemlerde (iddianame, yaptirim) belge tarihi eylemin tarihidir.
+VERIFIED_OPERATION_YEARS = {
+    ("G0027", "Orta Doğu'daki hükümet SharePoint sunucularına saldırılar"): 2019,   # "between April 1, 2019 and April 16, 2019"
+    ("G0030", "Billbug"): 2022,                    # "ongoing since at least March 2022"
+    ("G0035", "ABD hükümet hedeflerinin ele geçirilmesi"): 2020,  # CISA AA20-296A: "Since at least September 2020"
+    ("G0035", "ABD'nin suç duyurusu"): 2022,        # DOJ basin bildirisi: iddianamenin acildigi tarih
+    ("G0045", "United States v. Zhu Hua and Zhang Shilong"): 2018,  # DOJ iddianamesi ve basin bildirisi
+    ("G0047", "Covid-19 temalı kampanyalar"): 2020,  # dateline Apr 17, 2020 + "In March"
+    ("G0049", "Suudi Arabistan'a yönelik Helminth saldırıları"): 2016,  # "In May 2016, Unit 42 observed"
+    ("G0049", "QUADAGENT saldırıları"): 2018,       # "Between May and June 2018"
+    ("G0049", "Crambus: Orta Doğu'da bir hükümete yönelik kampanya"): 2023,  # "between February and September 2023"
+    ("G0062", "Finans analistlerine CVE-2017-0199 saldırıları"): 2017,  # "On April 20" + dateline April 27, 2017
+    ("G0065", "Denizcilik ve savunma hedeflerine hedefli oltalama"): 2017,  # "On September 15 and 19, 2017"
+    ("G0073", "forbes.com sulama deliği saldırısı"): 2014,  # ATT&CK yordam metni: "on forbes.com in 2014"
+    ("G0082", "FASTCash 2.0"): 2020,                # CISA AA20-239A: "Since February 2020"
+    ("G0082", "Axios npm tedarik zinciri saldırısı"): 2026,  # "On March 31, 2026"
+    ("G0082", "Mastra npm tedarik zinciri saldırısı"): 2026,  # "published ... on June 17, 2026"
+    ("G0087", "ABD'nin koordineli eylemleri"): 2020,  # Hazine yaptirimi, September 17, 2020
+    ("G0090", "Orta Doğu'da \"living off the land\" kampanyası"): 2019,  # "since at least 2019"
+    ("G0090", "Yıkıcı faaliyete geçiş"): 2024,      # "in two waves in February and October 2024"
+    ("G0090", "AshTag zararlı yazılım takımı"): 2025,  # "Throughout 2025"
+    ("G0092", "Dridex'ten GlobeImposter'a"): 2017,  # "at the end of July 2017"
+    ("G0129", "Diplomatlara yönelik web trafiği kaçırma kampanyası"): 2025,  # "In March 2025"
+    ("G0129", "Tibet topluluğuna yönelik PUBLOAD saldırıları"): 2025,  # "As of May 2025"
+    ("G0139", "Black-T"): 2020,                     # "September 26, 2020"
+    ("G0139", "Hildegard"): 2021,                   # "In January 2021"
+    ("G0142", "Pegasus temalı yemlerle Pakistan ordusunun hedeflenmesi"): 2021,  # "early August" + dateline Aug 17, 2021
+    ("G1001", "LYCEUM'un Orta Doğu kampanyası"): 2019,  # "In May 2019"
+    ("G1012", "Savunma yüklenicisine sosyal medya tuzağı"): 2021,  # "In early June 2021"
+    ("G1034", "Afrika'da telekomünikasyon şirketine saldırı"): 2022,  # "first indications ... in November 2022"
+    ("G1035", "Zimbra açığıyla web posta portallarının hedef alınması"): 2023,  # "since at least February 2023"
+    ("G1035", "Roundcube Webmail sıfırıncı gün açığının istismarı"): 2023,  # "on October 11th, 2023"
+    ("G1046", "Quick Assist'in sosyal mühendislikte kötüye kullanılması"): 2024,  # "Since mid-April 2024"
+    ("G1046", "Black Basta ile bağlantılı sosyal mühendislik kampanyası"): 2024,  # "Since late April 2024"
+    ("G1047", "F5 yük dengeleyicileri üzerinden kalıcılık"): 2023,  # "In late 2023"
+    ("G1050", "MSP ScreenConnect saldırısı"): 2025,  # "Late in January 2025"
+    ("G1054", "Operation LiberalFace"): 2022,       # "on June 29th, 2022"
+    ("G1057", "Oracle PeopleSoft istismarı"): 2026,  # "between May 27, 2026, and June 9, 2026"
+    ("G1059", "Avrupa'yı hedef alan yeni zararlı yazılım"): 2025,  # "Since early 2025"
+    ("G1059", "İran çatışması sırasındaki operasyonlar"): 2026,  # "launched on February 28, 2026"
+}
+
+
+def test_operation_years_are_activity_dates_not_report_dates():
+    raw = {g["id"]: g for g in _raw()["groups"]}
+    seen = set()
+    for gid, d in _dossiers().items():
+        g = raw[gid]
+        base = g["description"] + " ".join(
+            (c.get("description") or "") + (c.get("first_seen") or "")[:4] + (c.get("last_seen") or "")[:4]
+            for c in g["campaigns"])
+        for op in d["operations"]:
+            year = op.get("year")
+            if year is None or str(year) in base:
+                continue
+            key = (gid, op["name"])
+            assert VERIFIED_OPERATION_YEARS.get(key) == year, (key, year)
+            seen.add(key)
+            # Rapor tarihi notu varsa yil rapor yili olamaz.
+            m = re.search(r"Rapor tarihi: (\d{4})", op["text"])
+            assert not m or int(m.group(1)) != year, key
+    assert seen == set(VERIFIED_OPERATION_YEARS), set(VERIFIED_OPERATION_YEARS) - seen

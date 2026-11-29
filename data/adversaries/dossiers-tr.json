@@ -282,7 +282,7 @@
    ],
    "operations": [
     {
-     "year": 2014,
+     "year": null,
      "name": "Operation Cleaver",
      "text": "Cleaver'ın sorumlu tutulduğu ve Cylance'ın Aralık 2014 raporuyla kamuoyuna duyurduğu faaliyet dizisi.",
      "cite": [
@@ -423,27 +423,27 @@
    ],
    "operations": [
     {
-     "year": 2014,
+     "year": null,
      "name": "Operation Ke3chang",
-     "text": "Dışişleri bakanlıklarına yönelik hedefli saldırılar; grup bu operasyonda oltalama eklerinin adlarında sağdan sola yazım karakteri kullanarak .scr ve .exe dosyalarını zararsız gösterdi.",
+     "text": "Dışişleri bakanlıklarına yönelik hedefli saldırılar; grup bu operasyonda oltalama eklerinin adlarında sağdan sola yazım karakteri kullanarak .scr ve .exe dosyalarını zararsız gösterdi. Rapor tarihi: 2014.",
      "cite": [
       "attack",
       "Mandiant Operation Ke3chang November 2014"
      ]
     },
     {
-     "year": 2018,
+     "year": null,
      "name": "RoyalCli ve RoyalDNS",
-     "text": "NCC Group, grubun RoyalCli ve RoyalDNS adlı arka kapılarını inceledi; RoyalDNS komuta-kontrol için DNS'i kullanıyordu.",
+     "text": "NCC Group, grubun RoyalCli ve RoyalDNS adlı arka kapılarını inceledi; RoyalDNS komuta-kontrol için DNS'i kullanıyordu. Rapor tarihi: 2018.",
      "cite": [
       "attack",
       "NCC Group APT15 Alive and Strong"
      ]
     },
     {
-     "year": 2018,
+     "year": null,
      "name": "MirageFox",
-     "text": "Intezer, grubun eski araçlarını temel alan yeni araçlarla yeniden ortaya çıktığını MirageFox üzerinden raporladı.",
+     "text": "Intezer, grubun eski araçlarını temel alan yeni araçlarla yeniden ortaya çıktığını MirageFox üzerinden raporladı. Rapor tarihi: 2018.",
      "cite": [
       "attack",
       "APT15 Intezer June 2018"
@@ -458,9 +458,9 @@
      ]
     },
     {
-     "year": 2021,
+     "year": null,
      "name": "NICKEL",
-     "text": "Microsoft, NICKEL adıyla izlediği grubun Latin Amerika ve Avrupa'daki hükümet kurumlarını hedef aldığını raporladı.",
+     "text": "Microsoft, NICKEL adıyla izlediği grubun Latin Amerika ve Avrupa'daki hükümet kurumlarını hedef aldığını raporladı. Rapor tarihi: 2021. Rapora göre etkinlik Eylül 2019'dan beri sürüyor.",
      "cite": [
       "attack",
       "Microsoft NICKEL December 2021"
@@ -3403,9 +3403,9 @@
      ]
     },
     {
-     "year": 2014,
+     "year": null,
      "name": "Operation Double Tap",
-     "text": "ATT&CK'in APT3'e atfettiği kampanyalardan biri.",
+     "text": "ATT&CK'in APT3'e atfettiği kampanyalardan biri. Rapor tarihi: 2014.",
      "cite": [
       "attack",
       "FireEye Operation Double Tap"
@@ -4036,9 +4036,9 @@
    ],
    "operations": [
     {
-     "year": 2018,
+     "year": null,
      "name": "Ulusal veri merkezi üzerinden sulama deliği kampanyası",
-     "text": "Kaspersky'nin Haziran 2018 raporuna göre grup, ülke çapında bir sulama deliği kampanyası düzenlemek için bir ulusal veri merkezini ele geçirdi.",
+     "text": "Kaspersky'nin Haziran 2018 raporuna göre grup, ülke çapında bir sulama deliği kampanyası düzenlemek için bir ulusal veri merkezini ele geçirdi. Rapora göre etkinlik 2017–2018 yıllarına uzanıyor.",
      "cite": [
       "attack",
       "Securelist LuckyMouse June 2018",
@@ -4470,7 +4470,7 @@
    ],
    "operations": [
     {
-     "year": 2015,
+     "year": null,
      "name": "Operation Lotus Blossom",
      "text": "Palo Alto Networks Unit 42, grubun faaliyetlerini 2015'te 'Operation Lotus Blossom' başlıklı raporla belgeledi.",
      "cite": [
@@ -4478,9 +4478,9 @@
      ]
     },
     {
-     "year": 2018,
+     "year": null,
      "name": "DRAGONFISH ve Elise",
-     "text": "Accenture, grubun Elise zararlı yazılımının yeni bir sürümüyle ASEAN savunma bakanları toplantısını ve bağlantılı kişileri hedef aldığını raporladı.",
+     "text": "Accenture, grubun Elise zararlı yazılımının yeni bir sürümüyle ASEAN savunma bakanları toplantısını ve bağlantılı kişileri hedef aldığını raporladı. Rapor tarihi: 2018.",
      "cite": [
       "Accenture Dragonfish Jan 2018"
      ]
@@ -4494,9 +4494,9 @@
      ]
     },
     {
-     "year": 2025,
+     "year": null,
      "name": "Sagerunex",
-     "text": "Cisco Talos, grubun Sagerunex arka kapısının farklı sürümleri ve çeşitli hacking araçlarıyla birden fazla sektörü hedef aldığını raporladı.",
+     "text": "Cisco Talos, grubun Sagerunex arka kapısının farklı sürümleri ve çeşitli hacking araçlarıyla birden fazla sektörü hedef aldığını raporladı. Rapor tarihi: 2025. Rapora göre etkinlik 2016'dan beri sürüyor.",
      "cite": [
       "Cisco LotusBlossom 2025"
      ]
@@ -5422,18 +5422,18 @@
    ],
    "operations": [
     {
-     "year": 2014,
+     "year": null,
      "name": "Enerji tedarikçilerine yönelik casusluk saldırıları",
-     "text": "Symantec'in Haziran 2014 raporunda anlatılan, enerji tedarikçilerini hedef alan siber casusluk saldırıları.",
+     "text": "Symantec'in Haziran 2014 raporunda anlatılan, enerji tedarikçilerini hedef alan siber casusluk saldırıları. Rapora göre etkinlik 2013–2014 yıllarına uzanıyor.",
      "cite": [
       "attack",
       "Symantec Dragonfly"
      ]
     },
     {
-     "year": 2017,
+     "year": null,
      "name": "Batı enerji sektörüne yönelik saldırılar",
-     "text": "Symantec'in Ekim 2017 raporuna göre grup Batı'daki enerji sektörünü hedef aldı; Fortune'un Eylül 2017 haberi Symantec'in bilgisayar korsanlarının enerji şebekesine sızdığı uyarısını aktarıyor.",
+     "text": "Symantec'in Ekim 2017 raporuna göre grup Batı'daki enerji sektörünü hedef aldı; Fortune'un Eylül 2017 haberi Symantec'in bilgisayar korsanlarının enerji şebekesine sızdığı uyarısını aktarıyor. Rapora göre etkinlik 2015–2017 yıllarına uzanıyor.",
      "cite": [
       "attack",
       "Symantec Dragonfly 2.0 October 2017",
@@ -5554,7 +5554,7 @@
     },
     {
      "alias": "DYMALLOY",
-     "vendor": null,
+     "vendor": "Dragos",
      "cite": [
       "Dragos DYMALLOY ",
       "UK GOV FSB Factsheet April 2022"
@@ -6227,7 +6227,7 @@
    ],
    "operations": [
     {
-     "year": 2013,
+     "year": null,
      "name": "Operation Hangover",
      "text": "ATT&CK'te grubun takma adları arasında yer alan Operation Hangover, Fagerland ve arkadaşlarının Mayıs 2013 tarihli raporunda ele alınıyor.",
      "cite": [
@@ -6236,7 +6236,7 @@
      ]
     },
     {
-     "year": 2016,
+     "year": null,
      "name": "MONSOON",
      "text": "Forcepoint'in Ağustos 2016 tarihli raporu MONSOON adlı bir APT kampanyasını inceliyor; ATT&CK bu adı grubun takma adları arasında sayıyor.",
      "cite": [
@@ -6262,9 +6262,9 @@
      ]
     },
     {
-     "year": 2020,
+     "year": null,
      "name": "Güncellenmiş BackConfig",
-     "text": "Unit 42'nin Mayıs 2020 tarihli raporu, BackConfig zararlı yazılımının güncellenmiş sürümünün Güney Asya'daki hükümet ve askeri kuruluşları hedef aldığını anlatıyor.",
+     "text": "Unit 42'nin Mayıs 2020 tarihli raporu, BackConfig zararlı yazılımının güncellenmiş sürümünün Güney Asya'daki hükümet ve askeri kuruluşları hedef aldığını anlatıyor. Rapora göre etkinlik 2019–2020 yıllarına uzanıyor.",
      "cite": [
       "Unit 42 BackConfig May 2020"
      ]
@@ -7370,9 +7370,9 @@
      ]
     },
     {
-     "year": 2022,
+     "year": null,
      "name": "Ukraynalı kuruluşlara yönelik ACTINIUM saldırıları",
-     "text": "Microsoft'un Şubat 2022 tarihli raporu grubun ACTINIUM adıyla Ukraynalı kuruluşları hedef aldığını, Symantec ve Unit 42'nin aynı dönemdeki raporları da Ukrayna'ya yönelik casusluk saldırılarının sürdüğünü anlatıyor.",
+     "text": "Microsoft'un Şubat 2022 tarihli raporu grubun ACTINIUM adıyla Ukraynalı kuruluşları hedef aldığını, Symantec ve Unit 42'nin aynı dönemdeki raporları da Ukrayna'ya yönelik casusluk saldırılarının sürdüğünü anlatıyor. Rapora göre etkinlik Ekim 2021'den beri sürüyor.",
      "cite": [
       "Microsoft Actinium February 2022",
       "Symantec Shuckworm January 2022",
@@ -7751,7 +7751,7 @@
      ]
     },
     {
-     "year": 2017,
+     "year": null,
      "name": "Oxford Üniversitesi'ni taklit eden saldırılar",
      "text": "ClearSky'ın Ocak 2017 tarihli raporuna göre grup dijital olarak imzalanmış zararlı yazılım dağıttı ve Oxford Üniversitesi'ni taklit etti.",
      "cite": [
@@ -7911,7 +7911,7 @@
     },
     {
      "alias": "Helix Kitten",
-     "vendor": null,
+     "vendor": "CrowdStrike",
      "cite": [
       "Unit 42 QUADAGENT July 2018",
       "Crowdstrike Helix Kitten Nov 2018"
@@ -8074,7 +8074,7 @@
    ],
    "operations": [
     {
-     "year": 2017,
+     "year": null,
      "name": "Operation Cobalt Kitty",
      "text": "Cybereason'ın Mayıs 2017 tarihli raporu, Asya'da yürütülen geniş çaplı bir APT operasyonunu OceanLotus grubuna bağladı; ATT&CK bu raporu grubun SeaLotus, APT32 ve OceanLotus adlarının kaynakları arasında gösteriyor.",
      "cite": [
@@ -9388,7 +9388,7 @@
    ],
    "operations": [
     {
-     "year": 2019,
+     "year": null,
      "name": "Operation ENDTRADE",
      "text": "Trend Micro'nun Kasım 2019 raporunda anlatılan, çok aşamalı arka kapılarla sanayi kuruluşlarına saldırıp gizli veri çalmaya yönelik operasyon.",
      "cite": [
@@ -9817,9 +9817,9 @@
    ],
    "operations": [
     {
-     "year": 2017,
+     "year": null,
      "name": "Sıfırıncı gün açığı kullanan hedefli saldırılar",
-     "text": "Kaspersky'nin Ekim 2017 tarihli raporu, BlackOasis'in sıfırıncı gün açığından yararlanan yeni hedefli saldırılarını ele alıyor.",
+     "text": "Kaspersky'nin Ekim 2017 tarihli raporu, BlackOasis'in sıfırıncı gün açığından yararlanan yeni hedefli saldırılarını ele alıyor. Rapora göre etkinlik 2015–2017 yıllarına uzanıyor.",
      "cite": [
       "Securelist BlackOasis Oct 2017"
      ]
@@ -10114,7 +10114,7 @@
      ]
     },
     {
-     "year": 2018,
+     "year": null,
      "name": "TEMP.Periscope",
      "text": "FireEye'ın Mart 2018 tarihli raporu, Çinli olduğundan şüphelenilen TEMP.Periscope adlı siber casusluk grubunun ABD'deki mühendislik ve denizcilik sektörlerini hedef aldığını anlatıyor.",
      "cite": [
@@ -12420,7 +12420,7 @@
    ],
    "operations": [
     {
-     "year": 2016,
+     "year": null,
      "name": "Tayvan hükümetine ve bir fosil yakıt sağlayıcısına yönelik saldırılar",
      "text": "Unit 42'nin Kasım 2016 tarihli raporu, başlığına göre Tropic Trooper'ın Poison Ivy ile Tayvan hükümetini ve bir fosil yakıt sağlayıcısını hedef aldığı saldırıları ele alıyor.",
      "cite": [
@@ -12428,9 +12428,9 @@
      ]
     },
     {
-     "year": 2020,
+     "year": null,
      "name": "USBferry",
-     "text": "Grup USBferry ile internetten yalıtılmış ortamları hedef aldı: virüslü bir USB aygıtından hedef makineye Autorun işlevi kopyalayarak USBferry'yi aktarmaya çalıştı, bilgileri otomatik olarak topladı ve hassas verileri USB depolama üzerinden dışarı çıkardı.",
+     "text": "Grup USBferry ile internetten yalıtılmış ortamları hedef aldı: virüslü bir USB aygıtından hedef makineye Autorun işlevi kopyalayarak USBferry'yi aktarmaya çalıştı, bilgileri otomatik olarak topladı ve hassas verileri USB depolama üzerinden dışarı çıkardı. Rapor tarihi: 2020.",
      "cite": [
       "attack",
       "TrendMicro Tropic Trooper May 2020"
@@ -13668,7 +13668,7 @@
    ],
    "operations": [
     {
-     "year": 2019,
+     "year": null,
      "name": "Orta Doğu'ya yönelik saldırılar",
      "text": "S2 Grupo'nun Lab52 ekibinin Nisan 2019 tarihli raporu, WIRTE'nin Orta Doğu'ya yönelik saldırılarını ele alıyor.",
      "cite": [
@@ -14003,17 +14003,17 @@
      ]
     },
     {
-     "year": 2019,
+     "year": null,
      "name": "ServHelper ve FlawedGrace",
-     "text": "Proofpoint, grubun ServHelper ve FlawedGrace adlı yeni zararlı yazılımları kullanmaya başladığını raporladı.",
+     "text": "Proofpoint, grubun ServHelper ve FlawedGrace adlı yeni zararlı yazılımları kullanmaya başladığını raporladı. Rapor tarihi: 2019. Rapora göre etkinlik 2017–2018 yıllarına uzanıyor.",
      "cite": [
       "Proofpoint TA505 Jan 2019"
      ]
     },
     {
-     "year": 2020,
+     "year": null,
      "name": "SDBbot RAT",
-     "text": "IBM, grubun SDBbot RAT ile ağlara bulaşmaya devam ettiğini raporladı.",
+     "text": "IBM, grubun SDBbot RAT ile ağlara bulaşmaya devam ettiğini raporladı. Rapor tarihi: 2020.",
      "cite": [
       "IBM TA505 April 2020"
      ]
@@ -14187,7 +14187,7 @@
    ],
    "operations": [
     {
-     "year": 2019,
+     "year": null,
      "name": "Operation Soft Cell",
      "text": "Cybereason'ın Haziran 2019'da duyurduğu, dünya genelinde telekomünikasyon sağlayıcılarını hedef alan uzun soluklu kampanya; ATT&CK grubu en çok bu operasyonla tanınan grup olarak anıyor.",
      "cite": [
@@ -14196,9 +14196,9 @@
      ]
     },
     {
-     "year": 2022,
+     "year": null,
      "name": "PingPull",
-     "text": "Unit 42'nin Haziran 2022 tarihli raporuna göre GALLIUM, yeni PingPull aracıyla telekomünikasyon, hükümet ve finans sektörlerinde hedeflerini genişletti.",
+     "text": "Unit 42'nin Haziran 2022 tarihli raporuna göre GALLIUM, yeni PingPull aracıyla telekomünikasyon, hükümet ve finans sektörlerinde hedeflerini genişletti. Rapora göre etkinlik 2020 sonundan beri sürüyor.",
      "cite": [
       "Unit 42 PingPull Jun 2022"
      ]
@@ -14698,9 +14698,9 @@
    ],
    "operations": [
     {
-     "year": 2020,
+     "year": null,
      "name": "HpReact",
-     "text": "360'ın Eylül 2020 tarihli raporu, APT-C-43 adıyla izlenen grubun HpReact kampanyasında Venezuela'ya ait askeri sırları çaldığını ileri sürüyor.",
+     "text": "360'ın Eylül 2020 tarihli raporu, APT-C-43 adıyla izlenen grubun HpReact kampanyasında Venezuela'ya ait askeri sırları çaldığını ileri sürüyor. Rapora göre etkinlik 2019'dan beri sürüyor.",
      "cite": [
       "360 Machete Sep 2020"
      ]
@@ -16482,7 +16482,7 @@
    ],
    "operations": [
     {
-     "year": 2020,
+     "year": null,
      "name": "Operation Skeleton Key",
      "text": "CyCraft'ın Nisan 2020 tarihli raporu, başlığına göre Chimera'nın Tayvanlı yarı iletken üreticilerini hedef alan Operation Skeleton Key adlı operasyonunu ele alıyor.",
      "cite": [
@@ -16792,7 +16792,7 @@
    ],
    "operations": [
     {
-     "year": 2020,
+     "year": null,
      "name": "Fox Kitten kampanyası",
      "text": "ClearSky'ın Şubat 2020 tarihli raporu, grubun geniş çaplı casusluk ve saldırı kampanyasını inceliyor.",
      "cite": [
@@ -16800,7 +16800,7 @@
      ]
     },
     {
-     "year": 2020,
+     "year": null,
      "name": "VPN açıklarının istismarı",
      "text": "CISA'nın Eylül 2020 tarihli AA20-259A uyarısı, İran merkezli bir aktörün VPN açıklarını istismar ettiğini anlatıyor; ATT&CK'e göre grup Fortinet, PulseSecure ve Palo Alto VPN cihazlarındaki bilinen açıkları kullandı.",
      "cite": [
@@ -16809,7 +16809,7 @@
      ]
     },
     {
-     "year": 2020,
+     "year": null,
      "name": "Pay2Key fidye yazılımı kampanyası",
      "text": "ClearSky'ın Aralık 2020 tarihli raporu, Pay2Key fidye yazılımıyla yürütülen yeni bir Fox Kitten kampanyasını ele alıyor.",
      "cite": [
@@ -16893,7 +16893,7 @@
     },
     {
      "alias": "Parisite",
-     "vendor": null,
+     "vendor": "Dragos",
      "cite": [
       "Dragos PARISITE ",
       "ClearkSky Fox Kitten February 2020",
@@ -17524,7 +17524,7 @@
     },
     {
      "alias": "TA407",
-     "vendor": null,
+     "vendor": "Proofpoint",
      "cite": [
       "Proofpoint TA407 September 2019",
       "Malwarebytes Silent Librarian October 2020"
@@ -17718,7 +17718,7 @@
    ],
    "operations": [
     {
-     "year": 2014,
+     "year": null,
      "name": "Operation Windigo",
      "text": "ESET'in 18 Mart 2014 tarihli raporu, Operation Windigo'yu Linux sunucularda çalışan, kimlik bilgisi çalan geniş çaplı bir zararlı yazılım kampanyası olarak ayrıntılı biçimde inceledi.",
      "cite": [
@@ -17860,9 +17860,9 @@
      ]
     },
     {
-     "year": 2025,
+     "year": null,
      "name": "BT tedarik zincirinin hedef alınması",
-     "text": "Microsoft'un Mart 2025 tarihli raporu, Silk Typhoon adıyla izlenen grubun BT tedarik zincirini hedef almasını konu alıyor; grup çalınan API anahtarları ve kimlik bilgileriyle bu sağlayıcıların müşteri ortamlarına erişti.",
+     "text": "Microsoft'un Mart 2025 tarihli raporu, Silk Typhoon adıyla izlenen grubun BT tedarik zincirini hedef almasını konu alıyor; grup çalınan API anahtarları ve kimlik bilgileriyle bu sağlayıcıların müşteri ortamlarına erişti. Rapora göre etkinlik 2024 sonundan beri sürüyor.",
      "cite": [
       "attack",
       "Microsoft Silk Typhoon MAR 2025"
@@ -18027,7 +18027,7 @@
    ],
    "operations": [
     {
-     "year": 2020,
+     "year": null,
      "name": "COVID-19 ve yeni yıl tebriki temalı saldırılar",
      "text": "PT ESC Threat Intelligence ekibinin Haziran 2020 tarihli raporu, COVID-19 ve yeni yıl tebrikleri başlığı altında grubun araç ve yöntemlerini inceliyor.",
      "cite": [
@@ -18035,7 +18035,7 @@
      ]
     },
     {
-     "year": 2020,
+     "year": null,
      "name": "LNK saldırısı",
      "text": "Malwarebytes'ın Haziran 2020 tarihli raporu, Higaisa ile ilişkilendirilen yeni bir LNK saldırısını ele alıyor.",
      "cite": [
@@ -18490,7 +18490,7 @@
    ],
    "operations": [
     {
-     "year": 2020,
+     "year": null,
      "name": "Vatikan ve Katolik kuruluşlarına yönelik RedDelta faaliyeti",
      "text": "Recorded Future'ın Temmuz 2020 tarihli raporu, başlığına göre RedDelta adlı grubun Vatikan'ı ve Katolik kuruluşlarını hedef aldığını anlatıyor; ATT&CK, RedDelta'yı Mustang Panda'nın diğer adlarından biri olarak listeliyor.",
      "cite": [
@@ -18887,7 +18887,7 @@
    ],
    "operations": [
     {
-     "year": 2013,
+     "year": null,
      "name": "Operation Saffron Rose",
      "text": "ATT&CK bu adı grubun takma adları arasında sayıyor; ad, FireEye'ın 2013 tarihli raporundan geliyor.",
      "cite": [
@@ -18896,7 +18896,7 @@
      ]
     },
     {
-     "year": 2015,
+     "year": null,
      "name": "Operation Woolen-Goldfish",
      "text": "ATT&CK bu adı da grubun takma adları arasında sayıyor; Trend Micro'nun Mart 2015 tarihli raporu bu adı taşıyor ve başlığında oltalamaya vurgu yapıyor.",
      "cite": [
@@ -19708,7 +19708,7 @@
    ],
    "operations": [
     {
-     "year": 2021,
+     "year": null,
      "name": "Afgan hükümetine yönelik kampanya",
      "text": "The Hacker News'in Temmuz 2021 tarihli haberi, IndigoZebra'nın Afgan hükümetini hedef alan bir kampanyasını ele alıyor.",
      "cite": [
@@ -19961,7 +19961,7 @@
      ]
     },
     {
-     "year": 2017,
+     "year": null,
      "name": "Operation GoldenAxe",
      "text": "ATT&CK'in Andariel'in öne çıkan faaliyetleri arasında saydığı operasyon; IssueMakersLab'in 2017 tarihli raporunun konusu.",
      "cite": [
@@ -19970,7 +19970,7 @@
      ]
     },
     {
-     "year": 2017,
+     "year": null,
      "name": "Campaign Rifle",
      "text": "ATT&CK'in Andariel'in öne çıkan faaliyetleri arasında saydığı kampanya; FSI'ın 2017 tarihli raporunun konusu.",
      "cite": [
@@ -20177,7 +20177,7 @@
    ],
    "operations": [
     {
-     "year": 2020,
+     "year": null,
      "name": "AWS kimlik bilgisi çalan madenci solucanı",
      "text": "Cado Security'nin Ağustos 2020 tarihli raporu, TeamTNT'nin AWS kimlik bilgilerini çalan kripto para madenciliği solucanını konu alıyor.",
      "cite": [
@@ -20497,9 +20497,9 @@
      ]
     },
     {
-     "year": 2021,
+     "year": null,
      "name": "Warzone RAT kampanyası",
-     "text": "Uptycs'in Ocak 2021 tarihli raporu, başlığına göre Confucius'un Warzone RAT kullandığı faaliyeti ele alıyor.",
+     "text": "Uptycs'in Ocak 2021 tarihli raporu, başlığına göre Confucius'un Warzone RAT kullandığı faaliyeti ele alıyor. Rapora göre etkinlik 2020–2021 yıllarına uzanıyor.",
      "cite": [
       "Uptycs Confucius APT Jan 2021"
      ]
@@ -20649,7 +20649,7 @@
    ],
    "operations": [
     {
-     "year": 2021,
+     "year": null,
      "name": "Log4Shell sızma girişimi",
      "text": "CrowdStrike OverWatch, grubun Log4j zafiyetine (CVE-2021-44228) yönelik istismar araçlarıyla yürüttüğü elle yapılan bir sızma girişimini ortaya çıkardı; grup zafiyetli sunucuları bulmak için herkese açık DNS kayıt servislerini kullandı.",
      "cite": [
@@ -20807,7 +20807,7 @@
      ]
     },
     {
-     "year": 2021,
+     "year": null,
      "name": "Siamesekitten casusluk kampanyası",
      "text": "ClearSky'ın Ağustos 2021 tarihli raporu, Siamesekitten adıyla izlenen grubun yeni bir casusluk kampanyasını inceliyor.",
      "cite": [
@@ -20998,18 +20998,18 @@
    ],
    "operations": [
     {
-     "year": 2016,
+     "year": null,
      "name": "Pakistan'a yönelik hedefli saldırı",
-     "text": "Forcepoint'in Ekim 2016 raporunun konusu olan, Pakistan'ı hedef alan saldırı.",
+     "text": "Forcepoint'in Ekim 2016 raporunun konusu olan, Pakistan'ı hedef alan saldırı. Rapora göre etkinlik Kasım 2013'ten beri sürüyor.",
      "cite": [
       "attack",
       "Forcepoint BITTER Pakistan Oct 2016"
      ]
     },
     {
-     "year": 2022,
+     "year": null,
      "name": "Hedeflere Bangladeş'in eklenmesi",
-     "text": "Cisco Talos'un Mayıs 2022 raporuna göre grup hedefleri arasına Bangladeş'i ekledi.",
+     "text": "Cisco Talos'un Mayıs 2022 raporuna göre grup hedefleri arasına Bangladeş'i ekledi. Rapora göre etkinlik Ağustos 2021'den beri sürüyor.",
      "cite": [
       "attack",
       "Cisco Talos Bitter Bangladesh May 2022"
@@ -22332,7 +22332,7 @@
      ]
     },
     {
-     "year": 2023,
+     "year": null,
      "name": "IMAPLoader",
      "text": "PwC'nin Ekim 2023 tarihli raporuna göre Yellow Liderc olarak izlenen grup, stratejik web sitesi ele geçirme saldırılarıyla IMAPLoader zararlı yazılımını dağıttı.",
      "cite": [
@@ -23304,9 +23304,9 @@
    ],
    "operations": [
     {
-     "year": 2021,
+     "year": null,
      "name": "Operation Layover",
-     "text": "Cisco Talos'un Eylül 2021 tarihli raporunda ele alınan, havacılık sektörüne yönelik saldırı; rapor başlığına göre izi beş yıllık bir ele geçirme sürecine uzanıyor.",
+     "text": "Cisco Talos'un Eylül 2021 tarihli raporunda ele alınan, havacılık sektörüne yönelik saldırı; rapor başlığına göre izi beş yıllık bir ele geçirme sürecine uzanıyor. Rapora göre etkinlik 2018–2021 yıllarına uzanıyor.",
      "cite": [
       "Cisco Operation Layover September 2021"
      ]
@@ -24955,7 +24955,7 @@
    ],
    "operations": [
     {
-     "year": 2024,
+     "year": null,
      "name": "NHS Scotland verileri",
      "text": "Bleeping Computer'ın Mart 2024 tarihli haberine göre grup, NHS Scotland'dan çalındığı belirtilen 3 TB veriyi sızdırmakla tehdit etti.",
      "cite": [
@@ -25292,27 +25292,27 @@
    ],
    "operations": [
     {
-     "year": 2023,
+     "year": 2022,
      "name": "Afrika'da telekomünikasyon şirketine saldırı",
-     "text": "Symantec'in Nisan 2023 raporuna göre grup Afrika'daki bir telekomünikasyon şirketini hedef aldı.",
+     "text": "Symantec'in Nisan 2023 raporuna göre grup Afrika'daki bir telekomünikasyon şirketini hedef aldı. Rapor tarihi: 2023; rapora göre ilk izler Kasım 2022'de görüldü.",
      "cite": [
       "attack",
       "Symantec Daggerfly 2023"
      ]
     },
     {
-     "year": 2023,
+     "year": null,
      "name": "Çin yazılımlarının güncellemeleri üzerinden dağıtım",
-     "text": "ESET'in Nisan 2023 raporuna göre grup, popüler Çin yazılımlarının güncellemeleri aracılığıyla zararlı yazılım dağıttı.",
+     "text": "ESET'in Nisan 2023 raporuna göre grup, popüler Çin yazılımlarının güncellemeleri aracılığıyla zararlı yazılım dağıttı. Rapora göre etkinlik 2020–2021 yıllarına uzanıyor.",
      "cite": [
       "attack",
       "ESET EvasivePanda 2023"
      ]
     },
     {
-     "year": 2024,
+     "year": null,
      "name": "Monlam Festivali üzerinden Tibetlilerin hedef alınması",
-     "text": "ESET'in Mart 2024 raporuna göre grup Monlam Festivali'ni kullanarak Tibetlileri hedef aldı.",
+     "text": "ESET'in Mart 2024 raporuna göre grup Monlam Festivali'ni kullanarak Tibetlileri hedef aldı. Rapora göre etkinlik 2023–2024 yıllarına uzanıyor.",
      "cite": [
       "attack",
       "ESET EvasivePanda 2024"
@@ -25477,7 +25477,7 @@
    ],
    "operations": [
     {
-     "year": 2023,
+     "year": null,
      "name": "Ukrayna ve Polonya devlet kurumlarına yönelik saldırılar",
      "text": "CERT-UA, Şubat 2023 tarihli CERT-UA#5909 uyarısında UAC-0114 adıyla izlediği grubun Ukrayna ve Polonya'daki devlet kurumlarını hedef aldığını duyurdu. Grup bu dönemde meşru hükümet sitelerini taklit eden sayfalardan sahte antivirüs yazılımı dağıttı.",
      "cite": [
@@ -26522,7 +26522,7 @@
    ],
    "operations": [
     {
-     "year": 2023,
+     "year": null,
      "name": "The five-day job",
      "text": "Microsoft Incident Response'un Temmuz 2023'te \"The five-day job\" başlığıyla yayımladığı BlackByte fidye yazılımı sızması vaka incelemesi.",
      "cite": [
@@ -27131,16 +27131,16 @@
    ],
    "operations": [
     {
-     "year": 2024,
+     "year": 2023,
      "name": "F5 yük dengeleyicileri üzerinden kalıcılık",
-     "text": "Sygnia, grubun kalıcılık için F5 yük dengeleyicilerini kötüye kullandığını raporladı; grup ele geçirilmiş F5 BIG-IP cihazlarında değiştirilmiş /etc/rc.local dosyası ve VELVETTAP, VELVETSTING gibi özel araçlar kullandı.",
+     "text": "Sygnia, grubun kalıcılık için F5 yük dengeleyicilerini kötüye kullandığını raporladı; grup ele geçirilmiş F5 BIG-IP cihazlarında değiştirilmiş /etc/rc.local dosyası ve VELVETTAP, VELVETSTING gibi özel araçlar kullandı. Rapor tarihi: 2024; rapora göre saldırı 2023 sonunda yaşandı.",
      "cite": [
       "attack",
       "Sygnia VelvetAnt 2024A"
      ]
     },
     {
-     "year": 2024,
+     "year": null,
      "name": "Cisco sıfırıncı gün açığı (CVE-2024-20399)",
      "text": "Grup, kimlik doğrulayabildiği Cisco Nexus anahtarlarında CVE-2024-20399 açığını istismar ederek NX-OS komut satırından çıkıp alttaki işletim sisteminde komut çalıştırdı.",
      "cite": [
@@ -27296,7 +27296,7 @@
      ]
     },
     {
-     "year": 2023,
+     "year": null,
      "name": "Fortinet sıfırıncı gün açığı ve özel zararlı yazılımlar",
      "text": "Mandiant'ın Mart 2023 tarihli raporu, Çinli olduğundan şüphelenilen bir aktörün casusluk operasyonunda Fortinet'teki bir sıfırıncı gün açığını ve özel zararlı yazılımları kullanmasını konu alıyor; grup bu süreçte FortiOS'taki CVE-2022-41328 açığını kullandı.",
      "cite": [
@@ -27305,7 +27305,7 @@
      ]
     },
     {
-     "year": 2023,
+     "year": null,
      "name": "VMware ESXi sıfırıncı gün açığı",
      "text": "Haziran 2023 tarihli rapor, ele geçirilmiş hipervizörlerde ayrıcalıklı misafir işlemleri yürütmek için kullanılan bir VMware ESXi sıfırıncı gün açığını konu alıyor; grup bu amaçla CVE-2023-20867'yi istismar etti.",
      "cite": [
@@ -27820,7 +27820,7 @@
    ],
    "operations": [
     {
-     "year": 2024,
+     "year": null,
      "name": "DEV#POPPER",
      "text": "Securonix'in Nisan 2024'te analiz ettiği, yazılım geliştiricileri hedef alan ve büyük olasılıkla Kuzey Koreli tehdit aktörleriyle bağlantılı olduğu belirtilen saldırı kampanyası.",
      "cite": [
@@ -28043,7 +28043,7 @@
      ]
     },
     {
-     "year": 2024,
+     "year": null,
      "name": "Hibrit bulut ortamlarına yönelik fidye yazılımı saldırıları",
      "text": "Microsoft'un Eylül 2024 tarihli raporu, Storm-0501'in fidye yazılımı saldırılarının hibrit bulut ortamlarına genişlediğini anlatıyor.",
      "cite": [
@@ -28051,7 +28051,7 @@
      ]
     },
     {
-     "year": 2025,
+     "year": null,
      "name": "Bulut tabanlı fidye yazılımı",
      "text": "Microsoft'un Ağustos 2025 tarihli raporu, grubun gelişen tekniklerinin bulut tabanlı fidye yazılımına yol açtığını ele alıyor.",
      "cite": [
@@ -28863,7 +28863,7 @@
      ]
     },
     {
-     "year": 2026,
+     "year": null,
      "name": "Öğrenme yönetim sistemi saldırısı",
      "text": "FBI'ın 15 Mayıs 2026 tarihli duyurusu, ShinyHunters'ın bir öğrenme yönetim sistemine saldırdığını bildirdi.",
      "cite": [
@@ -29221,9 +29221,9 @@
    ],
    "operations": [
     {
-     "year": 2024,
+     "year": null,
      "name": "İsrail ve Orta Doğu havacılık-savunma sektörü",
-     "text": "Mandiant'ın Şubat 2024 raporu, İranlı olduğundan şüphelenilen UNC1549'un İsrail'deki ve Orta Doğu'daki havacılık-uzay ve savunma sektörlerini hedef aldığını bildirdi.",
+     "text": "Mandiant'ın Şubat 2024 raporu, İranlı olduğundan şüphelenilen UNC1549'un İsrail'deki ve Orta Doğu'daki havacılık-uzay ve savunma sektörlerini hedef aldığını bildirdi. Rapora göre etkinlik 2022–2024 yıllarına uzanıyor.",
      "cite": [
       "Mandiant_UNC1549_Feb2024"
      ]
