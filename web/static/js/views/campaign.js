@@ -168,6 +168,8 @@ function renderMap(data, arg) {
   const chapters = data.chapters || [];
   const now = currentMission(data);
   const active = data.active || [];
+  const running = now && active.find((a) => a.mission === now.m.key || a.mission?.key === now.m.key);
+  const others = active.filter((a) => a !== running);
   const changes = changesSinceLastVisit(data);
   const isChapter = (k) => chapters.some((c) => c.key === k);
   // Yeni kapanan bolum varsa once o gorunur, an oynar, sonra yeni bolume gecilir.
@@ -188,15 +190,19 @@ function renderMap(data, arg) {
       h("h1.view-title", {}, "Sefer"),
       h("span.view-sub.ch-sub", {}, chapter ? `Bölüm ${chapter.number}/${chapters.length - 1} · ${chapter.title}` : "Türkiye üssünden dünyaya"),
       h("span.grow"), balance),
-    active.length ? h("div.resume", {}, icon("oyna"), h("div.grow", {}, h("b", {}, "Süren sefer görevin var"),
-      h("div.small.faint", {}, active.map((a) => missionTitle(data, a.mission)).join(", "))),
-    h("button.btn.primary", { onclick: () => navigate("oyna", [String(active[0].live_id)]) }, "Göreve dön")) : null,
-    now ? h("section.cp-current", { "aria-label": "Sıradaki görev" },
+    // Suren oyun siradaki hedefin kendisiyse tek kart: "Göreve dön" one cikar, dosya ikinci dugme (#66).
+    others.length ? h("div.resume", {}, icon("oyna"), h("div.grow", {}, h("b", {}, "Süren sefer görevin var"),
+      h("div.small.faint", {}, others.map((a) => missionTitle(data, a.mission)).join(", "))),
+    h("button.btn.primary", { onclick: () => navigate("oyna", [String(others[0].live_id)]) }, "Göreve dön")) : null,
+    now ? h(running ? "section.cp-current.is-running" : "section.cp-current", { "aria-label": running ? "Süren görev" : "Sıradaki görev" },
       h("div.cp-current-row", {},
         h("span.cp-current-mark", { "aria-hidden": "true" }, now.r.code || "?"),
-        h("div.grow", {}, h("div.micro", {}, `Sıradaki hedef · ${now.m.line_tr || "Görev"} · ${now.r.name}`), h("b.cp-current-title", {}, now.m.title),
-          h("div.small", {}, kindTag(now.m), ` güç ${strength(now.m)} · ${tc(now.m.time_control)} · ödül +${now.m.reward} puan`)),
-        h("button.btn.primary", { "data-tour": "next-mission", onclick: () => navigate("sefer", ["gorev", now.m.key]) }, "Görev dosyası", h("span.kbd", {}, "⏎"))))
+        h("div.grow", {}, h("div.micro", {}, `${running ? "Süren görev" : "Sıradaki hedef"} · ${now.m.line_tr || "Görev"} · ${now.r.name}`), h("b.cp-current-title", {}, now.m.title),
+          h("div.small.cp-current-meta", {}, kindTag(now.m), ` güç ${strength(now.m)} · ${tc(now.m.time_control)} · ödül +${now.m.reward} puan`)),
+        h("div.cp-current-actions", {},
+          running ? h("button.btn.primary", { onclick: () => navigate("oyna", [String(running.live_id)]) }, "Göreve dön") : null,
+          h(running ? "button.btn" : "button.btn.primary", { "data-tour": "next-mission", onclick: () => navigate("sefer", ["gorev", now.m.key]) },
+            "Görev dosyası", running ? null : h("span.kbd", {}, "⏎")))))
       : h("p.notice.good", {}, "Açık görev kalmadı: tüm bölümler kapandı."),
     nav,
     h("div.tm-layout", {},

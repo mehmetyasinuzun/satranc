@@ -45,7 +45,7 @@ export const STORY_SCENARIOS = [
         expect(await until(() => doc.querySelector(".ch-head.s-locked .notice")), "Kilitli bölüm neyin açacağını söylemiyor");
         await auditHere(doc, expect, "Kilitli bölüm");
       }
-      const go = doc.querySelector(".cp-current button");
+      const go = doc.querySelector(".cp-current [data-tour='next-mission']");
       expect(go, "Sıradaki görev şeridinde düğme yok");
       go.click();
       const fiction = await until(() => doc.querySelector(".mf-fiction"), 8000);

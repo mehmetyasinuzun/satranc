@@ -140,3 +140,79 @@ test("İlk görev turu", async ({ page }, testInfo) => {
   await shot(page, testInfo, "tur-6-yeniden");
   record(testInfo, { log });
 });
+
+/** Kart opak ve okunur: arka plan alfasi 1, kart ve atalarinin saydamligi 1, karta saydamlik animasyonu yok,
+ *  baslik ve metin arka plana karsi en az 4.5:1 karsitlikta (#65). */
+async function legible(page) {
+  return page.evaluate(() => {
+    const parse = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+    const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+      .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const card = document.querySelector(".tour-card");
+    const bg = parse(getComputedStyle(card).backgroundColor);
+    let opacity = 1;
+    for (let n = card; n && n.nodeType === 1; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+    const fades = card.getAnimations().filter((a) => a.effect?.getKeyframes().some((k) => "opacity" in k)).length;
+    const text = [".tour-title", ".tour-text"].map((s) => +ratio(parse(getComputedStyle(card.querySelector(s)).color), bg).toFixed(2));
+    return { bgAlpha: bg.a, opacity, fades, text };
+  });
+}
+
+for (const scheme of ["light", "dark"]) {
+  test(`Tur kartı opak ve okunur (${scheme === "dark" ? "gece" : "gündüz"})`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await readyProfile(page, testInfo);
+    await goto(page, "sefer");
+    await press(page, page.locator(".tour-offer").getByRole("button", { name: "Turu başlat" }));
+    for (let step = 2; step <= 5; step++) {
+      await press(page, page.locator(".tour-card").getByRole("button", { name: /İleri/ }));
+      // tiklamanin hemen ardindan da (gecis sirasinda) kart opak kalmali
+      for (const wait of [0, 400]) {
+        await page.waitForTimeout(wait);
+        const l = await legible(page);
+        expect(l.bgAlpha, `adım ${step}: kart arka planı saydam`).toBe(1);
+        expect(l.opacity, `adım ${step}: kart yarı saydam`).toBe(1);
+        expect(l.fades, `adım ${step}: kartın saydamlığı oynatılıyor`).toBe(0);
+        for (const r of l.text) expect(r, `adım ${step}: metin karşıtlığı düşük`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    // Karartma hedef disini gercekten karartir: dolgu alfasi yeterli.
+    const shade = await page.evaluate(() => getComputedStyle(document.querySelector(".tour-shade path")).fill);
+    const alpha = Number((shade.match(/[\d.]+/g) || [])[3] ?? 1);
+    expect(alpha, "karartma çok zayıf").toBeGreaterThanOrEqual(scheme === "dark" ? 0.7 : 0.4);
+    await shot(page, testInfo, `tur-okunur-${scheme}`);
+  });
+}
+
+// #66: telefonda Sefer; suren oyun siradaki hedefse tek kart, tur teklifi kisa, harita ilk ekranda.
+test("Sefer telefonda: tek görev kartı, harita ilk ekranda", async ({ page }, testInfo) => {
+  test.skip((page.viewportSize()?.width || 0) >= 600, "yalnız telefon");
+  await readyProfile(page, testInfo);
+  await goto(page, "sefer");
+  const offer = page.locator(".tour-offer");
+  await offer.waitFor();
+  expect((await offer.boundingBox()).height, "tur teklifi telefonda uzun").toBeLessThanOrEqual(72);
+  await expect(offer.getByRole("button", { name: "Şimdi değil" })).toBeVisible();
+  await press(page, page.locator("[data-tour='next-mission']"));
+  await press(page, page.locator("[data-tour='mission-start']"));
+  await page.waitForFunction(() => location.hash.includes("/oyna/"), null, { timeout: 30_000 });
+  await goto(page, "sefer");
+  const current = page.locator(".cp-current");
+  await current.waitFor();
+  await expect(current).toHaveClass(/is-running/);
+  await expect(page.locator(".resume")).toHaveCount(0);
+  await expect(current.getByRole("button", { name: "Göreve dön" })).toBeVisible();
+  await expect(current.getByRole("button", { name: "Görev dosyası" })).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const rail = document.querySelector(".rail")?.getBoundingClientRect();
+    const bottom = rail && rail.top > innerHeight / 2 ? rail.top : innerHeight;
+    const map = document.querySelector(".tm-stage").getBoundingClientRect();
+    const home = document.querySelector(".wm-mark.home")?.getBoundingClientRect();
+    return { mapTop: map.top, bottom, homeBottom: home?.bottom ?? 1e9 };
+  });
+  record(testInfo, { layout });
+  expect(layout.mapTop, "harita ilk ekranda başlamıyor").toBeLessThan(layout.bottom - 160);
+  expect(layout.homeBottom, "üs (Türkiye) ilk ekranda görünmüyor").toBeLessThanOrEqual(layout.bottom);
+  await shot(page, testInfo, "sefer-telefon");
+});
