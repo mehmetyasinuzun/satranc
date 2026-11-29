@@ -26,3 +26,8 @@ dist/
 
 # Tarayici testleri (e2e/, Playwright)
 e2e-output/
+
+# Eszamanli e2e kosularinin ayri cikti klasorleri (E2E_OUT) ve depo kokune gore cozulen mutlak yollar
+e2e-out*/
+e2e-p[0-9]*/
+/private/
