@@ -81,15 +81,19 @@ export async function downloadBackup(button = null) {
 }
 
 /** Gecerli profilin tum oyunlari, okunabilir tek bir PGN. */
+export const NO_PGN = "Henüz dışa aktarılacak oyun yok.";
+
 export async function downloadPgn(button = null) {
   try {
     await busy(button, async () => {
       const { blob } = await api.blob("/api/backup/pgn");
+      // Analiz edilmis oyun yoksa bos dosya indirilmez.
+      if (!blob.size) throw Object.assign(new Error(NO_PGN), { empty: true });
       saveBlob(blob, backupName(profileName(), Date.now(), "pgn"));
     });
     return true;
   } catch (e) {
-    toast(e.message || "PGN alınamadı.", "error");
+    toast(e.message || "PGN alınamadı.", e.empty ? "info" : "error");
     return false;
   }
 }
