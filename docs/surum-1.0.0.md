@@ -18,14 +18,17 @@ kayıtlı gerçek bir tehdit grubu. Oyun tarayıcıda kurulumsuz çalışır; oy
 - **Teknik kartları:** 540 ATT&CK tekniği ve 15 taktik için Türkçe açıklama; bir teknik koduna dokunman yeter.
 - **İnsan gibi oynayan düşman:** 600'den 2400'e 10 seviye; düşman çoğunlukla makul oynar, ara sıra insan gibi büyük
   bir şeyi kaçırır. Büyük hata oranları insan oyuncularınkine yakın, her seviye bir alttakini yener.
-- **İlk görev turu:** ilk görevde seni adım adım götüren, hiçbir dokunmayı engellemeyen bir tur; "Nasıl oynanır"
-  ekranı kuralları, puanları ve seviyeleri tek yerde toplar, tur oradan yeniden başlatılır.
+- **İlk görev turu:** ilk görevde seni adım adım götüren, hiçbir dokunmayı engellemeyen bir tur; oyun bitince
+  puanının nereden geldiğini kalem kalem gösterir, iPad dikeyde kart tahtaya binmez. "Nasıl oynanır" ekranı
+  kuralları, puanları ve seviyeleri tek yerde toplar, tur oradan yeniden başlatılır.
 - **Daha hızlı açılış:** tarayıcı sürümünün açılışı yaklaşık iki kat hızlandı; yerel ölçümde uygulama Chromium'da
   4,8 sn yerine 2,6 sn'de, WebKit'te 5,6 sn yerine 2,55 sn'de hazır. Sonraki açılışlarda derlenmiş kod önbellekten
   gelir; duman testinde bu açılış 2,0 sn'den 1,5 sn'ye indi.
-- **Telefonda:** Sefer ekranı haritayla açılır; tur kartı her temada okunaklıdır ve tur açıkken de "Yeni sürüm var ·
-  Yenile" bildirimine dokunulabilir.
-- Telefon, tablet ve masaüstünde dokunma, fare ve klavyeyle oynanır; kurulabilir uygulama olarak internetsiz de açılır.
+- **Telefonda:** Sefer ekranı haritayla açılır; tur kartı her temada okunaklıdır. Bildirimler açık pencerenin
+  düğmelerini örtmez; "Yeni sürüm var · Yenile" yalnızca gerçekten yeni sürüm varsa çıkar, tek olur ve tur açıkken de
+  dokunulabilir.
+- Telefon, tablet ve masaüstünde dokunma, fare ve klavyeyle oynanır, oyun ekranı masaüstünde
+  gereksiz kaymaz; kurulabilir uygulama olarak internetsiz de açılır.
 
 Analiz aracının eski özellikleri (oyun analizi, bulmacalar, repertuar, patika) oyunun yanında duruyor.
 
