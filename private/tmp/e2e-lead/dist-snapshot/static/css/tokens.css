@@ -1,0 +1,199 @@
+/* DURUM ODASI — tasarim tokenlari.
+ * Iki malzeme: "Gece Vardiyasi" (koyu) ve "Gunduz Brifingi" (acik).
+ * Renk anlami kisiye goredir: --dost senin tarafin, --hasim tehlike.
+ */
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4DB6F0;
+}
+
+:root {
+  color-scheme: dark;
+  /* yuzeyler */
+  --bg-0: #0A0E13;
+  --bg-1: #0F151C;
+  --bg-2: #18212B;
+  --bg-3: #1E2834;
+  --line-1: #1A232D;
+  --line-2: #263241;
+  --line-3: #3C4C5E;
+  --line-ctl: #5E7287;
+  --ink-1: #E6EDF3;
+  --ink-2: #A9B6C3;
+  --ink-3: #93A1AF;
+  --ink-4: #8190A0;
+  /* anlam */
+  --dost: #4DB6F0;  --dost-ink: #06121B;  --dost-wash: rgb(77 182 240 / .14);
+  --hasim: #FF5A4F; --hasim-ink: #1A0605; --hasim-wash: rgb(255 90 79 / .14);
+  --dikkat: #F2B544; --dikkat-wash: rgb(242 181 68 / .16);
+  --alt: #B394FF;   --alt-wash: rgb(179 148 255 / .14);
+  --onay: #7ED67F;
+  --accent: var(--dost);
+  /* hamle siniflari */
+  --c-book: #9AA8B8; --c-brilliant: #2ED3B0; --c-great: #8E9EFF; --c-best: #7ED67F;
+  --c-excellent: #A9D46A; --c-good: #A3ACB5; --c-forced: #8C949C;
+  --c-inaccuracy: #F2C14E; --c-mistake: #FF9B45; --c-blunder: #FF5A4F;
+  /* degerlendirme */
+  --eval-w: #C9D3DC; --eval-b: #0B1016; --eval-line: #E6EDF3;
+  /* rol rampalari: dost = senin tarafin, dusman (--hasim) = tehdit. Her rol ayni dort
+     basamagi tasir: renk, yazi (ustune), yikama (zemin), cizgi (kenar), parilti (golge). */
+  --dusman: var(--hasim); --dusman-ink: var(--hasim-ink); --dusman-wash: var(--hasim-wash);
+  --dost-line: rgb(77 182 240 / .55); --hasim-line: rgb(255 90 79 / .55); --dusman-line: var(--hasim-line);
+  --dost-glow: 0 0 0 1px rgb(77 182 240 / .5), 0 0 24px -4px rgb(77 182 240 / .45);
+  --hasim-glow: 0 0 0 1px rgb(255 90 79 / .55), 0 0 28px -4px rgb(255 90 79 / .5);
+  --onay-wash: rgb(126 214 127 / .14);
+  /* sinyal: son hamle ve "temas". Tahtadaki tek sicak renk; dost/dusman mavisi-kirmizisiyla karismaz. */
+  --sinyal: #F2B544;
+  /* tahta: Harekat Masasi. Notr grafit zemin, renk yalniz anlam icin: sinyal (son hamle),
+     dost (secim, plan), dusman (sah, tehdit). Iki tema icin ayni: tahta oda isigindan bagimsiz bir ekrandir. */
+  --sq-l: #D6DCDD; --sq-d: #76858B; --coord-l: #2E3B42; --coord-d: #0B1115;
+  --bd-line: rgb(11 17 21 / .14);      /* kareler arasi kil cizgi */
+  --bd-cross: rgb(11 17 21 / .55);     /* kesisim artilari */
+  --bd-bezel: #0D1216;                 /* cerceve */
+  --bd-tick: #3C4C5E;                  /* cetvel cizgileri */
+  --bd-last-from: rgb(242 181 68 / .30);
+  --bd-last-to: rgb(242 181 68 / .52);
+  --bd-last-edge: rgb(176 112 0 / .9);
+  --bd-select: rgb(77 182 240 / .46);
+  --bd-dot: rgb(11 17 21 / .42);
+  --bd-hover: rgb(11 17 21 / .10);
+  --bd-check: rgb(255 90 79 / .9);
+  --bd-sheen: linear-gradient(180deg, rgb(255 255 255 / .07), transparent 38%, transparent 70%, rgb(0 0 0 / .06));
+  --pc-shadow: drop-shadow(0 1.5px 1px rgb(0 0 0 / .32));
+  --pc-rim: drop-shadow(0 0 .6px rgb(255 255 255 / .55));
+  /* dunya haritasi */
+  --wm-sea: #05080C; --wm-sea-2: #0C141C; --wm-land: #18222D; --wm-edge: #2C3A4A;
+  --wm-grid: rgb(133 147 161 / .09); --wm-label-bg: rgb(10 14 19 / .82);
+  /* ortam katmani */
+  --tour-shade: rgb(0 0 0 / .74); --tour-shade-soft: rgb(0 0 0 / .5);
+  --amb-edge: rgb(0 0 0 / .42); --amb-scan: rgb(77 182 240 / .5); --amb-scan-opacity: .05;
+  /* isik */
+  --lamp: radial-gradient(ellipse 62% 54% at 50% 42%, rgb(242 181 68 / .07), transparent 70%);
+  --grain-opacity: .035;
+  --grid-line: rgb(133 147 161 / .05);
+  /* yukseklik */
+  --e1: inset 0 1px 0 rgb(255 255 255 / .03);
+  --e2: 0 0 0 1px var(--line-2), 0 16px 40px -12px rgb(0 0 0 / .65);
+  --e3: 0 0 0 1px var(--line-3), 0 32px 80px -16px rgb(0 0 0 / .75);
+  --e-board: 0 0 0 1px var(--line-3), 0 24px 60px -30px rgb(0 0 0 / .8);
+
+  /* tipografi */
+  --f-sans: "Figurine", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "Figurine", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-serif: "Figurine", "IBM Plex Serif", "Iowan Old Style", Georgia, serif;
+  --fs-micro: 0.6875rem; --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-base: 0.875rem; --fs-prose: 1rem;
+  --fs-md: 1.125rem; --fs-lg: 1.375rem; --fs-xl: 1.75rem; --fs-2xl: 2.5rem; --fs-display: 4.5rem;
+  /* tip rolleri (kisayol): ekranlar boyut yerine rol secer.
+     baslik = dar Plex, buyuk harf; veri = Plex Mono tablo rakamlari; belge = Plex Serif. */
+  --type-display: 600 clamp(2rem, 6vw, var(--fs-display))/1 var(--f-cond);
+  --type-title: 600 var(--fs-lg)/1.75rem var(--f-cond);
+  --type-label: 600 var(--fs-micro)/0.875rem var(--f-cond);
+  --type-data: 500 var(--fs-md)/1 var(--f-mono);
+  --type-body: 400 var(--fs-base)/1.3125rem var(--f-sans);
+  --type-doc: 400 var(--fs-prose)/1.625rem var(--f-serif);
+  --ls-caps: .08em; --ls-stamp: .14em;
+
+  /* aralik (4px taban) */
+  --s-0: 2px; --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 32px; --s-8: 40px; --s-9: 48px; --s-10: 64px;
+  /* koseler: bilerek kare, belge/alet gibi */
+  --r-0: 0; --r-1: 2px; --r-2: 4px; --r-3: 6px; --r-pill: 999px;
+
+  /* hareket */
+  --t-instant: 80ms; --t-fast: 120ms; --t-base: 180ms; --t-panel: 240ms;
+  --t-view: 320ms; --t-choreo: 480ms; --t-signature: 900ms;
+  --e-standard: cubic-bezier(.2, 0, 0, 1);
+  --e-decel: cubic-bezier(.05, .7, .1, 1);
+  --e-accel: cubic-bezier(.3, 0, .8, .15);
+  --e-inout: cubic-bezier(.65, 0, .35, 1);
+  --e-piece: cubic-bezier(.22, .9, .3, 1);
+  --e-overshoot: cubic-bezier(.34, 1.4, .64, 1);
+  /* tahta ve imza anlari (fx.js ayni degerleri okur) */
+  --t-move: 190ms;        /* tas kaymasi, kisa mesafe */
+  --t-move-far: 260ms;    /* uzun capraz/sutun */
+  --t-impact: 260ms;      /* alma: hedef kilidi + sonme */
+  --t-ping: 560ms;        /* dikkat halkasi, bir tur */
+  --t-reveal: 640ms;      /* tahmin sonucu */
+  --t-stamp: 420ms;       /* muhur */
+  --t-scan: 900ms;        /* dusmani okuma taramasi */
+  --e-glide: cubic-bezier(.25, .8, .25, 1);   /* tas: hizli kalkis, yumusak inis */
+  --e-impact: cubic-bezier(.2, 0, .2, 1);
+
+  --rail: 4.5rem;
+  --strip: 2.25rem;
+}
+
+/* Gunduz Brifingi: basili brifing kagidi */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="gece"]) { color-scheme: light; }
+  :root:not([data-theme="gece"]) {
+    --bg-0: #EDE9DF; --bg-1: #FAF8F3; --bg-2: #FFFFFF; --bg-3: #F1EEE5;
+    --line-1: #EAE5D9; --line-2: #DDD6C6; --line-3: #C4BBA6; --line-ctl: #8C8472;
+    --ink-1: #1A1D21; --ink-2: #4A5058; --ink-3: #62686F; --ink-4: #6B6660;
+    --dost: #0A68AD; --dost-ink: #FFFFFF; --dost-wash: rgb(10 104 173 / .10);
+    --hasim: #B23128; --hasim-ink: #FFFFFF; --hasim-wash: rgb(194 53 43 / .10);
+    --dikkat: #855A00; --dikkat-wash: rgb(224 165 48 / .18);
+    --alt: #6646C8; --alt-wash: rgb(102 70 200 / .10);
+    --onay: #276F30;
+    --c-book: #5B6878; --c-brilliant: #087A65; --c-great: #3F55D6; --c-best: #2C7F36;
+    --c-excellent: #4F7419; --c-good: #686F76; --c-forced: #6E747A;
+    --c-inaccuracy: #966A00; --c-mistake: #B85400; --c-blunder: #C2352B;
+    --eval-w: #F4F1EA; --eval-b: #3A3F46; --eval-line: #1A1D21;
+    --dost-line: rgb(10 104 173 / .5); --hasim-line: rgb(178 49 40 / .5);
+    --dost-glow: 0 0 0 1px rgb(10 104 173 / .45), 0 0 22px -6px rgb(10 104 173 / .4);
+    --hasim-glow: 0 0 0 1px rgb(178 49 40 / .5), 0 0 24px -6px rgb(178 49 40 / .4);
+    --onay-wash: rgb(39 111 48 / .10); --sinyal: #B07000; --bd-tick: #8C8472;
+    --wm-sea: #DCD7CA; --wm-sea-2: #E9E5DA; --wm-land: #FBFAF6; --wm-edge: #B9AF98;
+    --wm-grid: rgb(10 104 173 / .07); --wm-label-bg: rgb(250 248 243 / .9);
+    --tour-shade: rgb(26 29 33 / .45); --tour-shade-soft: rgb(26 29 33 / .25);
+    --amb-edge: rgb(62 48 20 / .10); --amb-scan: rgb(10 104 173 / .4); --amb-scan-opacity: .035;
+    --lamp: none; --grain-opacity: .03; --grid-line: rgb(10 104 173 / .045);
+    --e1: 0 1px 0 rgb(26 29 33 / .04);
+    --e2: 0 0 0 1px var(--line-2), 0 12px 32px -14px rgb(62 48 20 / .28);
+    --e3: 0 0 0 1px var(--line-3), 0 32px 80px -16px rgb(62 48 20 / .34);
+    --e-board: 0 0 0 1px var(--line-3), 0 18px 40px -24px rgb(62 48 20 / .35);
+  }
+}
+:root[data-theme="gunduz"] {
+  color-scheme: light;
+  --bg-0: #EDE9DF; --bg-1: #FAF8F3; --bg-2: #FFFFFF; --bg-3: #F1EEE5;
+  --line-1: #EAE5D9; --line-2: #DDD6C6; --line-3: #C4BBA6; --line-ctl: #8C8472;
+  --ink-1: #1A1D21; --ink-2: #4A5058; --ink-3: #62686F; --ink-4: #6B6660;
+  --dost: #0A68AD; --dost-ink: #FFFFFF; --dost-wash: rgb(10 104 173 / .10);
+  --hasim: #B23128; --hasim-ink: #FFFFFF; --hasim-wash: rgb(194 53 43 / .10);
+  --dikkat: #855A00; --dikkat-wash: rgb(224 165 48 / .18);
+  --alt: #6646C8; --alt-wash: rgb(102 70 200 / .10);
+  --onay: #276F30;
+  --c-book: #5B6878; --c-brilliant: #087A65; --c-great: #3F55D6; --c-best: #2C7F36;
+  --c-excellent: #4F7419; --c-good: #686F76; --c-forced: #6E747A;
+  --c-inaccuracy: #966A00; --c-mistake: #B85400; --c-blunder: #C2352B;
+  --eval-w: #F4F1EA; --eval-b: #3A3F46; --eval-line: #1A1D21;
+  --dost-line: rgb(10 104 173 / .5); --hasim-line: rgb(178 49 40 / .5);
+  --dost-glow: 0 0 0 1px rgb(10 104 173 / .45), 0 0 22px -6px rgb(10 104 173 / .4);
+  --hasim-glow: 0 0 0 1px rgb(178 49 40 / .5), 0 0 24px -6px rgb(178 49 40 / .4);
+  --onay-wash: rgb(39 111 48 / .10); --sinyal: #B07000; --bd-tick: #8C8472;
+  --wm-sea: #DCD7CA; --wm-sea-2: #E9E5DA; --wm-land: #FBFAF6; --wm-edge: #B9AF98;
+  --wm-grid: rgb(10 104 173 / .07); --wm-label-bg: rgb(250 248 243 / .9);
+  --tour-shade: rgb(26 29 33 / .45); --tour-shade-soft: rgb(26 29 33 / .25);
+  --amb-edge: rgb(62 48 20 / .10); --amb-scan: rgb(10 104 173 / .4); --amb-scan-opacity: .035;
+  --lamp: none; --grain-opacity: .03; --grid-line: rgb(10 104 173 / .045);
+  --e1: 0 1px 0 rgb(26 29 33 / .04);
+  --e2: 0 0 0 1px var(--line-2), 0 12px 32px -14px rgb(62 48 20 / .28);
+  --e3: 0 0 0 1px var(--line-3), 0 32px 80px -16px rgb(62 48 20 / .34);
+  --e-board: 0 0 0 1px var(--line-3), 0 18px 40px -24px rgb(62 48 20 / .35);
+}
+
+/* Tahta temalari (Ayarlar > Tahta). Varsayilan (ayar "kum", oznitelik yok): Harekat masasi (:root).
+   "kumsal": eski kum masasi, isteyen icin. */
+:root[data-board="kumsal"] { --sq-l: #CFC3A6; --sq-d: #8F7B58; --coord-l: #4A3D25; --coord-d: #F3ECDC; }
+:root[data-board="harita"] { --sq-l: #DCE1D5; --sq-d: #8E9C86; --coord-l: #3E4A3A; --coord-d: #F4F7F0; }
+:root[data-board="gece"]   { --sq-l: #9AA6AD; --sq-d: #6E7C85; --coord-l: #26313A; --coord-d: #E8EEF2; }
+:root[data-board="murekkep"] { --sq-l: #E9E6DF; --sq-d: #B5AFA3; --coord-l: #3A3832; --coord-d: #FFFFFF; }
+
+/* Kirmizi takim: vurgu rengi hasim'e kayar (@property ile animasyonlu) */
+.red-team { --accent: var(--hasim); }
+
+:root[data-contrast="high"] { --ink-3: var(--ink-2); --ink-4: var(--ink-3); --line-2: var(--line-3); --line-3: var(--line-ctl); }

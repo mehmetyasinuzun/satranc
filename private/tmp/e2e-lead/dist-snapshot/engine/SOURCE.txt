@@ -1,0 +1,32 @@
+Stockfish: Corresponding Source / Karşılık gelen kaynak kod
+===========================================================
+
+This directory contains object code (JavaScript and WebAssembly) of the Stockfish
+chess engine, as built by the stockfish.js project and published in the npm
+package "stockfish" 19.0.1:
+
+  stockfish-19-lite-single.js  sha256 ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a
+  stockfish-19-lite-single.wasm  sha256 ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de
+
+Stockfish and stockfish.js are free software, licensed under the GNU General Public
+License version 3 (see Copying.txt in this directory). This program comes with
+ABSOLUTELY NO WARRANTY.
+
+As required by section 6 of the GNU GPL version 3, the Corresponding Source for this
+object code is available, at no charge, from:
+
+  stockfish.js 19.0.1 (build scripts and the engine source used for the WASM build):
+    https://github.com/nmrugg/stockfish.js/tree/v19.0.1
+  Stockfish 19 (upstream engine source):
+    https://github.com/official-stockfish/Stockfish/tree/sf_19
+  npm package the files above were copied from, unmodified:
+    https://www.npmjs.com/package/stockfish/v/19.0.1
+
+The NNUE network embedded in the lite build is named in the file header of
+stockfish-19-lite-single.js (nn-61e7af4bb97d, https://tests.stockfishchess.org/nns?network_name=nn-61e7af4bb97d).
+
+This site distributes the files unmodified. The rest of the application is in
+https://github.com/mehmetyasinuzun/satranc; all third-party notices: /THIRD-PARTY-NOTICES.txt
+
+Türkçe: Bu klasördeki dosyalar Stockfish satranç motorunun derlenmiş halidir (GPL
+sürüm 3, Copying.txt). Kaynak kodu yukarıdaki adreslerden ücretsiz alınabilir.

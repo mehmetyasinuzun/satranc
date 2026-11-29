@@ -4,6 +4,11 @@ import { whenSaved } from "./bridge.js";
 export function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   let requested = false;
+  // Guncelleme yalnizca sayfa acilirken zaten bir worker'in denetimindeyse bildirilir. Ilk ziyarette
+  // kurulan worker sayfayi clients.claim ile sonradan denetler; o oturumda kurulan ikinci bir worker
+  // (sunucudaki sw.js tam o sirada degisti) yeni profilin tanitimini ortmesin (#79): bildirim bir
+  // sonraki acilista registration.waiting ile gelir.
+  const controlledAtLoad = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener("controllerchange", async () => {
     if (!requested) return;
     requested = false;
@@ -12,7 +17,7 @@ export function registerServiceWorker() {
   });
   navigator.serviceWorker.register("/sw.js").then((registration) => {
     const offer = (worker) => {
-      if (!worker || !navigator.serviceWorker.controller) return;
+      if (!worker || !controlledAtLoad) return;
       toast("Yeni sürüm var.", "info", {
         duration: 24 * 3600 * 1000,
         action: { label: "Yenile", run: () => { requested = true; worker.postMessage({ t: "skip" }); } },

@@ -1,0 +1,446 @@
+/* TTP karti bileseni (views/ttp.js); index.html bu tur gorsel iscide, bu yuzden buradan yuklenir. */
+@import url("ttp.css");
+/* Oyun ekrani: durum bandi, iki tarafin kimligi, tahta cercevesinin durum rengi, olay sirasi
+ * (muhur, puan, acilanlar), panellerin gelisi ve dar ekran duzeni.
+ * Durumlar (.play-layout[data-state]): mine · read · alarm · plan · thinking · overtime · over.
+ * Renk rolleri: dost (sen), hasim (dusman/tehdit), alt (okuma/donmus saat), dikkat (plan, suresiz), onay (sonuc). */
+
+/* ------------------------------------------------------------ duzen: tahta sabit, baglam yan seritte
+ * Tahta sutununda yalniz plakalar, tahta ve komuta seridi var; boyutu yalniz pencereden gelir.
+ * Degisen her sey (bant, alarm, tahmin, plan, harita, puan, rapor) .ps-rail icinde degisir. */
+.ps-rail { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+/* yan seritte sira: bant, alarm, sonra DOM sirasi (campaign.css'teki .al { order: -2 } burada ezilir) */
+.ps-rail > * { margin: 0; width: 100%; min-width: 0; order: 0; }
+.ps-rail > .ps-band { order: -2; }
+.ps-rail > .al { order: -1; }
+/* genis ekranda alarm durumunda bandin yerini alarm paneli alir (ayni metin iki kez durmasin); dar ekranda bant
+ * tahtanin ustunde sabit yer tutar ve kalir */
+.play-layout[data-state="alarm"] .ps-rail > .ps-band { display: none; }
+.ps-rail > .ms-strip:has(> :not([hidden])), .ps-rail > .ot-slot:not(:empty) { margin: 0; }
+.ps-rail .ms-strip:not(:has(> :not([hidden]))), .ps-rail .ot-slot:empty { display: none; }
+.ps-rail .sheet[hidden], .ps-rail .ms-strip > div:empty, .ps-rail > .analysis:empty { display: none; }
+.ps-rail > .analysis { padding: var(--s-3) var(--s-4); border-radius: var(--r-2); background: var(--bg-1); border: 1px solid var(--line-2); }
+/* Raporun bas kismi ile kaydirma cubugunun cikip kaybolmasi genisligi oynatmasin */
+#main:has(.play-layout) { scrollbar-gutter: stable; }
+
+@media (min-width: 1100px) {
+  .split.play-layout {
+    /* tahta: pencere yuksekligi eksi strip, ust bosluk, iki plaka, komuta seridi */
+    --ps-board: calc(100dvh - var(--strip) - 236px);
+    --ps-rail-w: 420px;
+    grid-template-columns: min(calc(var(--ps-board) + 48px), calc(100% - 340px - var(--s-5))) minmax(340px, var(--ps-rail-w));
+    grid-template-areas: "board rail" "board panel";
+    grid-template-rows: auto 1fr;
+    justify-content: center; justify-items: stretch; align-items: start;
+  }
+  .split.play-layout.focus { --ps-board: calc(100dvh - var(--strip) - 196px); }
+  /* komuta seridi tek satir: altyazi yan seritte */
+  .split.play-layout .cmdbar { flex-wrap: nowrap; }
+  .ps-rail > .cmd-caption { order: 0; flex: none; white-space: normal; opacity: 1; transform: none; overflow: visible;
+    padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--bg-1); border: 1px solid var(--line-2); }
+  .split.play-layout .board-col { grid-area: board; width: auto; max-width: none; --bd-max-h: var(--ps-board);
+    position: sticky; top: var(--s-3); }
+  .split.play-layout .ps-rail { grid-area: rail; position: sticky; top: var(--s-3);
+    max-height: calc(100dvh - var(--strip) - var(--s-3) * 2); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-gutter: stable; padding-right: var(--s-1); }
+  .split.play-layout:not(.focus) .ps-rail { max-height: none; overflow: visible; position: static; }
+  .split.play-layout .play-panel { grid-area: panel; }
+}
+@media (max-width: 1099px) {
+  .split.play-layout { grid-template-columns: minmax(0, 1fr); }
+  .play-layout .ps-rail { width: min(100%, max(var(--stage-w, 100%), 480px)); margin: var(--s-2) auto 0; }
+  /* Dar ekranda bant tahtanin ustunde, sabit yukseklikte: metni degisse de tahta kaymaz. */
+  .board-col > .ps-band { order: -3; height: 64px; min-height: 0; overflow: hidden;
+    width: min(100%, max(var(--stage-w, 100%), 480px)); margin: 0 auto var(--s-1); }
+  /* iki satir: dar ekranda tahmin sorusunun ve alarmin metni bantta okunur (#25, #26) */
+  .board-col > .ps-band .ps-detail { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+}
+
+/* ------------------------------------------------------------ durum bandi */
+.ps-band {
+  --ps-c: var(--dost);
+  display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-2); border-left: 4px solid var(--ps-c); border-radius: var(--r-2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ps-c) 14%, var(--bg-1)), var(--bg-1) 60%);
+  color: var(--ink-2);
+}
+.ps-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
+  color: var(--ps-c); background: color-mix(in srgb, var(--ps-c) 16%, transparent); border: 1px solid var(--ps-c); }
+.ps-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ps-title { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-1); }
+.ps-detail { font-size: var(--fs-sm); line-height: 1.35; overflow-wrap: anywhere; }
+.ps-detail:empty { display: none; }
+.ps-action:empty { display: none; }
+.ps-band[data-state="mine"] { --ps-c: var(--dost); }
+.ps-band[data-state="read"] { --ps-c: var(--alt); }
+.ps-band[data-state="alarm"] { --ps-c: var(--hasim); }
+.ps-band[data-state="plan"] { --ps-c: var(--dikkat); }
+.ps-band[data-state="thinking"] { --ps-c: var(--line-3); }
+.ps-band[data-state="overtime"] { --ps-c: var(--dikkat); border-left-style: dashed; }
+.ps-band[data-state="over"] { --ps-c: var(--onay); }
+/* bant zaten "saatler durdu" ve plan cagrisini tasir */
+.play-layout .ms-pause { display: none; }
+.play-layout[data-state="plan"] .ms-nudge { display: none; }
+
+/* Tahtanin kendi kenar isiklari (sah, mat, temas) board.css'te; durum rengi bantta ve plakalarda. */
+
+/* ------------------------------------------------------------ iki tarafin kimligi */
+.np-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.play-layout .nameplate { border-left: 3px solid transparent; padding-left: var(--s-2); border-radius: var(--r-1);
+  transition: background-color var(--t-panel) var(--e-standard); }
+.play-layout .nameplate.np-hasim { border-left-color: var(--hasim); }
+.play-layout .nameplate.np-dost { border-left-color: var(--dost); }
+.play-layout .nameplate.turn { background: color-mix(in srgb, var(--bg-2) 70%, transparent); }
+/* plaka tek satir: alinan taslar cogaldikca ya da alt yazi uzadikca plaka (ve tahta) yer degistirmez */
+.play-layout .nameplate .row.tight { flex-wrap: nowrap; min-width: 0; }
+.play-layout .nameplate .meta { flex: 1 1 auto; min-width: 3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play-layout .nameplate .material { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+
+/* ------------------------------------------------------------ komuta seridi */
+.play-layout .cmd-state:has(.cmd-last:empty) { display: none; }
+.play-layout .btn { transition: transform var(--t-instant) var(--e-standard), background-color var(--t-fast) var(--e-standard),
+  border-color var(--t-fast) var(--e-standard); }
+.play-layout .btn:active:not(:disabled) { transform: scale(.97); }
+.play-layout .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ps-resign { min-width: 96px; }
+
+/* ------------------------------------------------------------ paneller gelir, ziplamaz */
+@keyframes ps-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ms-strip > :not([hidden]), .ot-slot > *, .play-panel .sheet, .al:not([hidden]) {
+  animation: ps-arrive var(--t-panel) var(--e-decel) both;
+}
+
+/* ------------------------------------------------------------ yukleme iskeleti */
+/* Iskelet gercek izgarayla ayni: tahta yer tutucusu son tahtanin yerinde ve boyunda. */
+.ps-skel .board-col { align-items: center; }
+/* plaka yuvasi 40px; tahta board.fit() gibi: dis koordinat payi 18px, boy 8'in katina yuvarlanir,
+ * sira rakamlari solda oldugu icin tahta merkezden 9px saga kayik */
+.ps-skel-plate { height: 40px; width: 100%; flex: none; }
+.ps-skel-board { width: min(100% - 18px, var(--bd-max-h) - 18px); width: round(down, min(100% - 18px, var(--bd-max-h) - 18px), 8px);
+  margin: 0 0 0 18px; aspect-ratio: 1; height: auto; flex: none; }
+.ps-skel-band { width: 100%; height: 52px; }
+/* Oyun ekranina giriste odak kipi aninda uygulanir: kenar cubugu kayarken tahta da kaymasin. */
+:root[data-focus-instant] .app { transition: none; }
+@media (min-width: 1100px) { .ps-skel .ps-skel-narrow { display: none; } }
+@media (max-width: 1099px) {
+  .ps-skel .ps-rail { display: none; }
+  .ps-skel .ps-skel-narrow { height: 60px; width: min(100%, max(var(--stage-w, 100%), 480px)); margin: 0 auto var(--s-1); flex: none; }
+}
+@media (max-width: 600px) {
+  .ps-skel .ps-skel-narrow { height: 52px; }
+  /* dar tahtada koordinatlar icerde: pay yok, tahta sola dayali */
+  .ps-skel .board-col { align-items: flex-start; }
+  .ps-skel-board { width: round(down, 100%, 8px); margin-left: 0; }
+}
+
+/* ------------------------------------------------------------ alarm seridi (fx.alarm halkasiyla) */
+.play-layout .al { border-left-width: 4px; }
+.al-head { display: flex; align-items: center; gap: var(--s-3); }
+.al-ring { flex: none; display: inline-flex; }
+.al-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.al-titles b { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.al-status { color: var(--ink-2); }
+.al-points { font: var(--type-data); display: inline-block; }
+
+/* ------------------------------------------------------------ sonuc: olay sirasi */
+.ps-seal-host { display: flex; justify-content: center; min-height: 128px; margin-bottom: var(--s-3); }
+/* uzun sonuc sozcugu (YENİLGİ, BERABERE) muhrun ic halkasina tek satir sigsin */
+.ps-seal-host .fx-seal.ps-seal-long .fx-seal-text { max-width: 84px; overflow-wrap: normal; white-space: nowrap;
+  font-size: var(--fs-sm); letter-spacing: .02em; }
+.ps-outcome .term { font: var(--type-title); color: var(--ink-1); }
+/* muhurden sonra satirlar sirayla gelir; dugmeler en son (hareket azaltildiysa hepsi aninda) */
+/* kart --t-scan*2 sonra acilir (play.js REVEAL), muhur ardindan --t-stamp surer */
+.ps-seq { --ps-after-seal: calc(var(--t-scan) * 2 + var(--t-stamp)); }
+.ps-seq > :not(.ps-seal-host) { animation: ps-arrive var(--t-view) var(--e-decel) both; }
+.ps-seq > .term { animation-delay: var(--ps-after-seal); }
+.ps-seq > .ot-line { animation-delay: calc(var(--ps-after-seal) + var(--t-fast)); }
+.ps-seq > .ps-cp-outcome { animation-delay: calc(var(--ps-after-seal) + var(--t-base)); }
+.ps-seq > .row { animation-delay: calc(var(--ps-after-seal) + var(--t-panel)); }
+.ps-seq > .analysis, .ps-seq > .peek-btn { animation-delay: calc(var(--ps-after-seal) + var(--t-view)); }
+/* gorev raporu yan seritte, sonuc kartindaki puan ve acilanlardan sonra gelir */
+.ps-late { animation: ps-arrive var(--t-view) var(--e-decel) both;
+  animation-delay: calc(var(--t-scan) * 2 + var(--t-stamp) + var(--t-panel) + var(--t-view)); }
+.play-layout .endcard .row .peek-btn { margin-top: 0; }
+.ps-cp-outcome { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.ps-cp-points { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; justify-content: center; }
+.ps-cp-points b { font: var(--type-data); display: inline-block; }
+.ps-cp-delta { font: var(--type-title); color: var(--ink-1); }
+.ps-cp-unlocked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1);
+  font-size: var(--fs-sm); color: var(--ink-1); }
+.ps-cp-unlocked li { display: flex; align-items: center; gap: var(--s-1); padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--onay); border-radius: var(--r-1); background: var(--onay-wash, var(--bg-2)); }
+
+/* ------------------------------------------------------------ tahmin karti: fx.reveal rozeti icin yer */
+.fc-result { position: relative; padding-left: var(--s-3); } /* fx.reveal kenari (3px, sol) metnin ustune binmesin */
+.fc-balance { display: inline-block; }
+
+/* ------------------------------------------------------------ dar ekran: tahta, saatler ve eylem birlikte */
+@media (max-width: 600px) {
+  .play-title { display: none; }
+  .ps-band { min-height: 44px; padding: var(--s-1) var(--s-2); gap: var(--s-2); }
+  .board-col > .ps-band { height: 58px; }
+  .ps-icon { width: 26px; height: 26px; }
+  .ps-detail { font-size: var(--fs-xs); }
+  .play-layout .cmdbar { padding: var(--s-1) var(--s-2); gap: var(--s-1); }
+  .play-layout .cmd-state, .play-layout .cmd-caption { display: none; }
+  .play-layout .cmd-actions { flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; order: 0; }
+  .play-layout .cmd-actions .btn { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; justify-content: center; }
+  .play-layout .cmd-actions .lbl { display: none; }
+  .ps-resign { min-width: 0; }
+  .play-layout .nameplate { min-height: 0; }
+  .play-layout .nameplate .material img { width: 12px; height: 12px; }
+  /* sonuc karti tahtanin icine sigar: muhur kucuk, dusman satiri raporda zaten var */
+  .ps-seal-host { min-height: 0; margin-bottom: 0; }
+  .ps-seal-host .fx-seal { scale: .7; margin: -19px; }
+  .endcard .ps-end-actor { display: none; }
+  .ps-outcome .term { margin-bottom: var(--s-2); }
+  .play-layout .endcard .inner { padding: var(--s-3); }
+  .play-layout .endcard .row { gap: var(--s-1); }
+  .play-layout .endcard .row .btn { min-height: 36px; padding-block: 0; }
+  .ps-cp-outcome { margin-bottom: var(--s-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ms-strip > *, :root:not([data-motion="full"]) .ot-slot > *,
+  :root:not([data-motion="full"]) .play-panel .sheet, :root:not([data-motion="full"]) .al,
+  :root:not([data-motion="full"]) .ps-seq > *, :root:not([data-motion="full"]) .ps-late { animation: none; }
+  :root:not([data-motion="full"]) .play-layout .btn { transition: none; }
+}
+:root[data-motion="reduced"] .ms-strip > *, :root[data-motion="reduced"] .ot-slot > *,
+:root[data-motion="reduced"] .play-panel .sheet, :root[data-motion="reduced"] .al,
+:root[data-motion="reduced"] .ps-seq > *, :root[data-motion="reduced"] .ps-late { animation: none; }
+:root[data-motion="reduced"] .play-layout .btn { transition: none; }
+
+/* ============================================================ veri koruma (core/vault.js, runtime/bridge.js)
+ * Veri tarayicida durur: kalici depolama istegi, yedek hatirlatmasi, geri yukleme onizlemesi,
+ * depolama uyarisi ve tek sekme kilidi. Renk rolleri: dost (koruma), dikkat (risk), hasim (kayip). */
+
+/* dugme: is surerken genislik sabit, ince bir ilerleme cizgisi; bitince onay rengi */
+.btn.vault-busy { position: relative; overflow: hidden; cursor: progress; }
+.btn.vault-busy::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 40%;
+  background: currentColor; opacity: .55; animation: vault-sweep 1s var(--e-inout) infinite; }
+.btn.vault-done { border-color: var(--onay); color: var(--onay); }
+@keyframes vault-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* ---- ortak baslik dili */
+.vault-kicker { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--dost); }
+.vault-title { margin: var(--s-1) 0 var(--s-2); font: var(--type-title); color: var(--ink-1); }
+.vault-text { margin: 0 0 var(--s-4); color: var(--ink-2); line-height: 1.55; }
+.vault-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-4); }
+
+/* ---- kalici depolama istegi (ilk biten oyundan sonra) */
+.vault-prompt { max-width: 460px; }
+.vault-seal { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--s-3); border-radius: 50%;
+  color: var(--dost); border: 2px solid var(--dost); background: var(--dost-wash);
+  animation: vault-seal var(--t-stamp) var(--e-overshoot) both; }
+.vault-seal .icon { width: 26px; height: 26px; }
+@keyframes vault-seal { from { opacity: 0; transform: scale(1.35) rotate(-10deg); } to { opacity: 1; transform: none; } }
+
+/* ---- oyun sonunda yan seritteki sakin hatirlatma */
+.vault-nudge { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3);
+  border: 1px solid var(--line-2); border-left: 3px solid var(--dost); border-radius: var(--r-2);
+  background: linear-gradient(90deg, var(--dost-wash), var(--bg-1) 55%);
+  transition: opacity var(--t-base) var(--e-standard), transform var(--t-base) var(--e-standard); }
+.vault-nudge.out { opacity: 0; transform: translateY(-4px); }
+.vault-nudge-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%;
+  color: var(--dost); border: 1px solid var(--dost); }
+.vault-nudge-body { min-width: 0; }
+.vault-nudge-title { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-1); }
+.vault-nudge-text { margin: var(--s-1) 0 var(--s-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-2); }
+.vault-nudge-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+
+/* ---- geri yukleme onizlemesi */
+.vault-restore { min-width: 0; }
+.vault-compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-3); align-items: stretch;
+  margin: var(--s-3) 0; }
+.vault-col { min-width: 0; padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2); }
+.vault-col:last-child { border-color: var(--dikkat); background: color-mix(in srgb, var(--dikkat) 7%, var(--bg-2)); }
+.vault-col-head { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); }
+.vault-col-big { margin: var(--s-1) 0 0; color: var(--ink-2); }
+.vault-col-big b { font: var(--type-data); color: var(--ink-1); }
+.vault-col-sub { margin: var(--s-1) 0 0; font-size: var(--fs-xs); color: var(--ink-3); overflow-wrap: anywhere; }
+.vault-profs { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-1); }
+.vault-prof { display: grid; gap: 1px; padding: var(--s-1) var(--s-2); border-left: 2px solid var(--line-3); background: var(--bg-1); }
+.vault-prof-name { display: flex; gap: var(--s-1); align-items: center; color: var(--ink-1); font-weight: 600; overflow-wrap: anywhere; }
+.vault-prof-meta, .vault-prof-when { font-size: var(--fs-xs); color: var(--ink-3); }
+.vault-demo { font-size: var(--fs-xs); }
+.vault-arrow { display: grid; place-items: center; color: var(--dikkat); }
+.vault-safe { display: flex; gap: var(--s-2); align-items: flex-start; margin: 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.vault-safe .icon { color: var(--onay); flex: none; margin-top: 2px; }
+.vault-warn { margin: 0 0 var(--s-2); color: var(--hasim); font-size: var(--fs-sm); }
+.vault-step { min-height: 1.4em; margin: var(--s-2) 0 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.vault-restore.vault-working .vault-step { color: var(--dikkat); }
+.vault-restore.vault-ok .vault-step { color: var(--onay); }
+@media (max-width: 600px) {
+  .vault-compare { grid-template-columns: minmax(0, 1fr); }
+  .vault-arrow { transform: rotate(90deg); }
+}
+
+/* ---- ayarlar: veri satirlari */
+.vault-lines { display: flex; flex-direction: column; gap: 2px; }
+.vault-backup, .vault-safety { flex-wrap: wrap; gap: var(--s-2); justify-content: flex-end; }
+
+/* ---- bir kez gosterilen depolama uyarisi (alt kenar) */
+.vault-notice { position: fixed; z-index: 190; left: 50%; bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
+  width: min(560px, calc(100vw - 2 * var(--s-4))); display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3);
+  border: 1px solid var(--line-2); border-left: 3px solid var(--dikkat); border-radius: var(--r-2); background: var(--bg-1);
+  box-shadow: var(--e3); opacity: 0; transform: translate(-50%, 12px);
+  transition: opacity var(--t-panel) var(--e-decel), transform var(--t-panel) var(--e-decel); }
+.vault-notice.in { opacity: 1; transform: translate(-50%, 0); }
+.vault-notice[data-risk="full"], .vault-notice[data-risk="refused"] { border-left-color: var(--hasim); }
+.vault-notice-mark { flex: none; color: var(--dikkat); margin-top: 2px; }
+.vault-notice-body { flex: 1; min-width: 0; }
+.vault-notice-title { margin: 0; font-weight: 600; color: var(--ink-1); }
+.vault-notice-text { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-2); }
+.vault-notice-actions { display: flex; flex-direction: column; gap: var(--s-1); flex: none; }
+@media (max-width: 600px) {
+  .vault-notice { flex-wrap: wrap; bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .vault-notice-actions { flex-direction: row; width: 100%; justify-content: flex-end; }
+}
+
+/* ---- tek sekme kilidi: bu sekme bekliyor ya da durduruldu */
+.vault-lock { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: var(--s-4);
+  background: color-mix(in srgb, var(--bg-0) 82%, transparent); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity var(--t-view) var(--e-decel); }
+.vault-lock.in { opacity: 1; }
+.vault-lock-card { width: min(480px, 100%); padding: var(--s-6); border: 1px solid var(--line-2); border-top: 3px solid var(--dikkat);
+  border-radius: var(--r-3); background: var(--bg-1); box-shadow: var(--e3); text-align: center;
+  transform: translateY(8px); transition: transform var(--t-view) var(--e-decel); }
+.vault-lock.in .vault-lock-card { transform: none; }
+.vault-lock-mark { position: relative; width: 52px; height: 52px; margin: 0 auto var(--s-4); border-radius: 50%; border: 2px solid var(--dikkat); }
+.vault-lock-mark span { position: absolute; inset: 14px; border-radius: 3px; background: var(--dikkat); }
+.vault-lock-mark::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid var(--dikkat);
+  animation: vault-ring var(--t-signature) var(--e-decel) infinite; }
+@keyframes vault-ring { from { opacity: .8; transform: scale(.85); } to { opacity: 0; transform: scale(1.25); } }
+.vault-lock-kicker { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--dikkat); }
+.vault-lock-title { margin: var(--s-1) 0 var(--s-2); font: var(--type-title); color: var(--ink-1); }
+.vault-lock-text { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.vault-lock-actions { margin-top: var(--s-4); display: flex; justify-content: center; }
+.vault-lock-note { margin: var(--s-2) 0 0; font-size: var(--fs-xs); color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .vault-seal, :root:not([data-motion="full"]) .vault-lock-mark::after,
+  :root:not([data-motion="full"]) .btn.vault-busy::after { animation: none; }
+  :root:not([data-motion="full"]) .vault-notice, :root:not([data-motion="full"]) .vault-lock,
+  :root:not([data-motion="full"]) .vault-lock-card, :root:not([data-motion="full"]) .vault-nudge { transition: none; }
+}
+:root[data-motion="reduced"] .vault-seal, :root[data-motion="reduced"] .vault-lock-mark::after,
+:root[data-motion="reduced"] .btn.vault-busy::after { animation: none; }
+:root[data-motion="reduced"] .vault-notice, :root[data-motion="reduced"] .vault-lock,
+:root[data-motion="reduced"] .vault-lock-card, :root[data-motion="reduced"] .vault-nudge { transition: none; }
+
+/* ============================================================ dar ekran: tahmin ve alarm tahtayla birlikte (#25, #26)
+ * Soru karti ve alarm paneli dar ekranda tahtanin altinda kalir. Bant (tahtanin ustu) sorunun metnini ya da
+ * alarmin geri sayimini, komuta seridi (tahtanin alti) tahmin eylemlerini tasir. Ikisi de sabit yukseklikte:
+ * tahta yerinden oynamaz. Genis ekranda kart ve panel zaten tahtanin yaninda (yan serit). */
+.fc-dock { display: none; }
+@media (max-width: 1099px) {
+  .play-layout[data-state="read"] .cmdbar > .cmd-actions,
+  .play-layout[data-state="read"] .cmdbar > .cmd-state,
+  .play-layout[data-state="read"] .cmdbar > .cmd-caption { display: none; }
+  .play-layout[data-state="read"] .cmdbar > .fc-dock:not([hidden]) { display: flex; }
+  .fc-dock { flex: 1 1 100%; align-items: center; gap: var(--s-1) var(--s-2); min-width: 0; min-height: 40px; }
+  /* -webkit-box bir flex satirinda WebKit'te daralmiyor ve dugmeyi disari itiyordu: duz blok, iki satir sinirli */
+  .fc-dock-hint { flex: 1 1 0; min-width: 0; font-size: var(--fs-xs); line-height: 1.3; color: var(--ink-2);
+    display: block; overflow: hidden; max-height: 2.6em; overflow-wrap: anywhere; }
+  .fc-dock .btn { flex: none; min-height: 40px; }
+  .fc-dock-send { animation: ps-arrive var(--t-panel) var(--e-decel) both; }
+}
+
+/* alarm geri sayimi (bantta) */
+.ps-count { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px var(--s-2); border-radius: var(--r-pill);
+  border: 1px solid var(--hasim); color: var(--hasim); background: var(--hasim-wash); white-space: nowrap; }
+.ps-count .icon { align-self: center; }
+.ps-count-num { font: var(--type-data); font-size: var(--fs-lg); min-width: 2ch; text-align: right; }
+.ps-count small { font-size: var(--fs-xs); }
+.ps-count-low { animation: ps-count-beat 1s var(--e-standard) infinite; }
+.ps-count-over { opacity: .6; border-style: dashed; }
+@keyframes ps-count-beat { 50% { background: color-mix(in srgb, var(--hasim) 30%, transparent); } }
+
+/* ============================================================ yatay telefon (#23)
+ * Yukseklik ~340 px: tahta solda tam boy, sagda ustten alta dusman plakasi, bant, yan serit (kaydirilir),
+ * senin plakan ve komuta seridi. Tahta sutunu "display: contents" ile cozulur; cocuklari izgaraya yerlesir. */
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  :root[data-focus="1"] .view-oyna { padding: var(--s-2) var(--s-2) 0; }
+  .split.play-layout {
+    --ls-h: calc(100dvh - var(--strip) - var(--s-2) * 2);
+    display: grid; grid-template-columns: var(--ls-h) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: var(--s-1) var(--s-3);
+    height: var(--ls-h); align-items: stretch;
+  }
+  .split.play-layout .board-col { display: contents; --bd-max-h: var(--ls-h); }
+  .play-layout .board-col > .board-stage { grid-column: 1; grid-row: 1 / -1; align-self: center; width: 100%; }
+  .play-layout .board-col > .plate-slot:has(+ .board-stage) { grid-column: 2; grid-row: 1; width: 100%; margin: 0; }
+  .play-layout .board-col > .ps-band { grid-column: 2; grid-row: 2; width: 100%; margin: 0; height: 58px; }
+  .play-layout .ps-rail { grid-column: 2; grid-row: 3; width: auto; margin: 0; min-height: 0; overflow-y: auto;
+    overscroll-behavior: contain; }
+  .play-layout .board-col > .board-stage + .plate-slot { grid-column: 2; grid-row: 4; width: 100%; margin: 0; }
+  .play-layout .board-col > .cmdbar { grid-column: 2; grid-row: 5; width: 100%; margin: 0; }
+  .split.play-layout:not(.focus) .play-panel { grid-column: 1 / -1; grid-row: 6; }
+  .play-layout .nameplate { min-height: 0; padding-block: 2px; }
+  .play-layout .cmdbar { min-height: 40px; padding: 2px var(--s-2); }
+  .play-layout .cmd-caption { display: none; }
+  /* sonuc karti tahtanin icinde (≈280 px): muhur kucuk, dusman satiri raporda */
+  .ps-seal-host { min-height: 0; margin-bottom: 0; }
+  .ps-seal-host .fx-seal { scale: .5; margin: -32px; }
+  .endcard .ps-end-actor, .endcard .ot-line { display: none; }
+  .play-layout .endcard .inner { padding: var(--s-2) var(--s-3); max-height: calc(100% - 8px); overflow-y: auto; }
+  .play-layout .endcard .row { gap: var(--s-1); }
+  .play-layout .endcard .row .btn { min-height: 32px; padding-block: 0; }
+  .ps-outcome .term { margin-bottom: var(--s-1); font-size: var(--fs-base); }
+  .ps-cp-outcome { margin-bottom: var(--s-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ps-count-low, :root:not([data-motion="full"]) .fc-dock-send { animation: none; }
+}
+:root[data-motion="reduced"] .ps-count-low, :root[data-motion="reduced"] .fc-dock-send { animation: none; }
+
+/* ============================================================ kurulum: ana eylem dar ekranda hep gorunur (#29)
+ * Tek sutunda "Oyunu başlat / Brifinge geç" sayfanin en altinda kalir; telefonda alt gezinmenin ustunde sabit
+ * bir serit olur. Bildirimler bu seridin ustune cikar, dugmeyi ortmez. */
+@media (max-width: 1023px) {
+  .orders .preview > .ps-start {
+    position: fixed; z-index: 30; left: var(--s-2); right: var(--s-2); width: auto;
+    bottom: calc(var(--s-2) + env(safe-area-inset-bottom)); box-shadow: var(--e3);
+  }
+  .view-oyna:has(.orders .ps-start) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* .appear animasyonu (transform) "fixed" dugmeyi .orders'a hapsediyor (WebKit): dar ekranda kapali */
+  .orders.appear:has(.ps-start) { animation: none; }
+}
+@media (max-width: 839px) {
+  .orders .preview > .ps-start { bottom: calc(56px + var(--s-2) + env(safe-area-inset-bottom)); }
+  body:has(.orders .ps-start) .toasts { bottom: calc(56px + 64px + env(safe-area-inset-bottom)); }
+}
+
+/* kurulum: guc gostergesi (insan derecesi) */
+.readout .ps-human { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); font-size: var(--fs-xs); }
+.ps-strength-note { margin: var(--s-1) 0 0; }
+
+/* ============================================================ oyun ekraninda bildirimler tahtayi ortmez
+ * Dar ekranda bildirimler altta tahtanin, tahmin eylemlerinin ve komuta seridinin ustune dusuyordu (yatay
+ * telefonda kareleri ortup dokunuslari yutuyordu): oyun ekraninda ustte, bandin uzerinde gorunur. */
+@media (max-width: 1099px) {
+  body:has(.play-layout) .toasts { top: calc(var(--strip) + var(--s-2) + env(safe-area-inset-top)); bottom: auto; }
+}
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  /* yatay telefon: sag sutunda, yan seridin ustunde (plakalari, bandi ve komuta seridini ortmez) */
+  body:has(.play-layout) .toasts { left: auto; right: var(--s-2); width: min(360px, 48vw); top: auto;
+    bottom: calc(40px + 44px + var(--s-1) * 3 + var(--s-2)); }
+}
+
+/* yatay telefonda terfi secenekleri dokunmatik hedef boyunda (44 px) */
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  .play-layout .bd-promo { width: max(12.5%, 44px); }
+  .play-layout .bd-promo[style*="left: 87.5%"] { left: auto !important; right: 0; }
+  .play-layout .bd-promo-opt { min-height: 44px; }
+}
+
+/* ============================================================ ayarlar: dokunmatikte 44 px satir ve denetimler (P32)
+ * touch.css dugmeleri ve bolumlu secicileri kapsar; burada satirin kendisi, onay kutulu etiketler ve
+ * kaydiricilar parmak boyuna gelir. */
+@media (pointer: coarse) {
+  .setting-row { min-height: 44px; }
+  .setting-row label.check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding-right: var(--s-2); }
+  .setting-row label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+  .setting-row input[type="range"] { min-height: 44px; }
+}
