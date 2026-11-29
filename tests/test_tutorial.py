@@ -172,3 +172,27 @@ def test_human_guide_matches_data():
 def test_files_are_valid_utf8_json(name):
     with open(os.path.join(TUTORIAL, name), encoding="utf-8") as fh:
         json.load(fh)
+
+
+# Arayuzun okudugu kopyalar (tools/sync-tutorial.py) kaynakla birebir ayni olmali.
+@pytest.mark.parametrize("name", ["anchors.json", "first-mission.json", "how-to-play.json"])
+def test_static_copies_match_source(name):
+    static = os.path.join(ROOT, "web", "static", "data", "tutorial", name)
+    with open(os.path.join(TUTORIAL, name), encoding="utf-8") as a, open(static, encoding="utf-8") as b:
+        assert json.load(a) == json.load(b), f"{name}: python3 tools/sync-tutorial.py calistir"
+
+
+# Gorsel tarafin dosyalarindaki tum kancalar eklendi. Eksik kalan tek capa oyun tarafindadir
+# (oyun sonu degerlendirmesi, campaignPlay.js); ekran iscisi ekleyince bu kume bosalir.
+PLAY_SIDE_MISSING = {"end-debrief"}
+
+
+def test_missing_anchors_are_only_play_side():
+    missing = {n for n, a in ANCHORS["anchors"].items() if a["status"] == "missing"}
+    assert missing <= PLAY_SIDE_MISSING, sorted(missing - PLAY_SIDE_MISSING)
+    for name in missing:
+        assert "campaignPlay.js" in ANCHORS["anchors"][name]["source"], name
+    assert not [n for n, s in ANCHORS["states"].items() if s["status"] == "missing"]
+    js = _js_text()
+    for hook in ("data-tour", "next-mission", "mission-start", "tour-start", "rehber.ilkGorev"):
+        assert hook in js, hook

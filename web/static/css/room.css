@@ -97,3 +97,10 @@
 :root[data-motion="reduced"] .cs-fuse i { transition: none; }
 .cs-ev-gloss { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--ink-2); }
 .intel-ttp { display: inline-flex; align-items: center; gap: 2px; }
+
+/* Serit hicbir genislikte sayfayi yana kaydirmaz (iPad 1194 px'te profil adi 30 px tasiyordu):
+ * 1280 px'in altinda profil dugmesi yalniz monogramla durur; serit kendi tasmasini kirpar. */
+.strip { min-width: 0; overflow-x: clip; }
+@media (max-width: 79.9375em) {
+  .strip .btn.ghost.sm .hide-sm { display: none; }
+}

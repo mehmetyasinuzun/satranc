@@ -9,6 +9,7 @@ import { countUp } from "../ui/motion.js";
 import { radar } from "../charts/radar.js";
 import { missionTitle } from "./campaign.js";
 import { theatreMap } from "./theatre.js";
+import { tourOfferBanner } from "./tour.js";
 import { sheet, emptyState, skeleton, resultBadge, sparkline, curveToWp, keyScope, opCode, accCell } from "./common.js";
 
 let keys = null;
@@ -48,6 +49,8 @@ export async function mount(el) {
   el.replaceChildren();
   const active = state.active_games || [];
   // Sira: once sefer (durum ve siradaki gorev), sonra dikkat bekleyenler, en son analiz.
+  // Ilk acilistan sonra bir kez: ilk gorev turu teklifi (ekrana gomulu, hicbir seyi ortmez).
+  if (campaign && !profile.games) el.append(tourOfferBanner());
   if (campaign) el.appendChild(situation(player, campaign, profile));
   const attention = attentionRow(active, campaign, cases, state);
   if (attention) el.appendChild(attention);

@@ -20,6 +20,7 @@ import { recall, remember } from "../core/store.js";
 import * as fx from "../ui/fx.js";
 import { chapterNav, chapterHead, mainPath, optionalList, casesBoard, fictionDoc, intelDoc, chapterClosed } from "./story.js";
 import { debriefCard } from "./debrief.js";
+import { tourOfferBanner } from "./tour.js";
 
 let keys = null;
 let el = null;
@@ -182,6 +183,7 @@ function renderMap(data, arg) {
   effects.push(map);
 
   el.append(
+    data.chapter === "us" && !(data.ledger || []).some((row) => row.kind !== "start") ? tourOfferBanner() : null,
     h("div.view-head.cp-head", {},
       h("h1.view-title", {}, "Sefer"),
       h("span.view-sub.ch-sub", {}, chapter ? `Bölüm ${chapter.number}/${chapters.length - 1} · ${chapter.title}` : "Türkiye üssünden dünyaya"),
@@ -194,7 +196,7 @@ function renderMap(data, arg) {
         h("span.cp-current-mark", { "aria-hidden": "true" }, now.r.code || "?"),
         h("div.grow", {}, h("div.micro", {}, `Sıradaki hedef · ${now.m.line_tr || "Görev"} · ${now.r.name}`), h("b.cp-current-title", {}, now.m.title),
           h("div.small", {}, kindTag(now.m), ` güç ${strength(now.m)} · ${tc(now.m.time_control)} · ödül +${now.m.reward} puan`)),
-        h("button.btn.primary", { onclick: () => navigate("sefer", ["gorev", now.m.key]) }, "Görev dosyası", h("span.kbd", {}, "⏎"))))
+        h("button.btn.primary", { "data-tour": "next-mission", onclick: () => navigate("sefer", ["gorev", now.m.key]) }, "Görev dosyası", h("span.kbd", {}, "⏎"))))
       : h("p.notice.good", {}, "Açık görev kalmadı: tüm bölümler kapandı."),
     nav,
     h("div.tm-layout", {},
@@ -358,7 +360,7 @@ async function renderBriefing(key) {
   };
   drawBalance();
 
-  const start = h("button.btn.primary.lg.wide", { onclick: () => begin() }, active ? "Göreve dön" : "Göreve başla", h("span.kbd", {}, "⏎"));
+  const start = h("button.btn.primary.lg.wide", { "data-tour": "mission-start", onclick: () => begin() }, active ? "Göreve dön" : "Göreve başla", h("span.kbd", {}, "⏎"));
   async function begin() {
     if (active) { navigate("oyna", [String(active.live_id)]); return; }
     start.disabled = true;

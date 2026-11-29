@@ -67,6 +67,7 @@
   --wm-sea: #05080C; --wm-sea-2: #0C141C; --wm-land: #18222D; --wm-edge: #2C3A4A;
   --wm-grid: rgb(133 147 161 / .09); --wm-label-bg: rgb(10 14 19 / .82);
   /* ortam katmani */
+  --tour-shade: rgb(3 6 10 / .62); --tour-shade-soft: rgb(3 6 10 / .38);
   --amb-edge: rgb(0 0 0 / .42); --amb-scan: rgb(77 182 240 / .5); --amb-scan-opacity: .05;
   /* isik */
   --lamp: radial-gradient(ellipse 62% 54% at 50% 42%, rgb(242 181 68 / .07), transparent 70%);
@@ -147,6 +148,7 @@
     --onay-wash: rgb(39 111 48 / .10); --sinyal: #B07000; --bd-tick: #8C8472;
     --wm-sea: #DCD7CA; --wm-sea-2: #E9E5DA; --wm-land: #FBFAF6; --wm-edge: #B9AF98;
     --wm-grid: rgb(10 104 173 / .07); --wm-label-bg: rgb(250 248 243 / .9);
+    --tour-shade: rgb(26 29 33 / .45); --tour-shade-soft: rgb(26 29 33 / .25);
     --amb-edge: rgb(62 48 20 / .10); --amb-scan: rgb(10 104 173 / .4); --amb-scan-opacity: .035;
     --lamp: none; --grain-opacity: .03; --grid-line: rgb(10 104 173 / .045);
     --e1: 0 1px 0 rgb(26 29 33 / .04);
@@ -175,6 +177,7 @@
   --onay-wash: rgb(39 111 48 / .10); --sinyal: #B07000; --bd-tick: #8C8472;
   --wm-sea: #DCD7CA; --wm-sea-2: #E9E5DA; --wm-land: #FBFAF6; --wm-edge: #B9AF98;
   --wm-grid: rgb(10 104 173 / .07); --wm-label-bg: rgb(250 248 243 / .9);
+  --tour-shade: rgb(26 29 33 / .45); --tour-shade-soft: rgb(26 29 33 / .25);
   --amb-edge: rgb(62 48 20 / .10); --amb-scan: rgb(10 104 173 / .4); --amb-scan-opacity: .035;
   --lamp: none; --grain-opacity: .03; --grid-line: rgb(10 104 173 / .045);
   --e1: 0 1px 0 rgb(26 29 33 / .04);
