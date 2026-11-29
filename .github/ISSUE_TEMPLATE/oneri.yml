@@ -1,0 +1,31 @@
+name: Özellik önerisi
+description: Oyuna eklenmesini istediğin bir şey.
+title: "[Öneri] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Hangi ihtiyaç ya da sorun?
+      description: Öneri hangi durumu kolaylaştıracak?
+    validations:
+      required: true
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Önerin
+      description: Nasıl çalışmasını hayal ediyorsun?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatif
+    attributes:
+      label: Düşündüğün başka yollar
+  - type: checkboxes
+    id: durustluk
+    attributes:
+      label: Bilgi kuralı
+      description: Oyundaki gerçek bilgiler kaynaklı olmak zorunda; kurgu kurgu olarak etiketlenir.
+      options:
+        - label: Önerim gerçek bir tehdit grubuna kaynaksız bir bilgi ya da eylem yüklemiyor.
+          required: true
