@@ -5,7 +5,7 @@
 import { test, expect } from "@playwright/test";
 import {
   MATE_IN_ONE, MIDDLE_FEN, MISSION_FEN, PROMO_FEN, api, boardGeom, gameMoves, inView, layoutState,
-  openGame, press, readyProfile, shot, tapSquare,
+  isTouch, openGame, press, readyProfile, shot, tapSquare,
 } from "./helpers.mjs";
 import { skipArrival } from "./feature-helpers.mjs";
 
@@ -112,7 +112,11 @@ test("#26 tahmin sorusu ve 'Tahmini gönder' tahtayla birlikte görünür", asyn
   expect(await inView(send), `'Tahmini gönder' kaydırmadan görünmüyor (${where})`).toBe(true);
   expect((await boardWhole(page)).ok, "soru açıkken tahta görünür alanda değil").toBe(true);
   await shot(page, testInfo, "26-tahmin-tahtayla");
-  await press(page, send);
+  // Dugmenin ortasina gercek dokunus: locator.click/tap once ogeyi "goruntuye getirir" ve #main'in 1-2 px'lik
+  // tasmasini kaydirir; olculen kayma uygulamanin degil Playwright'in olurdu.
+  const b = await send.boundingBox();
+  if (isTouch(testInfo)) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
   await page.waitForFunction(() => ["mine", "plan"].includes(document.querySelector(".play-layout")?.dataset.state), null, { timeout: 20_000 });
   await page.waitForTimeout(400);
   const after = await boardWhole(page);
