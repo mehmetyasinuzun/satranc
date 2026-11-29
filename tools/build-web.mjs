@@ -1,7 +1,8 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync, gzipSync, inflateRawSync } from "node:zlib";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -12,6 +13,9 @@ const MAX_ASSET = 25 * 1024 * 1024;
 
 const PYODIDE_FILES = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];
 const PYODIDE_PACKAGES = ["fastapi", "pydantic", "starlette", "anyio", "httpx", "httpcore", "h11", "certifi", "idna"];
+// Pyodide kilit dosyasinda fastapi'ye bagli gorunen ama uygulamanin hic yuklemedigi paketler
+// (sablon motoru; fastapi.templating kullanilmiyor). Acilista indirilip kurulmasinlar (P29).
+const UNUSED_PACKAGES = ["jinja2", "markupsafe"];
 const CHESS = {
   url: "https://files.pythonhosted.org/packages/93/09/7d04d7581ae3bb8b598017941781bceb7959dd1b13e3ebf7b6a2cd843bc9/chess-1.11.2.tar.gz",
   sha256: "a8b43e5678fdb3000695bdaa573117ad683761e5ca38e591c4826eba6d25bb39",
@@ -164,30 +168,144 @@ async function vendorPyodide() {
   for (const name of PYODIDE_FILES) cpSync(join(source, name), join(out, name));
   const lock = JSON.parse(readFileSync(join(source, "pyodide-lock.json"), "utf8"));
   const version = JSON.parse(readFileSync(join(source, "package.json"), "utf8")).version;
+  for (const entry of Object.values(lock.packages)) {
+    if (entry.depends) entry.depends = entry.depends.filter((dep) => !UNUSED_PACKAGES.includes(dep));
+  }
+  writeFileSync(join(out, "pyodide-lock.json"), JSON.stringify(lock));
   for (const entry of packageClosure(lock, PYODIDE_PACKAGES)) {
     const data = await download(`https://cdn.jsdelivr.net/pyodide/v${version}/full/${entry.file_name}`, entry.sha256);
     writeFileSync(join(out, entry.file_name), data);
   }
 }
 
+// Acilisi hizlandiran onbellekler pakete taze girmeli (P29): acilis kitabi dizini
+// (data/openings/_index.json, git disi) ve vaka katalogu (training/case_catalog.json).
+// Bayatsa tarayici acilista kitabi bastan kurar (~2,4 sn) ya da katalogu canli sayar
+// (~9 sn). Python ile tazelenir; izlenen dosyalara dokunulmaz, taze katalog yalnizca
+// pakete girer. Python yoksa uyarilir ve paket oldugu gibi kurulur.
+const FRESHEN = `
+import json, sys, tempfile
+sys.path.insert(0, ".")
+from core import openings
+from training import cases
+openings.book().size  # imza tutmuyorsa kitap kurulur ve _index.json yeniden yazilir
+out = {"book": openings.CACHE_PATH, "catalog": None}
+try:
+    with open(cases.CATALOG_PATH, encoding="utf-8") as fh:
+        fresh = json.load(fh).get("fingerprint") == cases.catalog_fingerprint()
+except (OSError, ValueError):
+    fresh = False
+if not fresh:
+    data = {"note": "tools/build-web.mjs pakete taze katalog koydu", "fingerprint": cases.catalog_fingerprint(),
+            "catalog": cases.count_catalog()}
+    fd, path = tempfile.mkstemp(suffix=".json")
+    with open(fd, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=1, sort_keys=True)
+    out["catalog"] = path
+print(json.dumps(out))
+`;
+
+function pythonExe() {
+  for (const candidate of [process.env.SATRANC_PYTHON, join(ROOT, ".venv", "bin", "python"), "python3"]) {
+    if (!candidate) continue;
+    const probe = spawnSync(candidate, ["-c", "import sys; print(sys.version_info >= (3, 10))"], { encoding: "utf8" });
+    if (probe.status === 0 && probe.stdout.trim() === "True") return candidate;
+  }
+  return null;
+}
+
+function freshCaches() {
+  const python = pythonExe();
+  if (!python) {
+    console.warn("uyari: Python bulunamadi; acilis kitabi ve vaka katalogu onbellekleri tazelenmedi (acilis yavaslayabilir).");
+    return {};
+  }
+  const run = spawnSync(python, ["-c", FRESHEN], { cwd: ROOT, encoding: "utf8", env: { ...process.env, SATRANC_TABLEBASE: "0" } });
+  if (run.status !== 0) throw new Error(`onbellek tazeleme basarisiz:\n${run.stderr}`);
+  const out = JSON.parse(run.stdout.trim().split("\n").pop());
+  if (out.catalog) console.log("vaka katalogu bayatti: pakete taze sayim kondu (training/case_catalog.json'u da yenileyin).");
+  return out;
+}
+
+// Bayt kodu (P29): tarayici her acilista uygulama ve paket modullerini kaynaktan derliyordu
+// (~0,7 sn). Paketle ayni Pyodide (ayni CPython) burada derler; .pyc dosyalari ayri bir
+// arsivde (py/app-pyc.tar.gz) _pyc/ altinda, sys.pycache_prefix duzeninde durur ve
+// web/browser.py bu dizin varsa oneki acar. Karma tabanli (UNCHECKED_HASH) pyc: arsivden
+// zaman damgasiz cikan kaynakla da gecerli. Yalnizca acilista yuklenen moduller derlenir.
+// Ayri arsiv ilk ziyareti agirlastirmaz: service worker onu da onbellege alir, calisma
+// ortami onbellekte varsa acar (sicak acilis); yoksa kaynaktan derlenir (eski davranis).
+const COMPILE = `
+import glob, importlib.util, json, os, py_compile, sys
+sys.path.insert(0, "/app")
+sys.pycache_prefix = "/app/_pyc"
+import web.app  # noqa: F401  acilista yuklenen her seyi yukler
+targets = set()
+for module in list(sys.modules.values()):
+    path = getattr(module, "__file__", None) or ""
+    if path.endswith(".py") and (path.startswith("/app/") or "/site-packages/" in path):
+        targets.add(path)
+mode = py_compile.PycInvalidationMode.UNCHECKED_HASH
+done = 0
+for path in sorted(targets):
+    py_compile.compile(path, cfile=importlib.util.cache_from_source(path), doraise=True, invalidation_mode=mode)
+    done += 1
+json.dumps({"files": done, "magic": importlib.util.MAGIC_NUMBER.hex()})
+`;
+
+async function compileBytecode(sources) {
+  const { loadPyodide } = await import(pathToFileURL(join(DIST, "py", "pyodide.mjs")));
+  const py = await loadPyodide({ indexURL: join(DIST, "py") + "/" });
+  await py.loadPackage(PYODIDE_PACKAGES, { messageCallback: () => {} });
+  for (const [name, data] of sources) {
+    py.FS.mkdirTree(`/app/${dirname(name)}`);
+    py.FS.writeFile(`/app/${name}`, data);
+  }
+  py.FS.mkdirTree("/app/web/static");
+  const info = JSON.parse(py.runPython(COMPILE));
+  const out = [];
+  const collect = (dir) => {
+    for (const name of py.FS.readdir(dir)) {
+      if (name === "." || name === "..") continue;
+      const path = `${dir}/${name}`;
+      if (py.FS.isDir(py.FS.stat(path).mode)) collect(path);
+      else out.push([path.slice("/app/".length), Buffer.from(py.FS.readFile(path))]);
+    }
+  };
+  collect("/app/_pyc");
+  console.log(`bayt kodu: ${info.files} modul derlendi (sihir ${info.magic}), ${(out.reduce((n, [, d]) => n + d.length, 0) / 1048576).toFixed(1)} MiB`);
+  return out;
+}
+
 async function buildAppBundle() {
   const parts = [];
   const add = (name, data) => parts.push(...tarEntry(name, data));
+  const caches = freshCaches();
+  const sources = new Map();
   for (const source of APP_SOURCES) {
     for (const path of walk(join(ROOT, source))) {
       const name = relative(ROOT, path).split(sep).join("/");
       if (name.startsWith("web/static/") || name.includes("__pycache__") || name.endsWith(".pyc")) continue;
-      add(name, readFileSync(path));
+      if (name === "training/case_catalog.json" && caches.catalog) continue;
+      sources.set(name, readFileSync(path));
     }
+  }
+  if (caches.catalog) {
+    sources.set("training/case_catalog.json", readFileSync(caches.catalog));
+    rmSync(caches.catalog, { force: true });
   }
   const chess = gunzipSync(await download(CHESS.url, CHESS.sha256));
   for (const [name, data] of untar(chess)) {
-    if (name.startsWith(CHESS.prefix) && !name.endsWith("/")) add(`chess/${name.slice(CHESS.prefix.length)}`, data);
+    if (name.startsWith(CHESS.prefix) && !name.endsWith("/")) sources.set(`chess/${name.slice(CHESS.prefix.length)}`, data);
     // GPL: lisans metni paketle birlikte kalir (python-chess kaynak dosyalarinda ayrica bildirim yok).
-    if (name === `${CHESS.prefix.split("/")[0]}/LICENSE.txt`) add("chess/LICENSE.txt", data);
+    if (name === `${CHESS.prefix.split("/")[0]}/LICENSE.txt`) sources.set("chess/LICENSE.txt", data);
   }
+  for (const [name, data] of sources) add(name, data);
   parts.push(Buffer.alloc(1024));
   writeFileSync(join(DIST, "py", "app.tar.gz"), gzipSync(Buffer.concat(parts), { level: 9 }));
+  const pyc = [];
+  for (const [name, data] of await compileBytecode(sources)) pyc.push(...tarEntry(name, data));
+  pyc.push(Buffer.alloc(1024));
+  writeFileSync(join(DIST, "py", "app-pyc.tar.gz"), gzipSync(Buffer.concat(pyc), { level: 9 }));
 }
 
 function copyFrontend() {

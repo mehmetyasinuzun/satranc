@@ -15,6 +15,11 @@ import satranc_host as host
 from pyodide.ffi import to_js
 
 APP_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Derlenmis bayt kodu (tools/build-web.mjs, P29): moduller kaynaktan derlenmeden yuklenir.
+# Bu modulden sonraki her ice aktarma (fastapi, pydantic, uygulama) onekte .pyc arar.
+_PYC = os.path.join(APP_ROOT, "_pyc")
+if os.path.isdir(_PYC):
+    sys.pycache_prefix = _PYC
 DB_PATH = "/data/satranc.db"
 KIND_ENGINE = 1
 KIND_REQUEST = 2
