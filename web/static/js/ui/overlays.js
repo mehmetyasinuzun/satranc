@@ -30,7 +30,10 @@ export function hasLayer() {
 let toastRoot = null;
 
 export function toast(message, kind = "info", { action = null, duration = 4200 } = {}) {
-  toastRoot = toastRoot || document.getElementById("toasts");
+  if (!toastRoot) {
+    toastRoot = document.getElementById("toasts");
+    watchToastPlacement();
+  }
   while (toastRoot.children.length >= 3) toastRoot.firstElementChild.remove();
   const el = h(`div.toast.${kind}`, { role: kind === "error" ? "alert" : "status" },
     h("span", {}, message),
@@ -41,12 +44,117 @@ export function toast(message, kind = "info", { action = null, duration = 4200 }
     el.classList.add("leaving");
     setTimeout(() => el.remove(), 140);
   };
-  const arm = () => { timer = setTimeout(dismiss, duration); };
+  // Pencere yuzunden gizliyken (yer yok) sure islemez: bildirim pencere kapaninca gorunur.
+  const arm = () => { timer = setTimeout(() => (document.documentElement.dataset.toastLayer === "hide" ? arm() : dismiss()), duration); };
   el.addEventListener("mouseenter", () => clearTimeout(timer));
   el.addEventListener("mouseleave", arm);
   toastRoot.appendChild(el);
   arm();
   return dismiss;
+}
+
+// ---------------------------------------------------------------- bildirim yerlesimi (#83)
+// Acik bir pencere (iletisim kutusu, cekmece, sekme kilidi) varken bildirim yigini pencerenin
+// dugmelerine binmez: genis ekranda pencerenin yanindaki bos sutuna, yoksa pencerenin altindaki ya
+// da ustundeki bosluga gecer; o da yoksa hicbir denetimi ortmeyen ekran ustu ya da altina. Hic yer
+// yoksa (yatay telefon) yigin gorunmez olur ama canli bolgede kalir ve sureleri islemez; pencere
+// kapaninca geri gelir (#34'teki yazi alani kuralina benzer). Tur acikken tour.css'in kurali
+// gecerli kalir. Kurallar: toasts.css.
+const WINDOWS = ".overlay > .modal, aside.drawer, .vault-lock-card";
+const CONTROLS = "button, a[href], input, select, textarea, label, [role=button], [tabindex]:not([tabindex='-1']), .choice";
+const GAP = 8;
+const SIDE_MIN = 280;
+const TOAST_W = 420;
+let placeQueued = false;
+
+function openWindow() {
+  const open = [...document.querySelectorAll(WINDOWS)].filter((el) => el.getClientRects().length);
+  return open[open.length - 1] || null;
+}
+
+function setToastArea(side, area) {
+  const root = document.documentElement;
+  root.dataset.toastLayer = side;
+  for (const key of ["top", "bottom", "left", "right", "width", "max"]) {
+    const none = key === "max" ? "none" : "auto";
+    root.style.setProperty(`--tl-${key}`, area[key] === undefined ? none : `${Math.round(area[key])}px`);
+  }
+}
+
+function placeToastsAroundWindow() {
+  placeQueued = false;
+  const root = document.documentElement;
+  const box = toastRoot?.children.length && !document.querySelector(".tour") ? openWindow() : null;
+  if (!box) {
+    delete root.dataset.toastLayer;
+    return;
+  }
+  const vv = window.visualViewport;
+  const vTop = vv ? vv.offsetTop : 0;
+  const vh = vv ? vv.height : window.innerHeight;
+  const vw = window.innerWidth;
+  const fromBottom = window.innerHeight - (vTop + vh);
+  const r = box.getBoundingClientRect();
+  const need = Math.max(toastRoot.scrollHeight, 48);
+  // 1) Genis ekran: pencerenin yanindaki sutun, alta yasli.
+  const right = vw - r.right - 2 * GAP;
+  const left = r.left - 2 * GAP;
+  if (Math.max(right, left) >= SIDE_MIN) {
+    const onRight = right >= left;
+    setToastArea(onRight ? "right" : "left", {
+      [onRight ? "right" : "left"]: GAP, width: Math.min(TOAST_W, onRight ? right : left),
+      bottom: fromBottom + GAP, max: vh - 2 * GAP,
+    });
+    return;
+  }
+  // 2) Pencerenin altindaki ya da ustundeki bosluk, tam genislikte.
+  const below = vTop + vh - r.bottom - 2 * GAP;
+  const above = r.top - vTop - 2 * GAP;
+  const across = { left: GAP, right: GAP };
+  if (below >= need && below >= above) { setToastArea("below", { ...across, top: r.bottom + GAP, max: below }); return; }
+  if (above >= need) { setToastArea("above", { ...across, bottom: window.innerHeight - r.top + GAP, max: above }); return; }
+  if (below >= need) { setToastArea("below", { ...across, top: r.bottom + GAP, max: below }); return; }
+  // 3) Ekranin ustu ya da alti, yalniz pencerenin hicbir denetimini ortmuyorsa; yoksa gizli.
+  const controls = [...box.querySelectorAll(CONTROLS)].map((el) => el.getBoundingClientRect())
+    .filter((c) => c.width && c.height && c.bottom > vTop && c.top < vTop + vh);
+  const hits = (y0, y1) => controls.filter((c) => c.bottom > y0 && c.top < y1).length;
+  const top = vTop + GAP + (parseFloat(getComputedStyle(document.querySelector(".app") || root).paddingTop) || 0);
+  const bottom = vTop + vh - GAP;
+  if (!hits(top, top + need)) setToastArea("top", { ...across, top });
+  else if (!hits(bottom - need, bottom)) setToastArea("bottom", { ...across, bottom: fromBottom + GAP });
+  else setToastArea("hide", {});
+}
+
+function queueToastPlacement() {
+  if (placeQueued) return;
+  placeQueued = true;
+  requestAnimationFrame(placeToastsAroundWindow);
+}
+
+function watchToastPlacement() {
+  if (!toastRoot) return;
+  const sizes = new ResizeObserver(queueToastPlacement);
+  // Pencerenin icerigi boyutu degismeden degisebilir (tanitimin adimlari): denetimlerin yeri yeniden olculur.
+  const content = new MutationObserver(queueToastPlacement);
+  sizes.observe(toastRoot);
+  const watchWindows = () => {
+    sizes.disconnect();
+    content.disconnect();
+    sizes.observe(toastRoot);
+    const box = openWindow();
+    if (box) {
+      sizes.observe(box);
+      content.observe(box, { childList: true, subtree: true });
+    }
+    queueToastPlacement();
+  };
+  new MutationObserver(watchWindows).observe(document.body, { childList: true });
+  new MutationObserver(queueToastPlacement).observe(toastRoot, { childList: true });
+  window.addEventListener("resize", queueToastPlacement);
+  window.visualViewport?.addEventListener("resize", queueToastPlacement);
+  window.visualViewport?.addEventListener("scroll", queueToastPlacement);
+  document.addEventListener("scroll", queueToastPlacement, { capture: true, passive: true });
+  watchWindows();
 }
 
 // ---------------------------------------------------------------- modal

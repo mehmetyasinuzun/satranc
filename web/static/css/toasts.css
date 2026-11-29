@@ -1,0 +1,12 @@
+/* Acik pencere varken bildirim yigini (#83): yerlesim ui/overlays.js placeToastsAroundWindow.
+ * Yigin pencerenin disinda kalir (yan sutun, ust ya da alt bosluk); yer yoksa ekranin ustu ya da alti. */
+:root[data-toast-layer] .toasts {
+  top: var(--tl-top); bottom: var(--tl-bottom); left: var(--tl-left); right: var(--tl-right);
+  width: var(--tl-width); max-height: var(--tl-max); overflow: hidden;
+}
+:root[data-toast-layer="right"] .toasts, :root[data-toast-layer="left"] .toasts { align-items: stretch; justify-content: flex-end; }
+:root[data-toast-layer="top"] .toasts, :root[data-toast-layer="bottom"] .toasts,
+:root[data-toast-layer="above"] .toasts, :root[data-toast-layer="below"] .toasts { align-items: stretch; }
+:root[data-toast-layer] .toast { max-width: none; }
+/* Hic yer yok: gorunmez, dokunulmaz; ekran okuyucu icin canli bolgede kalir. */
+:root[data-toast-layer="hide"] .toasts, :root[data-toast-layer="hide"] .toast { opacity: 0; pointer-events: none; }
