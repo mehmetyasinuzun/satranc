@@ -265,6 +265,18 @@
    }
   },
   {
+   "id": "ozet",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "end-debrief",
+   "when": "game_over",
+   "title": "Oyun sonu özeti",
+   "text": "Sefer sonucu kartı bu oyunda puanın nereden geldiğini kalem kalem yazar: görev sonucu, tahminlerin ve yardıma harcadıkların. Altında bakiyen ve puan defteri var; ayrıntılı değerlendirme görev dosyasında.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
    "id": "degerlendirme",
    "screen": "sefer",
    "route": "#/sefer/gorev/*",

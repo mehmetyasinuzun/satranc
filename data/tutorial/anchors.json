@@ -160,10 +160,9 @@
   },
   "end-debrief": {
    "selector": "[data-tour=\"end-debrief\"]",
-   "status": "missing",
-   "source": "web/static/js/views/campaignPlay.js:120",
-   "proposal": "data-tour=\"end-debrief\"",
-   "note": "Sunucu oyun sonunda result.debrief donuyor ama oyun sonu ekrani degerlendirme kartini cizmiyor; yalnizca gorev dosyasinda ve puan defterinde var."
+   "status": "exists",
+   "source": "web/static/js/views/campaignPlay.js:159",
+   "note": "Oyun sonunda oyun ekranindaki \"Sefer sonucu\" karti: sonuc, bu oyunun puan kalemleri, bakiye ve puan defteri baglantisi."
   },
   "case-card": {
    "selector": "section.cs-card",

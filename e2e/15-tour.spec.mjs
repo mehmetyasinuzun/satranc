@@ -48,6 +48,15 @@ async function checkAnchor(page, title, sel, log) {
   if (fit.fits || o === 0) expect(o, `${title}: kart işaret edilen ögeyi örtüyor`).toBe(0);
   else expect(fit.headClear || fit.shown >= 0.25, `${title}: ögenin başı kartın altında`).toBe(true);
   expect(fit.ringOff, `${title}: halka ögeyle hizalı değil`).toBeLessThan(3);
+  // Kartin dugmeleri kartin ve ekranin icinde tam gorunur (uzun metin onlari kesmez).
+  const clipped = await page.evaluate(() => {
+    const card = document.querySelector(".tour-card").getBoundingClientRect();
+    return [...document.querySelectorAll(".tour-actions button:not([hidden])")].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.top < card.top - 0.5 || r.bottom > card.bottom + 0.5 || r.bottom > innerHeight + 0.5;
+    }).map((b) => b.textContent.trim());
+  });
+  expect(clipped, `${title}: kartın düğmeleri kesiliyor`).toEqual([]);
 }
 
 /** Karartma girdiyi almiyor: ogenin ortasindaki isabet ogenin kendisi. */
@@ -227,4 +236,29 @@ test("Sefer telefonda: tek görev kartı, harita ilk ekranda", async ({ page }, 
   expect(layout.mapTop, "harita ilk ekranda başlamıyor").toBeLessThan(layout.bottom - 160);
   expect(layout.homeBottom, "üs (Türkiye) ilk ekranda görünmüyor").toBeLessThanOrEqual(layout.bottom);
   await shot(page, testInfo, "sefer-telefon");
+});
+
+// Oyun sonu: once "Görev sonucu", ardindan "Sefer sonucu" kartini isaret eden "Oyun sonu özeti" (end-debrief).
+test("Tur oyun sonunda sonucu ve özeti gösterir", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const log = [];
+  await readyProfile(page, testInfo);
+  await goto(page, "sefer");
+  await press(page, page.locator(".tour-offer").getByRole("button", { name: "Turu başlat" }));
+  // Kurulum: tur adimlarini beklemeden gorev baslatilir (telefonda ilk adimin karti dugmenin ustunde
+  // olabilir; dokunarak gecis ana testte denetlenir), bu yuzden tiklama dogrudan ogeye gonderilir.
+  await page.locator("[data-tour='next-mission']").evaluate((b) => b.click());
+  await page.locator("[data-tour='mission-start']").evaluate((b) => b.click());
+  await page.waitForFunction(() => location.hash.includes("/oyna/"), null, { timeout: 30_000 });
+  const resign = page.locator("button.ps-resign");
+  await resign.waitFor({ timeout: 30_000 });
+  await press(page, resign);
+  await press(page, resign);
+  await expect(cardTitle(page)).toHaveText("Görev sonucu", { timeout: 30_000 });
+  await press(page, page.locator(".tour-card").getByRole("button", { name: /Anladım/ }));
+  await expect(cardTitle(page)).toHaveText("Oyun sonu özeti", { timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  await checkAnchor(page, "Oyun sonu özeti", "[data-tour='end-debrief']", log);
+  await shot(page, testInfo, "tur-oyun-sonu-ozet");
+  record(testInfo, { log });
 });

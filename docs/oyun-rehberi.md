@@ -30,7 +30,8 @@ yalnızca o an oyunda gerçekleşirse (tahmin sorusu, plan, alarm) görünür.
 19. **Puanla yardım.** Seferde ipucu ve plan 8 puan, 60 saniyelik ek süre 5 puandır; ek süre bir oyunda en fazla üç kez alınır. Sefer oyunlarında hamle geri alınamaz.
 20. **Kaybetmek son değil.** Terk etmek için düğmeye iki kez basman gerekir. Kaybedersen görev açık kalır ve her kayıpta düşman biraz zayıflar.
 21. **Görev sonucu.** Bir görevi ilk kez kazanınca zorluğa göre 15 ile 35 puan alırsın; kayıp 3 puan götürür. Buradan sefere ya da sıradaki göreve geçebilirsin.
-22. **Görev sonu değerlendirmesi.** Görev dosyasına döndüğünde son oyunun değerlendirmesini görürsün. Oyundan ölçülen gerçekler düz yazılır; grubun kayıtlarına yapılan benzetmeler ayrıca işaretlenir.
+22. **Oyun sonu özeti.** Sefer sonucu kartı bu oyunda puanın nereden geldiğini kalem kalem yazar: görev sonucu, tahminlerin ve yardıma harcadıkların. Altında bakiyen ve puan defteri var; ayrıntılı değerlendirme görev dosyasında.
+23. **Görev sonu değerlendirmesi.** Görev dosyasına döndüğünde son oyunun değerlendirmesini görürsün. Oyundan ölçülen gerçekler düz yazılır; grubun kayıtlarına yapılan benzetmeler ayrıca işaretlenir.
 
 ## Sefer
 

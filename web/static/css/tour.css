@@ -15,6 +15,10 @@
   border: 1px solid var(--line-3); border-top: 3px solid var(--sinyal); border-radius: var(--r-2); background: var(--bg-2);
   box-shadow: var(--e3); color: var(--ink-1); pointer-events: auto;
   transition: transform var(--t-panel) var(--e-standard); }
+/* Uzun metin kartin icinde kayar; baslik satiri ve dugmeler her zaman gorunur (kartin altinda kesilmez). */
+.tour-card { overflow: hidden; }
+.tour-head, .tour-bar, .tour-title, .tour-try, .tour-actions { flex: none; }
+.tour-text { flex: 0 1 auto; min-height: 2.875rem; overflow-y: auto; overscroll-behavior: contain; }
 /* Tur acikken bildirimler kartin ustunde; telefonda kart alttaysa bildirimler uste tasinir */
 body:has(.tour) .toasts { z-index: 430; }
 @media (max-width: 37.5em) {

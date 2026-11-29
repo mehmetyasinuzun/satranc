@@ -182,9 +182,8 @@ def test_static_copies_match_source(name):
         assert json.load(a) == json.load(b), f"{name}: python3 tools/sync-tutorial.py calistir"
 
 
-# Gorsel tarafin dosyalarindaki tum kancalar eklendi. Eksik kalan tek capa oyun tarafindadir
-# (oyun sonu degerlendirmesi, campaignPlay.js); ekran iscisi ekleyince bu kume bosalir.
-PLAY_SIDE_MISSING = {"end-debrief"}
+# Tum capalar eklendi (oyun sonu degerlendirmesi de, campaignPlay.js); yeni eksik capa testi dusurur.
+PLAY_SIDE_MISSING = set()
 
 
 def test_missing_anchors_are_only_play_side():
