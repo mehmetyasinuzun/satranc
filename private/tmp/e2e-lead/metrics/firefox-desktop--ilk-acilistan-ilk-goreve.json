@@ -1,0 +1,44 @@
+{
+  "project": "firefox-desktop",
+  "test": "İlk açılıştan ilk göreve",
+  "metrics": {
+    "boot": 5255,
+    "onboarding": 2466
+  },
+  "audits": {
+    "sefer": {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "hscroll": false,
+      "overflowing": [],
+      "clipped": [],
+      "small": []
+    },
+    "brief": {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "hscroll": false,
+      "overflowing": [],
+      "clipped": [],
+      "small": []
+    },
+    "play": {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "hscroll": false,
+      "overflowing": [],
+      "clipped": [],
+      "small": []
+    }
+  },
+  "errors": [],
+  "shots": [
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/firefox-desktop/ilk-acilistan-ilk-goreve--1-kurulum.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/firefox-desktop/ilk-acilistan-ilk-goreve--2-oyna.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/firefox-desktop/ilk-acilistan-ilk-goreve--3-sefer.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/firefox-desktop/ilk-acilistan-ilk-goreve--4-brifing.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/firefox-desktop/ilk-acilistan-ilk-goreve--5-vaka-cevabi.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/firefox-desktop/ilk-acilistan-ilk-goreve--6-gorev.png"
+  ],
+  "findings": []
+}

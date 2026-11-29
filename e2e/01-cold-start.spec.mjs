@@ -104,3 +104,40 @@ test("Yeni sürüm bildirimi", async ({ browser }, testInfo) => {
     await server.close();
   }
 });
+
+// #79: ilk ziyarette sayfa henuz denetimsizken kurulan worker clients.claim ile sayfayi sonradan
+// denetler. O oturumda ikinci bir worker kurulsa bile (yaris: sunucudaki sw.js tam bu sirada
+// degisti) yeni profilin tanitimi bildirimle ortulmemeli; bildirim bir sonraki acilista gelir.
+test("İlk ziyarette yeni sürüm bildirimi çıkmaz", async ({ browser }, testInfo) => {
+  test.skip(LIVE, "Yayındaki sitede yeni sürüm üretilemez; yalnız yerelde.");
+  const server = await serve({ port: 0, root: servedRoot() });
+  const context = await browser.newContext({ ...testInfo.project.use, baseURL: server.url });
+  const page = await context.newPage();
+  try {
+    await openApp(page, server.url + "/");
+    await expect(page.locator(".onb")).toBeVisible();
+    // Ilk worker etkinlesir ve clients.claim ile sayfayi denetler (yenileme yok).
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 60_000 });
+    // Ayni oturumda ikinci worker: sunucudaki surum degisir, guncelleme denetimi onu kurar.
+    server.setSwTag("ilk-ziyaret");
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg.update();
+      for (let i = 0; i < 600 && !reg.waiting; i++) await new Promise((r) => setTimeout(r, 100));
+    });
+    expect(await page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)),
+      "ikinci worker kurulup beklemede").toBe(true);
+    const toast = page.locator("#toasts").getByText("Yeni sürüm var.");
+    await page.waitForTimeout(1500);
+    await expect(toast, "ilk ziyarette güncelleme bildirimi").toHaveCount(0);
+    await expect(page.locator(".onb")).toBeVisible();
+    // Sonraki acilista sayfa zaten denetimde ve bekleyen worker var: bildirim simdi gelir.
+    await page.reload();
+    await waitApp(page);
+    await expect(toast, "sonraki açılışta bildirim").toBeVisible({ timeout: 30_000 });
+    await shot(page, testInfo, "ilk-ziyaret-sonraki-acilis");
+  } finally {
+    await context.close();
+    await server.close();
+  }
+});

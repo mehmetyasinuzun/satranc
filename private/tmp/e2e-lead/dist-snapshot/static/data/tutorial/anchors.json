@@ -1,0 +1,237 @@
+{
+ "about": "Rehber katmaninin isaret edebilecegi arayuz ogeleri ve durumlar. 'exists': secici bugunku arayuzde var (kaynak dosya:satir). 'missing': oge ya da kanca yok; 'proposal' eklenmesi gereken data-tour niteligini verir. Secicilerde rota on eki (#/@profil/) olabilir: rotalar sondan eslestirilir.",
+ "anchors": {
+  "nav-sefer": {
+   "selector": "#rail a[data-view=\"sefer\"]",
+   "status": "exists",
+   "source": "web/static/js/shell.js:56"
+  },
+  "nav-vaka": {
+   "selector": "#rail a[data-view=\"vaka\"]",
+   "status": "exists",
+   "source": "web/static/js/shell.js:56"
+  },
+  "nav-dusmanlar": {
+   "selector": "#rail a[data-view=\"dusmanlar\"]",
+   "status": "exists",
+   "source": "web/static/js/shell.js:56"
+  },
+  "strip-balance": {
+   "selector": "a.strip-balance",
+   "status": "exists",
+   "source": "web/static/js/shell.js:206",
+   "note": "Yalnizca profil ve bakiye yuklendiyse cizilir."
+  },
+  "wm-home": {
+   "selector": "button.wm-mark.home",
+   "status": "exists",
+   "source": "web/static/js/views/theatre.js:359"
+  },
+  "ch-nav": {
+   "selector": "nav.ch-nav",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:23"
+  },
+  "ch-path": {
+   "selector": "section.ch-path",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:86"
+  },
+  "ch-side": {
+   "selector": "section.ch-side",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:93"
+  },
+  "open-files": {
+   "selector": "#acik-dosyalar",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:111"
+  },
+  "cp-balance": {
+   "selector": "a.cp-balance",
+   "status": "exists",
+   "source": "web/static/js/views/campaign.js:87"
+  },
+  "cp-current-start": {
+   "selector": "[data-tour=\"next-mission\"]",
+   "status": "exists",
+   "source": "web/static/js/views/campaign.js:197",
+   "note": "Siradaki gorev seridindeki Gorev dosyasi dugmesi; kalici kanca data-tour=\"next-mission\"."
+  },
+  "mf-fiction": {
+   "selector": "article.mf-doc.mf-fiction",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:132"
+  },
+  "mf-intel": {
+   "selector": "article.mf-doc.mf-intel",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:142"
+  },
+  "mf-tech-chip": {
+   "selector": ".mf-techs .ttp-chip",
+   "status": "exists",
+   "source": "web/static/js/views/story.js:146",
+   "note": "Notta teknik yoksa cizilmez; adim isteğe baglidir."
+  },
+  "cp-kind": {
+   "selector": ".cp-brief .cp-kind",
+   "status": "exists",
+   "source": "web/static/js/views/campaign.js:125"
+  },
+  "cp-preview": {
+   "selector": ".cp-brief aside.preview",
+   "status": "exists",
+   "source": "web/static/js/views/campaign.js:427"
+  },
+  "cp-restore": {
+   "selector": ".cp-restore",
+   "status": "exists",
+   "source": "web/static/js/views/campaign.js:428",
+   "note": "Yalnizca eksik tasla baslanan gorevlerde."
+  },
+  "brief-case": {
+   "selector": ".cp-brief .cs-card",
+   "status": "exists",
+   "source": "web/static/js/views/cases.js:76",
+   "note": "Kart cases.js createCaseCard ile kurulur, campaign.js:387 onu .cp-brief icindeki Brifing sorusu bolumune koyar. Soru uretilemezse ya da cevaplandiysa yok."
+  },
+  "mission-start": {
+   "selector": "[data-tour=\"mission-start\"]",
+   "status": "exists",
+   "source": "web/static/js/views/campaign.js:361",
+   "note": "Gorev dosyasindaki Goreve basla dugmesi; kalici kanca data-tour=\"mission-start\"."
+  },
+  "np-hasim-meta": {
+   "selector": ".nameplate.np-hasim .meta",
+   "status": "exists",
+   "source": "web/static/js/views/common.js:131"
+  },
+  "clock": {
+   "selector": ".nameplate.np-dost .clock",
+   "status": "exists",
+   "source": "web/static/js/views/common.js:129"
+  },
+  "ps-band": {
+   "selector": "section.ps-band",
+   "status": "exists",
+   "source": "web/static/js/views/playState.js:36"
+  },
+  "forecast": {
+   "selector": "section.fc",
+   "status": "exists",
+   "source": "web/static/js/views/forecast.js:29"
+  },
+  "intent-nudge": {
+   "selector": "div.ms-nudge",
+   "status": "exists",
+   "source": "web/static/js/views/mission.js:139"
+  },
+  "alarm": {
+   "selector": "section.al",
+   "status": "exists",
+   "source": "web/static/js/views/alarm.js:23"
+  },
+  "purchase-bar": {
+   "selector": "div.cp-play-bar",
+   "status": "exists",
+   "source": "web/static/js/views/campaignPlay.js:28"
+  },
+  "hint-button": {
+   "selector": ".cmd-actions [aria-label=\"İpucu\"]",
+   "status": "exists",
+   "source": "web/static/js/views/play.js:360"
+  },
+  "resign": {
+   "selector": "button.ps-resign",
+   "status": "exists",
+   "source": "web/static/js/views/play.js:365"
+  },
+  "end-outcome": {
+   "selector": "div.ps-cp-outcome",
+   "status": "exists",
+   "source": "web/static/js/views/campaignPlay.js:145"
+  },
+  "mission-debrief": {
+   "selector": "section.db.db-compact",
+   "status": "exists",
+   "source": "web/static/js/views/debrief.js:36",
+   "note": "debrief.js kurar; campaign.js:399 gorev dosyasina koyar (son oyunun degerlendirmesi varsa)."
+  },
+  "end-debrief": {
+   "selector": "[data-tour=\"end-debrief\"]",
+   "status": "exists",
+   "source": "web/static/js/views/campaignPlay.js:159",
+   "note": "Oyun sonunda oyun ekranindaki \"Sefer sonucu\" karti: sonuc, bu oyunun puan kalemleri, bakiye ve puan defteri baglantisi."
+  },
+  "case-card": {
+   "selector": "section.cs-card",
+   "status": "exists",
+   "source": "web/static/js/views/cases.js:76"
+  },
+  "adv-doc": {
+   "selector": "article.adv-doc",
+   "status": "exists",
+   "source": "web/static/js/views/adversaries.js:286"
+  },
+  "tour-launcher": {
+   "selector": "[data-tour=\"tour-start\"]",
+   "status": "exists",
+   "note": "Nasil oynanir ekranindaki tur dugmesi; ilk acilistaki teklif bandi (views/tour.js) ayni kancayi tasir. Komut paletinde de var.",
+   "source": "web/static/js/views/howto.js:28"
+  }
+ },
+ "states": {
+  "forecast_pending": {
+   "source": "state.mission.forecast_pending",
+   "status": "exists",
+   "where": "web/routes/mission.py, web/static/js/views/mission.js:306"
+  },
+  "forecast_answered": {
+   "source": "next.forecast_result.grade",
+   "status": "exists",
+   "where": "web/static/js/views/mission.js:168"
+  },
+  "intent_due": {
+   "source": "state.mission.intent.due",
+   "status": "exists",
+   "where": "web/routes/mission.py:266"
+  },
+  "intent_declared": {
+   "source": "state.mission.intent.declared",
+   "status": "exists",
+   "where": "web/static/js/views/mission.js:216"
+  },
+  "alarm_active": {
+   "source": "state.alarm",
+   "status": "exists",
+   "where": "web/routes/mission.py:342"
+  },
+  "alarm_answered": {
+   "source": "next.alarm_result",
+   "status": "exists",
+   "where": "web/static/js/views/alarm.js:49"
+  },
+  "game_over": {
+   "source": "state.status != \"active\"",
+   "status": "exists",
+   "where": "web/static/js/views/play.js"
+  },
+  "balance_changed": {
+   "source": "document event balance:changed",
+   "status": "exists",
+   "where": "web/static/js/views/cases.js:188"
+  },
+  "tech_card_open": {
+   "source": ".ttp-chip.is-open",
+   "status": "exists",
+   "where": "web/static/js/views/ttp.js:220"
+  },
+  "tour_progress": {
+   "source": "store key rehber.ilkGorev",
+   "status": "exists",
+   "where": "web/static/js/views/tour.js",
+   "note": "core/store.js remember/recall: {i, seen, active, finished}; sayfa yenilenince kaldigi adimdan surer."
+  }
+ }
+}

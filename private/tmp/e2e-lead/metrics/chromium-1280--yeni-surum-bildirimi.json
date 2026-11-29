@@ -1,0 +1,16 @@
+{
+  "project": "chromium-1280",
+  "test": "Yeni sürüm bildirimi",
+  "shown": true,
+  "reloaded": true,
+  "after": {
+    "waiting": false,
+    "url": "http://127.0.0.1:63468/sw.js"
+  },
+  "errors": [],
+  "shots": [
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/chromium-1280/yeni-surum-bildirimi--yeni-surum.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/chromium-1280/yeni-surum-bildirimi--yenilendi.png"
+  ],
+  "findings": []
+}

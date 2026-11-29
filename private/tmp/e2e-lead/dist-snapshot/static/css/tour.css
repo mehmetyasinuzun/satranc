@@ -1,0 +1,91 @@
+/* Ilk gorev turu (views/tour.js) ve "Nasil oynanir" (views/howto.js).
+ * Karartma ve halka isaretci olayi almaz: tur girdiyi asla engellemez. Yalniz kart etkilesimli. */
+
+.tour { position: fixed; inset: 0; z-index: 420; pointer-events: none; }
+.tour-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tour-shade path { fill: var(--tour-shade); }
+.tour.no-target .tour-shade path { fill: var(--tour-shade-soft); }
+.tour-ring { position: absolute; left: 0; top: 0; border: 2px solid var(--sinyal); border-radius: 10px; pointer-events: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sinyal) 22%, transparent), 0 0 24px -4px var(--sinyal);
+  transition: transform var(--t-view) var(--e-standard), width var(--t-view) var(--e-standard), height var(--t-view) var(--e-standard); }
+.tour.is-follow .tour-ring, .tour.is-follow .tour-card { transition: none; }
+.tour.is-waiting .tour-ring, .tour.is-waiting .tour-card, .tour.is-waiting .tour-shade { visibility: hidden; }
+.tour-card { position: absolute; left: 0; top: 0; width: min(380px, calc(100vw - 16px)); max-height: min(60vh, 440px); overflow: auto;
+  display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-3);
+  border: 1px solid var(--line-3); border-top: 3px solid var(--sinyal); border-radius: var(--r-2); background: var(--bg-2);
+  box-shadow: var(--e3); color: var(--ink-1); pointer-events: auto;
+  transition: transform var(--t-panel) var(--e-standard); }
+/* Uzun metin kartin icinde kayar; baslik satiri ve dugmeler her zaman gorunur (kartin altinda kesilmez). */
+.tour-card { overflow: hidden; }
+.tour-head, .tour-bar, .tour-title, .tour-try, .tour-actions { flex: none; }
+.tour-text { flex: 0 1 auto; min-height: 2.875rem; overflow-y: auto; overscroll-behavior: contain; }
+/* Tur acikken bildirimler kartin ustunde; telefonda kart alttaysa bildirimler uste tasinir */
+body:has(.tour) .toasts { z-index: 430; }
+@media (max-width: 37.5em) {
+  body:has(.tour.card-low) .toasts { top: calc(var(--strip) + var(--s-2) + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
+.tour-card.is-docked { width: min(560px, calc(100vw - 16px)); max-height: 42vh; }
+.tour-card.is-side { width: min(380px, 46vw); max-height: calc(100vh - 16px - var(--strip)); gap: var(--s-1); padding: var(--s-2) var(--s-3); }
+/* telefon yatay: kisa kart, metin bir kademe kucuk; ilerleme sayisi kalir, cubuk gizlenir */
+.tour-card.is-side .tour-bar { display: none; }
+.tour-card.is-side .tour-text { font-size: var(--fs-sm); line-height: 1.25rem; }
+.tour-head { display: flex; align-items: center; gap: var(--s-2); }
+.tour-head .grow { flex: 1; }
+.tour-progress { font-size: var(--fs-xs); color: var(--ink-2); }
+.tour-bar { height: 3px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
+.tour-bar i { display: block; height: 100%; background: var(--sinyal); transform-origin: left; transition: transform var(--t-view) var(--e-standard); }
+.tour-title { font: var(--type-title); font-size: var(--fs-md); text-transform: uppercase; letter-spacing: .03em; outline: none; }
+.tour-text { margin: 0; font: var(--type-doc); font-size: var(--fs-base); line-height: 1.4375rem; }
+.tour-try { margin: 0; display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--ink-1); }
+.tour-try span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px dashed var(--sinyal); border-radius: var(--r-1); }
+.tour-try[hidden] { display: none; }
+.tour-actions { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.tour-actions .grow { flex: 1; }
+.tour-actions [hidden] { display: none; }
+/* kucultulmus kart: yalniz baslik ve dugmeler (tahta icin yer acar) */
+.tour-card.is-min .tour-text, .tour-card.is-min .tour-try, .tour-card.is-min .tour-bar { display: none; }
+
+/* ilk acilistan sonra teklif: ekrana gomulu, hicbir seyin ustune binmez */
+.tour-offer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2); border-left: 3px solid var(--sinyal); border-radius: var(--r-2); background: var(--bg-1); }
+.tour-offer .grow { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tour-offer b { color: var(--ink-1); }
+.tour-offer .small { color: var(--ink-2); }
+.tour-offer-mark { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--sinyal); border-radius: 50%; color: var(--ink-1); }
+.tour-offer-later svg { display: none; }
+/* telefon: tek satir; aciklama ve isaret gizlenir, "Şimdi değil" carpiya doner (#66) */
+@media (max-width: 37.5em) {
+  .tour-offer { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-2); margin-bottom: var(--s-2); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); }
+  .tour-offer-mark, .tour-offer .small, .tour-offer-later-text { display: none; }
+  .tour-offer .grow { flex: none; }
+  .tour-offer b { font-size: var(--fs-sm); line-height: 1.25; }
+  .tour-offer .row { display: contents; }
+  .tour-offer-later { padding: 0; min-width: 44px; justify-content: center; }
+  .tour-offer-later svg { display: inline; }
+}
+
+/* ------------------------------------------------------------ Nasil oynanir */
+.ht-layout { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.ht-toc { position: sticky; top: var(--s-4); display: flex; flex-direction: column; gap: 2px; }
+.ht-toc a { padding: 6px 10px; border-left: 2px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); text-decoration: none; }
+.ht-toc a:hover { color: var(--ink-1); border-left-color: var(--sinyal); }
+.ht-main { min-width: 0; display: flex; flex-direction: column; gap: var(--s-6); }
+.ht-hero { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); padding: var(--s-4); border: 1px solid var(--line-2);
+  border-left: 3px solid var(--sinyal); border-radius: var(--r-2); background: var(--bg-1); }
+.ht-hero .grow { flex: 1 1 260px; min-width: 0; }
+.ht-sec { scroll-margin-top: var(--s-4); }
+.ht-sec h2 { font: var(--type-title); text-transform: uppercase; letter-spacing: .02em; margin-bottom: var(--s-2); }
+.ht-sec p { font: var(--type-doc); font-size: var(--fs-base); line-height: 1.5rem; max-width: 72ch; color: var(--ink-1); }
+.ht-table-wrap { overflow-x: auto; margin: var(--s-2) 0; }
+.ht-table caption { text-align: left; padding: 4px 0; color: var(--ink-2); font-size: var(--fs-xs); }
+.ht-src { color: var(--ink-2); font: 500 var(--fs-micro)/1.6 var(--f-mono); overflow-wrap: anywhere; }
+.ht-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+@media (max-width: 52.4375em) {
+  .ht-layout { grid-template-columns: minmax(0, 1fr); }
+  .ht-toc { position: static; flex-direction: row; flex-wrap: wrap; }
+  .ht-toc a { border-left: 0; border-bottom: 2px solid var(--line-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .tour-ring, :root:not([data-motion="full"]) .tour-card, :root:not([data-motion="full"]) .tour-bar i { transition: none; }
+}
+:root[data-motion="reduced"] .tour-ring, :root[data-motion="reduced"] .tour-card, :root[data-motion="reduced"] .tour-bar i { transition: none; }

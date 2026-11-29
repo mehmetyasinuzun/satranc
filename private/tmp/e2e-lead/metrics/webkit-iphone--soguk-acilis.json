@@ -1,0 +1,25 @@
+{
+  "project": "webkit-iphone",
+  "test": "Soğuk açılış",
+  "metrics": {
+    "domReadyMs": 405,
+    "appReadyMs": 4923,
+    "engineFirstAnalysisMs": 102,
+    "responses": 95,
+    "headerBytesMiB": 19.2,
+    "resourceDecodedMiB": 0.6,
+    "resources": 71,
+    "cores": 8
+  },
+  "sw": {
+    "supported": true,
+    "active": true,
+    "scope": "http://127.0.0.1:8861/"
+  },
+  "errors": [],
+  "warnings": [],
+  "shots": [
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/webkit-iphone/soguk-acilis--ilk-ekran.png"
+  ],
+  "findings": []
+}

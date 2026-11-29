@@ -1,0 +1,292 @@
+{
+ "about": "Ilk gorev rehberi. Her adim bir ekranda bir ogeyi (anchors.json) isaret eder. 'route': adimin gosterilecegi rota kalibi (#/@profil/ on eki atilarak eslestirilir). 'when': adim ancak bu durum olustugunda gosterilir. 'done': adimin bittigini ne gosterir. 'optional': isaret edilen oge yoksa adim atlanir. 'needs_hook': arayuzde eksik bir kanca gerekir.",
+ "version": 1,
+ "id": "ilk-gorev",
+ "title": "İlk görev",
+ "steps": [
+  {
+   "id": "hos-geldin",
+   "screen": "sefer",
+   "route": "#/sefer",
+   "anchor": null,
+   "title": "Durum Odası'na hoş geldin",
+   "text": "Bu oyunda satranç tahtasında gerçek tehdit gruplarına karşı görev oynarsın. Kısa bir turla ilk görevine birlikte gidelim.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "us",
+   "screen": "sefer",
+   "route": "#/sefer",
+   "anchor": "wm-home",
+   "title": "Üssün: Türkiye",
+   "text": "Sefer Türkiye'deki üsten başlar. İlk bölümde önce bir tatbikat, ardından kayıtlarda Türkiye'yi hedef aldığı yazan gruplara karşı savunmalar var.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "bolumler",
+   "screen": "sefer",
+   "route": "#/sefer",
+   "anchor": "ch-nav",
+   "title": "Bölümler",
+   "text": "Sefer, üs bölümü ve altı dönem bölümünden oluşur; dönemler grupların kayıtlı tarihlerine göre ayrılır. Bir bölümün ana hattını kazanınca sonraki bölüm açılır.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "ana-hat",
+   "screen": "sefer",
+   "route": "#/sefer",
+   "anchor": "ch-path",
+   "title": "Ana hat ve yan görevler",
+   "text": "Ana hattaki görevler sırayla açılır ve bölümü ilerletir. Yan görevler bölüm açıldığı anda oynanabilir ama yeni bölüm açmaz.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "bakiye",
+   "screen": "sefer",
+   "route": "#/sefer",
+   "anchor": "cp-balance",
+   "title": "Puan bakiyesi",
+   "text": "Sefere 20 puanla başlarsın; kazanılan görevler, isabetli tahminler ve çözülen alarmlar puan getirir. İpucu, plan ve ek süre bu puanla alınır, bakiye hiçbir zaman eksiye düşmez.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "siradaki",
+   "screen": "sefer",
+   "route": "#/sefer",
+   "anchor": "cp-current-start",
+   "title": "Sıradaki görev",
+   "text": "Sıradaki görev burada. Görev dosyasını açmak için düğmeye dokun.",
+   "try": {
+    "action": "click",
+    "label": "Görev dosyasını aç"
+   },
+   "done": {
+    "type": "route",
+    "value": "#/sefer/gorev/*"
+   }
+  },
+  {
+   "id": "senaryo",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "mf-fiction",
+   "title": "Olay dosyası: kurgu",
+   "text": "Bu bölüm oyun için yazılmış bir senaryodur; gerçek bir kurumu ya da saldırıyı anlatmaz. Kurgu her yerde böyle işaretlenir.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "istihbarat",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "mf-intel",
+   "title": "İstihbarat notu: kayıtlı bilgi",
+   "text": "Buradaki her bilgi düşmanın MITRE ATT&CK kaydından ya da kaydın kaynaklarından alınmıştır. Kaynağı olmayan bir şey yazılmaz.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "teknik",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "mf-tech-chip",
+   "optional": true,
+   "title": "Teknik kartları",
+   "text": "Bir teknik koduna dokununca ne olduğunu ve savunmanın onu nasıl fark ettiğini Türkçe anlatan bir kart açılır. Birini dene.",
+   "try": {
+    "action": "click",
+    "label": "Bir tekniğe dokun"
+   },
+   "done": {
+    "type": "state",
+    "value": "tech_card_open"
+   }
+  },
+  {
+   "id": "gorev-turu",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "cp-kind",
+   "title": "Görev türü",
+   "text": "Savunmada siyahsın ve eksik taşla başlarsın; saldırıda beyazsın ve düşman eksik başlar; tatbikatta taşlar eşittir. Zorluk arttıkça eksik taş büyür, saat kısalır.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "tas-geri-al",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "cp-restore",
+   "optional": true,
+   "title": "Eksik taşını geri al",
+   "text": "Eksik taşla başlayacaksan en değerli eksik taşını başlamadan önce puanla geri alabilirsin. Piyon 6, at ve fil 12, kale 18 puandır.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "brifing-sorusu",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "brief-case",
+   "optional": true,
+   "title": "Brifing sorusu",
+   "text": "İstersen göreve başlamadan bir vaka sorusu cevaplarsın; doğru cevap puan kazandırır, yanlış cevap biraz götürür. Bu adım isteğe bağlıdır.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "basla",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "mission-start",
+   "title": "Göreve başla",
+   "text": "Hazırsan göreve başla. Enter tuşu da görevi başlatır.",
+   "try": {
+    "action": "click",
+    "label": "Göreve başla"
+   },
+   "done": {
+    "type": "route",
+    "value": "#/oyna/*"
+   }
+  },
+  {
+   "id": "dusman",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "np-hasim-meta",
+   "title": "Karşındaki düşman",
+   "text": "Düşmanın gücü bir insanın çevrimiçi derecesiyle verilir: o derecedeki biri gibi çoğunlukla makul oynar, ara sıra büyük bir şeyi kaçırır. Tarzı, grubun kayıtlı tekniklerinden türetilen bir benzetmedir.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "durum-bandi",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "ps-band",
+   "title": "Şimdi ne yapmalı",
+   "text": "Bu bant sıranın kimde olduğunu ve o an ne beklendiğini söyler. Tahmin, plan ya da alarm geldiğinde burası değişir.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "tahmin",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "forecast",
+   "when": "forecast_pending",
+   "title": "Düşmanı oku",
+   "text": "Kritik anlarda saat durur ve düşmanın bir sonraki hamlesini tahmin etmen istenir. Tam isabet 3 puan, Yakın 1 puan kazandırır; tutmayan tahmin 2 puan götürür.",
+   "done": {
+    "type": "state",
+    "value": "forecast_answered"
+   }
+  },
+  {
+   "id": "plan",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "intent-nudge",
+   "when": "intent_due",
+   "title": "Planını beyan et",
+   "text": "Açılış teorisinden çıkınca bir kısa ve bir uzun vadeli plan seçersin. Sonraki hamlelerinin bu plana uyup uymadığı işaretlenir.",
+   "try": {
+    "action": "click",
+    "label": "Planını beyan et"
+   },
+   "done": {
+    "type": "state",
+    "value": "intent_declared"
+   }
+  },
+  {
+   "id": "alarm",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "alarm",
+   "when": "alarm_active",
+   "title": "Alarm",
+   "text": "Kazandıran bir an (mat ya da materyal) sezildiğinde süreli bir uyarı çıkar, çözüm söylenmez. Süresi içinde doğru hamleyi bulursan puan kazanırsın.",
+   "done": {
+    "type": "state",
+    "value": "alarm_answered"
+   }
+  },
+  {
+   "id": "yardim",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "purchase-bar",
+   "title": "Puanla yardım",
+   "text": "Seferde ipucu ve plan 8 puan, 60 saniyelik ek süre 5 puandır; ek süre bir oyunda en fazla üç kez alınır. Sefer oyunlarında hamle geri alınamaz.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "terk",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "resign",
+   "title": "Kaybetmek son değil",
+   "text": "Terk etmek için düğmeye iki kez basman gerekir. Kaybedersen görev açık kalır ve her kayıpta düşman biraz zayıflar.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "sonuc",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "end-outcome",
+   "when": "game_over",
+   "title": "Görev sonucu",
+   "text": "Bir görevi ilk kez kazanınca zorluğa göre 15 ile 35 puan alırsın; kayıp 3 puan götürür. Buradan sefere ya da sıradaki göreve geçebilirsin.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "ozet",
+   "screen": "oyna",
+   "route": "#/oyna/*",
+   "anchor": "end-debrief",
+   "when": "game_over",
+   "title": "Oyun sonu özeti",
+   "text": "Sefer sonucu kartı bu oyunda puanın nereden geldiğini kalem kalem yazar: görev sonucu, tahminlerin ve yardıma harcadıkların. Altında bakiyen ve puan defteri var; ayrıntılı değerlendirme görev dosyasında.",
+   "done": {
+    "type": "next"
+   }
+  },
+  {
+   "id": "degerlendirme",
+   "screen": "sefer",
+   "route": "#/sefer/gorev/*",
+   "anchor": "mission-debrief",
+   "optional": true,
+   "title": "Görev sonu değerlendirmesi",
+   "text": "Görev dosyasına döndüğünde son oyunun değerlendirmesini görürsün. Oyundan ölçülen gerçekler düz yazılır; grubun kayıtlarına yapılan benzetmeler ayrıca işaretlenir.",
+   "done": {
+    "type": "next"
+   }
+  }
+ ]
+}

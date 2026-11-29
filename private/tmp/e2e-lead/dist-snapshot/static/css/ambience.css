@@ -1,0 +1,86 @@
+/* Harekat atmosferi (ui/ambience.js): ortam katmani, canli akis, odaya giris, ekran gecisleri.
+ * Hareketler JS'ten (motion.loop / animate) gelir ve "hareketi azalt"ta hic baslamaz. */
+
+/* ------------------------------------------------------------ ortam katmani */
+.ambience { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.amb-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 75% at 50% 40%, transparent 55%, var(--amb-edge) 100%); }
+.amb-scan { position: absolute; left: 0; right: 0; top: 0; height: 18vh; opacity: var(--amb-scan-opacity); will-change: transform;
+  background: linear-gradient(180deg, transparent, var(--amb-scan) 70%, transparent); transform: translateY(-20vh); }
+:root[data-shift="gece"] .amb-vignette { opacity: 1; }
+:root[data-shift="sabah"] .amb-vignette { opacity: .55; }
+:root[data-shift="aksam"] .amb-vignette { opacity: .8; }
+
+/* ------------------------------------------------------------ marka satiri */
+.wordmark small { display: block; margin-top: 3px; font: 500 0.5625rem/1 var(--f-mono); letter-spacing: .16em; color: var(--ink-3); }
+
+/* ------------------------------------------------------------ canli akis (serit) */
+.strip-feed { display: flex; align-items: center; gap: var(--s-2); flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 var(--s-3);
+  border-left: 1px solid var(--line-2); font-size: var(--fs-xs); color: var(--ink-2); }
+.strip-feed ~ .strip-live .spacer { display: none; }
+.feed-clock { flex: none; color: var(--ink-1); font-size: var(--fs-micro); letter-spacing: .04em; }
+.feed-tag { flex: none; padding: 1px 6px; border: 1px solid var(--hasim-line); border-radius: var(--r-1);
+  font: 600 var(--fs-micro)/0.875rem var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-1); }
+.feed-view { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.feed-track { display: inline-flex; gap: var(--s-6); will-change: transform; }
+.feed-item { color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.feed-item b { color: var(--ink-1); font-weight: 600; }
+.feed-item:hover { color: var(--ink-1); text-decoration: none; }
+.feed-val { color: var(--ink-1); font-family: var(--f-mono); }
+.strip-feed.empty .feed-tag, .strip-feed.empty .feed-view { display: none; }
+@media (max-width: 69.9375em) { .strip-feed .feed-view, .strip-feed .feed-tag { display: none; } .strip-feed { flex: 0 0 auto; } }
+@media (max-width: 52.4375em) { .strip-feed { display: none; } }
+
+/* ------------------------------------------------------------ ilk giris */
+.arrival { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, var(--bg-1), var(--bg-0) 75%); color: var(--ink-1); cursor: pointer; }
+.arr-map { position: absolute; inset: 6% 4%; display: grid; place-items: center; overflow: hidden; }
+.arr-world { width: 100%; height: 100%; }
+.arr-land { fill: var(--wm-land); stroke: var(--wm-edge); stroke-width: .5; opacity: .8; }
+.arr-home { fill: color-mix(in srgb, var(--dost) 55%, var(--wm-land)); stroke: var(--dost); stroke-width: .8; }
+.arr-ping { fill: none; stroke: var(--dost); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; opacity: 0; }
+.arr-scan { position: absolute; left: 0; right: 0; top: 0; height: 100%;
+  background: linear-gradient(180deg, transparent 0 82%, color-mix(in srgb, var(--dost) 18%, transparent) 98%, var(--dost) 98% 100%); }
+.arr-core { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--s-4); padding: var(--s-6) var(--s-7);
+  min-width: min(520px, calc(100vw - 32px)); max-width: calc(100vw - 32px); border: 1px solid var(--line-2); border-radius: var(--r-2);
+  background: var(--wm-label-bg); box-shadow: var(--e3); }
+.arr-mark .brand-mark { color: var(--ink-1); }
+.arr-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 500 var(--fs-sm)/1.4 var(--f-mono); color: var(--ink-1); align-self: stretch; }
+.arr-log li { display: flex; gap: var(--s-2); }
+.arr-ok { color: var(--dost); }
+.arr-bar { align-self: stretch; height: 2px; background: var(--line-2); overflow: hidden; }
+.arr-bar i { display: block; height: 100%; background: var(--dost); transform-origin: left; }
+.arr-sign { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-2) var(--s-5);
+  border: 2px solid var(--sinyal); border-radius: var(--r-1); transform: rotate(-2deg); }
+.arr-sign small { font: var(--type-label); letter-spacing: var(--ls-stamp); text-transform: uppercase; color: var(--ink-2); }
+.arr-sign b { font: 600 var(--fs-xl)/1.1 var(--f-cond); letter-spacing: .1em; overflow-wrap: anywhere; text-align: center; }
+.arr-skip { position: absolute; right: var(--s-4); top: var(--s-4); display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--line-3); border-radius: var(--r-2); background: var(--bg-2); color: var(--ink-1); font: 500 var(--fs-sm)/1 var(--f-sans); cursor: pointer; }
+.arr-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.arrival.still .arr-scan { display: none; }
+
+/* donus girisi: ekrani ortmez */
+.arrival-quick { position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+.arq-scan { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--dost);
+  box-shadow: 0 0 24px 6px color-mix(in srgb, var(--dost) 35%, transparent); opacity: 0; }
+.arq-hello { position: absolute; left: 50%; top: calc(var(--strip) + 14px); transform: translateX(-50%); display: flex; flex-direction: column;
+  align-items: center; padding: var(--s-2) var(--s-4); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2);
+  box-shadow: var(--e2); opacity: 0; white-space: nowrap; max-width: calc(100vw - 32px); }
+.arq-hello small { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-2); }
+.arq-hello b { font: 600 var(--fs-sm)/1.3 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ------------------------------------------------------------ ekran gecisleri (View Transitions) */
+/* Ayni dil: eski ekran hafifce geri cekilip soner, yenisi asagidan yerine oturur. */
+/* Gecis kaplamasi dokunmayi tutmaz (#28): dokunus alttaki canli (yeni) ekrana gider. Kisa: 120/240 ms. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: vt-out var(--t-fast) var(--e-accel) both; }
+::view-transition-new(root) { animation: vt-in var(--t-panel) var(--e-decel) both; }
+@keyframes vt-out { to { opacity: 0; transform: scale(.992); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+.strip .counts { flex: none; white-space: nowrap; flex-wrap: nowrap; }
+@media (max-width: 79.9375em) { .strip-feed ~ .strip-live .counts { display: none; } }
+/* guvenli alanlar (#31): giris katmanlari centik ve durum cubugundan uzak durur */
+.arrival { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.arr-skip { top: calc(var(--s-4) + env(safe-area-inset-top, 0px)); right: calc(var(--s-4) + env(safe-area-inset-right, 0px)); }
+.arq-hello { top: calc(var(--strip) + 14px + env(safe-area-inset-top, 0px)); }

@@ -1,0 +1,25 @@
+{
+  "project": "webkit-iphone",
+  "test": "Yeni sürüm bildirimi",
+  "shown": true,
+  "reloaded": false,
+  "after": {
+    "waiting": true,
+    "url": "http://127.0.0.1:63345/sw.js"
+  },
+  "errors": [],
+  "shots": [
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/webkit-iphone/yeni-surum-bildirimi--yeni-surum.png",
+    "/private/tmp/satranc-prcheck/private/tmp/e2e-lead/shots/webkit-iphone/yeni-surum-bildirimi--yenilendi.png"
+  ],
+  "findings": [
+    {
+      "severity": "yuksek",
+      "message": "'Yenile' sayfayı yeni sürümle yeniden yüklemedi"
+    },
+    {
+      "severity": "orta",
+      "message": "Yenilemeden sonra hâlâ bekleyen service worker var"
+    }
+  ]
+}
