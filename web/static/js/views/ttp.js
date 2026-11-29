@@ -180,7 +180,9 @@ function fill(body, technique, opts, entry, state) {
     h("header.ttp-head", {},
       h("span.ttp-pop-id", {}, id),
       chess ? h("span.ttp-kind", {}, "Satranç tekniği") : h("span.ttp-kind", {}, "ATT&CK tekniği"),
-      h("h3.ttp-title", { id: titleId, lang: chess ? "tr" : "en" }, chess ? technique.name || technique.label : (nameEn || id))),
+      h("h3.ttp-title", { id: titleId, lang: chess ? "tr" : "en" }, chess ? technique.name || technique.label : (nameEn || id)),
+      // Dokunmatikte kart ekranin buyuk kismini kaplayabilir: acik bir kapatma dugmesi.
+      h("button.btn.sm.ghost.ttp-close", { type: "button", "aria-label": "Kartı kapat", onclick: () => closePop({ focusChip: true }) }, icon("close", "sm"))),
     tacticList.length ? h("div.ttp-tactics", {}, tacticList.map((t) => tacticBadge(t))) : null,
     summary ? h("p.ttp-summary", {}, summary)
       : state === "loading" ? h("div.ttp-skel", { "aria-hidden": "true" }, h("i"), h("i"), h("i.short"))

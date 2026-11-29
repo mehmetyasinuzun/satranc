@@ -50,9 +50,10 @@
   .split.play-layout { grid-template-columns: minmax(0, 1fr); }
   .play-layout .ps-rail { width: min(100%, max(var(--stage-w, 100%), 480px)); margin: var(--s-2) auto 0; }
   /* Dar ekranda bant tahtanin ustunde, sabit yukseklikte: metni degisse de tahta kaymaz. */
-  .board-col > .ps-band { order: -3; height: 60px; min-height: 0; overflow: hidden;
+  .board-col > .ps-band { order: -3; height: 64px; min-height: 0; overflow: hidden;
     width: min(100%, max(var(--stage-w, 100%), 480px)); margin: 0 auto var(--s-1); }
-  .board-col > .ps-band .ps-detail { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  /* iki satir: dar ekranda tahmin sorusunun ve alarmin metni bantta okunur (#25, #26) */
+  .board-col > .ps-band .ps-detail { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 }
 
 /* ------------------------------------------------------------ durum bandi */
@@ -177,7 +178,7 @@
 @media (max-width: 600px) {
   .play-title { display: none; }
   .ps-band { min-height: 44px; padding: var(--s-1) var(--s-2); gap: var(--s-2); }
-  .board-col > .ps-band { height: 52px; }
+  .board-col > .ps-band { height: 58px; }
   .ps-icon { width: 26px; height: 26px; }
   .ps-detail { font-size: var(--fs-xs); }
   .play-layout .cmdbar { padding: var(--s-1) var(--s-2); gap: var(--s-1); }
@@ -327,3 +328,109 @@
 :root[data-motion="reduced"] .btn.vault-busy::after { animation: none; }
 :root[data-motion="reduced"] .vault-notice, :root[data-motion="reduced"] .vault-lock,
 :root[data-motion="reduced"] .vault-lock-card, :root[data-motion="reduced"] .vault-nudge { transition: none; }
+
+/* ============================================================ dar ekran: tahmin ve alarm tahtayla birlikte (#25, #26)
+ * Soru karti ve alarm paneli dar ekranda tahtanin altinda kalir. Bant (tahtanin ustu) sorunun metnini ya da
+ * alarmin geri sayimini, komuta seridi (tahtanin alti) tahmin eylemlerini tasir. Ikisi de sabit yukseklikte:
+ * tahta yerinden oynamaz. Genis ekranda kart ve panel zaten tahtanin yaninda (yan serit). */
+.fc-dock { display: none; }
+@media (max-width: 1099px) {
+  .play-layout[data-state="read"] .cmdbar > .cmd-actions,
+  .play-layout[data-state="read"] .cmdbar > .cmd-state,
+  .play-layout[data-state="read"] .cmdbar > .cmd-caption { display: none; }
+  .play-layout[data-state="read"] .cmdbar > .fc-dock:not(:empty) { display: flex; }
+  .fc-dock { flex: 1 1 100%; align-items: center; gap: var(--s-1) var(--s-2); min-width: 0; min-height: 40px; }
+  /* -webkit-box bir flex satirinda WebKit'te daralmiyor ve dugmeyi disari itiyordu: duz blok, iki satir sinirli */
+  .fc-dock-hint { flex: 1 1 0; min-width: 0; font-size: var(--fs-xs); line-height: 1.3; color: var(--ink-2);
+    display: block; overflow: hidden; max-height: 2.6em; overflow-wrap: anywhere; }
+  .fc-dock .btn { flex: none; min-height: 40px; }
+  .fc-dock-send { animation: ps-arrive var(--t-panel) var(--e-decel) both; }
+}
+
+/* alarm geri sayimi (bantta) */
+.ps-count { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px var(--s-2); border-radius: var(--r-pill);
+  border: 1px solid var(--hasim); color: var(--hasim); background: var(--hasim-wash); white-space: nowrap; }
+.ps-count .icon { align-self: center; }
+.ps-count-num { font: var(--type-data); font-size: var(--fs-lg); min-width: 2ch; text-align: right; }
+.ps-count small { font-size: var(--fs-xs); }
+.ps-count-low { animation: ps-count-beat 1s var(--e-standard) infinite; }
+.ps-count-over { opacity: .6; border-style: dashed; }
+@keyframes ps-count-beat { 50% { background: color-mix(in srgb, var(--hasim) 30%, transparent); } }
+
+/* ============================================================ yatay telefon (#23)
+ * Yukseklik ~340 px: tahta solda tam boy, sagda ustten alta dusman plakasi, bant, yan serit (kaydirilir),
+ * senin plakan ve komuta seridi. Tahta sutunu "display: contents" ile cozulur; cocuklari izgaraya yerlesir. */
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  :root[data-focus="1"] .view-oyna { padding: var(--s-2) var(--s-2) 0; }
+  .split.play-layout {
+    --ls-h: calc(100dvh - var(--strip) - var(--s-2) * 2);
+    display: grid; grid-template-columns: var(--ls-h) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: var(--s-1) var(--s-3);
+    height: var(--ls-h); align-items: stretch;
+  }
+  .split.play-layout .board-col { display: contents; --bd-max-h: var(--ls-h); }
+  .play-layout .board-col > .board-stage { grid-column: 1; grid-row: 1 / -1; align-self: center; width: 100%; }
+  .play-layout .board-col > .plate-slot:has(+ .board-stage) { grid-column: 2; grid-row: 1; width: 100%; margin: 0; }
+  .play-layout .board-col > .ps-band { grid-column: 2; grid-row: 2; width: 100%; margin: 0; height: 58px; }
+  .play-layout .ps-rail { grid-column: 2; grid-row: 3; width: auto; margin: 0; min-height: 0; overflow-y: auto;
+    overscroll-behavior: contain; }
+  .play-layout .board-col > .board-stage + .plate-slot { grid-column: 2; grid-row: 4; width: 100%; margin: 0; }
+  .play-layout .board-col > .cmdbar { grid-column: 2; grid-row: 5; width: 100%; margin: 0; }
+  .split.play-layout:not(.focus) .play-panel { grid-column: 1 / -1; grid-row: 6; }
+  .play-layout .nameplate { min-height: 0; padding-block: 2px; }
+  .play-layout .cmdbar { min-height: 40px; padding: 2px var(--s-2); }
+  .play-layout .cmd-caption { display: none; }
+  /* sonuc karti tahtanin icinde (≈280 px): muhur kucuk, dusman satiri raporda */
+  .ps-seal-host { min-height: 0; margin-bottom: 0; }
+  .ps-seal-host .fx-seal { scale: .5; margin: -32px; }
+  .endcard .ps-end-actor, .endcard .ot-line { display: none; }
+  .play-layout .endcard .inner { padding: var(--s-2) var(--s-3); max-height: calc(100% - 8px); overflow-y: auto; }
+  .play-layout .endcard .row { gap: var(--s-1); }
+  .play-layout .endcard .row .btn { min-height: 32px; padding-block: 0; }
+  .ps-outcome .term { margin-bottom: var(--s-1); font-size: var(--fs-base); }
+  .ps-cp-outcome { margin-bottom: var(--s-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .ps-count-low, :root:not([data-motion="full"]) .fc-dock-send { animation: none; }
+}
+:root[data-motion="reduced"] .ps-count-low, :root[data-motion="reduced"] .fc-dock-send { animation: none; }
+
+/* ============================================================ kurulum: ana eylem dar ekranda hep gorunur (#29)
+ * Tek sutunda "Oyunu başlat / Brifinge geç" sayfanin en altinda kalir; telefonda alt gezinmenin ustunde sabit
+ * bir serit olur. Bildirimler bu seridin ustune cikar, dugmeyi ortmez. */
+@media (max-width: 1023px) {
+  .orders .preview > .ps-start {
+    position: fixed; z-index: 30; left: var(--s-2); right: var(--s-2); width: auto;
+    bottom: calc(var(--s-2) + env(safe-area-inset-bottom)); box-shadow: var(--e3);
+  }
+  .view-oyna:has(.orders .ps-start) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* .appear animasyonu (transform) "fixed" dugmeyi .orders'a hapsediyor (WebKit): dar ekranda kapali */
+  .orders.appear:has(.ps-start) { animation: none; }
+}
+@media (max-width: 839px) {
+  .orders .preview > .ps-start { bottom: calc(56px + var(--s-2) + env(safe-area-inset-bottom)); }
+  body:has(.orders .ps-start) .toasts { bottom: calc(56px + 64px + env(safe-area-inset-bottom)); }
+}
+
+/* kurulum: guc gostergesi (insan derecesi) */
+.readout .ps-human { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); font-size: var(--fs-xs); }
+.ps-strength-note { margin: var(--s-1) 0 0; }
+
+/* ============================================================ oyun ekraninda bildirimler tahtayi ortmez
+ * Dar ekranda bildirimler altta tahtanin, tahmin eylemlerinin ve komuta seridinin ustune dusuyordu (yatay
+ * telefonda kareleri ortup dokunuslari yutuyordu): oyun ekraninda ustte, bandin uzerinde gorunur. */
+@media (max-width: 1099px) {
+  body:has(.play-layout) .toasts { top: calc(var(--strip) + var(--s-2) + env(safe-area-inset-top)); bottom: auto; }
+}
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  /* yatay telefon: sag sutunda, yan seridin ustunde (plakalari, bandi ve komuta seridini ortmez) */
+  body:has(.play-layout) .toasts { left: auto; right: var(--s-2); width: min(360px, 48vw); top: auto;
+    bottom: calc(40px + 44px + var(--s-1) * 3 + var(--s-2)); }
+}
+
+/* yatay telefonda terfi secenekleri dokunmatik hedef boyunda (44 px) */
+@media (max-width: 1099px) and (orientation: landscape) and (max-height: 520px) {
+  .play-layout .bd-promo { width: max(12.5%, 44px); }
+  .play-layout .bd-promo[style*="left: 87.5%"] { left: auto !important; right: 0; }
+  .play-layout .bd-promo-opt { min-height: 44px; }
+}
