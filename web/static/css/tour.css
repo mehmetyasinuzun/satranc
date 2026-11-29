@@ -15,6 +15,11 @@
   border: 1px solid var(--line-3); border-top: 3px solid var(--sinyal); border-radius: var(--r-2); background: var(--bg-2);
   box-shadow: var(--e3); color: var(--ink-1); pointer-events: auto;
   transition: transform var(--t-panel) var(--e-standard); }
+/* Tur acikken bildirimler kartin ustunde; telefonda kart alttaysa bildirimler uste tasinir */
+body:has(.tour) .toasts { z-index: 430; }
+@media (max-width: 37.5em) {
+  body:has(.tour.card-low) .toasts { top: calc(var(--strip) + var(--s-2) + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
 .tour-card.is-docked { width: min(560px, calc(100vw - 16px)); max-height: 42vh; }
 .tour-card.is-side { width: min(380px, 46vw); max-height: calc(100vh - 16px - var(--strip)); gap: var(--s-1); padding: var(--s-2) var(--s-3); }
 /* telefon yatay: kisa kart, metin bir kademe kucuk; ilerleme sayisi kalir, cubuk gizlenir */
