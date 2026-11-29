@@ -14,12 +14,69 @@ Uc tanimlamaz; ``web.routes.play`` canli oyun akisinda bunlari cagirir. Durum
 
 from __future__ import annotations
 
+import hashlib
+import threading
 from typing import Any, Optional
 
 import chess
+import chess.engine
 
 from core import forecast, intent, openings
 from profiling import matrix
+
+# ---------------------------------------------------------------- karar motoru
+#
+# Tahmin sorusu ve alarm karari motorun degerlendirmesine dayanir. Oyun motorlari
+# sureyle ve birden cok is parcacigiyla arar; ayni konum iki kez farkli sonuc
+# verebilir ve soru bazen cikip bazen cikmaz (P27). Kararlar bu yuzden ayri, tek
+# is parcacikli bir motorla, her aramadan once temizlenen karma tablosuyla ve
+# dugum sinirli aramayla verilir: ayni konum her zaman ayni karari verir.
+
+#: Karar aramasinin dugum siniri (yaklasik derinlik 8, uc satir; yerelde onlarca ms).
+DECISION_NODES = 8_000
+#: Oyunun ilk tahmin sorusundan sonraki kritik anlarin bu kadari, oyuna ozgu tohumla
+#: atlanir: ayni oyun ayni karari verir, ama hangi anin sorulacagi oyundan oyuna degisir.
+FORECAST_SKIP_SHARE = 0.2
+
+_decision_pool: Any = None
+_decision_lock = threading.Lock()
+
+
+def _engine_pool() -> Any:
+    global _decision_pool
+    from core.engine import EnginePool
+    with _decision_lock:
+        if _decision_pool is None or getattr(_decision_pool, "_closed", False):
+            _decision_pool = EnginePool(size=1, threads_per_engine=1, hash_mb=16, name="decision")
+        return _decision_pool
+
+
+class DecisionEngine:
+    """``pool.evaluate`` yerine gecen tekrarlanabilir degerlendirme (``should_ask`` ve alarm icin)."""
+
+    def __init__(self, nodes: int = DECISION_NODES) -> None:
+        self.nodes = nodes
+
+    def evaluate(self, board: chess.Board, profile: Any = "scan", multipv: Optional[int] = None,
+                 root_moves: Any = None) -> Any:
+        from core import engine as eng
+        prof = profile if isinstance(profile, eng.AnalysisProfile) else eng.get_profile(profile)
+        result, count = eng.prepare_eval(board, prof, multipv, None)
+        if count == 0:
+            return result
+        with _engine_pool().acquire() as engine:
+            infos = engine.analyse(board, chess.engine.Limit(nodes=self.nodes), multipv=count, game=object())
+        return eng.fill_eval(result, infos, prof)
+
+
+def decider(pool: Any) -> Any:
+    """Oyun akisi bir motor havuzu verdiyse kararlar tekrarlanabilir motorla alinir; vermediyse kurallar."""
+    return DecisionEngine() if pool is not None else None
+
+
+def _seeded(live: dict[str, Any], ply: int, what: str) -> float:
+    digest = hashlib.sha256(f"{what}:{live.get('id')}:{live.get('created_at')}:{ply}".encode()).hexdigest()
+    return int(digest[:8], 16) / 0xFFFFFFFF
 
 MAX_LINE = 4
 
@@ -52,11 +109,16 @@ def ask(live: dict[str, Any], board: chess.Board, pool: Any) -> Optional[dict[st
     """Kullanicinin hamlesinden sonra (sira dusmanda) tahmin sorulacak mi."""
     if not is_mission(live):
         return None
+    last = last_asked_ply(live)
     try:
-        prompt = forecast.should_ask(board, user_color(live), pool=pool, last_asked_ply=last_asked_ply(live))
+        prompt = forecast.should_ask(board, user_color(live), pool=decider(pool), last_asked_ply=last)
     except ValueError:
         return None
     if prompt is None:
+        return None
+    # Oyunun ilk kritik ani her zaman sorulur; sonrakilerin bir kismi oyuna ozgu tohumla atlanir
+    # (mat haric). Ayni oyun, ayni hamleler: ayni karar; baska oyunda baska anlar sorulur.
+    if last is not None and prompt["reason"] != "mate" and _seeded(live, board.ply(), "tahmin") < FORECAST_SKIP_SHARE:
         return None
     return {**prompt, "index": len(board.move_stack)}
 
@@ -300,7 +362,7 @@ def detect_alarm(live: dict[str, Any], board: chess.Board, pool: Any, now_ms: in
     if not alarm_due(live, board):
         return None
     cfg = _alarm_config()
-    evaluation = pool.evaluate(board, "scan", multipv=int(cfg["multipv"]))
+    evaluation = (decider(pool) or pool).evaluate(board, "scan", multipv=int(cfg["multipv"]))
     best = evaluation.best
     if best is None or best.move is None:
         return None
