@@ -34,6 +34,9 @@
     justify-content: center; justify-items: stretch; align-items: start;
   }
   .split.play-layout.focus { --ps-board: calc(100dvh - var(--strip) - 196px); }
+  /* 196 px = ust bosluk 12 + iki plaka 2x40 + aralar 3x4 + komuta seridi 6+44 + alt bosluk 12. Genel .view'in
+     48 px alt boslugu kalsaydi sutun 6 px uzun olur, sigan oyun ekrani #main'i kaydirirdi (#81). */
+  :root[data-focus="1"] .view-oyna:has(> .split.play-layout.focus) { padding-bottom: var(--s-3); }
   /* komuta seridi tek satir: altyazi yan seritte */
   .split.play-layout .cmdbar { flex-wrap: nowrap; }
   .ps-rail > .cmd-caption { order: 0; flex: none; white-space: normal; opacity: 1; transform: none; overflow: visible;
