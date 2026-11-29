@@ -229,7 +229,9 @@ function persistPrompt(game = {}) {
         + "Tarayıcıdan bu veriyi “kalıcı” tutmasını isteyelim: yer daralınca bile silmez."),
       h("div.vault-actions", {}, later, yes));
     let answered = null;
-    const { close } = modal(body, { label: "Veriyi koru", onClose: () => resolve(answered ?? false) });
+    const { close } = modal(body, { label: "Veriyi koru", onClose: () => { openPrompt = null; resolve(answered ?? false); } });
+    // Baska bir oyuna gecilirse istem kapanir ve sonraki oyun sonunda yeniden sorulur (#27).
+    openPrompt = () => { saveLocal({ persistAsked: null }); close(); };
     yes.addEventListener("click", async () => {
       yes.disabled = true;
       answered = await askPersistence();
@@ -266,6 +268,7 @@ function reminderCard(state, last, gamesSince) {
 }
 
 let gameEndTimer = null;
+let openPrompt = null;     // acik kalici depolama istemini kapatir (yeni oyuna gecince)
 
 /**
  * Oyun bitti (play.js). ``rail``: oyun ekraninin yan seridi (kart orada belirir).
@@ -275,11 +278,16 @@ export function onGameEnd(game, { rail = null, delay = 5200 } = {}) {
   if (!game || game.status === "active") return;
   const st = saveLocal({ gamesSince: (local().gamesSince || 0) + 1 });
   clearTimeout(gameEndTimer);
+  // Istem biten oyuna baglidir (#27): o oyunun ekrani hala aciksa gosterilir; araya yeni oyun ya da rovans
+  // girdiyse (ayni gorunum, yeni oyun) hic gosterilmez.
+  const onScreen = () => rail?.isConnected && (!game.live_id || new RegExp(`/oyna/${game.live_id}(?:$|[?/])`).test(location.hash));
   gameEndTimer = setTimeout(async () => {
-    if (!rail?.isConnected) return;
+    gameEndTimer = null;
+    if (!onScreen()) return;
     if (browserRuntime && !st.persistAsked) {
       const { supported, persisted } = await storageStatus();
       if (supported && !persisted) {
+        if (!onScreen()) return;
         saveLocal({ persistAsked: new Date().toISOString() });
         await persistPrompt(game);
         return;
@@ -288,10 +296,17 @@ export function onGameEnd(game, { rail = null, delay = 5200 } = {}) {
     const now = local();
     const last = await lastBackup();
     if (!reminderDue({ ...now, lastBackup: last })) return;
-    if (!rail.isConnected || rail.querySelector(".vault-nudge")) return;
+    if (!onScreen() || rail.querySelector(".vault-nudge")) return;
     saveLocal({ lastReminder: new Date().toISOString(), regionCleared: false });
     rail.append(reminderCard(now, last, now.gamesSince || 0));
   }, delay);
+}
+
+/** Yeni bir oyun ekrani acildi (play.js): bekleyen oyun sonu istemi iptal edilir (#27). */
+export function forgetGameEnd() {
+  clearTimeout(gameEndTimer);
+  gameEndTimer = null;
+  openPrompt?.();
 }
 
 /** Sefer sonucu (campaignPlay.js): yeni bolge acildiysa bir bolge temizlenmistir. */

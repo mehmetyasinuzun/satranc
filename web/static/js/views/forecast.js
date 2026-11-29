@@ -27,6 +27,9 @@ const colorOf = (symbol) => (symbol ? (symbol === symbol.toUpperCase() ? "w" : "
 export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraShapes = () => [] }) {
   const body = h("div.fc-body");
   const el = h("section.fc", { "aria-live": "polite", hidden: true }, body);
+  // Dar ekranda komuta seridinin yerine gecen tek satir: adim ve "Tahmini gönder / Geri al / Geç".
+  // Tahtanin hemen altinda, sabit yukseklikte durur: soru acikken eylemler kaydirmadan gorunur (#26).
+  const dock = h("div.fc-dock", { role: "group", "aria-label": "Tahmin" });
   let prompt = null;
   let picks = [];        // [{ from, to, uci }]
   let from = null;
@@ -130,8 +133,17 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
   // ------------------------------------------------------------ cizim
 
   function hint(text) {
-    const slot = body.querySelector(".fc-hint");
-    if (slot) slot.textContent = text;
+    for (const slot of [body.querySelector(".fc-hint"), dock.querySelector(".fc-dock-hint")]) if (slot) slot.textContent = text;
+  }
+
+  function renderDock() {
+    if (phase !== "asking") { dock.replaceChildren(); return; }
+    dock.replaceChildren(
+      h("span.fc-dock-hint", { "aria-live": "polite" }, stepText()),
+      picks.length || from ? h("button.btn.sm.ghost.fc-dock-undo", { type: "button", onclick: () => undo(), "aria-label": "Geri al" }, icon("undo", "sm")) : null,
+      h("button.btn.sm.ghost.fc-dock-skip", { type: "button", onclick: () => skip() }, "Geç"),
+      h("button.btn.sm.primary.fc-dock-send", { type: "button", disabled: !picks.length, onclick: () => submit() },
+        icon("check", "sm"), h("span", {}, "Tahmini gönder")));
   }
 
   function stepText() {
@@ -143,6 +155,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
   }
 
   function render() {
+    renderDock();
     if (phase === "asking") {
       body.replaceChildren(
         // Durum bandi zaten "Düşmanı oku" diyor; panel sorunun kendisini tasir.
@@ -208,6 +221,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     from = null;
     el.hidden = true;
     body.replaceChildren();
+    dock.replaceChildren();
     board.setArrows(extraShapes());
   }
 
@@ -233,6 +247,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     if (!result) return;
     const g = GRADE[result.grade] || GRADE.miss;
     phase = "revealed";
+    dock.replaceChildren();
     unlisten();
     el.hidden = false;
     const plies = result.plies || null;
@@ -270,6 +285,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
 
   return {
     el,
+    dock,
     ask,
     reveal,
     close,

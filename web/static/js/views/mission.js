@@ -342,6 +342,8 @@ export function createMission({ liveId, board, hooks }) {
 
   return {
     strip,
+    /** Dar ekranda komuta seridine giren tahmin eylemleri (forecast.js). */
+    dock: fc.dock,
     sheets: [intentSheet, treeSheet],
     onState,
     /** Kullanici hamle yapmadan once: acik kalan tahmin sonucu kapanir. */

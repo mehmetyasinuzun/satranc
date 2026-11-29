@@ -79,3 +79,8 @@
 :root[data-motion="reduced"] .ttp-pop, :root[data-motion="reduced"] .ttp-chip { transition: none; }
 :root[data-motion="reduced"] .ttp-pop { transform: none; }
 :root[data-motion="reduced"] .ttp-skel i { animation: none; }
+
+/* kapatma dugmesi: basligin sag ustunde, dokunmatikte 44 px hedef */
+.ttp-head { position: relative; padding-right: 40px; }
+.ttp-close { position: absolute; top: -6px; right: -10px; min-width: 36px; min-height: 36px; padding: 0; justify-content: center; }
+@media (pointer: coarse) { .ttp-close { min-width: 44px; min-height: 44px; top: -10px; right: -12px; } }

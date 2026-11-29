@@ -21,7 +21,7 @@ import { createCampaignPlay } from "./campaignPlay.js";
 import { createStateBand, stateOf } from "./playState.js";
 import * as fx from "../ui/fx.js";
 import { setEngineThinking } from "../shell.js";
-import { onGameEnd as vaultGameEnd } from "../core/vault.js";
+import { onGameEnd as vaultGameEnd, forgetGameEnd } from "../core/vault.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState } from "./common.js";
 
 let keys = null;
@@ -54,6 +54,7 @@ export function unmount({ keepFocus = false } = {}) {
     ctx.mission?.destroy();
     ctx.alarm?.destroy();
     ctx.fx?.forEach((handle) => handle.cancel());
+    clearInterval(ctx.alarmChip?.timer);
     ctx.campaign?.destroy();
     ctx.dropWide?.();
     ctx.removeDrawerLayer?.();
@@ -181,14 +182,14 @@ async function mountSetup(query) {
   const previewBoard = h("div");
   const summary = h("dl.kv");
   const startLabel = h("span", {}, "Oyunu başlat");
-  const start = h("button.btn.primary.lg.wide", { onclick: () => (form.mode === "mission" ? brief() : begin()) },
+  const start = h("button.btn.primary.lg.wide.ps-start", { onclick: () => (form.mode === "mission" ? brief() : begin()) },
     startLabel, h("span.kbd", {}, "⏎"));
   const fenNote = form.fen ? h("div.notice.warn", {}, icon("pin", "sm"),
     h("div", {}, "Özel bir pozisyondan başlıyor. Bu oyun yardımlı sayılır ve profil ölçümüne katılmaz.")) : null;
 
   function refresh() {
     const s = list[form.strength] || {};
-    readout.textContent = s.elo ? String(s.elo) : "MAKS";
+    readout.replaceChildren(...(s.elo ? [String(s.elo), h("small.ps-human", {}, " · insan düzeyi")] : ["MAKS"]));
     label.textContent = s.label || "";
     const mine = store.get("profile")?.rating_estimate;
     const gap = s.elo && mine ? s.elo - mine : null;
@@ -203,8 +204,8 @@ async function mountSetup(query) {
     summary.replaceChildren(
       h("dt", {}, "Taraf"), h("dd", {}, { white: "Beyaz", black: "Siyah", random: "Rastgele" }[form.color]),
       h("dt", {}, "Düşman"), h("dd", {}, form.adversary
-        ? `${form.adversary.name} · ${form.adversary.country_tr || "ülke bilinmiyor"} · güç ${s.elo || "tam"}`
-        : `Stockfish ${s.elo || "tam güç"} · ${s.label || ""}`),
+        ? `${form.adversary.name} · ${form.adversary.country_tr || "ülke bilinmiyor"} · ${s.elo ? `güç ~${s.elo} (insan derecesi)` : "güç tam"}`
+        : s.elo ? `Stockfish · ${s.elo} insan düzeyi · ${s.label || ""}` : `Stockfish · ${s.label || "tam güç"}`),
       h("dt", {}, "Zaman"), h("dd", {}, tc?.key === "none" ? "Süresiz" : tc?.label || ""),
       h("dt", {}, "Tür"), h("dd", {}, form.mode === "opening" ? (form.goal ? form.goal.name : "açılış seçilmedi")
         : form.mode === "mission" ? "Görev: tahmin ve plan beyanı" : "Serbest"),
@@ -272,7 +273,9 @@ async function mountSetup(query) {
         step(1, "Taraf", h("div.side-pick", {}, sideButtons)),
         step(2, "Düşman", adversaryPicker.el),
         step(3, "Düşman gücü", h("div.strength", {}, h("div.readout", {}, readout, label), slider,
-          scaleFor(list), advice)),
+          scaleFor(list), advice,
+          h("p.small.faint.ps-strength-note", {}, "Güç, insan derecesiyle ölçülür: düşman, Lichess'te bu dereceye sahip bir oyuncu kadar ve onun gibi hata yapar."),
+          h("p.small.faint.ps-strength-note", {}, "Ölçek: Lichess hızlı oyun derecesi (insan). Stockfish'in kendi derecesi değildir."))),
         step(4, "Zaman", h("div.tc-grid", {}, tcButtons)),
         step(5, "Oyun türü", h("div", {}, modeSeg, modeBody)),
         step(6, "Seçenekler", h("div.stack", {},
@@ -283,12 +286,13 @@ async function mountSetup(query) {
   refresh();
   keys.key("enter", () => (briefed ? begin(briefed.start) : form.mode === "mission" ? brief() : begin()), "Oyunu başlat");
   keys.key("escape", () => briefed?.close(), "Brifingden ayarlara dön");
-  if (query.yeni && !active) setTimeout(() => start.focus(), 60);
+  // Odak kaydirmadan (#29): dar ekranda ana dugme zaten ekranin altinda sabit durur (play.css).
+  if (query.yeni && !active) setTimeout(() => start.focus({ preventScroll: true }), 60);
 }
 
 function scaleFor(list) {
-  // Etiketler kaydiricinin gercek konumlarinda: aralik esit degil (800…2700, MAKS).
-  const marks = list.map((s, i) => [s, i]).filter(([s]) => [800, 1500, 2100, null].includes(s.elo));
+  // Etiketler kaydiricinin gercek konumlarinda: aralik esit degil (600…2400, MAKS).
+  const marks = list.map((s, i) => [s, i]).filter(([s]) => [800, 1400, 2000, null].includes(s.elo));
   return h("div.scale", {}, marks.map(([s, i]) => h("span", {
     style: { left: `calc(${(i / (list.length - 1)) * 100}% + ${8 - (i / (list.length - 1)) * 16}px)` },
   }, s.elo ? String(s.elo) : "MAKS")));
@@ -298,6 +302,7 @@ function scaleFor(list) {
 
 async function mountGame(liveId) {
   let state;
+  forgetGameEnd();
   // Odak kipi ilk karede kararlasir (kenar cubugu kayarak kapanmaz): iskelet de, tahta da son
   // genislikte cizilir, ilk hamlede bir sey yer degistirmez.
   const focusOn = setting("playFocus") !== false;
@@ -323,9 +328,9 @@ async function mountGame(liveId) {
   const actor = state.adversary;
   const enginePlate = actor
     ? nameplate({ name: actor.name, sub: [actor.country_tr || "ülke bilinmiyor", actor.style_label,
-      `güç ${state.engine_elo || "tam"}`].filter(Boolean).join(" · "),
+      state.engine_elo ? `güç ~${state.engine_elo} (insan derecesi)` : "güç tam"].filter(Boolean).join(" · "),
     color: state.user_color === "white" ? "black" : "white", tag: { text: "DÜŞMAN", kind: "hasim" }, lang: "en" })
-    : nameplate({ name: "Stockfish", sub: `${state.engine_elo || "tam güç"} · ${strength.label || "sınırsız"}`,
+    : nameplate({ name: "Stockfish", sub: state.engine_elo ? `${state.engine_elo} insan düzeyi · ${strength.label || ""}` : strength.label || "tam güç",
       color: state.user_color === "white" ? "black" : "white", engine: true, tag: { text: "DÜŞMAN", kind: "hasim" } });
   const plates = state.user_color === "white" ? { white: userPlate, black: enginePlate } : { white: enginePlate, black: userPlate };
 
@@ -393,6 +398,8 @@ async function mountGame(liveId) {
   if (state.mode === "mission") {
     ctx.mission = createMission({ liveId, board, hooks: missionHooks(boardCol) });
     rail.append(ctx.mission.strip);
+    // Tahmin eylemleri ayrica komuta seridinde (yalniz dar ekranda gorunur; play.css).
+    cmdbar.append(ctx.mission.dock);
   }
   if (state.campaign) {
     ctx.campaign = createCampaignPlay({ liveId, hooks: { ui: ctx.ui, state: () => ctx.state,
@@ -463,9 +470,13 @@ function drawBand(state, { thinking = false } = {}) {
   const key = stateOf(state, { mine, thinking });
   ctx.ui.layout.dataset.state = key;
   const who = state.adversary?.name || "Düşman";
+  // Dar ekranda (telefon, tablet, yatay telefon) soru kartinin kendisi tahtanin altinda kalir: bant sorunun
+  // metnini, komuta seridi tahmin eylemlerini tasir (#26). Genis ekranda kart yan seritte, tahtanin yaninda.
+  const narrow = !window.matchMedia(WIDE).matches;
+  const question = state.mission?.forecast_pending?.text;
   const text = {
     mine: state.overtime ? "Süresiz devam: hamleni yap." : "Hamleni yap.",
-    read: "Saatler durdu. Düşmanın oynayacağı hamleyi tahtada işaretle ya da tahmini geç.",
+    read: narrow && question ? question : "Saatler durdu. Düşmanın oynayacağı hamleyi tahtada işaretle ya da tahmini geç.",
     alarm: state.alarm?.text || "",
     plan: state.mission?.intent?.due_reason || "Kısa ve uzun vadeli planını seç.",
     thinking: `${who} hamlesini seçiyor…`,
@@ -474,9 +485,32 @@ function drawBand(state, { thinking = false } = {}) {
       : state.termination || "",
   }[key];
   const action = key === "plan" && ctx.mission
-    ? h("button.btn.sm.primary", { onclick: () => ctx.mission.declare() }, "Planları gör") : null;
+    ? h("button.btn.sm.primary", { onclick: () => ctx.mission.declare() }, "Planları gör")
+    : key === "alarm" && state.alarm ? alarmCountdown(state.alarm) : null;
   // Baslik buyuk harfe cevrilir: dusmanin (Ingilizce) adi ayrinti satirinda kalir ("MAGİC" olmasin).
   ctx.band.set(key, { text, action });
+}
+
+/**
+ * Bantta alarmin geri sayimi (#25): dar ekranda alarm paneli tahtanin altinda kalir; kalan sure bantta,
+ * tahtanin ustunde gorunur. Ayni alarm icin ayni oge (yeniden cizimde sayac sifirlanmaz).
+ */
+function alarmCountdown(alarm) {
+  if (ctx.alarmChip?.raised === alarm.raised_at) return ctx.alarmChip.el;
+  clearInterval(ctx.alarmChip?.timer);
+  const deadline = Date.now() + Math.max(0, Number(alarm.remaining_ms) || 0);
+  const num = h("b.ps-count-num", {}, "");
+  const el = h("span.ps-count", { role: "timer", "aria-label": "Alarmın kalan süresi" }, icon("clock", "sm"), num, h("small", {}, "sn"));
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    num.textContent = String(left);
+    el.classList.toggle("ps-count-low", left <= 5 && left > 0);
+    el.classList.toggle("ps-count-over", left === 0);
+    if (left === 0 || !ctx || ctx.disposed) clearInterval(ctx?.alarmChip?.timer);
+  };
+  tick();
+  ctx.alarmChip = { raised: alarm.raised_at, el, timer: setInterval(tick, 250) };
+  return el;
 }
 
 // ---------------------------------------------------------------- oyun icinde gezinme
@@ -791,6 +825,9 @@ async function onUserMove(uci) {
   ctx.enginePlate.setTurn(true);
   document.getElementById("turn-label").textContent = "Düşman düşünüyor";
   drawBand(ctx.state, { thinking: true });
+  // Sira dusmana gecti: tahta "hamle" kipinden cikar, on-hamle kipi devralir (#21: interactive acik kalinca
+  // ownPiece/targets yasal hamle listesine, yani bosa bakiyordu ve on-hamle hic girilemiyordu).
+  board.setInteractive(false);
   if (setting("premove") && ctx.state.mode !== "mission") board.enablePremove(ctx.state.user_color);
   const started = performance.now();
   let next;

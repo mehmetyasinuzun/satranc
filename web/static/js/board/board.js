@@ -963,10 +963,13 @@ export class Board {
     picker.style.left = `${x * 12.5}%`;
     picker.style[down ? "top" : "bottom"] = "0";
     let index = 0;
+    // Seciciyi acan dokunusun ardindan tarayici bir "click" daha gonderir ve ilk dugmeye (vezir) duser (#22).
+    // Bir secenek ancak isaretci secicinin ustunde basildiysa sayilir; klavye (detail 0) her zaman gecer.
+    let pressedHere = false;
     const choose = (piece) => { this.closePromotion(); this.commit(`${from}${to}${piece}`, false); };
     order.forEach((piece, i) => {
       const btn = h("button.bd-promo-opt", { role: "option", "aria-label": labels[piece], title: labels[piece],
-        onclick: (e) => { e.stopPropagation(); choose(piece); } },
+        onclick: (e) => { e.stopPropagation(); if (e.detail > 0 && !pressedHere) return; choose(piece); } },
       h("img", { src: `/static/pieces/${color}${piece.toUpperCase()}.svg`, alt: "" }));
       picker.appendChild(btn);
       animate(btn, [{ opacity: 0, transform: `translateY(${down ? -20 : 20}px)` }, { opacity: 1, transform: "none" }],
@@ -983,6 +986,7 @@ export class Board {
       }
     };
     picker.addEventListener("keydown", keys);
+    picker.addEventListener("pointerdown", (e) => { e.stopPropagation(); pressedHere = true; });
     this.promotion = { picker, keys };
     this.root.classList.add("dim");
     this.ui.appendChild(picker);
