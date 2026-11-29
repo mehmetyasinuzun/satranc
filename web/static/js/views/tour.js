@@ -117,7 +117,9 @@ export function tourOfferBanner() {
       h("span.small", {}, "Kısa bir tur: harita, görev dosyası ve oyunda seni bekleyenler. İstediğin an bırakabilirsin.")),
     h("div.row", {},
       h("button.btn.primary", { type: "button", "data-tour": "tour-start", onclick: () => startTour({ restart: true }) }, "Turu başlat"),
-      h("button.btn.ghost", { type: "button", onclick: decline }, "Şimdi değil")));
+      // telefonda yalniz carpi gorunur; adi her boyutta "Şimdi değil"
+      h("button.btn.ghost.tour-offer-later", { type: "button", "aria-label": "Şimdi değil", onclick: decline },
+        h("span.tour-offer-later-text", {}, "Şimdi değil"), icon("close", "sm"))));
   return banner;
 }
 
@@ -161,7 +163,9 @@ function mount() {
   document.addEventListener("click", onClick, true);
   ui.mo = new MutationObserver(schedule);
   ui.mo.observe(document.getElementById("main") || document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class", "aria-expanded"] });
-  if (!reduced()) animate(card, [{ opacity: 0 }, { opacity: 1 }], { duration: tokenMs("--t-view", 320), easing: token("--e-decel") });
+  // Kartin saydamligi hic oynatilmaz: arka planda ya da kisitli bir sekmede animasyon yarida takilirsa
+  // kart yari saydam kalir ve alttaki metinle karisir (#65). Giris yalniz kucuk bir kaymadir.
+  if (!reduced()) animate(card, [{ translate: "0 8px" }, { translate: "0 0" }], { duration: tokenMs("--t-view", 320), easing: token("--e-decel") });
 }
 
 function unmount() {
@@ -279,7 +283,7 @@ function fill(step, { watcher = false } = {}) {
     ui.text.textContent = step.text;
     ui.title.tabIndex = -1;
     announce(`${step.title}. ${step.text}`);
-    if (!reduced()) animate(ui.card, [{ opacity: 0.4 }, { opacity: 1 }], { duration: tokenMs("--t-base", 180) });
+    if (!reduced()) for (const el of [ui.title, ui.text]) animate(el, [{ translate: "0 4px" }, { translate: "0 0" }], { duration: tokenMs("--t-base", 180) });
   }
   const waits = step.done.type !== "next";
   ui.tryLine.hidden = !step.try;

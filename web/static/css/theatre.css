@@ -142,6 +142,8 @@
 .tm-panel .cp-mission { padding: var(--s-3); }
 
 /* siradaki gorev seridi */
+.cp-current-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.cp-current.is-running { border-color: var(--sinyal); }
 .cp-current-mark { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 2px solid var(--sinyal);
   font: 600 var(--fs-sm)/1 var(--f-mono); color: var(--ink-1); background: var(--bg-2); }
 
@@ -149,8 +151,16 @@
   .tm-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 37.5em) {
+  /* telefon: harita ilk ekranda gorunsun; siradaki hedef kisa ama one cikar (#66) */
+  .cp-head .ch-sub { display: none; }
+  .cp-current { margin: var(--s-2) 0 var(--s-3); padding: var(--s-2) var(--s-3); }
+  .cp-current-row { gap: var(--s-2); margin-top: 0; }
+  .cp-current-row .grow { flex-basis: 100%; }
+  .cp-current-mark, .cp-current-meta { display: none; }
+  .cp-current-title { font-size: var(--fs-base); margin-bottom: 0; }
+  .ch-nav-slot { margin-top: var(--s-2); }
   .tm-stage { padding: var(--s-2); }
-  .wm { height: 420px; }
+  .wm { height: min(420px, 55svh); } /* kucuk telefonda Türkiye ilk ekranda */
   .wm.wm-compact { height: 240px; }
   .wm-pool { max-width: calc(100% - 70px); }
 }

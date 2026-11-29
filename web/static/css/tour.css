@@ -43,6 +43,17 @@
 .tour-offer b { color: var(--ink-1); }
 .tour-offer .small { color: var(--ink-2); }
 .tour-offer-mark { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--sinyal); border-radius: 50%; color: var(--ink-1); }
+.tour-offer-later svg { display: none; }
+/* telefon: tek satir; aciklama ve isaret gizlenir, "Şimdi değil" carpiya doner (#66) */
+@media (max-width: 37.5em) {
+  .tour-offer { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-2); margin-bottom: var(--s-2); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); }
+  .tour-offer-mark, .tour-offer .small, .tour-offer-later-text { display: none; }
+  .tour-offer .grow { flex: none; }
+  .tour-offer b { font-size: var(--fs-sm); line-height: 1.25; }
+  .tour-offer .row { display: contents; }
+  .tour-offer-later { padding: 0; min-width: 44px; justify-content: center; }
+  .tour-offer-later svg { display: inline; }
+}
 
 /* ------------------------------------------------------------ Nasil oynanir */
 .ht-layout { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
