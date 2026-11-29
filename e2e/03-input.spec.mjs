@@ -144,9 +144,10 @@ test("Gerçek girdiyle oyun", async ({ page }, testInfo) => {
 
   f.check(!log.errors.length, "orta", `Konsol hataları: ${log.errors.slice(0, 4).join(" | ")}`);
   record(testInfo, { methods, errors: log.errors, shots, findings: f.items });
-  // Yatay iPhone'da tahta gorunur alana sigmiyor (bilinen kusur, rapordaki 1. madde): orada dokunma
-  // kaydirma konumuna gore tutar ya da tutmaz. Bulgu kayitta kalir, ama test bu yuzden rastgele kirilmaz.
+  // Yatay telefon duzeni (#23) duzeldi: her profilde kritik bulgu testi kirar.
+  // Yatay iPhone'da tahta gorunur alana sigmiyor (bilinen kusur #23; 13-play-fixes bunu ayrica dener): orada
+  // dokunma kaydirma konumuna gore tutar ya da tutmaz. Bulgular kayitta kalir, test bu yuzden kirilmaz.
   const known = testInfo.project.name === "webkit-iphone-land";
-  if (known) testInfo.annotations.push({ type: "bilinen-kusur", description: "yatay telefonda tahta sığmıyor; girdi bulguları kayıtta" });
+  if (known) testInfo.annotations.push({ type: "bilinen-kusur", description: "#23 yatay telefonda tahta sığmıyor; girdi bulguları kayıtta" });
   expect(known ? [] : f.items.filter((i) => i.severity === "kritik"), JSON.stringify(f.items)).toEqual([]);
 });

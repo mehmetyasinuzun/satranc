@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const OUT = join(ROOT, "e2e-output");
+export const OUT = join(ROOT, process.env.E2E_OUT || "e2e-output");
 export const LIVE = Boolean(process.env.E2E_URL);
 
 export const MATE_IN_ONE = "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"; // Ra8#
@@ -82,7 +82,11 @@ export async function waitApp(page) {
       return false;
     }
     return document.querySelector(".onb") || main.querySelector(".view");
-  }, null, { timeout: 150_000, polling: 100 });
+  }, null, { timeout: 150_000, polling: 100 }).catch(async (error) => {
+    // Takilan acilista hangi adimda kalindigi hata metninde gorunsun (or. "Python çalışma ortamı indiriliyor…").
+    const status = await page.locator("[data-runtime-status]").innerText().catch(() => "");
+    throw status ? new Error(`Uygulama açılmadı, açılış ekranında kaldı: "${status.replace(/\s+/g, " ").trim()}"`) : error;
+  });
 }
 
 /** Uygulamanin kendi api istemcisiyle istek (ayni profil, ayni Worker). */

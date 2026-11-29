@@ -11,7 +11,7 @@ import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-export const SNAPSHOT = join(dirname(fileURLToPath(import.meta.url)), "..", "e2e-output", "dist-snapshot");
+export const SNAPSHOT = join(dirname(fileURLToPath(import.meta.url)), "..", process.env.E2E_OUT || "e2e-output", "dist-snapshot");
 
 /** Calisma basinda kullanilacak kok: anlik kopya varsa o, yoksa dist/. */
 export const servedRoot = () => (existsSync(join(SNAPSHOT, "index.html")) ? SNAPSHOT : DIST);

@@ -21,7 +21,9 @@ export default class SummaryReporter {
     for (const a of test.annotations) {
       if (a.type.startsWith("bulgu-")) this.findings.push({ severity: a.type.slice(6), project, test: title, message: a.description });
     }
-    if (result.status === "failed" || result.status === "timedOut") {
+    // Yeniden denenecek bir denemenin hatasi bulgu sayilmaz; son denemeninki sayilir.
+    const willRetry = result.retry < test.retries && result.status !== "passed";
+    if (!willRetry && (result.status === "failed" || result.status === "timedOut")) {
       this.findings.push({ severity: "test", project, test: title, message: (result.error?.message || "").split("\n")[0].replace(/\u001b\[[0-9;]*m/g, "") });
     }
   }

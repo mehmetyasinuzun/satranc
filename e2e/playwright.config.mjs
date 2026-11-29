@@ -7,7 +7,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT || 8797);
 const LIVE = process.env.E2E_URL?.replace(/\/$/, "");
-export const OUT = "e2e-output";
+// E2E_OUT: cikti klasoru (varsayilan e2e-output); ayni anda iki calistirma birbirinin ciktisini silmesin.
+export const OUT = process.env.E2E_OUT || "e2e-output";
 
 const touch = (device) => ({ ...device, hasTouch: true, isMobile: device.isMobile ?? true });
 
@@ -16,18 +17,23 @@ export default defineConfig({
   testMatch: /.*\.spec\.mjs$/,
   outputDir: `../${OUT}/artifacts`,
   // Her sayfa kendi Pyodide'ini ve motor isciklerini acar: bellek icin isci sayisi sinirli.
-  workers: Number(process.env.E2E_WORKERS || 3),
+  // Yayindaki sitede ayni anda cok WebKit sayfasi indirirken baglanti kopabiliyor (bkz. rapor): 2 isci.
+  workers: Number(process.env.E2E_WORKERS || (LIVE ? 2 : 3)),
   fullyParallel: true,
   timeout: 180_000,
   expect: { timeout: 15_000 },
-  retries: 0,
+  // Yayinda ag kesintisi (WebKit "network connection was lost") bir test hatasi degil: bir kez yeniden denenir,
+  // ozet matriste "(tekrar)" diye gorunur.
+  retries: LIVE ? 1 : 0,
   reporter: [["list"], ["./summary-reporter.mjs"], ["html", { outputFolder: `../${OUT}/html`, open: "never" }]],
   use: {
     baseURL: LIVE || `http://127.0.0.1:${PORT}`,
     locale: "tr-TR",
     timezoneId: "Europe/Istanbul",
     serviceWorkers: "allow",
-    trace: "retain-on-failure",
+    // Izler disk doldurur (bir yayin kosusu ~6 GB); gerekirse E2E_TRACE=retain-on-failure.
+    trace: process.env.E2E_TRACE || "off",
+    video: "off",
     screenshot: "only-on-failure",
     actionTimeout: 20_000,
   },
