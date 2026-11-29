@@ -18,7 +18,7 @@ const NAV = [
   ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
   ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
   ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"],
-  ["dosya", "Dosya", "dosya"], ["aktar", "Aktar", "aktar"],
+  ["dosya", "Dosya", "dosya"], ["aktar", "Aktar", "aktar"], ["rehber", "Nasıl oynanır", "doc"],
 ];
 const GAME = new Set(["pano", "sefer", "oyna", "vaka", "dusmanlar"]);
 // Dar ekranda alt cubukta oyunun dort ana hedefi durur; Pano sol ustteki isaretten acilir, gerisi "Diğer"de.
@@ -86,6 +86,8 @@ export function buildShell() {
   store.on("net", refreshStrip);
   document.addEventListener("route:active", syncMore);
   document.addEventListener("route:active", loadBalance);
+  // Yarim kalan ilk gorev turu sayfa yenilense de kaldigi adimdan surer.
+  document.addEventListener("route:active", () => import("./views/tour.js").then((t) => t.resumeTour()), { once: true });
   installToastPlacement();
   // Ekranlar bakiye degisince haber verir (vaka cevabi, sefer satin alma): serit hemen tazelenir.
   document.addEventListener("balance:changed", (e) => {
@@ -353,6 +355,8 @@ export function openPalette() {
     out.push({ group: "İstihbarat", label: "Öncü göstergeler", run: () => navigate("istihbarat", [], { bolum: "indicators" }) });
     out.push({ group: "İstihbarat", label: "Rakip hipotezler (ACH)", run: () => navigate("istihbarat", [], { bolum: "ach" }) });
     out.push({ group: "Eylem", label: "Temayı değiştir", hint: "⇧D", run: cycleTheme });
+    out.push({ group: "Eylem", label: "İlk görev turunu başlat", run: () => import("./views/tour.js").then((t) => t.startTour({ restart: true })) });
+    out.push({ group: "Görünüm", label: "Nasıl oynanır", run: () => navigate("rehber") });
     out.push({ group: "Eylem", label: "Sesi aç/kapa", hint: "M", run: () => { toggleMute(); refreshStrip(); } });
     out.push({ group: "Eylem", label: "Kısayollar", hint: "?", run: openShortcuts });
     for (const p of store.get("state")?.players || []) {
