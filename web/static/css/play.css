@@ -338,7 +338,7 @@
   .play-layout[data-state="read"] .cmdbar > .cmd-actions,
   .play-layout[data-state="read"] .cmdbar > .cmd-state,
   .play-layout[data-state="read"] .cmdbar > .cmd-caption { display: none; }
-  .play-layout[data-state="read"] .cmdbar > .fc-dock:not(:empty) { display: flex; }
+  .play-layout[data-state="read"] .cmdbar > .fc-dock:not([hidden]) { display: flex; }
   .fc-dock { flex: 1 1 100%; align-items: center; gap: var(--s-1) var(--s-2); min-width: 0; min-height: 40px; }
   /* -webkit-box bir flex satirinda WebKit'te daralmiyor ve dugmeyi disari itiyordu: duz blok, iki satir sinirli */
   .fc-dock-hint { flex: 1 1 0; min-width: 0; font-size: var(--fs-xs); line-height: 1.3; color: var(--ink-2);
@@ -433,4 +433,14 @@
   .play-layout .bd-promo { width: max(12.5%, 44px); }
   .play-layout .bd-promo[style*="left: 87.5%"] { left: auto !important; right: 0; }
   .play-layout .bd-promo-opt { min-height: 44px; }
+}
+
+/* ============================================================ ayarlar: dokunmatikte 44 px satir ve denetimler (P32)
+ * touch.css dugmeleri ve bolumlu secicileri kapsar; burada satirin kendisi, onay kutulu etiketler ve
+ * kaydiricilar parmak boyuna gelir. */
+@media (pointer: coarse) {
+  .setting-row { min-height: 44px; }
+  .setting-row label.check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding-right: var(--s-2); }
+  .setting-row label.check input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+  .setting-row input[type="range"] { min-height: 44px; }
 }

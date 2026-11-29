@@ -29,7 +29,8 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
   const el = h("section.fc", { "aria-live": "polite", hidden: true }, body);
   // Dar ekranda komuta seridinin yerine gecen tek satir: adim ve "Tahmini gönder / Geri al / Geç".
   // Tahtanin hemen altinda, sabit yukseklikte durur: soru acikken eylemler kaydirmadan gorunur (#26).
-  const dock = h("div.fc-dock", { role: "group", "aria-label": "Tahmin" });
+  // Gorunurluk "hidden" ile: WebKit ":empty" degisiminde yerlesimi yenilemiyor, dugme kutusuz kaliyordu.
+  const dock = h("div.fc-dock", { role: "group", "aria-label": "Tahmin", hidden: true });
   let prompt = null;
   let picks = [];        // [{ from, to, uci }]
   let from = null;
@@ -137,6 +138,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
   }
 
   function renderDock() {
+    dock.hidden = phase !== "asking";
     if (phase !== "asking") { dock.replaceChildren(); return; }
     dock.replaceChildren(
       h("span.fc-dock-hint", { "aria-live": "polite" }, stepText()),
@@ -222,6 +224,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     el.hidden = true;
     body.replaceChildren();
     dock.replaceChildren();
+    dock.hidden = true;
     board.setArrows(extraShapes());
   }
 
@@ -248,6 +251,7 @@ export function createForecast({ board, onSubmit, onSkip, maxPlies = 4, extraSha
     const g = GRADE[result.grade] || GRADE.miss;
     phase = "revealed";
     dock.replaceChildren();
+    dock.hidden = true;
     unlisten();
     el.hidden = false;
     const plies = result.plies || null;

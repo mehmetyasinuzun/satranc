@@ -10,7 +10,7 @@ import { sound, applyVolume } from "../ui/sound.js";
 import { applyTheme } from "../shell.js";
 import { keyScope, sheet } from "./common.js";
 import { browserRuntime, storageStatus, storageEstimate } from "../runtime/bridge.js";
-import { askPersistence, downloadBackup, downloadPgn, restoreFlow, loadSafetyCopy, dropSafetyCopy } from "../core/vault.js";
+import { askPersistence, downloadBackup, downloadPgn, restoreFlow, loadSafetyCopy, dropSafetyCopy, NO_PGN } from "../core/vault.js";
 import { bytes } from "../core/vaultPolicy.js";
 
 let keys = null;
@@ -195,6 +195,14 @@ function backupRows() {
   const download = h("button.btn.sm.primary", { onclick: () => downloadBackup(download) },
     icon("download", "sm"), h("span.vault-btn-label", {}, "Yedeği indir"));
   const pgn = h("button.btn.sm", { onclick: () => downloadPgn(pgn) }, icon("doc", "sm"), h("span.vault-btn-label", {}, "Oyunları PGN olarak indir"));
+  // Analiz edilmis oyun yoksa dugme kapali ve nedeni yaninda yazar (bos dosya indirilmez).
+  const pgnNone = h("span.small.faint.vault-pgn-none", { hidden: true }, NO_PGN);
+  api.get("/api/games?limit=1").then((r) => {
+    const none = !(r?.total > 0);
+    pgn.disabled = none;
+    pgn.title = none ? NO_PGN : "";
+    pgnNone.hidden = !none;
+  }).catch(() => {});
   const picker = h("input", { type: "file", accept: ".sqlite,.db,application/vnd.sqlite3,application/x-sqlite3", hidden: true });
   picker.addEventListener("change", async () => {
     const file = picker.files?.[0];
@@ -222,7 +230,7 @@ function backupRows() {
   paintSafety();
   return [
     row("Yedek", h("span.vault-lines", {}, h("span.faint", {}, "Tüm profiller, oyunlar, bulmacalar ve sefer ilerlemesi tek bir dosyada. "), last),
-      h("div.row.vault-backup", {}, download, pgn)),
+      h("div.row.vault-backup", {}, download, pgn, pgnNone)),
     row("Yedekten yükle", "Önce yedeğin içeriği gösterilir; onaylarsan şu anki verinin yerine geçer ve önceki verin bir kopya olarak saklanır.",
       h("div", {}, picker, h("button.btn.sm", { onclick: () => picker.click() }, icon("undo", "sm"), "Dosya seç"))),
     safety,
