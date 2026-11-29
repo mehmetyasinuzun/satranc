@@ -45,6 +45,11 @@ gerçek bir tehdit grubudur, oyun tarayıcıda kurulumsuz çalışır ve veriler
   sürer ve hiçbir dokunmayı engellemez. "Nasıl oynanır" ekranı kuralları, tabloları ve kaynakları toplar; tur oradan ve
   komut paletinden yeniden başlatılır ([#61](https://github.com/mehmetyasinuzun/satranc/pull/61)).
 - Tur kartı her temada opaktır, arkasındaki yazı karta karışmaz ([#69](https://github.com/mehmetyasinuzun/satranc/pull/69)).
+- Tur, oyun bitince "Görev sonucu"ndan sonra "Oyun sonu özeti" adımında puanın kalem kalem yazıldığı sefer sonucu
+  kartını gösterir; oyun rehberine 22. madde olarak eklendi. Telefonda uzun adım metni kartın içinde kayar, başlık
+  ve düğmeler kesilmez ([#76](https://github.com/mehmetyasinuzun/satranc/pull/76)).
+- Turda İleri'ye hızlı basınca kart hedefi ekran dışında bırakmaz: süren kaydırma yeni hedefe çevrilir. iPad dikeyde
+  tur kartı tahtanın altına yerleşir, tahtaya binmez ([#89](https://github.com/mehmetyasinuzun/satranc/pull/89)).
 - Vaka süresi soru ekranda göründüğü anda başlar; vaka ekranı soruyu beklemeden gösterir
   ([#17](https://github.com/mehmetyasinuzun/satranc/pull/17), [#45](https://github.com/mehmetyasinuzun/satranc/pull/45)).
 
@@ -76,6 +81,10 @@ gerçek bir tehdit grubudur, oyun tarayıcıda kurulumsuz çalışır ve veriler
   tahta yeniden sığar; ilk karede tahta kaymaz
   ([f33a1f8](https://github.com/mehmetyasinuzun/satranc/commit/f33a1f8), [7fbc8f7](https://github.com/mehmetyasinuzun/satranc/commit/7fbc8f7),
   [#19](https://github.com/mehmetyasinuzun/satranc/pull/19)).
+- Masaüstünde oyun ekranı tam sığdığında gereksiz yere kaymaz ([#85](https://github.com/mehmetyasinuzun/satranc/pull/85)).
+- **"Yeni sürüm var" bildirimi:** ilk ziyarette yanlışlıkla çıkmaz, yalnızca gerçekten yeni bir sürüm varsa sonraki
+  açılışta gösterilir ([#82](https://github.com/mehmetyasinuzun/satranc/pull/82)). Bildirim Yenile'ye basılana kadar kalır, aynı anda tek bir tane çıkar ve en
+  yeni sürüme götürür ([#88](https://github.com/mehmetyasinuzun/satranc/pull/88)).
 - **Hakkında ve lisanslar ekranı** (Ayarlar'dan) ([#49](https://github.com/mehmetyasinuzun/satranc/pull/49)).
 - Analiz edilmiş oyun yoksa PGN dışa aktarma boş dosya yerine uyarı verir ([#59](https://github.com/mehmetyasinuzun/satranc/pull/59)).
 - Çeviri kokan arayüz metinleri doğal Türkçeyle değiştirildi ([f67a5d7](https://github.com/mehmetyasinuzun/satranc/commit/f67a5d7)).
@@ -92,6 +101,8 @@ gerçek bir tehdit grubudur, oyun tarayıcıda kurulumsuz çalışır ve veriler
 - Telefonda Sefer ekranı haritayla açılır, görev kartı iki kez gösterilmez ([#69](https://github.com/mehmetyasinuzun/satranc/pull/69)).
 - Tur açıkken "Yeni sürüm var · Yenile" gibi bildirimler tur kartının üstünde kalır, kart alttaysa bildirimler
   ekranın üstüne geçer; güncelleme tur sırasında da uygulanabilir ([#72](https://github.com/mehmetyasinuzun/satranc/pull/72)).
+- Bildirimler açık bir pencerenin düğmelerini örtmez; yer bulamazlarsa pencere kapanana kadar bekler, bu sırada
+  süreleri işlemez ([#86](https://github.com/mehmetyasinuzun/satranc/pull/86)).
 - Kurulabilir uygulama (PWA) ve internetsiz çalışma ([2ee2ba8](https://github.com/mehmetyasinuzun/satranc/commit/2ee2ba8)).
 
 ### Doğruluk ve kaynaklar
@@ -112,6 +123,7 @@ gerçek bir tehdit grubudur, oyun tarayıcıda kurulumsuz çalışır ve veriler
 - Yeni tarayıcı senaryoları: sefer bölümleri ve görev dosyası, teknik kartı, veri koruma, zorluk, ayarlar ve ilk
   görev turu; düzeltilen her kusurun gerileme testi var. İz ve video kaydı varsayılan olarak kapalı, ekran görüntüsü
   yalnız hata olunca ([#64](https://github.com/mehmetyasinuzun/satranc/pull/64)).
+- Oyun ekranı denetimi düğmeye gerçek dokunuşla basar, ara sıra düşmez ([#80](https://github.com/mehmetyasinuzun/satranc/pull/80)).
 - Duman testi düşman, görev, alarm, sefer, vaka, eski yedek ve lisans adımlarını tarayıcı derlemesinde dener
   ([6509975](https://github.com/mehmetyasinuzun/satranc/commit/6509975), [#49](https://github.com/mehmetyasinuzun/satranc/pull/49)).
 - Veri testleri: her Türkçe dosya ifadesinin kaynağa izlenebilmesi, tek doğru cevaplı 360 vaka sorusu, teknik sözlüğü
