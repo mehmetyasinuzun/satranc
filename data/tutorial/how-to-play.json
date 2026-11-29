@@ -1,0 +1,92 @@
+{
+ "about": "'Nasil oynanir' basvuru sayfasinin verisi. Her bolumun sayilari kodda ve data/campaign/campaign.json'da durur; 'sources' bunlarin yerini gosterir. Ayni icerigin insanlar icin hali: docs/oyun-rehberi.md.",
+ "version": 1,
+ "title": "Nasıl oynanır",
+ "sections": [
+  {"id": "sefer", "title": "Sefer", "screen": "sefer", "anchors": ["wm-home", "ch-nav", "ch-path", "ch-side", "open-files"],
+   "paragraphs": [
+    "Sefer Türkiye'deki üsten başlar ve yedi bölümden oluşur: üs bölümü ve grupların kayıtlı tarihlerine göre ayrılmış altı dönem bölümü.",
+    "Her bölümün kısa bir ana hattı vardır; ana hattaki görevler sırayla açılır ve bölümün ana hattını kazanınca sonraki bölüm açılır. Yan görevler ve açık dosyalar bölüm açıldığı anda oynanabilir, ama yeni bölüm açmaz.",
+    "Haritadaki bölgeler, üs dışında, grupların kayıtlarda atfedildiği ülkelerdir; bu, o ülkenin ya da halkının düşman olduğu anlamına gelmez. Atfı bilinmeyen gruplar \"açık dosyalar\" panosundadır."],
+   "sources": ["training/campaign.py: statuses, _build", "data/campaign/story.json"]},
+  {"id": "gorev-dosyasi", "title": "Görev dosyası: kurgu ve bilgi", "screen": "sefer", "anchors": ["mf-fiction", "mf-intel", "mf-tech-chip"],
+   "paragraphs": [
+    "Her görev dosyasında iki ayrı belge vardır. Olay dosyası (SENARYO) oyun için yazılmış bir kurgudur; gerçek bir kurumu, kişiyi ya da saldırıyı anlatmaz.",
+    "İstihbarat notu (KAYITLI BİLGİ) düşmanın MITRE ATT&CK kaydından ve kaydın kaynaklarından alınır; her bilginin kaynağı yanındadır. Kaynağı olmayan bir şey yazılmaz.",
+    "Teknik kodlarına dokununca tekniğin ne olduğunu, saldırganın neden kullandığını ve savunmanın onu nasıl fark ettiğini anlatan Türkçe bir kart açılır."],
+   "sources": ["web/static/js/views/story.js", "data/campaign/story.json: labels"]},
+  {"id": "gorev-turleri", "title": "Görev türleri ve eksik taşla başlamak", "screen": "sefer", "anchors": ["cp-kind", "cp-preview", "cp-restore"],
+   "paragraphs": [
+    "Savunmada siyahsın, düşman önce oynar ve sen eksik taşla başlarsın. Saldırıda beyazsın ve düşman eksik başlar. Tatbikatta taşlar eşittir.",
+    "Zorluk düşmanın gücünden gelir ve eksik taşı ile saati belirler. Eksik taşla başlayacaksan en değerli eksik taşını başlamadan önce puanla geri alabilirsin."],
+   "table": {"caption": "Zorluğa göre eksik taş ve saat",
+    "columns": ["Zorluk", "Düşman gücü", "Savunmada senin eksiğin", "Saldırıda düşmanın eksiği", "Saat"],
+    "rows": [
+     ["1", "1200'ün altı", "Piyon", "Piyon", "10 dk + 5 sn"],
+     ["2", "1200–1499", "Piyon", "At", "10 dk + 5 sn"],
+     ["3", "1500–1799", "Piyon", "Fil", "8 dk + 3 sn"],
+     ["4", "1800–2099", "At", "At ve piyon", "5 dk + 3 sn"],
+     ["5", "2100 ve üstü", "At", "Kale", "5 dk + 2 sn"]]},
+   "sources": ["data/campaign/campaign.json: difficulty_bands, time_controls, handicap, economy.prices.restore"]},
+  {"id": "dusman-gucu", "title": "Düşmanın gücü", "screen": "oyna", "anchors": ["np-hasim-meta"],
+   "paragraphs": [
+    "Düşmanın gücü bir insanın çevrimiçi (Lichess hızlı) derecesiyle verilir. O derecedeki biri gibi oynar: çoğunlukla makul hamleler yapar, ara sıra insanın gözden kaçıracağı türden büyük bir hata yapar.",
+    "Seferde ana hattın gücü 900'den 2400'e doğru yükselir; her görev en yakın seviyeyle oynanır. Serbest oyunda \"tam güç\" de seçilebilir.",
+    "Düşmanın tarzı, grubun ATT&CK'te kayıtlı tekniklerinden türetilen bir benzetmedir; gücünü değiştirmez."],
+   "table": {"caption": "Güç seviyeleri",
+    "columns": ["Derece", "Seviye"],
+    "rows": [["600", "yeni başlayan"], ["800", "acemi"], ["1000", "temel"], ["1200", "gelişen"], ["1400", "orta"],
+     ["1600", "kulüp"], ["1800", "güçlü kulüp"], ["2000", "ileri"], ["2200", "uzman"], ["2400", "usta"]]},
+   "sources": ["core/humanlike.py: LEVELS", "core/engine.py: STRENGTHS", "data/campaign/campaign.json: strength"]},
+  {"id": "tahmin", "title": "Düşmanı okumak: tahmin", "screen": "oyna", "anchors": ["forecast"],
+   "paragraphs": [
+    "Düşmanın sırası geldiğinde kritik bir an varsa (mat tehdidi, tek iyi hamle, savunmasız bir taş gibi) saat durur ve sana düşmanın bir sonraki hamlesi sorulur. İstersen 3–4 hamlelik bir hat da tahmin edebilirsin.",
+    "Tam isabet 3 puan, Yakın 1 puan kazandırır; tutmayan tahmin 2 puan götürür, Geçildi puan değiştirmez."],
+   "sources": ["core/forecast.py", "data/campaign/campaign.json: economy.forecast"]},
+  {"id": "plan", "title": "Plan beyanı", "screen": "oyna", "anchors": ["intent-nudge"],
+   "paragraphs": [
+    "Açılış teorisinden çıktığında bir kısa vadeli (2–4 hamlede sonuç veren) ve bir uzun vadeli plan seçmen istenir. Sonraki her hamlen bu plana uyuyor, uymuyor ya da tarafsız diye işaretlenir.",
+    "Plan tamamlanınca ya da pozisyon değişip anlamını yitirince yeni bir plan seçmen istenir."],
+   "sources": ["core/intent.py", "web/routes/mission.py"]},
+  {"id": "alarm", "title": "Alarm", "screen": "oyna", "anchors": ["alarm"],
+   "paragraphs": [
+    "Senin sıranda kazandıran bir an (bir ya da iki hamlede mat, ya da materyal kazancı) varsa süreli bir alarm çıkar; çözüm söylenmez. İki alarm arasında en az sekiz hamlen geçer.",
+    "Süre mat 1 için 30, mat 2 için 45, materyal için 40 saniyedir. Zamanında bulursan 4 ya da 5 puan ve hızına göre 3 puana kadar ek kazanırsın; kaçırırsan 1 puan gider, geç bulmak puan değiştirmez."],
+   "sources": ["data/campaign/campaign.json: alarm, economy.alarm", "training/campaign.py"]},
+  {"id": "puan", "title": "Puanlar", "screen": "sefer", "anchors": ["cp-balance", "strip-balance", "purchase-bar"],
+   "paragraphs": [
+    "Sefere 20 puanla başlarsın. Bakiye hiçbir zaman eksiye düşmez; yetmeyen bir satın alma reddedilir. Her kazanç ve harcama puan defterinde bir satırdır.",
+    "Seferde hamle geri alınamaz; ipucu ve harekât planı puanla alınır."],
+   "table": {"caption": "Kazanç ve harcama",
+    "columns": ["Olay", "Puan"],
+    "rows": [
+     ["Görevi ilk kez kazanmak (zorluk 1–5)", "+15 / +20 / +25 / +30 / +35"],
+     ["Kazanılmış görevi yeniden kazanmak", "ilk kazancın %25'i"],
+     ["Hiç kazanılmamış görevde beraberlik", "ilk kazancın %40'ı"],
+     ["Kayıp", "−3"],
+     ["İpucu / harekât planı", "−8"],
+     ["60 saniye ek süre (oyun başına en fazla 3)", "−5"],
+     ["Eksik taşı geri almak: piyon / at, fil / kale", "−6 / −12 / −18"]]},
+   "sources": ["data/campaign/campaign.json: economy", "training/campaign.py: settle"]},
+  {"id": "kaybetmek", "title": "Kaybetmek", "screen": "sefer", "anchors": ["resign"],
+   "paragraphs": [
+    "Kaybetmek seferi bitirmez: görev açık kalır ve tekrar oynanabilir. Her kayıp o görevdeki düşmanı 75 derece zayıflatır; bu en fazla dört kayıp için geçerlidir ve güç 700'ün altına inmez.",
+    "Terk etmek için düğmeye iki kez basman gerekir."],
+   "sources": ["training/campaign.py: effective_elo", "data/campaign/campaign.json: strength"]},
+  {"id": "degerlendirme", "title": "Görev sonu değerlendirmesi", "screen": "sefer", "anchors": ["mission-debrief"],
+   "paragraphs": [
+    "Oyunun sonunda tahtada olanlar, grubun kayıtlı davranışıyla karşılaştırılır. Oyundan ölçülen gerçekler düz yazılır; grubun kayıtlarına yapılan benzetmeler \"benzetme\" diye ayrıca işaretlenir.",
+    "Değerlendirmeyi görev dosyasında ve puan defterinde bulabilirsin."],
+   "sources": ["web/static/js/views/debrief.js", "training/campaign.py: debrief"]},
+  {"id": "vaka", "title": "Vaka soruları", "screen": "vaka", "anchors": ["nav-vaka", "case-card"],
+   "paragraphs": [
+    "Vaka ekranında dedektif soruları çözersin: olay izlerinden düşmanı bulmak, takma ad, ülke atfı, teknik ve zaman çizelgesi. Her sorunun veriyle sınanan tek bir doğru cevabı vardır; cevaptan sonra nedenleri ve kaynakları görürsün.",
+    "Hızlı cevap ek puan getirir. Doğru cevap sefer bakiyene puan ekler, yanlış cevap biraz düşürür; vakalardan bir günde en fazla 30 puan kazanılır. Yanlış bildiğin düşmanlar aralıklı tekrarla daha sık karşına çıkar."],
+   "sources": ["training/cases.py", "data/campaign/campaign.json: economy.case"]},
+  {"id": "dusmanlar", "title": "Düşmanlar", "screen": "dusmanlar", "anchors": ["nav-dusmanlar", "adv-doc"],
+   "paragraphs": [
+    "Düşmanlar ekranında 178 MITRE ATT&CK tehdit grubu ve ATT&CK'te olmayan 6 devlet siber birimi var. Her grubun Türkçe dosyası kısa geçmişini, hedeflerini, operasyonlarını, imza tekniklerini ve takma adlarını kaynaklarıyla verir.",
+    "Ülke atfı kaynağın kendi ihtiyat ifadesiyle verilir; kaynağı olmayan alan \"bilinmiyor\" yazar."],
+   "sources": ["core/adversary.py", "data/adversaries/"]}
+ ]
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Soru ve sohbet
+    url: https://github.com/mehmetyasinuzun/satranc/discussions
+    about: Oyunla ilgili sorular, fikir alışverişi ve "bu nasıl çalışıyor?" konuları için Tartışmalar bölümünü kullan.
+  - name: Oyunu dene
+    url: https://satranc.mehmetyasinuzun.com.tr
+    about: Kurulum gerektirmeyen tarayıcı sürümü.

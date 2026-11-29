@@ -1,0 +1,72 @@
+name: Hata bildirimi
+description: Oyunda bir şey çalışmıyor ya da yanlış görünüyor.
+title: "[Hata] "
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bildirdiğin için teşekkürler. Ne kadar ayrıntı verirsen o kadar hızlı düzeltilir.
+        Bir tehdit grubu hakkındaki **bilgi** yanlışsa "Bilgi doğruluğu bildirimi" şablonunu kullan.
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Gördüğün sorunu kısaca anlat.
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Nasıl tekrarlanır?
+      description: Sorunu yeniden üretmek için adımlar.
+      placeholder: |
+        1. Sefer ekranını aç
+        2. ... görevine gir
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Ne olmasını bekliyordun?
+    validations:
+      required: true
+  - type: dropdown
+    id: surum
+    attributes:
+      label: Hangi sürüm?
+      options:
+        - Tarayıcı sürümü (satranc.mehmetyasinuzun.com.tr)
+        - Kurulu uygulama (PWA)
+        - Yerel sunucu (./run.sh)
+    validations:
+      required: true
+  - type: input
+    id: tarayici
+    attributes:
+      label: Tarayıcı ve sürümü
+      placeholder: "ör. Safari 19, Chrome 141, Firefox 145"
+    validations:
+      required: true
+  - type: input
+    id: cihaz
+    attributes:
+      label: Cihaz ve işletim sistemi
+      placeholder: "ör. iPhone 15 / iOS 26, MacBook / macOS 16, Android telefon"
+    validations:
+      required: true
+  - type: dropdown
+    id: yon
+    attributes:
+      label: Ekran
+      options:
+        - Masaüstü
+        - Telefon (dikey)
+        - Telefon (yatay)
+        - Tablet
+  - type: textarea
+    id: ek
+    attributes:
+      label: Ekran görüntüsü, konsol hatası ya da ek bilgi
+      description: Varsa ekran görüntüsünü buraya sürükleyebilirsin. Kişisel bilgi paylaşma.

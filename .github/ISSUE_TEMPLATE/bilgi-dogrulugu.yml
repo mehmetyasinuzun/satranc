@@ -1,0 +1,59 @@
+name: Bilgi doğruluğu bildirimi
+description: Bir tehdit grubu, teknik ya da devlet birimi hakkındaki bilgi yanlış, eksik ya da kaynağıyla uyuşmuyor.
+title: "[Bilgi] "
+labels: ["veri"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Oyundaki her bilginin bir kaynağı olmalı. Yanlış olduğunu düşündüğün bilgiyi ve onu düzeltecek
+        **kaynağı** yaz. Kaynaksız düzeltme eklenmez; bilgi o zaman "bilinmiyor" olarak kalır.
+  - type: input
+    id: kimlik
+    attributes:
+      label: Grup, teknik ya da birim
+      description: ATT&CK kimliği ya da adı (ör. G0007 APT28, T1566.001, X0001 Unit 8200).
+    validations:
+      required: true
+  - type: dropdown
+    id: yer
+    attributes:
+      label: Bilgi nerede?
+      options:
+        - Türkçe dosya (Düşmanlar ekranı)
+        - İstihbarat notu (görev dosyası)
+        - Ülke atfı, etkinlik yılı ya da hedef bilgisi
+        - Teknik açıklaması (teknik kartı)
+        - Vaka sorusu ya da açıklaması
+        - Görev sonu değerlendirmesi
+        - Başka bir yer
+    validations:
+      required: true
+  - type: textarea
+    id: simdiki
+    attributes:
+      label: Oyunda şu an yazan
+      description: Mümkünse metni olduğu gibi kopyala.
+    validations:
+      required: true
+  - type: textarea
+    id: dogrusu
+    attributes:
+      label: Doğrusu ne olmalı?
+    validations:
+      required: true
+  - type: textarea
+    id: kaynak
+    attributes:
+      label: Kaynak
+      description: Bilgiyi destekleyen kaynağın adresi (MITRE ATT&CK sayfası, resmî yayın, güvenilir bir rapor ya da haber). Varsa ilgili cümleyi alıntıla.
+      placeholder: https://attack.mitre.org/groups/G0007/
+    validations:
+      required: true
+  - type: checkboxes
+    id: onay
+    attributes:
+      label: Kontrol
+      options:
+        - label: Kaynağı kendim açıp okudum; yazdığım bilgi orada geçiyor.
+          required: true
