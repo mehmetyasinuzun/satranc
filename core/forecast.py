@@ -307,7 +307,9 @@ def should_ask(
         if key in ("defend", "recapture"):
             # Bu anlarin degeri rakibin secimindedir; motorun onayi gerekmez.
             return _prompt(key, board, data)
-        if move is not None and (move == ev.best_move or gap >= CONFIRM_GAP):
+        # Motor ayni tasi baska bir tasla almayi one cikariyorsa (iki esit alis) ayni fikirdir.
+        same = move is not None and ev.best_move is not None and _same_idea(board, move, ev.best_move)
+        if move is not None and (move == ev.best_move or same or gap >= CONFIRM_GAP):
             return _prompt(key, board, data)
     if gap >= ONLY_MOVE_GAP and board.ply() >= OPENING_PLIES:
         return _prompt("only_move", board, {})

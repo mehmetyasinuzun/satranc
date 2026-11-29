@@ -466,3 +466,147 @@ def test_alarm_cleared_on_timeout_continue(client, database, ph):
     st = client.post(f"/api/play/{lid}/continue", headers=ph).json()
     assert st["overtime"] is True and st["alarm"] is None
     client.delete(f"/api/play/{lid}", headers=ph)
+
+
+# ---------------------------------------------------------------- P27: tekrarlanabilir kararlar
+
+import io  # noqa: E402
+import os  # noqa: E402
+
+import chess.pgn  # noqa: E402
+
+DEMO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "demo", "demo_games.pgn")
+E2E_FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"  # e2e: 2.Fa6 tahmin sorusu getirir
+
+
+def _fixed_game(plies=40):
+    with open(DEMO, encoding="utf-8") as fh:
+        game = chess.pgn.read_game(io.StringIO(fh.read()))
+    return list(game.mainline_moves())[:plies]
+
+
+def _replay(live_id, moves):
+    """Sabit bir oyunu gorev kipinde kullanici beyazken oynatir; soru ve alarm kararlarini toplar."""
+    from core.engine import interactive_pool
+    from web.routes import mission as m
+    live = {"id": live_id, "created_at": "2026-11-29T10:00:00", "mode": "mission", "status": "active",
+            "user_color": "white", "forecasts": [], "alarms": []}
+    board = chess.Board()
+    prompts, alarms = [], []
+    for move in moves:
+        board.push(move)
+        if board.turn == chess.BLACK:  # kullanici oynadi: tahmin sorusu?
+            prompt = m.ask(live, board, interactive_pool())
+            if prompt:
+                prompts.append((board.ply(), prompt["reason"]))
+                live["forecasts"].append({"grade": "skip", "ply": prompt["ply"], "index": prompt["index"]})
+        else:  # sira kullanicida: alarm?
+            alarm = m.detect_alarm(live, board, interactive_pool(), 0)
+            if alarm:
+                alarms.append((board.ply(), alarm["detail"], tuple(alarm["solutions"])))
+                live["alarms"].append({"index": alarm["index"], "kind": alarm["kind"], "solved": False})
+    return prompts, alarms
+
+
+def test_same_game_same_moves_same_decisions():
+    moves = _fixed_game()
+    first = _replay(77, moves)
+    again = _replay(77, moves)
+    assert first == again  # ayni oyun, ayni hamleler: ayni sorular ve alarmlar
+    assert first[0], "sabit oyunda en az bir tahmin sorusu bekleniyordu"
+
+
+def test_skip_seed_varies_between_games_not_within():
+    from web.routes import mission as m
+    live = {"id": 5, "created_at": "2026-11-29T10:00:00"}
+    assert all(m._seeded(live, ply, "tahmin") == m._seeded(dict(live), ply, "tahmin") for ply in range(40))
+    per_game = [tuple(m._seeded({"id": i, "created_at": "x"}, ply, "tahmin") < m.FORECAST_SKIP_SHARE
+                      for ply in range(10, 60, 2)) for i in range(12)]
+    assert len(set(per_game)) > 1  # hangi anin atlanacagi oyundan oyuna degisir
+    rate = sum(sum(g) for g in per_game) / sum(len(g) for g in per_game)
+    assert 0.05 < rate < 0.4
+
+
+def test_decision_engine_is_repeatable():
+    from web.routes import mission as m
+    engine = m.DecisionEngine()
+    for fen in (MIDDLE, MATE_IN_ONE, QUEEN_HANGS):
+        board = chess.Board(fen)
+        runs = {tuple((line.move.uci(), line.cp_white, line.mate) for line in engine.evaluate(board, "scan", 3).lines)
+                for _ in range(3)}
+        assert len(runs) == 1, fen
+
+
+def test_e2e_position_always_prompts(client, ph):
+    """e2e/04-mission: 1.e4 e5 2.Fa6 her oyunda tahmin sorusu getirir (ilk kritik an hic atlanmaz)."""
+    for _ in range(3):
+        st = new(client, ph, mode="mission", start_fen=E2E_FEN, elo=1500)
+        st = client.post(f"/api/play/{st['live_id']}/move", json={"uci": "f1a6"}, headers=ph).json()
+        assert st["mission"]["forecast_pending"]["reason"] == "hanging"
+        client.delete(f"/api/play/{st['live_id']}", headers=ph)
+
+
+def test_same_capture_counts_as_engine_confirmation():
+    """Ayni tasi iki tasla almak mumkunse motorun hangisini sectigi soruyu degistirmez."""
+    from core import forecast
+    from core.engine import EngineLine, PositionEval
+    board = chess.Board(E2E_FEN)
+    board.push_uci("f1a6")
+    rule = forecast._rules(board)
+    assert rule[0] == "hanging"
+    other = next(m for m in board.legal_moves if m.to_square == chess.A6 and m != rule[1])
+
+    class Fixed:
+        def evaluate(self, b, profile=None, multipv=3):
+            ev = PositionEval(fen=b.fen(), turn=b.turn, depth=8)
+            ev.lines = [EngineLine(rank=1, cp_white=-700, pv=[other], depth=8),
+                        EngineLine(rank=2, cp_white=-690, pv=[rule[1]], depth=8)]
+            return ev
+    assert forecast.should_ask(board, "white", pool=Fixed())["reason"] == "hanging"
+
+
+#: Karar motorunun bugunku dugum butcesiyle yakalamasi gereken alarmlar (P27): (FEN, tur, cozum).
+ALARM_CASES = {
+    "mat1_arka_sira": ("6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", "mate1", "Ra8#"),
+    "mat2_vezir_sah": ("7k/8/5K2/8/8/8/8/1Q6 w - - 0 1", "mate2", None),
+    "mat2_kale_merdiveni": ("7k/8/8/8/8/8/R7/1R4K1 w - - 0 1", "mate2", None),
+    "mat2_saptirma": ("3r2k1/5ppp/8/8/8/4R3/5PPP/4Q1K1 w - - 0 1", "mate2", "Re8+"),
+    "materyal_vezir": (QUEEN_HANGS, "material", "Nxh4"),
+    "materyal_kale": ("4k3/pp3ppp/8/8/3r4/8/PP3PPP/3RK3 w - - 0 1", "material", "Rxd4"),
+    "materyal_catal": ("2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1", "material", "Ne7+"),
+    "materyal_acmaz": ("4k3/3q4/8/8/P7/8/1P6/4KB2 w - - 0 1", "material", "Bb5"),
+}
+
+
+def _mates_in(board, n):
+    """Kaba kuvvet: hamle sirasindaki taraf en fazla n hamlede zorunlu mat yapabiliyor mu."""
+    for move in list(board.legal_moves):
+        board.push(move)
+        if board.is_checkmate() or (n > 1 and not board.is_game_over() and all(
+                _after(board, reply, n - 1) for reply in list(board.legal_moves))):
+            board.pop()
+            return True
+        board.pop()
+    return False
+
+
+def _after(board, reply, n):
+    board.push(reply)
+    ok = _mates_in(board, n)
+    board.pop()
+    return ok
+
+
+@pytest.mark.parametrize("name", sorted(ALARM_CASES))
+def test_alarm_found_with_decision_budget(name):
+    from web.routes import mission as m
+    fen, detail, solution = ALARM_CASES[name]
+    board = chess.Board(fen)
+    if detail == "mate2":  # konum gercekten iki hamlede mat, bir hamlede degil
+        assert not _mates_in(board.copy(), 1) and _mates_in(board.copy(), 2)
+    live = {"mode": "mission", "status": "active", "user_color": "white", "alarms": []}
+    alarm = m.detect_alarm(live, board, object(), 0)
+    assert alarm is not None and alarm["detail"] == detail, (name, m.DECISION_NODES, alarm)
+    if solution:
+        assert alarm["best_san"] == solution
+    assert alarm == m.detect_alarm(live, chess.Board(fen), object(), 0)  # tekrarlanabilir
