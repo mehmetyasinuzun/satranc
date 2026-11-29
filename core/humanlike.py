@@ -8,13 +8,15 @@ yapmaz. Bu modul bunun yerine:
 1. Pozisyondaki **tum yasal hamleleri** dugum sinirli tek bir aramayla puanlar
    (``MultiPV`` = yasal hamle sayisi). Dugum siniri sabit oldugu icin yerel motor
    ve tarayicinin WASM motoru ayni degerleri bulur; yalnizca sure farklidir.
-2. Her hamleye ``agirlik = makullik x exp(-kayip_cp / T)`` verir. Iki mod vardir:
-   cogu hamlede **dikkatli** mod (kucuk ``T``: kucuk hatalar), seviyenin ``lapse``
-   olasiligiyla **dalginlik** modu (buyuk ``T``: hamlenin degeri neredeyse
-   gozetilmez, yalnizca makullik belirler). Insan da cogunlukla makul oynar ve ara
-   sira buyuk bir seyi gozden kacirir; tek bir sicaklik ise orta boy hatayi fazla,
-   buyuk hatayi az uretiyordu. ``T`` hedef hata oranina, ``lapse`` hedef buyuk hata
-   oranina kalibrasyonla oturtulur.
+2. Iki mod vardir. Cogu hamlede **dikkatli** mod: ``agirlik = makullik x
+   exp(-kayip_cp / T)`` (kucuk ``T``: kucuk hatalar). Seviyenin ``lapse``
+   olasiligiyla **gozden kacirma** modu: yalnizca en az ``OVERSIGHT_MIN`` cp
+   kaybettiren hamleler arasindan, dogal gorunenler one cikarak ve kayip buyudukce
+   azalan agirlikla secilir (cogu tas birakmak boyunda, felaket daha seyrek). Insan
+   da cogunlukla makul oynar ve ara sira bir seyi gozden kacirir. Onceki surumde
+   dalginlik modu "degeri az gozeten" bir sicaklikti; makul hamlelerin cogu iyi
+   oldugu icin buyuk hata orani hedefin %51-89'unda kaliyordu. ``lapse`` hedef
+   buyuk hata oranina, ``T`` hedef ACPL'ye kalibrasyonla oturtulur.
    Makullik insanin dikkate aldigi hamleleri one alir: alislar, geri alislar, sah,
    rok; amacsiz kenar piyonu itmek ve oyun ortasinda nedensiz sah yurumek geride
    kalir. Boylece hatalar da insan hatasi olur: dogal gorunen bir gelisim hamlesi
@@ -133,25 +135,29 @@ class HumanLevel:
         return target(self.elo)["only_move"]
 
 
-#: Seviyeler. ``temperature`` ve ``lapse`` kalibrasyonla secildi: her seviye icin
-#: 4 turda 12'ser oyunluk olcum (``measure``, derinlik 10 puanlama), sonra butun
-#: turlardaki 30 olcumden hedefe yakinliga gore agirlikli ortalama alinip log T ve
-#: log L dereceye dogrusal uyduruldu (duzgun ve monoton egri; tek tek seviyeyi
-#: gurultuye gore oynatmak yerine). 32 oyunluk dogrulamada esitlenen komsular
-#: (600/800, 1200/1400) ve hedefin %14 altinda kalan 1800/2000 elle, monotonlugu
-#: bozmadan duzeltildi. Dugum siniri ust seviyelerde degerlendirme
-#: gurultusu hatayi sismesin diye artar.
+#: Seviyeler (P25 kalibrasyonu). Gozden kacirma modunda 5 tur olcum (12'ser oyun,
+#: derinlik 10 puanlama), sonra duzgun egriler: ``lapse = 0.44 x 0.1023**((elo-600)/1800)``
+#: (600'de 0.44, 2400'de 0.045; olculen turlarin onerdigi degerlerle ortusur) ve
+#: ``temperature`` 12 -> 18.2 cp dogrusal (2200); 2400 dogrulamada ACPL %18 yuksek cikti, 16 cp. Ust seviyede kayip cogunlukla kucuk hatalardan
+#: geldigi icin sicaklik dereceyle artar; buyuk hatayi ``lapse`` belirler.
+#:
+#: Odunlesim (ekip liderinin karari): 600-1400'de buyuk hata orani onceliklidir, cunku
+#: acemiyi acemi yapan tas birakmasidir. Buyuk hata orani hedefteyken bu seviyelerde
+#: ACPL hedefin %25'ine kadar ustune cikabilir (gozden kacirmalarin boyu kaynaktakinden
+#: biraz buyuk; kaynak motor/derinlik belirtmedigi icin olcekler tam ortusmuyor olabilir).
+#: 1600-2400'de ACPL hedefin %15'i icinde tutulur.
+#: Dugum siniri ust seviyelerde degerlendirme gurultusu hatayi sismesin diye artar.
 LEVELS: tuple[HumanLevel, ...] = (
-    HumanLevel(600, "yeni başlayan", 34.0, 0.65, 20_000),
-    HumanLevel(800, "acemi", 29.2, 0.43, 20_000),
-    HumanLevel(1000, "temel", 27.7, 0.36, 20_000),
-    HumanLevel(1200, "gelişen", 27.0, 0.32, 30_000),
-    HumanLevel(1400, "orta", 24.9, 0.25, 30_000),
-    HumanLevel(1600, "kulüp", 23.6, 0.2, 40_000),
-    HumanLevel(1800, "güçlü kulüp", 22.8, 0.17, 50_000),
-    HumanLevel(2000, "ileri", 21.6, 0.14, 60_000),
-    HumanLevel(2200, "uzman", 20.2, 0.1, 80_000),
-    HumanLevel(2400, "usta", 19.1, 0.079, 100_000),
+    HumanLevel(600, "yeni başlayan", 12.0, 0.44, 20_000),
+    HumanLevel(800, "acemi", 12.8, 0.342, 20_000),
+    HumanLevel(1000, "temel", 13.6, 0.265, 20_000),
+    HumanLevel(1200, "gelişen", 14.3, 0.206, 30_000),
+    HumanLevel(1400, "orta", 15.1, 0.16, 30_000),
+    HumanLevel(1600, "kulüp", 15.9, 0.124, 40_000),
+    HumanLevel(1800, "güçlü kulüp", 16.7, 0.096, 50_000),
+    HumanLevel(2000, "ileri", 17.4, 0.075, 60_000),
+    HumanLevel(2200, "uzman", 18.2, 0.058, 80_000),
+    HumanLevel(2400, "usta", 16.0, 0.045, 100_000),
 )
 
 
@@ -159,8 +165,12 @@ def level_for(elo: int) -> HumanLevel:
     return min(LEVELS, key=lambda lv: (abs(lv.elo - elo), lv.elo))
 
 
-#: Dalginlik modunun sicakligi (cp): hamlenin degeri neredeyse gozetilmez, makullik belirler.
-LAPSE_TEMPERATURE = 180.0
+#: Gozden kacirma (dalginlik) modu: en az ``OVERSIGHT_MIN`` cp kaybettiren hamleler
+#: arasindan, makullik x exp(-(kayip - OVERSIGHT_MIN) / ``OVERSIGHT_SCALE``) agirligiyla
+#: secilir. Boylece dalginlik gercekten buyuk hata uretir ama cogu orta boydur (tas
+#: birakmak), felaket (veziri ya da mati kacirmak) daha seyrektir.
+OVERSIGHT_MIN = 150
+OVERSIGHT_SCALE = 50.0
 #: Sure baskisinin sicakliga etkisi (kaynaksiz model varsayimi): baski 1 iken T x 1.6.
 PRESSURE_GAIN = 0.6
 #: Agirlik hesabinda kaybin tavani: felaket hamleler imkansiz olmasin (insan da
@@ -270,7 +280,7 @@ def pick(board: chess.Board, scored: Sequence[tuple[chess.Move, int]], level: Hu
     """Puanlanmis hamlelerden insan benzeri secim.
 
     ``pressure`` 0-1: oynayanin sure baskisi (1 = cok az sure). Donus: hamle, kayip,
-    en iyi hamle, secimin nedeni (``kind``: only/only_missed/sampled/forced).
+    en iyi hamle, secimin nedeni (``kind``: forced/only/only_missed/sampled/lapse).
     """
     if not scored:
         raise ValueError("Puanlanmış hamle yok.")
@@ -294,13 +304,19 @@ def pick(board: chess.Board, scored: Sequence[tuple[chess.Move, int]], level: Hu
         kind = "sampled"
     stress = _complexity(len(scored)) * (1.0 + PRESSURE_GAIN * max(0.0, min(1.0, pressure)))
     lapse = rng.random() < min(0.9, level.lapse * stress)
-    temp = LAPSE_TEMPERATURE if lapse else level.temperature * stress
-    if lapse:
-        kind = "lapse"
+    oversights = [(m, cp) for m, cp in pool if best_cp - cp >= OVERSIGHT_MIN]
     weights = []
-    for move, cp in pool:
-        loss = min(LOSS_CAP, max(0, best_cp - cp))
-        weights.append(plausibility(board, move) * math.exp(-loss / temp))
+    if lapse and oversights:
+        # Gozden kacirma: dogal gorunen ama kaybettiren bir hamle.
+        pool, kind = oversights, "lapse"
+        for move, cp in pool:
+            loss = min(LOSS_CAP, best_cp - cp)
+            weights.append(plausibility(board, move) * math.exp(-(loss - OVERSIGHT_MIN) / OVERSIGHT_SCALE))
+    else:
+        temp = level.temperature * stress
+        for move, cp in pool:
+            loss = min(LOSS_CAP, max(0, best_cp - cp))
+            weights.append(plausibility(board, move) * math.exp(-loss / temp))
     total = sum(weights)
     draw = rng.random() * total
     acc = 0.0

@@ -5,6 +5,7 @@ calistirmada yalnizca iki uc seviye karsilastirilir. Tam olcum:
 
     SATRANC_CALIBRATION=1 .venv/bin/python -m pytest tests/test_engine_strength.py -q -k calibration
 """
+import math
 import os
 import statistics
 
@@ -36,9 +37,11 @@ def test_targets_interpolate_and_fall_with_rating():
 def test_levels_cover_600_to_2400_and_strengths_follow():
     elos = [lv.elo for lv in humanlike.LEVELS]
     assert elos == list(range(600, 2401, 200))
-    temps = [lv.temperature for lv in humanlike.LEVELS]
+    # Gozden kacirma (buyuk hata) olasiligi dereceyle kesin duser; dikkatli moddaki
+    # sicaklik serbest (ust seviyede kayip cogunlukla kucuk hatalardan gelir).
     lapses = [lv.lapse for lv in humanlike.LEVELS]
-    assert temps == sorted(temps, reverse=True) and lapses == sorted(lapses, reverse=True)
+    assert lapses == sorted(lapses, reverse=True) and len(set(lapses)) == len(lapses)
+    assert all(lv.temperature > 0 for lv in humanlike.LEVELS)
     assert [s.elo for s in engine.STRENGTHS] == elos + [None]
     assert engine.strength_for(700).elo in (600, 800)
     assert engine.strength_for(1500).elo in (1400, 1600)
@@ -104,6 +107,15 @@ def test_plausibility_prefers_recapture_and_avoids_aimless_moves():
     assert humanlike.plausibility(quiet, quiet.parse_san("Ke2")) < 0.5
 
 
+def test_lapse_picks_a_real_oversight():
+    board, scored = _middlegame()
+    lv = _level(600)
+    picks = [humanlike.pick(board, scored, lv, f"o{i}") for i in range(600)]
+    lapses = [p for p in picks if p["kind"] == "lapse"]
+    assert lapses and all(p["loss_cp"] >= humanlike.OVERSIGHT_MIN for p in lapses)
+    assert abs(len(lapses) / len(picks) - lv.lapse) < 0.1
+
+
 def test_pressure_raises_errors():
     board, scored = _middlegame()
     lv = _level(1600)
@@ -162,7 +174,7 @@ def test_pool_play_is_seeded_and_legal():
         pool.close()
 
 
-def _measure(raw, elo, games, plies, depth):
+def _measure(raw, elo, games, plies, depth, seeds=(0,)):
     def score(board):
         info = raw.analyse(board, chess.engine.Limit(depth=depth))
         return engine.pov_cp(info["score"], board.turn)
@@ -171,7 +183,7 @@ def _measure(raw, elo, games, plies, depth):
         lv = humanlike.level_for(e)
         return humanlike.pick(board, humanlike.scored_moves(raw, board, lv.nodes), lv, seed)["move"]
 
-    return humanlike.measure(play, score, elo, games=games, plies=plies)
+    return humanlike.measure(play, score, elo, games=games, plies=plies, seeds=seeds)
 
 
 @needs_engine
@@ -181,12 +193,31 @@ def test_extreme_levels_are_ordered(raw_engine):
     assert low["acpl"] > high["acpl"] + 30, (low, high)
 
 
-#: Kalibrasyon toleransi (olculen sonuclara gore konuldu, bkz. core/humanlike.py):
-#: ACPL her seviyede hedefin %20'si icinde. Buyuk hata (>= 150 cp) orani model
-#: tarafinda hedefin altinda kaliyor (32 oyunluk dogrulamada hedefin %51-89'u);
-#: test bunun en az %40 oldugunu ve dereceyle duzenli dustugunu ister.
-ACPL_TOLERANCE = 0.20
-BLUNDER_FLOOR = 0.40
+#: Kalibrasyon toleranslari (ekip liderinin karari, core/humanlike.py belgesinde):
+#: 600-1400'de buyuk hata orani onceliklidir (acemiyi acemi yapan budur); ACPL
+#: hedefin en fazla %25 ustune, %15 altina cikabilir, buyuk hata hedefin %20'si
+#: (en az 2 puan) icinde kalmali. 1600-2400'de ACPL hedefin %15'i icinde; buyuk hata
+#: orani kucuk ve gurultulu oldugu icin %30 (en az 2 puan) icinde. Her bant olcumun
+#: kendi standart hatasinin iki kati kadar genisletilir (32 oyunda ACPL icin 4-6 cp):
+#: 16 oyunluk olcumde ayni parametreler hedefin %10-30 ustune ya da altina oynuyordu.
+LOW_LEVELS = 1400
+
+
+def _within(row) -> list[str]:
+    t, problems = row["target"], []
+    if row["elo"] <= LOW_LEVELS:
+        lo, hi, bl_tol = 0.85, 1.25, 0.20
+    else:
+        lo, hi, bl_tol = 0.85, 1.15, 0.30
+    noise = 2 * row["acpl_se"]
+    if not lo * t["acpl"] - noise <= row["acpl"] <= hi * t["acpl"] + noise:
+        problems.append(f"acpl {row['acpl']} hedef {t['acpl']}")
+    p = row["blunders"] / 100
+    bl_noise = 2 * 100 * math.sqrt(max(p * (1 - p), 0.0) / max(1, row["moves"]))
+    if abs(row["blunders"] - t["blunders"]) > max(2.0, bl_tol * t["blunders"]) + bl_noise:
+        problems.append(f"buyuk hata {row['blunders']} hedef {t['blunders']}")
+    return problems
+
 
 full_calibration = pytest.mark.skipif(os.environ.get("SATRANC_CALIBRATION") != "1",
                                       reason="Tam kalibrasyon: SATRANC_CALIBRATION=1")
@@ -197,19 +228,23 @@ full_calibration = pytest.mark.skipif(os.environ.get("SATRANC_CALIBRATION") != "
 def test_calibration_curve_matches_targets(raw_engine):
     rows = []
     for lv in humanlike.LEVELS:
-        row = _measure(raw_engine, lv.elo, games=16, plies=60, depth=12)
+        row = _measure(raw_engine, lv.elo, games=16, plies=60, depth=12, seeds=(0, 1))
         print(row)
         rows.append(row)
     for row in rows:
-        t = row["target"]
-        assert abs(row["acpl"] - t["acpl"]) <= ACPL_TOLERANCE * t["acpl"], row
-        assert row["blunders"] >= BLUNDER_FLOOR * t["blunders"], row
+        assert not _within(row), (row, _within(row))
     # Monoton: 400 puan arayla kesin; komsu seviyeler olcum gurultusu (1,5 SE) icinde.
     for a, b in zip(rows, rows[2:]):
         assert a["acpl"] > b["acpl"], (a, b)
     for a, b in zip(rows, rows[1:]):
         assert a["acpl"] > b["acpl"] - 1.5 * max(a["acpl_se"], b["acpl_se"]), (a, b)
-    assert rows[0]["blunders"] > 3 * rows[-1]["blunders"]
+    blunders = [r["blunders"] for r in rows]
+    for a, b in zip(blunders, blunders[2:]):
+        assert a > b, blunders
+
+
+#: Komsu seviye maci: 48 oyun, skorun standart hatasi ~%6-7.
+MATCH_GAMES = 48
 
 
 @needs_engine
@@ -224,7 +259,7 @@ def test_adjacent_levels_beat_each_other(raw_engine):
             return humanlike.choose_move(raw_engine, board, e, seed=seed)["move"]
 
         for weak, strong in zip(humanlike.LEVELS, humanlike.LEVELS[1:]):
-            result = humanlike.match(play, score, strong.elo, weak.elo, games=24)
+            result = humanlike.match(play, score, strong.elo, weak.elo, games=MATCH_GAMES)
             print(result)
             assert result["score"] > 0.5, result
     finally:
