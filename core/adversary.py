@@ -412,6 +412,11 @@ def _techniques_tr() -> dict[str, Any]:
         return _glossary
 
 
+def technique_ids() -> list[str]:
+    """Sozlukteki butun teknik kimlikleri."""
+    return list(_techniques_tr()["techniques"])
+
+
 def technique_info(tid: str) -> Optional[dict[str, Any]]:
     """Teknigin Ingilizce adi ve url'si ile Turkce ozeti, aciklamasi ve tespit notu; sozlukte yoksa None.
 

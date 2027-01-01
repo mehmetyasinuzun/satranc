@@ -27,7 +27,7 @@ import chess
 
 from core import config
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
@@ -293,6 +293,29 @@ CREATE TABLE IF NOT EXISTS campaign_results (
     delta       INTEGER DEFAULT 0,
     unlocked    TEXT,
     created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS learn_cards (
+    player_id     INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    card_id       TEXT NOT NULL,
+    reps          INTEGER DEFAULT 0,
+    lapses        INTEGER DEFAULT 0,
+    ease          REAL DEFAULT 2.5,
+    interval_days REAL DEFAULT 0,
+    due_at        REAL,
+    first_at      REAL,
+    last_at       REAL,
+    seen          INTEGER DEFAULT 0,
+    correct       INTEGER DEFAULT 0,
+    PRIMARY KEY (player_id, card_id)
+);
+
+CREATE TABLE IF NOT EXISTS learn_choices (
+    player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    chapter   TEXT NOT NULL,
+    hat       TEXT NOT NULL,
+    made_at   REAL NOT NULL,
+    PRIMARY KEY (player_id, chapter)
 );
 
 CREATE TABLE IF NOT EXISTS case_cards (

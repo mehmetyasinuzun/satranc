@@ -61,6 +61,22 @@ def tactics_info(keys: Any) -> list[dict[str, Any]]:
     return [tactic_brief(k) for k in keys or []]
 
 
+@lru_cache(maxsize=1)
+def _catalog() -> tuple[dict[str, Any], ...]:
+    """Gezginin listesi: butun teknikler, tek satirlik ozetle; kullanan grup sayisina gore sirali."""
+    rows = []
+    for tid in sorted(adversary.technique_ids()):
+        info = _technique(tid) or {}
+        rows.append({"id": tid, "name_en": info.get("name_en"), "summary_tr": info.get("summary_tr"),
+                     "tactics": info.get("tactics") or [], "parent": info.get("parent"), "used_by": len(_users().get(tid, ()))})
+    return tuple(sorted(rows, key=lambda r: (-r["used_by"], r["id"])))
+
+
+@router.get("/api/techniques")
+def technique_list() -> dict[str, Any]:
+    return {"techniques": list(_catalog())}
+
+
 @router.get("/api/techniques/{tid}")
 def technique(tid: str) -> dict[str, Any]:
     """Tek teknik: ATT&CK adi ve aciklamasi, Turkce ozet/aciklama/tespit notu, taktikleri, kullanan gruplar."""

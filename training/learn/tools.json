@@ -1,0 +1,1034 @@
+{
+ "_note": "Gercek araclar. Saldiri araclarinda kullanim komutu bilerek yoktur.",
+ "jobs": [
+  {
+   "id": "altyapi",
+   "name": "Bir alan adının ya da IP'nin sahibini ve geçmişini bul"
+  },
+  {
+   "id": "maruziyet",
+   "name": "İnternete ne açık bıraktığımı gör"
+  },
+  {
+   "id": "arama",
+   "name": "Açık kaynakta ara ve haberdar ol"
+  },
+  {
+   "id": "iliski",
+   "name": "Bulgular arasındaki bağı çiz"
+  },
+  {
+   "id": "sizinti",
+   "name": "Parolam sızmış mı, bak"
+  },
+  {
+   "id": "avcilik",
+   "name": "Kimlik avını kur ya da ölç"
+  },
+  {
+   "id": "insan",
+   "name": "İnsanı kandırma senaryosu kur ya da dene"
+  },
+  {
+   "id": "kesif",
+   "name": "Ağda hangi kapılar açık, öğren"
+  },
+  {
+   "id": "lab",
+   "name": "Güvenle deneyebileceğin bir laboratuvar kur"
+  },
+  {
+   "id": "zafiyet",
+   "name": "Bilinen açıkları otomatik tara"
+  },
+  {
+   "id": "web",
+   "name": "Web sitesinin içini ve isteklerini incele"
+  },
+  {
+   "id": "somuru",
+   "name": "Bilinen bir açığın gerçekten işlediğini göster"
+  },
+  {
+   "id": "kimlik",
+   "name": "Kimlik bilgisi ele geçir ya da kır"
+  },
+  {
+   "id": "deneme",
+   "name": "Parola adayı üret ve canlı girişte dene"
+  },
+  {
+   "id": "araya",
+   "name": "Yerel ağda araya girilebiliyor mu, dene"
+  },
+  {
+   "id": "kablosuz",
+   "name": "Kablosuz ağın gücünü sına"
+  },
+  {
+   "id": "yetki",
+   "name": "Ağda yöneticiye giden yolu bul"
+  },
+  {
+   "id": "yayil",
+   "name": "Başka makineye geç"
+  },
+  {
+   "id": "kumanda",
+   "name": "Ele geçen makineyi uzaktan yönet"
+  },
+  {
+   "id": "tunel",
+   "name": "Kapalı ağa uzan ya da gizli yoldan konuş"
+  },
+  {
+   "id": "disari",
+   "name": "Veriyi dışarı çıkar"
+  },
+  {
+   "id": "yuk",
+   "name": "Sistem ne kadar yüke dayanır, ölç"
+  },
+  {
+   "id": "santral",
+   "name": "İnternet telefonu santralini sına"
+  },
+  {
+   "id": "ag",
+   "name": "Ağda ne konuşulduğunu gör"
+  },
+  {
+   "id": "merkez",
+   "name": "Günlükleri topla ve ilişkilendir"
+  },
+  {
+   "id": "ucnokta",
+   "name": "Bilgisayarda ne çalıştığını gör"
+  },
+  {
+   "id": "dosya",
+   "name": "Şüpheli dosyayı ya da bağlantıyı incele"
+  },
+  {
+   "id": "kural",
+   "name": "Tekrarını yakalayacak kural yaz"
+  },
+  {
+   "id": "adli",
+   "name": "Kanıtı bozmadan topla"
+  },
+  {
+   "id": "paylasim",
+   "name": "Tehdit bilgisini paylaş ve haritala"
+  }
+ ],
+ "tools": [
+  {
+   "id": "dig",
+   "name": "dig / nslookup",
+   "side": "ikisi",
+   "job": "altyapi",
+   "what": "DNS'e doğrudan soru sorar.",
+   "why": "Tarayıcı araya girmeden rehberin ne dediğini görürsün.",
+   "trace": "Kendi DNS sunucunda sorgu kaydı kalır.",
+   "ttp": "T1590",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034"
+  },
+  {
+   "id": "rdap",
+   "name": "RDAP / WHOIS",
+   "side": "osint",
+   "job": "altyapi",
+   "what": "Alan adının kayıt tarihini ve kayıt firmasını gösterir.",
+   "why": "Alan adının yaşı en ucuz şüphe işaretidir.",
+   "trace": "Hedef görmez; sorgu kayıt kuruluşuna gider.",
+   "ttp": "T1596",
+   "url": "https://lookup.icann.org/"
+  },
+  {
+   "id": "crtsh",
+   "name": "crt.sh",
+   "side": "osint",
+   "job": "altyapi",
+   "what": "Herkese açık sertifika kayıtlarında arar.",
+   "why": "Sahte sayfa yayına girmeden adını yakalar.",
+   "trace": "Hedef görmez.",
+   "ttp": "T1596",
+   "url": "https://crt.sh/"
+  },
+  {
+   "id": "wayback",
+   "name": "Wayback Machine",
+   "side": "osint",
+   "job": "altyapi",
+   "what": "Sayfaların eski hâlini saklar.",
+   "why": "Silinen iletişim bilgisi ya da eski alan sahibi burada durur.",
+   "trace": "Hedef görmez; \"şimdi kaydet\" dersen görür.",
+   "ttp": "T1593",
+   "url": "https://web.archive.org/"
+  },
+  {
+   "id": "shodan",
+   "name": "Shodan",
+   "side": "ikisi",
+   "job": "maruziyet",
+   "what": "İnternete açık cihazları ve hizmetleri dizine alır.",
+   "why": "Kendi açığını saldırganın gözüyle, tek paket göndermeden görürsün.",
+   "trace": "Sorguyu hedef görmez; Shodan'ın kendi taraması log'a düşer.",
+   "ttp": "T1596.005",
+   "url": "https://help.shodan.io/the-basics/what-is-shodan"
+  },
+  {
+   "id": "censys",
+   "name": "Censys",
+   "side": "ikisi",
+   "job": "maruziyet",
+   "what": "İnternet taramalarını ve sertifikaları birlikte sunar.",
+   "why": "Aynı sertifikayı taşıyan bütün sunucuları bulmada güçlüdür.",
+   "trace": "Hedef görmez.",
+   "ttp": "T1596.005",
+   "url": "https://censys.com/"
+  },
+  {
+   "id": "amass",
+   "name": "OWASP Amass",
+   "side": "ikisi",
+   "job": "maruziyet",
+   "what": "Bir kurumun alt alan adlarını çok kaynaktan toplar.",
+   "why": "Kimsenin hatırlamadığı eski sunucu, listenin sonunda çıkar.",
+   "trace": "Pasif kipte görünmez, aktif kipte DNS sorgusu artar.",
+   "ttp": "T1590",
+   "url": "https://owasp.org/www-project-amass/"
+  },
+  {
+   "id": "google",
+   "name": "Google operatörleri (dork)",
+   "side": "ikisi",
+   "job": "arama",
+   "what": "Aramayı alan adına, dosya türüne, başlığa daraltır.",
+   "why": "Yanlışlıkla yayımlanmış belgeyi bulmanın en kısa yolu.",
+   "trace": "Hedef, yalnızca sonuca tıklarsan görür.",
+   "ttp": "T1593.002",
+   "url": "https://support.google.com/websearch/answer/2466433"
+  },
+  {
+   "id": "rss",
+   "name": "RSS okuyucu (Feedly, FreshRSS)",
+   "side": "savunma",
+   "job": "arama",
+   "what": "Seçtiğin kaynakların yeni yazılarını tek listeye getirir.",
+   "why": "Sıralama algoritması yok; hiçbir uyarı kaybolmaz.",
+   "trace": "İz bırakmaz; yalnızca akış okunur.",
+   "url": "https://www.rssboard.org/rss-specification"
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram botu",
+   "side": "ikisi",
+   "job": "arama",
+   "what": "Programla mesaj gönderip alan hesap.",
+   "why": "Süzülen uyarıyı dakikasında cebine getirir. Saldırgan da veri taşımak için kullanır.",
+   "trace": "Sunucudan api.telegram.org'a çıkan trafik sorgulanmalıdır.",
+   "ttp": "T1102",
+   "url": "https://core.telegram.org/bots"
+  },
+  {
+   "id": "maltego",
+   "name": "Maltego",
+   "side": "osint",
+   "job": "iliski",
+   "what": "Kişi, alan adı, IP ve e-postaları grafik olarak bağlar.",
+   "why": "Listede görünmeyen ortak nokta, çizimde göze çarpar.",
+   "trace": "Dönüşüm hangi kaynağa soruyorsa orada iz kalır.",
+   "ttp": "T1591",
+   "url": "https://www.maltego.com/"
+  },
+  {
+   "id": "spiderfoot",
+   "name": "SpiderFoot",
+   "side": "osint",
+   "job": "iliski",
+   "what": "Tek bir ipucundan onlarca açık kaynağı otomatik sorgular.",
+   "why": "Elle bir gün süren taramayı dakikalara indirir.",
+   "trace": "Aktif modüller hedefe dokunur; önce pasif seç.",
+   "ttp": "T1596",
+   "url": "https://github.com/smicallef/spiderfoot"
+  },
+  {
+   "id": "hibp",
+   "name": "Have I Been Pwned",
+   "side": "savunma",
+   "job": "sizinti",
+   "what": "E-postanın bilinen sızıntılarda geçip geçmediğini söyler.",
+   "why": "Parolayı göstermeden uyarır; yasal ve ücretsizdir.",
+   "trace": "İz bırakmaz.",
+   "url": "https://haveibeenpwned.com/FAQs"
+  },
+  {
+   "id": "gophish",
+   "name": "Gophish",
+   "side": "ikisi",
+   "job": "avcilik",
+   "what": "Kimlik avı tatbikatı kurar ve sonucu ölçer.",
+   "why": "Kim açtı, kim tıkladı, kim bildirdi: eğitimin etkisini sayıya döker.",
+   "trace": "Gönderen sunucu ve izleme bağlantısı e-posta kaydında görünür.",
+   "ttp": "T1566.002",
+   "url": "https://getgophish.com/"
+  },
+  {
+   "id": "evilginx",
+   "name": "Evilginx",
+   "side": "saldiri",
+   "job": "avcilik",
+   "what": "Kurban ile gerçek site arasına giren aracı sayfa.",
+   "why": "Kodla doğrulamayı, oluşan oturum çerezini alarak aşar.",
+   "trace": "Oturum, girişten farklı bir adresten kullanılır. Panzehir: geçiş anahtarı.",
+   "ttp": "T1557"
+  },
+  {
+   "id": "nmap",
+   "name": "Nmap",
+   "side": "ikisi",
+   "job": "kesif",
+   "what": "Açık portları ve arkadaki hizmeti bulur.",
+   "why": "Hızlı, ayrıntılı, ücretsiz; envanter ile keşif aynı iştir.",
+   "trace": "Tek kaynaktan kısa sürede çok port denemesi.",
+   "ttp": "T1046",
+   "url": "https://nmap.org/book/man.html"
+  },
+  {
+   "id": "masscan",
+   "name": "Masscan",
+   "side": "ikisi",
+   "job": "kesif",
+   "what": "Çok büyük adres aralıklarını çok hızlı tarar.",
+   "why": "Genişlik gerektiğinde; ayrıntı için ardından Nmap gelir.",
+   "trace": "Çok gürültülüdür, güvenlik duvarı hemen görür.",
+   "ttp": "T1595.001",
+   "url": "https://github.com/robertdavidgraham/masscan"
+  },
+  {
+   "id": "burp",
+   "name": "Burp Suite",
+   "side": "ikisi",
+   "job": "somuru",
+   "what": "Tarayıcı ile site arasına girip isteği gösterir ve değiştirir.",
+   "why": "Web açıkları isteğin içindedir; gözünle görmeden bulamazsın.",
+   "trace": "Web günlüğünde alışılmadık parametreler.",
+   "ttp": "T1190",
+   "url": "https://portswigger.net/burp"
+  },
+  {
+   "id": "metasploit",
+   "name": "Metasploit",
+   "side": "ikisi",
+   "job": "somuru",
+   "what": "Bilinen açıkları hazır modüllerle dener.",
+   "why": "\"Bu açık bizde işler mi?\" sorusuna kanıt verir.",
+   "trace": "Modüllerin desenleri IDS kurallarında tanımlıdır.",
+   "ttp": "T1190",
+   "url": "https://www.metasploit.com/"
+  },
+  {
+   "id": "sqlmap",
+   "name": "sqlmap",
+   "side": "ikisi",
+   "job": "somuru",
+   "what": "Veritabanı sorgusuna sızan girdileri otomatik sınar.",
+   "why": "Elle yüzlerce deneme isteyen işi tekrarlar.",
+   "trace": "Tek adresten çok sayıda, benzer ve hatalı istek.",
+   "ttp": "T1190",
+   "attack": "S0225",
+   "url": "https://sqlmap.org/"
+  },
+  {
+   "id": "mimikatz",
+   "name": "Mimikatz",
+   "side": "saldiri",
+   "job": "kimlik",
+   "what": "Windows belleğinden kimlik bilgisi çıkarır.",
+   "why": "Yöneticinin oturumu açıksa bir makine bütün ağı açar.",
+   "trace": "LSASS sürecine bellek erişimi; EDR'nin bir numaralı alarmı.",
+   "ttp": "T1003.001",
+   "attack": "S0002"
+  },
+  {
+   "id": "lazagne",
+   "name": "LaZagne",
+   "side": "saldiri",
+   "job": "kimlik",
+   "what": "Tarayıcı ve programlarda kayıtlı parolaları toplar.",
+   "why": "Kullanıcının \"beni hatırla\" dediği her yer tek seferde açılır.",
+   "trace": "Bir sürecin çok sayıda parola deposuna art arda dokunması.",
+   "ttp": "T1555",
+   "attack": "S0349"
+  },
+  {
+   "id": "responder",
+   "name": "Responder",
+   "side": "saldiri",
+   "job": "kimlik",
+   "what": "Yerel ağda yanlış ad sorgularına sahte cevap verip özet toplar.",
+   "why": "Eski Windows alışkanlıkları hâlâ açık olduğu için işler.",
+   "trace": "LLMNR ve NBT-NS cevapları; en iyisi bu protokolleri kapatmak.",
+   "ttp": "T1557.001",
+   "attack": "S0174"
+  },
+  {
+   "id": "hashcat",
+   "name": "Hashcat",
+   "side": "ikisi",
+   "job": "kimlik",
+   "what": "Çalınan parola özetine aday parolalar dener.",
+   "why": "Ekran kartı gücüyle zayıf parolayı dakikada bulur; denetimde de kullanılır.",
+   "trace": "Saldırganın makinesinde olur, sen görmezsin. Panzehir: uzun parola.",
+   "ttp": "T1110.002",
+   "url": "https://hashcat.net/hashcat/"
+  },
+  {
+   "id": "bloodhound",
+   "name": "BloodHound",
+   "side": "ikisi",
+   "job": "yetki",
+   "what": "Active Directory yetkilerini harita yapar.",
+   "why": "Yöneticiye en kısa yolu gösterir; savunmacı o yolu keser.",
+   "trace": "Kısa sürede çok sayıda dizin sorgusu.",
+   "ttp": "T1087.002",
+   "attack": "S0521",
+   "url": "https://bloodhound.specterops.io/"
+  },
+  {
+   "id": "adfind",
+   "name": "AdFind",
+   "side": "ikisi",
+   "job": "yetki",
+   "what": "Dizinden kullanıcı, grup ve makine listeler.",
+   "why": "Küçük, imzalı, kurulum istemez; yöneticiler de kullanır.",
+   "trace": "Sıradan bir çalışanın makinesinden dizin dökümü.",
+   "ttp": "T1018",
+   "attack": "S0552"
+  },
+  {
+   "id": "psexec",
+   "name": "PsExec",
+   "side": "ikisi",
+   "job": "yayil",
+   "what": "Uzak Windows makinede komut çalıştırır.",
+   "why": "Microsoft imzalı, yöneticilerin gündelik aracı; kalabalıkta kaybolur.",
+   "trace": "Hedefte yeni bir hizmet kurulur (T1569.002).",
+   "ttp": "T1021.002",
+   "attack": "S0029",
+   "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/psexec"
+  },
+  {
+   "id": "impacket",
+   "name": "Impacket",
+   "side": "ikisi",
+   "job": "yayil",
+   "what": "Windows ağ protokollerini konuşan Python araç takımı.",
+   "why": "Windows makine gerektirmeden yanal hareket sağlar.",
+   "trace": "Alışılmadık kaynaktan SMB ve WMI oturumları.",
+   "ttp": "T1021.002",
+   "attack": "S0357",
+   "url": "https://github.com/fortra/impacket"
+  },
+  {
+   "id": "powershell",
+   "name": "PowerShell",
+   "side": "ikisi",
+   "job": "yayil",
+   "what": "Windows'un yönetim kabuğu.",
+   "why": "Her makinede hazır; dosya getirmeden iş görür.",
+   "trace": "Betik blok günlüğü ve onu başlatan süreç (Word ise kuşkulan).",
+   "ttp": "T1059.001",
+   "url": "https://learn.microsoft.com/en-us/powershell/"
+  },
+  {
+   "id": "cobaltstrike",
+   "name": "Cobalt Strike",
+   "side": "ikisi",
+   "job": "kumanda",
+   "what": "Kırmızı takımlar için ticari komuta kontrol takımı.",
+   "why": "Esnek ve olgun; kaçak kopyaları çetelerde yaygın.",
+   "trace": "Düzenli aralıklı küçük bağlantılar, bilinen sunucu parmak izleri.",
+   "ttp": "T1071.001",
+   "attack": "S0154"
+  },
+  {
+   "id": "sliver",
+   "name": "Sliver",
+   "side": "ikisi",
+   "job": "kumanda",
+   "what": "Açık kaynak komuta kontrol çatısı.",
+   "why": "Ücretsiz ve Cobalt Strike kurallarına takılmaz.",
+   "trace": "Ritim ve JA4 parmak izi; bilinmeyen imzasız program.",
+   "ttp": "T1071.001",
+   "attack": "S0633",
+   "url": "https://github.com/BishopFox/sliver"
+  },
+  {
+   "id": "anydesk",
+   "name": "AnyDesk, TeamViewer",
+   "side": "ikisi",
+   "job": "kumanda",
+   "what": "Meşru uzaktan destek yazılımı.",
+   "why": "Antivirüs susar, kullanıcı da yadırgamaz.",
+   "trace": "Kurumda izinli olmayan uzaktan erişim aracının çalışması.",
+   "ttp": "T1219"
+  },
+  {
+   "id": "ngrok",
+   "name": "ngrok",
+   "side": "ikisi",
+   "job": "kumanda",
+   "what": "İçerideki bir hizmeti dışarıya tünelle açar.",
+   "why": "Güvenlik duvarını içeriden dışarı giden bağlantıyla aşar.",
+   "trace": "ngrok alan adlarına çıkan trafik.",
+   "ttp": "T1572",
+   "attack": "S0508",
+   "url": "https://ngrok.com/docs"
+  },
+  {
+   "id": "tor",
+   "name": "Tor",
+   "side": "ikisi",
+   "job": "kumanda",
+   "what": "Trafiği üç duraktan geçirip kaynağı saklar.",
+   "why": "Gazeteciye mahremiyet, saldırgana sis perdesi.",
+   "trace": "Bilinen giriş ve çıkış düğümlerinin adresleri yayımlanır.",
+   "ttp": "T1090.003",
+   "attack": "S0183",
+   "url": "https://support.torproject.org/"
+  },
+  {
+   "id": "rclone",
+   "name": "Rclone",
+   "side": "ikisi",
+   "job": "disari",
+   "what": "Onlarca bulut depoya dosya eşitler.",
+   "why": "Hızlı ve meşru; çeteler bu yüzden seçer.",
+   "trace": "Dosya sunucusundan buluta alışılmadık çıkış.",
+   "ttp": "T1567.002",
+   "attack": "S1040",
+   "url": "https://rclone.org/"
+  },
+  {
+   "id": "vssadmin",
+   "name": "vssadmin",
+   "side": "ikisi",
+   "job": "disari",
+   "what": "Windows gölge kopyalarını yönetir.",
+   "why": "Kurbanın geri dönüş yolunu siler; şifrelemeden önceki son adım.",
+   "trace": "Gölge kopya silme komutu neredeyse her zaman alarmdır.",
+   "ttp": "T1490"
+  },
+  {
+   "id": "wireshark",
+   "name": "Wireshark",
+   "side": "savunma",
+   "job": "ag",
+   "what": "Paketlerin içini tek tek gösterir.",
+   "why": "\"Gerçekte ne konuşuldu?\" sorusunun son cevabı.",
+   "trace": "Dinleyen makine ağda iz bırakmaz; yetki ister.",
+   "ttp": "T1040",
+   "url": "https://www.wireshark.org/"
+  },
+  {
+   "id": "zeek",
+   "name": "Zeek",
+   "side": "savunma",
+   "job": "ag",
+   "what": "Trafiği okunur günlük satırlarına çevirir.",
+   "why": "Aylarca saklanabilir; geçmişe dönüp sorabilirsin.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://docs.zeek.org/en/master/about.html"
+  },
+  {
+   "id": "suricata",
+   "name": "Suricata",
+   "side": "savunma",
+   "job": "ag",
+   "what": "Trafiği kurallarla karşılaştırıp uyarır ya da keser.",
+   "why": "Bilinen kötü deseni anında yakalar.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://suricata.io/"
+  },
+  {
+   "id": "ja4",
+   "name": "JA4",
+   "side": "savunma",
+   "job": "ag",
+   "what": "Şifreli bağlantının selamını parmak izine çevirir.",
+   "why": "İçeriği çözmeden hangi programın konuştuğunu söyler.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://github.com/FoxIO-LLC/ja4"
+  },
+  {
+   "id": "sdr",
+   "name": "SDR alıcısı",
+   "side": "osint",
+   "job": "ag",
+   "what": "Radyo sinyalini yazılımla çözer.",
+   "why": "Açık yayınları (ADS-B, AIS) izleyip gemi ve uçak hareketini doğrular.",
+   "trace": "Pasiftir. Özel haberleşmeyi dinlemek suçtur.",
+   "url": "https://www.rtl-sdr.com/"
+  },
+  {
+   "id": "siem",
+   "name": "Splunk, Elastic, Wazuh (SIEM)",
+   "side": "savunma",
+   "job": "merkez",
+   "what": "Bütün günlükleri toplar, arar, ilişkilendirir.",
+   "why": "Masum satırlar ancak yan yana gelince hikâye olur.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://wazuh.com/"
+  },
+  {
+   "id": "sysmon",
+   "name": "Sysmon",
+   "side": "savunma",
+   "job": "ucnokta",
+   "what": "Süreç, ağ ve bellek erişimini Windows günlüğüne yazar.",
+   "why": "Ücretsizdir ve Windows'un anlatmadığını anlatır.",
+   "trace": "Saldırgan kapatmayı dener; kapanması da alarmdır.",
+   "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+  },
+  {
+   "id": "edr",
+   "name": "EDR (Defender, CrowdStrike)",
+   "side": "savunma",
+   "job": "ucnokta",
+   "what": "Uç noktayı sürekli izler, makineyi uzaktan yalıtır.",
+   "why": "Görmekle kalmaz, dakikalar içinde durdurur.",
+   "trace": "Saldırganın ilk etkisizleştirmek istediği şeydir (T1685).",
+   "url": "https://learn.microsoft.com/en-us/defender-endpoint/"
+  },
+  {
+   "id": "autoruns",
+   "name": "Autoruns",
+   "side": "savunma",
+   "job": "ucnokta",
+   "what": "Windows'ta kendiliğinden başlayan her şeyi listeler.",
+   "why": "Kalıcılığın saklanabileceği yerleri tek ekranda gösterir.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns"
+  },
+  {
+   "id": "virustotal",
+   "name": "VirusTotal",
+   "side": "savunma",
+   "job": "dosya",
+   "what": "Dosya özetini ve adresi onlarca motorla karşılaştırır.",
+   "why": "Saniyede ilk fikir verir.",
+   "trace": "Yüklenen dosya başkalarına açılır: önce özetle sor.",
+   "url": "https://docs.virustotal.com/docs/how-it-works"
+  },
+  {
+   "id": "urlscan",
+   "name": "urlscan.io",
+   "side": "savunma",
+   "job": "dosya",
+   "what": "Bağlantıyı senin yerine açar, ne olduğunu kaydeder.",
+   "why": "Kendi makineni riske atmadan sayfayı görürsün.",
+   "trace": "Herkese açık tarama saldırganı uyarabilir.",
+   "url": "https://urlscan.io/docs/"
+  },
+  {
+   "id": "anyrun",
+   "name": "ANY.RUN, CAPE (kum havuzu)",
+   "side": "savunma",
+   "job": "dosya",
+   "what": "Dosyayı yalıtılmış makinede çalıştırıp davranışını yazar.",
+   "why": "Dosyanın ne dediğine değil ne yaptığına bakarsın.",
+   "trace": "Bazı zararlılar kum havuzunu anlayıp uslu durur.",
+   "url": "https://any.run/"
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "side": "savunma",
+   "job": "dosya",
+   "what": "Programı okunur koda geri çevirir.",
+   "why": "Kum havuzunun göstermediğini, kodun kendisi söyler.",
+   "trace": "Savunma aracıdır. NSA yayımladı.",
+   "url": "https://github.com/NationalSecurityAgency/ghidra"
+  },
+  {
+   "id": "yara",
+   "name": "YARA",
+   "side": "savunma",
+   "job": "kural",
+   "what": "Dosya içeriğinde desen arayan kural dili.",
+   "why": "Tek dosyayı değil bütün aileyi yakalar.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://yara.readthedocs.io/en/stable/"
+  },
+  {
+   "id": "sigma",
+   "name": "Sigma",
+   "side": "savunma",
+   "job": "kural",
+   "what": "Günlükler için ortak kural dili.",
+   "why": "Bir kez yaz, her SIEM'de çalıştır.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://sigmahq.io/docs/guide/getting-started.html"
+  },
+  {
+   "id": "velociraptor",
+   "name": "Velociraptor",
+   "side": "savunma",
+   "job": "adli",
+   "what": "Yüzlerce makineye aynı anda soru sorar.",
+   "why": "\"Bu iz başka kimde var?\" sorusunu dakikada cevaplar.",
+   "trace": "Yetkisiz kurulursa güçlü bir saldırı aracına dönüşür.",
+   "url": "https://docs.velociraptor.app/"
+  },
+  {
+   "id": "kape",
+   "name": "KAPE",
+   "side": "savunma",
+   "job": "adli",
+   "what": "Bir makineden önemli izleri hızla toplar.",
+   "why": "Tam kopya saatler sürer; bu dakikalar.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://www.kroll.com/en/services/cyber/incident-response-recovery/kroll-artifact-parser-and-extractor-kape"
+  },
+  {
+   "id": "ftk",
+   "name": "FTK Imager",
+   "side": "savunma",
+   "job": "adli",
+   "what": "Diskin ve belleğin birebir kopyasını alır.",
+   "why": "Mahkemeye gidecek kanıt için özgün disk dokunulmaz kalır.",
+   "trace": "Kopya önce ve sonra özetlenir, değişmediği gösterilir.",
+   "url": "https://www.exterro.com/digital-forensics-software/ftk-imager"
+  },
+  {
+   "id": "misp",
+   "name": "MISP",
+   "side": "savunma",
+   "job": "paylasim",
+   "what": "Ekipler arası tehdit bilgisi paylaşım sunucusu.",
+   "why": "Birinin gördüğünü hepsi aynı gün engeller.",
+   "trace": "Paylaşım etiketi (TLP) zorunlu olmalı.",
+   "url": "https://www.misp-project.org/"
+  },
+  {
+   "id": "stix",
+   "name": "STIX / TAXII",
+   "side": "savunma",
+   "job": "paylasim",
+   "what": "Tehdit bilgisini ortak dille yazar ve taşır.",
+   "why": "İki farklı ürün birbirini anlar.",
+   "trace": "Savunma standardıdır.",
+   "url": "https://oasis-open.github.io/cti-documentation/"
+  },
+  {
+   "id": "navigator",
+   "name": "ATT&CK Navigator",
+   "side": "savunma",
+   "job": "paylasim",
+   "what": "ATT&CK matrisini katman katman boyar.",
+   "why": "Neyi göremediğini tek bakışta gösterir.",
+   "trace": "Savunma aracıdır.",
+   "url": "https://mitre-attack.github.io/attack-navigator/"
+  },
+  {
+   "id": "set",
+   "name": "Social-Engineer Toolkit",
+   "side": "ikisi",
+   "job": "insan",
+   "what": "Kopya giriş sayfası ve sahte ileti senaryolarını menüden kurar.",
+   "why": "İzinli testte senaryo hazırlamayı dakikalara indirir.",
+   "trace": "Yeni alınmış benzer alan adı, kopya sayfada asıl siteden çekilen görseller.",
+   "ttp": "T1598.003"
+  },
+  {
+   "id": "ducky",
+   "name": "USB Rubber Ducky",
+   "side": "ikisi",
+   "job": "insan",
+   "what": "Takılınca klavye gibi davranıp hazır tuşlara basar.",
+   "why": "Dosya taşımadığı için antivirüse takılmaz; klavyeye herkes güvenir.",
+   "trace": "Yeni klavye tanıtımı ve saniyeler içinde açılan komut satırı.",
+   "ttp": "T1200"
+  },
+  {
+   "id": "kali",
+   "name": "Kali Linux",
+   "side": "ikisi",
+   "job": "lab",
+   "what": "Güvenlik testi araçlarının hazır geldiği Linux dağıtımı.",
+   "why": "Kurulum derdi yoktur; sanal makinede çalıştırıp geri alabilirsin.",
+   "trace": "Ağda varsayılan \"kali\" makine adı.",
+   "url": "https://www.kali.org/"
+  },
+  {
+   "id": "dvwa",
+   "name": "DVWA, Metasploitable",
+   "side": "savunma",
+   "job": "lab",
+   "what": "Bilerek açıklı bırakılmış eğitim hedefleri.",
+   "why": "Yasal ve geri alınabilir: kendi makinen, kendi açığın.",
+   "trace": "İnternete açılırsa saatler içinde gerçek saldırgan bulur. Açma.",
+   "url": "https://github.com/digininja/DVWA"
+  },
+  {
+   "id": "tarayici",
+   "name": "Nessus, Greenbone, Nuclei",
+   "side": "ikisi",
+   "job": "zafiyet",
+   "what": "Sürüm ve ayarları bilinen açıklarla karşılaştırıp rapor verir.",
+   "why": "Yüzlerce makineyi aynı gece denetler; yama listesini o çıkarır.",
+   "trace": "Tek adresten art arda çok sayıda farklı açık denemesi.",
+   "ttp": "T1595.002",
+   "url": "https://docs.projectdiscovery.io/opensource/nuclei/overview"
+  },
+  {
+   "id": "nikto",
+   "name": "Nikto, WPScan",
+   "side": "ikisi",
+   "job": "zafiyet",
+   "what": "Web sunucusunda ve WordPress eklentilerinde bilinen sorunları arar.",
+   "why": "WordPress sitelerinin çoğu çekirdekten değil, eski eklentiden düşer.",
+   "trace": "Günlükte aracın adını taşıyan istemci bilgisi ve 404 yığını.",
+   "ttp": "T1595.002",
+   "url": "https://wpscan.com/"
+  },
+  {
+   "id": "zap",
+   "name": "ZAP",
+   "side": "ikisi",
+   "job": "web",
+   "what": "Tarayıcı ile site arasına girip istekleri gösterir, değiştirir, tarar.",
+   "why": "Açık kaynak ve ücretsizdir; geliştirici kendi hattına koyabilir.",
+   "trace": "Web günlüğünde beklenmedik parametreler.",
+   "ttp": "T1190",
+   "url": "https://www.zaproxy.org/"
+  },
+  {
+   "id": "ffuf",
+   "name": "ffuf, Gobuster",
+   "side": "ikisi",
+   "job": "web",
+   "what": "Listedeki adları deneyip bağlantısı verilmemiş sayfaları bulur.",
+   "why": "Çok hızlıdır; unutulmuş yedek ve yönetim sayfaları böyle çıkar.",
+   "trace": "Tek adresten 404 yağmuru.",
+   "ttp": "T1595.003",
+   "url": "https://github.com/ffuf/ffuf"
+  },
+  {
+   "id": "beef",
+   "name": "BeEF",
+   "side": "ikisi",
+   "job": "web",
+   "what": "Betik açığı olan sayfadan ziyaretçinin tarayıcısını kancalar.",
+   "why": "XSS'in yalnızca \"uyarı kutusu\" olmadığını yöneticiye gösterir.",
+   "trace": "Sayfadan bilinmeyen adrese sürekli küçük istekler.",
+   "ttp": "T1059.007",
+   "url": "https://beefproject.com/"
+  },
+  {
+   "id": "cyberchef",
+   "name": "CyberChef",
+   "side": "savunma",
+   "job": "dosya",
+   "what": "Kodlanmış, sıkıştırılmış metni adım adım çözer.",
+   "why": "Tarayıcıda çalışır, veriyi dışarı yollamaz; kat kat Base64 için ideal.",
+   "trace": "Yerel bir analiz aracı; ağda iz bırakmaz.",
+   "url": "https://gchq.github.io/CyberChef/"
+  },
+  {
+   "id": "netcat",
+   "name": "Netcat, Ncat",
+   "side": "ikisi",
+   "job": "kumanda",
+   "what": "İki makine arasında ham bağlantı açar, dinler, veri taşır.",
+   "why": "Küçüktür ve çoğu sistemde vardır; bağlantı sınamanın da en kısa yolu.",
+   "trace": "Alışılmadık kapıda dinleyen ya da dışarıyı arayan süreç.",
+   "ttp": "T1095",
+   "url": "https://nmap.org/ncat/"
+  },
+  {
+   "id": "peas",
+   "name": "LinPEAS, WinPEAS",
+   "side": "ikisi",
+   "job": "yetki",
+   "what": "Yetki yükseltmeye yarayacak yanlış ayarları listeler.",
+   "why": "Elle yüz denetim yerine tek çıktı; savunmacı için de hazır kontrol listesi.",
+   "trace": "Kısa sürede yüzlerce dosya ve ayar okuması.",
+   "ttp": "T1068",
+   "url": "https://github.com/peass-ng/PEASS-ng"
+  },
+  {
+   "id": "hydra",
+   "name": "Hydra, Medusa",
+   "side": "ikisi",
+   "job": "deneme",
+   "what": "Canlı giriş ekranında çok sayıda parola dener.",
+   "why": "SSH'den FTP'ye pek çok hizmeti bilir; kilit ayarının çalıştığını sınar.",
+   "trace": "Kısa sürede yığınla başarısız giriş.",
+   "ttp": "T1110",
+   "url": "https://github.com/vanhauser-thc/thc-hydra"
+  },
+  {
+   "id": "cupp",
+   "name": "CUPP, Crunch",
+   "side": "ikisi",
+   "job": "deneme",
+   "what": "Kişisel bilgiden ya da kalıptan parola adayı listesi üretir.",
+   "why": "İnsan parolayı hayatından seçer; rastgele denemekten çok daha isabetlidir.",
+   "trace": "Liste saldırganda üretilir. Görünen, sonraki giriş denemeleridir.",
+   "ttp": "T1110.001"
+  },
+  {
+   "id": "john",
+   "name": "John the Ripper",
+   "side": "ikisi",
+   "job": "kimlik",
+   "what": "Çalınan parola özetine sözlük ve kurallarla aday dener.",
+   "why": "Çok özet türünü tanır, sıradan işlemcide de çalışır; denetimde zayıf parolayı bulur.",
+   "trace": "Saldırganın makinesinde olur. Panzehir: tuz, yavaş özet, uzun parola.",
+   "ttp": "T1110.002",
+   "url": "https://www.openwall.com/john/"
+  },
+  {
+   "id": "bettercap",
+   "name": "Bettercap, Ettercap",
+   "side": "ikisi",
+   "job": "araya",
+   "what": "Yerel ağda sahte ARP cevabıyla trafiği üstünden geçirir.",
+   "why": "Ağın araya girmeye dayanıklı olup olmadığını tek araçla gösterir.",
+   "trace": "İki IP'nin aynı MAC adresine çıkması.",
+   "ttp": "T1557.002",
+   "url": "https://www.bettercap.org/"
+  },
+  {
+   "id": "yersinia",
+   "name": "Yersinia",
+   "side": "ikisi",
+   "job": "araya",
+   "what": "Anahtarlayıcının kendi protokollerini (DHCP, STP, CDP) sınar.",
+   "why": "Ağ cihazı ayarları çoğu testte unutulur.",
+   "trace": "Kullanıcı kapısından gelen köprü ya da DHCP sunucusu iletileri.",
+   "ttp": "T1557"
+  },
+  {
+   "id": "scapy",
+   "name": "Scapy",
+   "side": "ikisi",
+   "job": "ag",
+   "what": "Ağ paketini alan alan elle kurar, yollar, çözer.",
+   "why": "Hazır aracın yapmadığı tuhaf denemeyi üç satırda kurdurur; öğretici.",
+   "trace": "Protokole uymayan, elle yapılmış paketler.",
+   "ttp": "T1498",
+   "url": "https://scapy.net/"
+  },
+  {
+   "id": "aircrack",
+   "name": "Aircrack-ng",
+   "side": "ikisi",
+   "job": "kablosuz",
+   "what": "Wi-Fi el sıkışmasını yakalar, parolayı çevrimdışı sınar.",
+   "why": "Kurumun Wi-Fi parolası sözlükte mi, en dürüst cevabı verir.",
+   "trace": "Toplu bağlantı kesme iletileri. Deneme kısmı görünmez.",
+   "ttp": "T1110.002",
+   "url": "https://www.aircrack-ng.org/"
+  },
+  {
+   "id": "reaver",
+   "name": "Reaver",
+   "side": "ikisi",
+   "job": "kablosuz",
+   "what": "WPS PIN'ini iki yarısından ayrı ayrı dener.",
+   "why": "Güçlü Wi-Fi parolasının bile WPS yüzünden boşa gidebileceğini gösterir.",
+   "trace": "Erişim noktasında art arda başarısız WPS denemesi.",
+   "ttp": "T1110.001"
+  },
+  {
+   "id": "ssh",
+   "name": "OpenSSH tüneli",
+   "side": "ikisi",
+   "job": "tunel",
+   "what": "Şifreli bağlantının içinden başka kapılara yol açar.",
+   "why": "Her sunucuda hazırdır; yönetici de saldırgan da aynı nedenle sever.",
+   "trace": "Uzun süren, çok veri taşıyan SSH bağlantısı; beklenmedik kaynak.",
+   "ttp": "T1572",
+   "url": "https://www.openssh.com/"
+  },
+  {
+   "id": "dnstunel",
+   "name": "iodine, dnscat2",
+   "side": "ikisi",
+   "job": "tunel",
+   "what": "Veriyi DNS sorularının içine saklayıp taşır.",
+   "why": "DNS neredeyse hiçbir ağda kapalı değildir.",
+   "trace": "Aynı alana uzun ve rastgele adlarla binlerce sorgu.",
+   "ttp": "T1071.004"
+  },
+  {
+   "id": "hping",
+   "name": "hping3",
+   "side": "ikisi",
+   "job": "yuk",
+   "what": "İstenen türde paketi istenen hızda üretir.",
+   "why": "Güvenlik duvarı ve SYN çerezi ayarını izinli testte sınar.",
+   "trace": "Yarım kalan el sıkışma yığını.",
+   "ttp": "T1498"
+  },
+  {
+   "id": "slowhttp",
+   "name": "slowhttptest",
+   "side": "ikisi",
+   "job": "yuk",
+   "what": "İsteği damla damla yollayıp bağlantıları açık tutar.",
+   "why": "Az trafikle düşen siteyi önceden gösterir.",
+   "trace": "Çok sayıda, çok uzun, neredeyse boş bağlantı.",
+   "ttp": "T1499",
+   "url": "https://github.com/shekyan/slowhttptest"
+  },
+  {
+   "id": "jmeter",
+   "name": "Apache JMeter",
+   "side": "savunma",
+   "job": "yuk",
+   "what": "Gerçek kullanıcı davranışını çoğaltıp yük testi yapar.",
+   "why": "Saldırı benzetimi değil kapasite ölçümüdür; raporu yöneticiye okunur.",
+   "trace": "Planlıdır: saat ve kaynak adresi önceden bildirilir.",
+   "url": "https://jmeter.apache.org/"
+  },
+  {
+   "id": "sipvicious",
+   "name": "SIPVicious",
+   "side": "ikisi",
+   "job": "santral",
+   "what": "Santralde var olan dahilileri ve zayıf parolaları bulur.",
+   "why": "Santral çoğu envanterde yoktur; fatura gelince hatırlanır.",
+   "trace": "Sırayla denenen dahililer, gece boşa çalan telefonlar.",
+   "ttp": "T1046",
+   "url": "https://github.com/EnableSecurity/sipvicious"
+  },
+  {
+   "id": "harvester",
+   "name": "theHarvester, recon-ng",
+   "side": "osint",
+   "job": "maruziyet",
+   "what": "Kurumun e-posta ve alt alan adlarını açık kaynaklardan toplar.",
+   "why": "Tek tek aranacak onlarca kaynağı birlikte sorar.",
+   "trace": "Hedefte neredeyse hiç; sorular başka sitelere gider.",
+   "ttp": "T1589.002",
+   "url": "https://github.com/laramies/theHarvester"
+  },
+  {
+   "id": "exiftool",
+   "name": "ExifTool",
+   "side": "osint",
+   "job": "dosya",
+   "what": "Fotoğraf ve belgenin içindeki gizli bilgiyi okur, siler.",
+   "why": "Yüzlerce biçimi tanır; paylaşmadan önce temizlemenin de yolu.",
+   "trace": "Yerelde çalışır. Asıl iz, temizlemeyi unutanın fotoğrafındadır.",
+   "ttp": "T1592",
+   "url": "https://exiftool.org/"
+  }
+ ]
+}
