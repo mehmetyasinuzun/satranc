@@ -43,6 +43,12 @@ Bir limana yapılan saldırının bir haftalık kurgu hikâyesi. **5 perde, 22 s
 - **Konular.** Ağın dili, kimlik avı ve sosyal mühendislik, karanlık ağ, OSINT, Google operatörleri,
   RSS ve Telegram botları, web açıkları, parola, kablosuz ağ, tünel, SOC, IOC, ATT&CK araştırması,
   sinyal istihbaratı, hizmet engelleme, fidye ve rapor.
+- **Tahtada dene.** Kartların ardından aynı düşünce bir satranç konumunda; 22 görev, yanlış hamlede nedeni, doğruda
+  "Tahtada / Ağda" dersi.
+- **Dosya masası.** Baştan sona incelenen 8 kurgu kayıt (e-posta, pasif DNS, web sunucusu, kimlik doğrulama, süreç, ağ,
+  fidye, son rapor): satır işaretle, süz, adresi yaz, raporu kapat. İlk yanlışta ipucu, ikincide cevap.
+- **Sahada.** Sahnede gördüğün teknikleri kullanan gerçek grup önerilir; ona karşı oynarken tanıdığın teknikler çıkar.
+- **Ölçüm.** Başta ve sonda on soru, gün aşırı hatırlama oranı ve beş basamak. Sonuçlar cihazda kalır.
 - **Karakter özgürlüğü.** Her sahne bir kararla biter: siyah, gri ya da beyaz şapka. İtibar, kirli para ve
   bıraktığın iz değişir; hikâyenin sonu buna göre yazılır. En iyi beyaz son, saldırganın yöntemini de öğreneni bekler.
 - **Alet dolabı.** 85 gerçek araç: hangi iş için, neden o ve savunmanın gördüğü iz. Saldırı araçlarında

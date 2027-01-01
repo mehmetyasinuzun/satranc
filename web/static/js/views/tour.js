@@ -80,6 +80,8 @@ const onScroll = () => { lastScroll = Math.max(lastScroll, performance.now()); s
 // Turun kendi kaydirmasi: tarayici ilk kaydirma olayini gec verebilir (Firefox), cagri da kaydirma sayilir.
 function scrollToEl(el, block) {
   lastScroll = performance.now() + 250;
+  // Ustte pay: halka seridin altina girmez; sayfa gec yerlesip birkac piksel kaysa da oge gorunur kalir.
+  el.style.scrollMarginTop = "10px";
   el.scrollIntoView({ block, behavior: reduced() ? "auto" : "smooth" });
 }
 

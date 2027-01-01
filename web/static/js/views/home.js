@@ -57,7 +57,7 @@ export async function mount(el) {
   // Ilk gun sade kalir: tek ana is, altinda uygulama kapilari. Ogrenmeye gelen icin hep boyledir.
   const simple = lessons && !chessFirst && (focusKey() === "cti" || !profile.games);
   if (lessons && !chessFirst) el.appendChild(storyHero(lessons, keys));
-  if (simple) el.appendChild(doors(campaign, cases));
+  if (simple) el.appendChild(doors(campaign, cases, lessons));
   else {
     // Ilk gorev turu teklifi bir kez, ekrana gomulu; hicbir seyi ortmez.
     if (campaign && !profile.games) el.append(tourOfferBanner());
@@ -102,10 +102,13 @@ function lesson(d) {
       d.started ? "Öğrenmeye devam" : "Sıfırdan başla"));
 }
 
-/** Ogrenmek icin gelen kisi: ana dugme ustte (ders); altta uygulama icin uc sade kapi, satranc ayrintisi yok. */
-function doors(campaign, cases) {
-  const door = (ic, title, text, view) => h("a.home-door", { href: href(view) }, icon(ic), h("span", {}, h("b", {}, title), h("span.small", {}, text)));
+/** Ogrenmek icin gelen kisi: ana dugme ustte (ders); altta uygulama icin sade kapilar, satranc ayrintisi yok. */
+function doors(campaign, cases, lessons) {
+  // Okudugu sahnelerin acilmamis ilk dosyasi; yoksa butun masa.
+  const lab = lessons.chapters.find((c) => c.lab && c.lab.best == null && c.learned === c.total)?.lab;
+  const door = (ic, title, text, view) => h("a.home-door", { href: Array.isArray(view) ? href(view[0], view.slice(1)) : href(view) }, icon(ic), h("span", {}, h("b", {}, title), h("span.small", {}, text)));
   return h("section.home-doors", { "aria-label": "Öğrendiğini dene" }, h("h2.room-section", {}, "Öğrendiğini dene"),
+    door("dosya", lab ? lab.title : "Dosya masası", lab ? `Dosya masasında ${lab.minutes} dakika: ${lab.lines} satır kayıt` : "Sahte kayıtları baştan sona sen incele", lab ? ["ogren", "dosya", lab.key] : ["ogren", "dosya"]),
     door("vaka", "Vaka çöz", cases?.due ? `${cases.due} vaka tekrar bekliyor` : "Kanıtlara bak, hangi grup olduğunu bul", "vaka"),
     door("dusman", "Düşmanlar", "Gerçek tehdit gruplarının dosyaları", "dusmanlar"),
     campaign ? door("sefer", "Sefer", "Öğrendiğini satranç tahtasında dene", "sefer") : null,

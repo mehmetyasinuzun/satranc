@@ -5,7 +5,7 @@
   #strip button, #strip a, .strip-balance, .search-trigger, .icon-btn { min-height: 44px; min-width: 44px; }
   .icon-btn { width: 44px; height: 44px; }
   .btn, .btn.sm, .btn.lg, .seg button, .chip, button.chip, .cp-balance, .tm-chip, .ch-tab, .ch-op-btn, .cb-item,
-  .wm-btn, .wm-pool, .ttp-chip, .linklike, .pill-link, .cs-option { min-height: 44px; }
+  .sub-tabs a, .wm-btn, .wm-pool, .ttp-chip, .linklike, .pill-link, .cs-option { min-height: 44px; }
   .btn.sm, .seg button, button.chip, .wm-btn, .ttp-chip { min-width: 44px; }
   .chip, button.chip, .cp-balance, .linklike, .pill-link, .ttp-chip { display: inline-flex; align-items: center; }
   summary { min-height: 44px; display: flex; align-items: center; }

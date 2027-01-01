@@ -2,7 +2,7 @@
 
 /* ------------------------------------------------------------ kutuphane rafi */
 .la-shelf { flex-basis: 100%; display: flex; gap: var(--s-4); flex-wrap: wrap; }
-.la-shelf a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink-3); text-decoration: none; font-size: var(--fs-base); }
+.la-shelf a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-3); text-decoration: none; font-size: var(--fs-base); }
 .la-shelf a:hover { color: var(--ink-1); }
 .la-shelf a[aria-current] { color: var(--ink-1); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
 
