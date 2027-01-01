@@ -291,7 +291,7 @@ async function mountSetup(query) {
   keys.key("enter", () => (briefed ? begin(briefed.start) : form.mode === "mission" ? brief() : begin()), "Oyunu başlat");
   keys.key("escape", () => briefed?.close(), "Brifingden ayarlara dön");
   // Odak kaydirmadan (#29): dar ekranda ana dugme zaten ekranin altinda sabit durur (play.css).
-  if (query.yeni && !active) setTimeout(() => start.focus({ preventScroll: true }), 60);
+  if (query.yeni && !active && matchMedia("(hover: hover)").matches) setTimeout(() => start.focus({ preventScroll: true }), 60);
 }
 
 function scaleFor(list) {

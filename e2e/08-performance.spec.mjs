@@ -3,8 +3,7 @@
 
 import { test } from "@playwright/test";
 import {
-  Findings, goto, isTouch, openGame, readyProfile, record, shot, startFrameProbe, stopFrameProbe, tapSquare,
-} from "./helpers.mjs";
+  Findings, goto, isTouch, openGame, readyProfile, record, shot, startFrameProbe, stopFrameProbe, tapSquare,, touchSwipe } from "./helpers.mjs";
 
 async function throttle(page, testInfo, rate) {
   if (!testInfo.project.name.startsWith("chromium")) return null;
@@ -82,7 +81,7 @@ test("Başarım", async ({ page }, testInfo) => {
       const c2 = await page.context().newCDPSession(page);
       const x = box.x + box.width * 0.5;
       const y0 = box.y + box.height * 0.85;
-      await c2.send("Input.synthesizeScrollGesture", { x: Math.round(x), y: Math.round(y0), yDistance: -Math.round(box.height * 0.6), gestureSourceType: "touch", speed: 800 });
+      await touchSwipe(c2, page, { x, y: Math.min(y0, page.viewportSize().height - 120), dy: -box.height * 0.6 });
       await c2.detach();
       await page.waitForTimeout(400);
       const moved = (await page.evaluate(() => document.getElementById("main").scrollTop + scrollY)) - before;

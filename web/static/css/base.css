@@ -194,7 +194,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 }
 .sheet + .sheet { margin-top: var(--s-4); }
 /* izgarada araligi izgara verir: ikinci kart asagi kaymaz */
-.grid > .sheet + .sheet, .ky-list > .sheet + .sheet, .dossier-grid > .sheet + .sheet { margin-top: 0; }
+.grid > .sheet + .sheet, .ky-list > .sheet + .sheet, .dossier-grid > .sheet + .sheet, .dossier-top > .sheet + .sheet { margin-top: 0; }
 .sheet-head .micro { font: 600 var(--fs-base)/1.25rem var(--f-sans); color: var(--ink-1); }
 .sheet-head {
   display: flex; align-items: center; gap: var(--s-2); margin: calc(var(--s-1) * -1) 0 var(--s-3);

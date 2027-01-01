@@ -373,3 +373,15 @@ export async function stopFrameProbe(page) {
     };
   });
 }
+
+/** Tek parmakla dikey kaydirma, gercek dokunma olaylariyla (yalniz Chromium). Input.synthesizeScrollGesture
+ *  bazi Chromium surumlerinde bos bir sayfayi bile kaydirmadigi icin kullanilmaz. */
+export async function touchSwipe(cdp, page, { x, y, dy, steps = 20 }) {
+  const at = (i) => [{ x: Math.round(x), y: Math.round(y + (dy * i) / steps) }];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+  for (let i = 1; i <= steps; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(i) });
+    await page.waitForTimeout(12);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}

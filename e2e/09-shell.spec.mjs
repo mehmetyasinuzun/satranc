@@ -4,7 +4,7 @@
 // geri gelirse test duser. Ekran goruntuleri e2e-output/shots/<profil>/ altinda.
 
 import { test, expect } from "@playwright/test";
-import { auditLayout, goto, isTouch, readyProfile, record, shot } from "./helpers.mjs";
+import { auditLayout, goto, isTouch, readyProfile, record, shot, touchSwipe } from "./helpers.mjs";
 
 const chromium = (testInfo) => testInfo.project.name.startsWith("chromium");
 
@@ -58,8 +58,7 @@ test("#30 Telefonda haritanın üstünden sayfa kayar", async ({ page }, testInf
   const box = await map.boundingBox();
   const before = await page.evaluate(() => document.getElementById("main").scrollTop + scrollY);
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height * 0.8),
-    yDistance: -Math.round(box.height * 0.5), gestureSourceType: "touch", speed: 800 });
+  await touchSwipe(cdp, page, { x: box.x + box.width / 2, y: Math.min(box.y + box.height * 0.8, page.viewportSize().height - 120), dy: -box.height * 0.5 });
   await cdp.detach();
   await page.waitForTimeout(400);
   const moved = (await page.evaluate(() => document.getElementById("main").scrollTop + scrollY)) - before;
