@@ -21,7 +21,7 @@ ana dala giren değişikliktir.
 - **Basamaklar ve ölçüm:** Aday'dan İstihbarat masası şefi'ne beş basamak; başta ve sonda on soruluk ölçüm, gün aşırı
   hatırlama oranı, kopyalanabilir özet. Veriler cihazda kalır.
 - **"Ne arıyorsun?":** ilk açılışta seçilen ilgi (siber istihbarat, ikisi, satranç) menüyü ve Pano'yu buna göre sıralar.
-- **Çizgi sahneler:** her hikâye sahnesi için katmanlı, hareketli kara film çizimi (SVG ve CSS; görüntü dosyası yok).
+- **Sahneler:** her hikâye sahnesi için gravür taramalı mürekkep çizim ve üzerinde küçük hareketler (yağmur, titreyen lamba, akan veri). Çizimler `tools/art` ile üretilir.
   "Hareketi azalt" ayarına uyar, ekran dışında durur, Ayarlar'dan kapatılabilir.
 - **Soru sıklığı:** oyun içi tahmin, plan ve alarm soruları "sorma, ara sıra, sık" olarak seçilir.
 

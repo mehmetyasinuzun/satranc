@@ -98,7 +98,7 @@ function appearanceSheet() {
   return sheet("Görünüm", [
     row("Tema", "", seg("theme", [["system", "Sistem"], ["gece", "Koyu"], ["gunduz", "Açık"]], applyTheme)),
     row("Hareket", "Azaltılmış hareket animasyonları kısaltır.", seg("motion", [["system", "Sistem"], ["reduced", "Azaltılmış"], ["full", "Tam"]], applyTheme)),
-    row("Çizgi sahneler", "Öğren bölümündeki çizimler açılışta çizilir.", toggle("scenes", "Canlandır")),
+    row("Sahneler", "Öğren bölümündeki çizimlerde yağmur, ışık ve akan veri hareket eder.", toggle("scenes", "Canlandır")),
     row("Kontrast", "", seg("contrast", [["normal", "Normal"], ["high", "Yüksek"]], applyTheme)),
     row("Notasyon", "Hamle listelerinde taş gösterimi.", seg("notation", [["figurine", "♘f3"], ["turkish", "Af3"], ["english", document.createTextNode("Nf3")]])),
     row("Değerlendirme", "Grafik ve çubuk kimin açısından.", seg("evalView", [["self", "Benim açım"], ["white", "Beyaz açısı"]])),

@@ -34,7 +34,7 @@
   --onay: #89C48A;
   /* sapkalar (Ogren): iki temada da ayni; halkasi yazi rengindedir */
   --hat-siyah: #0B0C0D; --hat-gri: #8A9096; --hat-beyaz: #FFFFFF;
-  --sc-night: #07090A; /* cizgi sahnelerin en on silueti */
+  --sc-night: #0B0C0E; --sc-amber: #FFB74D; --sc-paper: #E6E2D7; /* sahne plakalarinin murekkebi, isigi, kagidi: iki temada ayni */
   --accent: var(--dost);
   /* ana eylem dugmesi: renk anlam tasisin diye notr */
   --cta: var(--ink-1); --cta-ink: var(--bg-0);

@@ -8,6 +8,7 @@ Calistirma:  .venv/bin/python -m pytest tests/test_frontend.py -q
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 
@@ -156,3 +157,16 @@ def test_motion_durations_come_from_tokens():
                 if ms > 1200:
                     long_ones.append(f"{path}: {decl.strip()}")
     assert not long_ones, "\n".join(long_ones)
+
+
+def test_every_scene_has_its_plate():
+    """Her hikaye sahnesinin plakasi vardir, hicbir plaka sahipsiz degildir ve hepsi hafiftir."""
+    text = JS_FILES[os.path.join("js", "ui", "scenes.js")]
+    keys = set(re.findall(r'^  "([a-z-]+)": \(\) =>', text, re.M))
+    folder = os.path.join(STATIC, "img", "sahne")
+    sizes = {name[:-5]: os.path.getsize(os.path.join(folder, name)) for name in os.listdir(folder) if name.endswith(".webp")}
+    with open(os.path.join(STATIC, "..", "..", "training", "learn", "story.json"), encoding="utf-8") as fh:
+        chapters = {c["key"] for c in json.load(fh)["chapters"]}
+    assert keys == set(sizes)
+    assert chapters <= keys
+    assert max(sizes.values()) < 200_000 and sum(sizes.values()) < 3_500_000

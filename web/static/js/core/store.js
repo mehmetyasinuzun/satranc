@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS = {
   density: "comfortable",
   focus: null,              // cti | ikisi | satranc (bkz. core/focus.js); null: ikisi
   pace: null,               // akici | az | tam; null: ilgiye gore
-  scenes: true,             // cizgi sahneler acilista cizilsin mi
+  scenes: true,             // sahnelerde hareket olsun mu
   showMoveInput: false,
 };
 

@@ -79,6 +79,9 @@ const headers = (scriptHashes) => {
 
 /static/pieces/*
   Cache-Control: public, max-age=604800
+
+/static/img/*
+  Cache-Control: public, max-age=604800
 `;
 };
 
