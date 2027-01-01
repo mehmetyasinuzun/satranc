@@ -46,8 +46,7 @@ export async function mount(el) {
             h("thead", {}, h("tr", {}, s.table.columns.map((c) => h("th", { scope: "col" }, c)))),
             h("tbody", {}, s.table.rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, String(c)))))))) : null,
           h("div.ht-actions", {},
-            SCREEN[s.screen] ? h("button.btn.sm", { type: "button", onclick: () => navigate(s.screen) }, `${SCREEN[s.screen]} ekranını aç`, icon("next", "sm")) : null),
-          s.sources?.length ? h("p.ht-src", {}, "Kaynak: ", s.sources.join(" · ")) : null)))));
+            SCREEN[s.screen] ? h("button.btn.sm", { type: "button", onclick: () => navigate(s.screen) }, `${SCREEN[s.screen]} ekranını aç`, icon("next", "sm")) : null))))));
   keys.key("t", () => start.click(), "İlk görev turu");
 }
 

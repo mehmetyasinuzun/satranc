@@ -27,6 +27,8 @@ export async function mount(root, args, query) {
 export async function update(args, query) {
   closeDrawer();
   if (query.boyut) { openDimension(query.boyut); return; }
+  keys.dispose();
+  keys = keyScope("dosya"); // kisayol yeni suzgecle kurulur
   el.replaceChildren();
   await render(query);
 }
@@ -127,10 +129,6 @@ async function saveSnapshot(f) {
   try {
     const res = await api.post(`/api/profile/snapshot${qs(f)}`);
     sound.stamp();
-    const stamp = h("div.stamp.dost", { style: { position: "fixed", right: "32px", top: "64px", zIndex: 300 } }, "KAYDEDİLDİ");
-    document.body.appendChild(stamp);
-    stampIn(stamp);
-    setTimeout(() => stamp.remove(), 1600);
     toast(`Durum kaydedildi · ${dateShort(res.saved_at)}`, "success");
     update([], currentQuery(f));
   } catch (e) { toast(e.message, "error"); }
@@ -196,7 +194,7 @@ function findings(diagnosis) {
     return h("div.notice.good", {}, icon("check", "sm"), h("div", {}, "Kayda değer bir zayıflık bulunmadı.",
       diagnosis.strengths?.length ? ` Güçlü yönler: ${diagnosis.strengths.join(", ")}.` : ""));
   }
-  return h("div.findings.stagger", {}, diagnosis.findings.map((f) => h(`section.sheet.finding.tab-left.${f.severity}`, {},
+  return h("div.findings.stagger", {}, diagnosis.findings.map((f) => h(`section.sheet.finding.${f.severity}`, {},
     h("div.row", {}, h("span.sev", {}, f.severity_label), h("span.ftitle", {}, f.title), h("span", { style: { flex: 1 } }),
       f.trend !== null && f.trend !== undefined ? h(`span.small.${f.trend >= 0 ? "band-strong" : "band-critical"}`, {}, `${f.trend >= 0 ? "▲" : "▼"} ${signed(f.trend)}`) : null,
       h("span.mono", {}, num(f.score, 0))),
@@ -228,7 +226,7 @@ function idxFromPly(x) {
 function closedCases(cases) {
   return h("div", {}, h("div.section-title", {}, h("h2", {}, "Kapanan dosyalar"), h("div.line")),
     h("div.closed", {}, cases.map((c) => {
-      const stamp = h("span.stamp.small.onay", {}, "KAPANDI");
+      const stamp = h("span.stamp.small.onay", {}, "Kapandı");
       requestAnimationFrame(() => stampIn(stamp));
       return h("div.case", {}, stamp, h("div", {}, h("b", {}, c.label),
         h("div.small.faint", {}, `100 hamlede ${num(c.early_per_100, 1)} → ${num(c.late_per_100, 1)}`)));
@@ -238,7 +236,7 @@ function closedCases(cases) {
 function plan(diagnosis) {
   return sheet(null, (diagnosis.plan || []).map((step) => h(`div.task.${step.priority}`, {},
     h("span.n", {}, String(step.step)),
-    h("div", {}, h("div.t", {}, step.label), h("div.why", {}, `${step.dimension_name} — ${step.why}`)),
+    h("div", {}, h("div.t", {}, step.label), h("div.why", {}, `${step.dimension_name}: ${step.why}`)),
     h("button.btn.sm", { onclick: actionFor(step) }, "Başla"))));
 }
 
@@ -355,10 +353,14 @@ function trends(series, profile) {
 
 // ---------------------------------------------------------------- boyut cekmecesi
 
+let opening = 0;
 async function openDimension(key) {
   closeDrawer();
+  const mine = ++opening;
+  const host = el;
   let data;
   try { data = await api.get(`/api/profile/dimension/${key}`); } catch (e) { toast(e.message, "error"); return; }
+  if (mine !== opening || !host.isConnected) return;
   const m = data.metric;
   if (!m) return;
   const band = bandOf(m.score);
@@ -366,7 +368,7 @@ async function openDimension(key) {
   const history = (data.history || []).filter((p) => p.score !== null);
   const drawer = h("aside.drawer", { role: "dialog", "aria-label": m.name },
     h("div.row.between", {}, h("span.micro", {}, "Boyut"), h("button.icon-btn", { onclick: closeDrawer, "aria-label": "Kapat" }, icon("close", "sm"))),
-    h("h2", { style: { font: "600 22px/28px var(--f-cond)", textTransform: "uppercase", margin: "6px 0 12px" } }, m.name),
+    h("h2", { style: { font: "var(--type-title)", margin: "6px 0 12px" } }, m.name),
     h("div.row", { style: { gap: "20px", alignItems: "baseline" } },
       h(`div.figure.xl.band-${band.key}`, {}, m.score === null ? "—" : num(m.score, 0)),
       h("div", {}, h("div", { class: `band-${band.key}` }, band.label), h("div.small.faint", {}, `${m.games} oyun · ${m.samples} örnek · ${estimative(m.confidence)}`))),

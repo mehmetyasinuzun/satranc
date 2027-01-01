@@ -7,7 +7,7 @@ import { api, qs } from "../core/api.js";
 import { store } from "../core/store.js";
 import { navigate } from "../core/router.js";
 import { num, pct, bandOf, plyLabel } from "../core/format.js";
-import { stampIn, reduced } from "../ui/motion.js";
+import { reduced } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { keyScope, sheet, emptyState, skeleton, fmtSan } from "./common.js";
 import { ttpChip } from "./ttp.js";
@@ -17,14 +17,14 @@ let keys = null;
 let el = null;
 
 const STATUS = {
-  indicator: ["GÖSTERGE", "hasim"], weak_signal: ["ZAYIF SİNYAL", "dikkat"],
-  inconclusive: ["BELİRSİZ", ""], protective: ["RİSK DEĞİL", "onay"],
+  indicator: ["Gösterge", "hasim"], weak_signal: ["Zayıf sinyal", "dikkat"],
+  inconclusive: ["Belirsiz", ""], protective: ["Risk değil", "onay"],
 };
 const TTP_STATUS = {
-  new: ["YENİ", "hasim"], persistent: ["SÜREN", "dikkat"], declining: ["AZALAN", "dost"],
-  closing: ["KAPANIYOR", "onay"], watch: ["İZLEMEDE", ""],
+  new: ["Yeni", "hasim"], persistent: ["Süren", "dikkat"], declining: ["Azalan", "dost"],
+  closing: ["Kapanıyor", "onay"], watch: ["İzlemede", ""],
 };
-const CONF = { low: ["DAYANAK: AZ VERİ", "c-low"], medium: ["DAYANAK: ORTA VERİ", "c-mid"], high: ["DAYANAK: BOL VERİ", "c-high"] };
+const CONF = { low: ["Az veri", "c-low"], medium: ["Orta veri", "c-mid"], high: ["Bol veri", "c-high"] };
 
 export async function mount(root, args, query) {
   el = root;
@@ -124,12 +124,10 @@ function header(f, data) {
     return wrap;
   };
   const p = data.profile || {};
-  const stamp = h("span.stamp.small", {}, "HİZMETE ÖZEL");
-  requestAnimationFrame(() => stampIn(stamp));
   return h("div.intel-head", {},
     h("div", {},
-      h("div.row", {}, h("h1.view-title", {}, "İstihbarat"), stamp),
-      h("div.view-sub", {}, `Kaynak: ${p.games || 0} oyun · ${p.user_moves || 0} hamle · yöntem: deterministik (Stockfish + kural) · ${store.get("profile")?.name || ""}`)),
+      h("div.row", {}, h("h1.view-title", {}, "İstihbarat")),
+      h("div.view-sub", {}, `Kaynak: ${p.games || 0} oyun · ${p.user_moves || 0} hamle · Stockfish ve kural tabanlı ölçüm`)),
     h("div", { style: { flex: 1 } }),
     seg([["", "Tümü"], [20, "Son 20"], [50, "Son 50"]], f.window, "pencere"),
     seg([["", "İki renk"], ["white", "Beyaz"], ["black", "Siyah"]], f.color, "renk"));
@@ -138,7 +136,7 @@ function header(f, data) {
 function blufBlock(intel) {
   return h("section.brief.intel-bluf.appear", {},
     h("div", {},
-      h("div.dateline", {}, h("span.classif", {}, "ÖZET"), h("span.micro", {}, "Değerlendirme özeti · en güçlü üç yargı")),
+      h("h2.brief-title", {}, "En güçlü üç yargı"),
       h("ol.bluf-list", {}, intel.bluf.map((line) => h("li", {}, line))),
       h("div.small.faint", { style: { marginTop: "10px" } },
         "Okuma: olasılık, iddianın doğru olma ihtimalidir; dayanak, kaç olaya dayandığıdır (az veri: yargı yeni oyunlarla değişebilir).")));
@@ -155,14 +153,14 @@ function judgmentsBlock(items) {
   if (!items.length) return h("p.faint", {}, "Henüz yargı üretecek kadar olay yok.");
   return h("div.ky-list.stagger", {}, items.map((j) => h("section.sheet.ky", {},
     h("div.ky-head", {}, h("span.ky-id", {}, j.id), h("span.chip", {}, j.topic), h("span", { style: { flex: 1 } }),
-      h(`span.lk.${likelihoodClass(j.probability)}`, { title: `P ≈ ${pct(j.probability * 100)}` }, `OLASILIK: ${j.likelihood.toLocaleUpperCase("tr-TR")}`),
+      h(`span.lk.${likelihoodClass(j.probability)}`, { title: `P ≈ ${pct(j.probability * 100)}` }, j.likelihood),
       h(`span.cf.${CONF[j.confidence][1]}`, {}, CONF[j.confidence][0])),
     h("p.ky-text", {}, j.text),
     j.evidence?.length ? h("ul.ky-ev", {}, j.evidence.map((e) => h("li", {}, e))) : null,
     j.link?.section ? h("button.pill-link", { onclick: () => jump(j.link.section) }, "Kanıta git", icon("next", "sm")) : null)));
 }
 
-const THREAT = { high: ["YÜKSEK TEHDİT", "hasim"], medium: ["ORTA TEHDİT", "dikkat"], low: ["DÜŞÜK TEHDİT", "onay"] };
+const THREAT = { high: ["Zorlu rakip", "hasim"], medium: ["Dengeli rakip", "dikkat"], low: ["Kolay rakip", "onay"] };
 const PHASE_TR = { opening: "açılışta", middlegame: "orta oyunda", endgame: "finalde" };
 
 function dossierBlock(items, games) {
@@ -172,7 +170,7 @@ function dossierBlock(items, games) {
     const total = d.wins + d.draws + d.losses || 1;
     return h("section.sheet.actor", {},
       h("div.actor-head", {},
-        h("div", {}, h("div.actor-code.mono", {}, d.codename || d.name.toLocaleUpperCase("tr-TR")),
+        h("div", {}, h("div.actor-code.mono", {}, d.codename || d.name),
           h("div.small.faint", { lang: "en" }, `${d.name}${d.elo ? ` · ~${d.elo}` : ""} · ${d.games} oyun`)),
         h(`span.chip${tk ? `.${tk}` : ""}`, {}, tl)),
       h("div.actor-record", {},
@@ -269,7 +267,7 @@ function ttpBlock(tt, games) {
   if (!tt.rows.length) return sheet(null, [h("p.faint", {}, "Ciddi hatalarında belirgin bir düşman tekniği saptanmadı.")]);
   const stampCell = (status) => {
     const [label, kind] = TTP_STATUS[status];
-    return h(`span.stamp.small${kind ? `.${kind === "hasim" ? "" : kind}` : ".dim"}`, { style: { transform: "rotate(-3deg)" } }, label);
+    return h(`span.stamp.small${kind ? `.${kind === "hasim" ? "" : kind}` : ".dim"}`, {}, label);
   };
   const trend = (r) => {
     const max = Math.max(r.early_per_100, r.late_per_100, 0.5);
@@ -358,7 +356,7 @@ export function ctiBlock(cti) {
     const enough = d.enough !== false && m.reliable;
     const card = h(`section.sheet.cti-card${enough ? "" : ".thin"}`, {},
       h("div.row.between", {}, h("span.micro", {}, m.name), h(`span.cf.${m.confidence >= 0.7 ? "c-high" : m.confidence >= 0.4 ? "c-mid" : "c-low"}`, {},
-        m.confidence_label.toLocaleUpperCase("tr-TR"))),
+        m.confidence_label)),
       h("div.row", { style: { margin: "8px 0", alignItems: "baseline" } },
         h(`span.score.band-${band}`, {}, m.score === null ? "—" : num(m.score, 0)),
         h("span.faint.small", {}, enough ? m.band_label : `${m.band_label} · yetersiz veri`)),

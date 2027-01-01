@@ -5,7 +5,6 @@
 
 .fc {
   border: 1px solid var(--line-2);
-  border-left: 3px solid var(--alt);
   background: var(--bg-2);
   box-shadow: var(--e1);
   border-radius: var(--r-2);
@@ -37,19 +36,17 @@
 .fc-result { --fc-tone: var(--c-blunder); }
 .fc-result.fc-exact { --fc-tone: var(--c-best); }
 .fc-result.fc-candidate { --fc-tone: var(--c-good); }
-.fc:has(.fc-result) { border-left-color: var(--fc-tone, var(--alt)); }
+.fc:has(.fc-result) { border-color: var(--fc-tone, var(--alt)); }
 .fc:has(.fc-exact) { --fc-tone: var(--c-best); }
 .fc:has(.fc-candidate) { --fc-tone: var(--c-good); }
 .fc:has(.fc-miss) { --fc-tone: var(--c-blunder); }
 
-.fc-grade { flex: 1; font-family: var(--f-cond); font-weight: 600; font-size: var(--fs-md); color: var(--fc-tone); }
+.fc-grade { flex: 1; font-family: var(--f-sans); font-weight: 600; font-size: var(--fs-md); color: var(--fc-tone); }
 .fc-points { font-size: var(--fs-lg); color: var(--ink-1); }
 
 .fc-plies { margin: 0 0 var(--s-2); padding: 0; list-style: none; display: grid; gap: var(--s-1); }
 .fc-plies li { display: grid; grid-template-columns: 3.5em auto auto auto 1fr; align-items: baseline; gap: var(--s-2);
-  font-size: var(--fs-sm); padding: var(--s-1) var(--s-2); border-left: 2px solid var(--c-blunder); background: var(--bg-3); }
-.fc-plies li.fc-exact { border-left-color: var(--c-best); }
-.fc-plies li.fc-candidate { border-left-color: var(--c-good); }
+  font-size: var(--fs-sm); padding: var(--s-1) var(--s-2); border-radius: var(--r-1); background: var(--bg-3); }
 .fc-side { color: var(--ink-3); }
 .fc-mark { justify-self: end; font-size: var(--fs-xs); color: var(--ink-3); }
 

@@ -73,7 +73,7 @@ export function createCampaignPlay({ liveId, hooks }) {
       const r = await api.post("/api/campaign/purchase", { item, live_id: liveId });
       balance = r.balance;
       sound.tick();
-      toast(`${r.ledger?.reason || "Satın alındı"}: ${r.ledger?.delta ?? ""} puan · bakiye ${r.balance}`, "info", { duration: 2200 });
+      toast(r.ledger ? `${r.ledger.reason}: ${r.ledger.delta} puan · bakiye ${r.balance}` : "Bu konumda zaten almıştın: puan düşülmedi.", "info", { duration: 2200 });
       draw(hooks.state());
       return r;
     } catch (e) {

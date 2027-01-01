@@ -9,21 +9,21 @@ import { hueOf, monogram } from "./core/format.js";
 import { h, icon, monoTile, brandMark } from "./ui/dom.js";
 import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute, setAmbient } from "./ui/sound.js";
-import { startAmbience, threatFeed, arrive } from "./ui/ambience.js";
 
-// Once oyunun kendisi (harekat), sonra analiz araclari (masa). Ray ikisini ince bir cizgiyle ayirir.
+// Uc grup: oyunun kendisi, antrenman ve analiz araclari, altta yardim ve ayarlar.
 const NAV = [
-  ["pano", "Pano", "pano"], ["sefer", "Sefer", "sefer"], ["oyna", "Oyna", "oyna"], ["vaka", "Vaka", "vaka"],
-  ["dusmanlar", "Düşmanlar", "dusman"],
-  ["patika", "Patika", "patika"], ["analiz", "Analiz", "analiz"],
-  ["bulmaca", "Bulmaca", "bulmaca"], ["repertuar", "Repertuar", "repertuar"],
-  ["kesif", "Keşif", "kesif"], ["istihbarat", "İstihbarat", "radar"],
-  ["dosya", "Dosya", "dosya"], ["aktar", "Aktar", "aktar"], ["rehber", "Nasıl oynanır", "doc"],
+  ["pano", "Pano", "pano", "oyun"], ["sefer", "Sefer", "sefer", "oyun"], ["oyna", "Oyna", "oyna", "oyun"],
+  ["vaka", "Vaka", "vaka", "oyun"], ["dusmanlar", "Düşmanlar", "dusman", "oyun"],
+  ["patika", "Patika", "patika", "antrenman"], ["bulmaca", "Bulmaca", "bulmaca", "antrenman"],
+  ["repertuar", "Repertuar", "repertuar", "antrenman"],
+  ["analiz", "Analiz", "analiz", "analiz"], ["kesif", "Keşif", "kesif", "analiz"],
+  ["istihbarat", "İstihbarat", "radar", "analiz"], ["dosya", "Dosya", "dosya", "analiz"], ["aktar", "Aktar", "aktar", "analiz"],
+  ["rehber", "Rehber", "doc", "alt"], ["ayarlar", "Ayarlar", "ayarlar", "alt"],
 ];
-const GAME = new Set(["pano", "sefer", "oyna", "vaka", "dusmanlar"]);
-// Dar ekranda alt cubukta oyunun dort ana hedefi durur; Pano sol ustteki isaretten acilir, gerisi "Diğer"de.
+const GROUPS = { oyun: "Oyun", antrenman: "Antrenman", analiz: "Analiz araçları", alt: "Yardım ve ayarlar" };
+// Dar ekranda alt cubukta oyunun dort ana hedefi durur; gerisi "Diğer"de.
 const PRIMARY = new Set(["sefer", "oyna", "vaka", "dusmanlar"]);
-const EXTRA = [...NAV.filter(([v]) => !PRIMARY.has(v)), ["ayarlar", "Ayarlar", "ayarlar"]];
+const EXTRA = NAV.filter(([v]) => !PRIMARY.has(v));
 
 export function applyTheme() {
   const root = document.documentElement;
@@ -45,18 +45,16 @@ export function cycleTheme() {
   const next = order[(order.indexOf(setting("theme") || "system") + 1) % order.length];
   saveSetting("theme", next);
   applyTheme();
-  toast({ system: "Tema: sistem", gece: "Tema: Gece Vardiyası", gunduz: "Tema: Gündüz Brifingi" }[next], "info");
+  toast({ system: "Tema: sistem", gece: "Tema: koyu", gunduz: "Tema: açık" }[next], "info");
 }
 
 export function buildShell() {
   const rail = document.getElementById("rail");
   rail.replaceChildren(
-    ...NAV.flatMap(([view, label, ic], i) => [
-      i && GAME.has(NAV[i - 1][0]) && !GAME.has(view) ? h("div.rail-sep", { role: "separator", "aria-label": "Analiz araçları" }) : null,
-      h(`a${PRIMARY.has(view) ? "" : ".rail-x"}${GAME.has(view) ? ".rail-game" : ""}`, { href: href(view), "data-view": view, title: label },
+    ...NAV.flatMap(([view, label, ic, group], i) => [
+      i && NAV[i - 1][3] !== group ? h(group === "alt" ? "div.grow" : "div.rail-sep", { role: "separator", "aria-label": GROUPS[group] }) : null,
+      h(`a${PRIMARY.has(view) ? "" : ".rail-x"}`, { href: href(view), "data-view": view },
         icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }))]),
-    h("div.grow"),
-    h("a.rail-x", { href: href("ayarlar"), "data-view": "ayarlar", title: "Ayarlar" }, icon("ayarlar"), h("span", {}, "Ayarlar")),
     h("button.rail-more", { type: "button", "aria-haspopup": "dialog", "aria-label": "Diğer bölümler",
       onclick: (e) => moreSheet(e.currentTarget) }, h("span.more-ic", {}, icon("layers")), h("span.more-label", {}, "Diğer")),
   );
@@ -70,16 +68,11 @@ export function buildShell() {
   const mark = brandMark(24);
   mark.classList.add("intro");
   setTimeout(() => mark.classList.remove("intro"), 1300);
-  feedEl ||= threatFeed();
   document.getElementById("strip").replaceChildren(
     h("div.strip-brand", {}, h("a.mark", { href: href("pano"), "aria-label": "Durum Odası · Pano", title: "Pano" }, mark),
-      h("span.wordmark.wordmark-full", {}, "Durum Odası", h("small", {}, "harekât merkezi"))),
-    feedEl,
+      h("span.wordmark.wordmark-full", {}, "Durum Odası")),
     h("div.strip-live"));
   refreshStrip();
-  startAmbience();
-  const profile = store.get("profile");
-  if (profile) arrive(profile);
   if (setting("ambient")) setAmbient(true);
   if (shellBuilt) return;
   shellBuilt = true;
@@ -148,7 +141,6 @@ function installToastPlacement() {
   window.visualViewport?.addEventListener("resize", later);
   window.visualViewport?.addEventListener("scroll", later);
 }
-let feedEl = null;
 
 // Sefer bakiyesi seritte durur: her gezinmede (en sik 4 sn'de bir) hafif uctan tazelenir.
 let balance = null;
@@ -180,14 +172,14 @@ export function refreshStrip() {
   // Her sey yolundayken bar bos kalir; yalnizca olagan disi durumda yazili uyari.
   const alerts = [];
   if (net.ok === false) {
-    alerts.push(h("span.chip-status.alert", { role: "status" }, h("span.dot.bad"), `SUNUCU YOK · ${net.retryIn} sn`));
+    alerts.push(h("span.chip-status.alert", { role: "status" }, h("span.dot.bad"), `Sunucuya ulaşılamıyor · ${net.retryIn} sn`));
   } else if (networkJob) {
     alerts.push(h("button.chip-status.alert", { title: "Dış bağlantı açık", onclick: () => navigate("aktar") },
-      h("span.dot.warn"), `DIŞ BAĞLANTI · ${networkJob.source === "chesscom" ? "chess.com" : "lichess.org"}`));
+      h("span.dot.warn"), `İndiriliyor · ${networkJob.source === "chesscom" ? "chess.com" : "lichess.org"}`));
   }
   if (!engine.available && state.engine) {
     alerts.push(h("span.chip-status.alert", { title: engine.error || "", role: "status" },
-      h("span.dot.bad"), "MOTOR YOK"));
+      h("span.dot.bad"), "Motor çalışmıyor"));
   }
 
   const items = [...alerts];
@@ -195,14 +187,12 @@ export function refreshStrip() {
   document.documentElement.toggleAttribute("data-busy", !!busyJob || engineThinking);
   if (busyJob) {
     items.push(h("button.chip-status", { onclick: () => navigate("aktar"), title: busyJob.message || "" },
-      h("span.dot.warn"), `◔ ${busyJob.title}${busyJob.total ? ` · ${busyJob.current}/${busyJob.total}` : ""}`));
+      h("span.dot.warn"), h("span.chip-text", {}, busyJob.title), busyJob.total ? h("span.tnum", {}, `${busyJob.current}/${busyJob.total}`) : null));
   }
   items.push(h("span.spacer"));
   if (profile) {
-    items.push(h("span.counts.row", {},
-      h("a", { href: href("bulmaca") }, h("b", {}, counts.puzzles?.due ?? 0), " bulmaca"),
-      h("span.faint", {}, "·"),
-      h("a", { href: href("repertuar") }, h("b", {}, counts.drill_due ?? 0), " kart")));
+    const due = [["bulmaca", counts.puzzles?.due, "bulmaca"], ["repertuar", counts.drill_due, "kart"]].filter(([, n]) => n);
+    if (due.length) items.push(h("span.counts.row", {}, due.map(([view, n, unit]) => h("a", { href: href(view), title: `Bugün tekrarı gelen ${n} ${unit}` }, h("b", {}, n), ` ${unit}`))));
   }
   if (profile && balance !== null) {
     items.push(h("a.strip-balance", { href: href("sefer", ["defter"]), title: "Sefer bakiyesi · puan defteri",
@@ -217,11 +207,15 @@ export function refreshStrip() {
   );
   if (profile) {
     items.push(h("button.btn.ghost.sm", { onclick: (e) => profileMenu(e.currentTarget), "aria-label": "Profil değiştir" },
-      monoTile(monogram(profile.name), hueOf(profile.name)), h("span.hide-sm", {}, profile.name), "▾"));
+      monoTile(monogram(profile.name), hueOf(profile.name)), h("span.hide-sm", {}, profile.name), profile.is_demo ? h("span.chip.dikkat.hide-sm", {}, "örnek veri") : null, icon("down", "sm")));
   }
   const live = strip.querySelector(".strip-live") || strip;
+  // 15 saniyelik tazeleme klavye odagini dusurmesin: ayni adli denetim yeniden odaklanir.
+  const focused = live.contains(document.activeElement) ? document.activeElement : null;
+  const same = (el) => el.tagName === focused.tagName && (el.getAttribute("aria-label") || el.textContent)
+    === (focused.getAttribute("aria-label") || focused.textContent);
   live.replaceChildren(...items);
-  if (profile?.is_demo) live.appendChild(h("div.demo-band", { title: "DEMO VERİSİ" }));
+  if (focused) [...live.querySelectorAll("a, button")].find(same)?.focus({ preventScroll: true });
   document.getElementById("app").classList.toggle("is-demo", !!profile?.is_demo);
 
   const badge = document.querySelector('[data-badge="bulmaca"]');
@@ -335,7 +329,7 @@ export function openPalette() {
   let active = 0;
   let games = [];
   const close = () => { removeLayer(); overlay.remove(); };
-  const removeLayer = pushLayer(close);
+  const removeLayer = pushLayer(close, { blocking: true });
   overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) close(); });
   document.body.appendChild(overlay);
   input.focus();

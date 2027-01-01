@@ -754,7 +754,12 @@ export class Board {
     const root = this.root;
     root.addEventListener("contextmenu", (e) => e.preventDefault());
     root.addEventListener("pointerdown", (e) => {
-      if (this.promotion) return;
+      if (this.promotion) {
+        // Secicinin disina dokunmak vazgecmektir (telefonda Esc yok).
+        this.cancelPromotion();
+        return;
+      }
+      if (this.drag) return; // ikinci parmak suruklenen tasi havada birakmasin
       const sq = this.squareAt(e.clientX, e.clientY);
       if (!sq) return;
       if (e.button === 2) {
@@ -770,7 +775,7 @@ export class Board {
       }
       if (this.userShapes.length && !this.persistShapes) { this.userShapes = []; this.drawArrows(); }
       this.keyboardActive = false;
-      if (this.premove && !this.ownPiece(sq)) { this.clearPremove(); return; }
+      if (this.premove && !this.ownPiece(sq)) { this.clearPremove(); this.emit("premovecancel"); return; }
       const canMove = this.interactive || this.premoveMode;
       if (!canMove) return;
       if (this.selected && sq !== this.selected && this.targets(this.selected).includes(sq)) {
@@ -786,12 +791,13 @@ export class Board {
       this.selected = sq;
       this.paint();
       this.drag = { from: sq, x: e.clientX, y: e.clientY, started: false, wasSelected, pointerId: e.pointerId,
-        touch: e.pointerType === "touch", timer: setTimeout(() => this.startDrag(), 120) };
+        touch: e.pointerType === "touch" };
       root.setPointerCapture(e.pointerId);
     });
     root.addEventListener("pointermove", (e) => {
-      if (this.drag) {
-        if (!this.drag.started && Math.hypot(e.clientX - this.drag.x, e.clientY - this.drag.y) > 3) this.startDrag();
+      if (this.drag && e.pointerId === this.drag.pointerId) {
+        // Basili tutmak surukleme degildir: parmagin titremesi de tasi oynatmamali.
+        if (!this.drag.started && Math.hypot(e.clientX - this.drag.x, e.clientY - this.drag.y) > (this.drag.touch ? 8 : 3)) this.startDrag();
         if (this.drag.started) this.moveDrag(e);
       }
     });
@@ -802,14 +808,14 @@ export class Board {
         this.annoStart = null;
         return;
       }
-      if (!this.drag) return;
-      clearTimeout(this.drag.timer);
+      if (!this.drag || e.pointerId !== this.drag.pointerId) return;
       const drag = this.drag;
       this.drag = null;
       if (drag.started) this.endDrag(e, drag);
       else if (drag.wasSelected) { this.selected = null; this.paint(); }
     });
-    root.addEventListener("pointercancel", () => {
+    root.addEventListener("pointercancel", (e) => {
+      if (this.drag && e.pointerId !== this.drag.pointerId) return;
       if (this.drag?.started) this.cancelDrag(this.drag);
       this.drag = null;
     });
@@ -919,7 +925,7 @@ export class Board {
     delete next[from];
     if (piece) next[to] = uci.length > 4 ? (piece === "P" ? uci[4].toUpperCase() : uci[4]) : piece;
     // rok ve gecerken alma gorselleri sunucu FEN'i ile duzelir
-    this.optimistic = { map: this.map, fen: this.fen };
+    this.optimistic = { map: this.map, fen: this.fen, legal: this.legal, lastMove: this.lastMove };
     this.render(next, !dropped, { from, to });
     if (dropped) this.syncPieceAt(to);
     this.lastMove = { from, to };
@@ -947,10 +953,12 @@ export class Board {
   /** Sunucu hamleyi reddederse: iyimser cizimi geri al. */
   revert() {
     if (!this.optimistic) return;
-    const { map, fen } = this.optimistic;
+    const { map, fen, legal, lastMove } = this.optimistic;
     this.optimistic = null;
     this.render(map, true, null);
     this.fen = fen;
+    this.legal = legal;
+    this.lastMove = lastMove;
     this.paint();
   }
 
@@ -978,7 +986,7 @@ export class Board {
     const keys = (e) => {
       const map = { v: "q", q: "q", k: "r", r: "r", f: "b", b: "b", a: "n", n: "n" };
       if (map[e.key?.toLowerCase()]) { e.preventDefault(); choose(map[e.key.toLowerCase()]); }
-      else if (e.key === "Escape") { e.preventDefault(); this.closePromotion(); this.returnPiece(from); this.paint(); }
+      else if (e.key === "Escape") { e.preventDefault(); this.cancelPromotion(); }
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         index = (index + (e.key === "ArrowDown" ? 1 : 3)) % 4;
@@ -987,10 +995,17 @@ export class Board {
     };
     picker.addEventListener("keydown", keys);
     picker.addEventListener("pointerdown", (e) => { e.stopPropagation(); pressedHere = true; });
-    this.promotion = { picker, keys };
+    this.promotion = { picker, keys, from };
     this.root.classList.add("dim");
     this.ui.appendChild(picker);
     setTimeout(() => picker.children[0].focus(), 10);
+  }
+
+  cancelPromotion() {
+    const from = this.promotion?.from;
+    this.closePromotion();
+    if (from) this.returnPiece(from);
+    this.paint();
   }
 
   closePromotion() {

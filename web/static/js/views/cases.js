@@ -73,16 +73,25 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
     type: "button", "data-id": o.id, onclick: () => answer(o.id),
   }, h("span.cs-key.mono", { "aria-hidden": "true" }, String(i + 1)), h("span", {}, o.label)));
   const result = h("div.cs-result", { "aria-live": "polite" });
+  // Ulke, teknik ve tarih sorularinda dusmanin dosyasi cevabin kendisidir: baglanti cevaptan sonra acilir.
+  const actorLinks = [];
+  const actorClue = (c) => {
+    const link = h("button.linklike", { type: "button", hidden: true, onclick: () => navigate("dusmanlar", [c.value]) }, "Dosyasını aç");
+    actorLinks.push(link);
+    return [c.label, " ", link];
+  };
+  // Tek ipucu sorunun kendisini tekrar ediyorsa (ad, takma ad) ayrica gosterilmez.
+  const clues = (question.clues || []).filter((c, _, all) => all.length > 1 || c.type === "technique" || !question.prompt?.includes(c.value_label || c.label.split(": ").pop()));
   const el_ = h("section.cs-card", { "aria-label": "Vaka sorusu" },
     h("div.cs-head", {}, h("span.adv-kind", {}, question.kind_tr || "Vaka"),
       h("span.small.faint", {}, `Zorluk ${question.difficulty || 1}/3`),
       h("span.grow"), icon("clock", "sm"), time, bonus),
     bonusBar,
     h("p.cs-prompt", {}, question.prompt),
-    question.clues?.length ? h("div.cs-evidence", {}, h("div.micro", {}, "Kanıtlar"),
-      h("ol.cs-clues", {}, question.clues.map((c, i) => h("li", {},
+    clues.length ? h("div.cs-evidence", {}, h("div.micro", {}, "Kanıtlar"),
+      h("ol.cs-clues", {}, clues.map((c, i) => h("li", {},
         h("span.cs-ev-no.mono", { "aria-hidden": "true" }, `K${i + 1}`),
-        h("span", {}, c.type === "actor" && c.value ? h("button.linklike", { onclick: () => navigate("dusmanlar", [c.value]) }, c.label)
+        h("span", {}, c.type === "actor" && c.value ? actorClue(c)
           : c.type === "technique" && c.id ? [ttpChip({ id: c.id, name: c.name, summary_tr: c.summary_tr, tactics: c.tactics, url: c.attack_url }),
             c.summary_tr ? h("span.cs-ev-gloss", {}, c.summary_tr) : null]
             : c.label))))) : null,
@@ -155,6 +164,7 @@ export function createCaseCard({ question, onAnswered, keyed = null, nextLabel =
       if (b.dataset.id === r.answer?.id) b.classList.add("cs-right");
       else if (b.dataset.id === r.chosen?.id) b.classList.add("cs-wrong");
     }
+    actorLinks.forEach((b) => { b.hidden = false; });
     // Ses fx.reveal'dan gelir (isabet / iska).
     const ex = r.explanation || {};
     const others = Object.entries(ex.others || {}).filter(([id]) => id !== r.chosen?.id);
@@ -255,7 +265,7 @@ async function render(query) {
   el.append(
     h("div.view-head", {},
       h("h1.view-title", {}, "Vaka"),
-      h("span.view-sub", {}, "Tehdit gruplarının kayıtlarından sorular. Hızlı ve doğru cevap puan getirir; her cevabın gerekçesi ve kaynağı açıklanır.")),
+      h("span.view-sub", {}, "Tehdit gruplarının kayıtlarından sorular. Hızlı ve doğru cevap daha çok puan getirir.")),
     h("div.cs-top", {}, seg, sessionLine),
     h("div.cs-layout", {}, h("div.cs-main", {}, host), h("aside.cs-side", {}, summarySlot)));
 }
@@ -269,11 +279,12 @@ function rateRows(map) {
 
 function summaryBlock(s) {
   const o = s.overall || {};
+  // Hic cevap yokken dort bos kutu yerine tek satir.
+  if (!o.n) return h("p.small.faint", {}, "İsabetin, en çok karıştırdığın gruplar ve tekrar zamanı gelen konular ilk cevabından sonra burada görünür.");
   return h("div.cs-summary", {},
     sheet("Genel isabet", [
-      o.n ? h("div.cs-figure", {}, h("b.figure", {}, pc(o.accuracy)),
-        h("span.small", {}, `${o.correct}/${o.n} doğru · %95 aralık ${pc(o.ci?.[0])}–${pc(o.ci?.[1])}`))
-        : h("p.small.faint", {}, "Henüz cevaplanmış vaka yok."),
+      h("div.cs-figure", {}, h("b.figure", {}, pc(o.accuracy)),
+        h("span.small", {}, `${o.correct}/${o.n} doğru · %95 aralık ${pc(o.ci?.[0])}–${pc(o.ci?.[1])}`)),
       h("p.small.faint", {}, `Zorluk ${s.difficulty || 1}/3 · tekrar bekleyen ${s.due || 0} konu`)]),
     sheet("Türe göre", [rateRows(s.by_kind)]),
     sheet("Atfedilen ülkeye göre", [rateRows(s.by_country)]),

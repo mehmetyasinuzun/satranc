@@ -28,7 +28,7 @@ export function radar(container, metrics, { size = 320, ghost = null, onSelect =
     root.appendChild(svg("circle", { cx: c, cy: c, r: R * v / 100, fill: "none", stroke: "var(--line-2)", "stroke-width": 1 }));
     if (!compact && (v === 40 || v === 85)) {
       root.appendChild(svg("text", { x: c + 3, y: c - R * v / 100 - 2, "font-size": 9, fill: "var(--ink-4)",
-        "font-family": "IBM Plex Sans Condensed", "letter-spacing": ".06em" }, label.toLocaleUpperCase("tr-TR")));
+        "font-family": "IBM Plex Sans" }, label));
     }
   }
   root.appendChild(svg("circle", { cx: c, cy: c, r: R, fill: "none", stroke: "var(--line-3)", "stroke-width": 1 }));
@@ -38,7 +38,7 @@ export function radar(container, metrics, { size = 320, ghost = null, onSelect =
     const [lx, ly] = point(i, compact ? 114 : 116);
     const anchor = Math.abs(lx - c) < 8 ? "middle" : lx > c ? "start" : "end";
     root.appendChild(svg("text", { x: lx, y: ly + 3, "text-anchor": anchor, "font-size": compact ? 9.5 : 11,
-      fill: "var(--ink-2)", "font-family": "IBM Plex Sans Condensed", "font-weight": 500 }, metrics[key].short));
+      fill: "var(--ink-2)", "font-family": "IBM Plex Sans", "font-weight": 500 }, metrics[key].short));
   });
 
   const value = (k) => metrics[k]?.score;

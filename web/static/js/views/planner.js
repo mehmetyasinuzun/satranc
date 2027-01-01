@@ -209,7 +209,7 @@ export function createPlanner({ board, load, extraShapes = () => [], note = "", 
     board.setArrows([...extraShapes(), ...q.shapes.map((s) => ({ ...s, draw: true }))]);
     const fb = body.querySelector(".coach-feedback");
     fb.replaceChildren(h(`div.notice.${correct ? "good" : "warn"}`, {},
-      h("div", {}, h("b", {}, correct ? `Doğru${picked ? ` — ${picked}` : ""}. ` : "Benim gördüğüm: "), q.explain)),
+      h("div", {}, h("b", {}, correct ? `Doğru${picked ? `: ${picked}` : ""}. ` : "Benim gördüğüm: "), q.explain)),
     h("button.btn.sm.primary", { style: { marginTop: "8px" }, onclick: () => next() },
       coach.index + 1 < coach.qs.length ? "Sonraki soru" : "Planı kur"));
   }

@@ -5,13 +5,10 @@
 
 .tm-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--s-5); align-items: start; margin-top: var(--s-4); }
 .tm-stage { position: relative; min-width: 0; padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-3);
-  background: radial-gradient(ellipse 70% 80% at 50% 52%, var(--bg-2), var(--bg-1) 70%); box-shadow: var(--e1); }
-.tm-stage::before, .tm-stage::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--line-3); pointer-events: none; }
-.tm-stage::before { left: 6px; top: 6px; border-left-width: 2px; border-top-width: 2px; }
-.tm-stage::after { right: 6px; bottom: 6px; border-right-width: 2px; border-bottom-width: 2px; }
+  background: var(--bg-1); box-shadow: var(--e1); }
 /* ------------------------------------------------------------ dunya haritasi (wm-) */
 .wm { position: relative; height: clamp(380px, 58vh, 640px); overflow: hidden; border-radius: var(--r-2);
-  background: radial-gradient(ellipse 80% 70% at 50% 45%, var(--wm-sea-2), var(--wm-sea) 75%);
+  background: var(--wm-sea);
   touch-action: none; cursor: grab; outline: none; isolation: isolate; user-select: none; -webkit-user-select: none; }
 .wm:active { cursor: grabbing; }
 .wm:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -48,12 +45,12 @@
   box-shadow: 0 0 0 3px var(--wm-sea), 0 2px 8px rgb(0 0 0 / .45);
   background-image: conic-gradient(var(--onay) calc(var(--p, 0) * 1%), transparent 0); background-origin: border-box; }
 .wm-pin::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--bg-1); }
-.wm-code { position: relative; font: 600 0.625rem/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-1); }
+.wm-code { position: relative; font: 600 0.625rem/1 var(--f-mono); color: var(--ink-1); }
 .wm-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--sinyal); opacity: 0; pointer-events: none; }
 .wm-label { position: absolute; left: 20px; top: -8px; pointer-events: auto; white-space: nowrap; padding: 1px 6px; border-radius: var(--r-1);
-  background: var(--wm-label-bg); font: 600 var(--fs-micro)/0.875rem var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-1); }
+  background: var(--wm-label-bg); font: 600 var(--fs-micro)/0.875rem var(--f-sans); color: var(--ink-1); }
 .wm-mark.flip .wm-label { left: auto; right: 20px; }
-.wm-label em { margin-left: 6px; font-style: normal; color: var(--dikkat); letter-spacing: .12em; }
+.wm-label em { margin-left: 6px; font-style: normal; color: var(--dikkat); }
 .wm-leader { position: absolute; left: 0; top: 0; width: 1px; height: 1px; background: var(--ink-3); transform-origin: 0 50%; opacity: 0; }
 .wm-mark.s-open .wm-pin { border-color: var(--dikkat); }
 .wm-mark.s-cleared .wm-pin { border-color: var(--onay); }
@@ -87,14 +84,14 @@
 .wm-pool-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
 .wm-pool.s-open .wm-pool-dots i { background: var(--alt); }
 .wm-pool-text { display: flex; flex-direction: column; min-width: 0; }
-.wm-pool-text b { font: 600 var(--fs-xs)/1.3 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; }
+.wm-pool-text b { font: 600 var(--fs-xs)/1.3 var(--f-sans); }
 .wm-pool-text small { color: var(--ink-2); font-size: var(--fs-micro); line-height: 1.3; }
 .wm-compact .wm-pool { left: var(--s-2); bottom: var(--s-2); padding: var(--s-1) var(--s-2); }
 
 .wm-controls { position: absolute; right: var(--s-3); top: var(--s-3); display: flex; flex-direction: column; gap: 4px; }
 .wm-btn { min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--line-3); border-radius: var(--r-1); background: var(--wm-label-bg);
   color: var(--ink-1); font: 600 var(--fs-sm)/1 var(--f-mono); cursor: pointer; }
-.wm-btn.wide { font: 600 var(--fs-micro)/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; }
+.wm-btn.wide { font: 600 var(--fs-micro)/1 var(--f-sans); }
 .wm-btn:hover { border-color: var(--ink-2); }
 .wm-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wm-slot { position: absolute; left: var(--s-3); top: var(--s-3); max-width: min(360px, calc(100% - 120px)); }
@@ -129,7 +126,7 @@
   background: var(--bg-1); box-shadow: var(--e1); }
 .tm-panel-head { display: flex; align-items: center; gap: var(--s-3); }
 .tm-panel-head .grow { flex: 1; min-width: 0; }
-.tm-panel-title { font: var(--type-title); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.tm-panel-title { font: var(--type-title); overflow-wrap: anywhere; }
 .tm-badge { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1.5px solid var(--line-3);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--bg-2);
   font: 600 var(--fs-sm)/1 var(--f-mono); color: var(--ink-1); }
@@ -137,7 +134,7 @@
 .tm-badge.s-cleared { background: var(--onay-wash); }
 .tm-badge.home { background: var(--bg-0); border-color: var(--dost); color: var(--dost); }
 .tm-panel .cp-progress { margin: var(--s-3) 0; }
-.tm-desc { font: var(--type-doc); font-size: var(--fs-base); line-height: 1.4375rem; color: var(--ink-1); }
+.tm-desc { font: var(--type-read); font-size: var(--fs-base); line-height: 1.4375rem; color: var(--ink-1); }
 .tm-panel .cp-ladder { margin-top: var(--s-3); }
 .tm-panel .cp-mission { padding: var(--s-3); }
 

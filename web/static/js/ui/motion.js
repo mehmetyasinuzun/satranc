@@ -119,52 +119,15 @@ export async function viewTransition(fn) {
     { duration: tokenMs("--t-panel", 240), easing: token("--e-decel") });
 }
 
-/** Daktilo efekti (metin bastan DOM'da; ekran okuyucu hemen okur). */
-export function typewriter(el, text, { perChar = 22 } = {}) {
-  el.setAttribute("aria-label", text);
-  if (reduced()) {
-    el.textContent = text;
-    return;
-  }
-  el.textContent = "";
-  el.classList.add("caret");
-  let i = 0;
-  const tick = () => {
-    i += 1;
-    el.textContent = text.slice(0, i);
-    if (i < text.length) setTimeout(tick, perChar);
-    else setTimeout(() => el.classList.remove("caret"), 900);
-  };
-  setTimeout(tick, perChar);
-}
-
-/** Ink muhur (S4): yay ile basilir, tasiyan yaprak 1px "tok" eder. */
-export function stampIn(stamp, host) {
+/** Sonuc etiketi: kisa bir belirme. */
+export function stampIn(stamp) {
   if (reduced()) return;
-  animate(stamp, [{ transform: "rotate(-6deg) scale(1.6)", opacity: 0 },
-    { transform: "rotate(-6deg) scale(1)", opacity: 1 }], { spring: "stamp" });
-  if (host) {
-    setTimeout(() => animate(host, [{ transform: "translateY(0)" }, { transform: "translateY(1px)" },
-      { transform: "translateY(0)" }], { duration: 80 }), 120);
-  }
-}
-
-/** Hedefe kilitlenme: marka isaretindeki dort kose, secilen ogenin uzerine
- *  disaridan gelip oturur. Uygulamanin "secildi" dili budur. */
-export function lockOn(el) {
-  if (!el) return;
-  el.classList.add("lockon");
-  el.querySelectorAll(":scope > .lk").forEach((c) => c.remove());
-  for (const pos of ["tl", "tr", "br", "bl"]) {
-    const c = document.createElement("i");
-    c.className = `lk ${pos}`;
-    c.setAttribute("aria-hidden", "true");
-    el.appendChild(c);
-  }
+  animate(stamp, [{ transform: "scale(.96)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    { duration: tokenMs("--t-panel", 240), easing: token("--e-decel") });
 }
 
 // ---------------------------------------------------------------- ortam donguleri
-// Haritadaki akan rota, siradaki hedefin nabzi, ortam taramasi gibi surekli hareketler.
+// Haritadaki akan rota, siradaki hedefin nabzi gibi surekli hareketler.
 // Kurallar: "hareketi azalt" acikken hic baslamaz; sekme gizlenince durur, donunce surer;
 // sahibi (gorunum) kalkinca cancel() ile biter. Yalniz transform/opaklik/SVG cizgi ofseti.
 const loops = new Set();

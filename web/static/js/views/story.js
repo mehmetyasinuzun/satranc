@@ -165,7 +165,7 @@ export function chapterClosed(host, closed, next, { onNext } = {}) {
       h("div.ch-closed-seal"),
       next ? h("p.ch-closed-next", {}, "Yeni dosya açıldı: ", h("b", {}, `Bölüm ${pad(next.number)} · ${next.title}`)) : h("p.ch-closed-next", {}, "Tüm bölümler kapandı.")));
   host.appendChild(layer);
-  const seal = fx.seal(layer.querySelector(".ch-closed-seal"), { text: "Kapandı", ring: "Durum Odası · Bölüm dosyası", kind: "onay" });
+  const seal = fx.seal(layer.querySelector(".ch-closed-seal"), { text: "Kapandı", kind: "onay" });
   let done = false;
   const finish = () => {
     if (done) return;

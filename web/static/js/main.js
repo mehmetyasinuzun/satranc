@@ -2,7 +2,7 @@
 
 import { api } from "./core/api.js";
 import { loadSettings, store } from "./core/store.js";
-import { startRouter, navigate, parseHash, remount } from "./core/router.js";
+import { startRouter, navigate, parseHash, remount, setProfileHandler, replaceHash } from "./core/router.js";
 import { hotkeys } from "./core/hotkeys.js";
 import { buildShell, refreshStrip, openPalette, openShortcuts, applyTheme, cycleTheme } from "./shell.js";
 import { toggleMute, applyVolume } from "./ui/sound.js";
@@ -12,7 +12,6 @@ import { browserRuntime } from "./runtime/bridge.js";
 
 async function boot() {
   applyTheme();
-  paintGrain();
   if (browserRuntime) {
     buildShell();
     import("./runtime/pwa.js").then(({ registerServiceWorker }) => registerServiceWorker());
@@ -41,6 +40,11 @@ async function boot() {
     const { openOnboarding } = await import("./views/onboarding.js");
     openOnboarding();
   }
+  setProfileHandler(async (slug) => {
+    const target = (store.get("state").players || []).find((p) => p.slug === slug);
+    if (target) await switchProfile(target.id);
+    else await remount();
+  });
   startRouter(document.getElementById("main"));
   setInterval(refreshState, 15000);
   store.on("reconnected", () => refreshState());
@@ -74,9 +78,9 @@ export async function selectProfile(state, profileId = null) {
 export async function switchProfile(profileId) {
   const state = await api.get("/api/state");
   const player = await selectProfile(state, profileId);
-  refreshStrip();
+  buildShell(); // menu baglantilari profil adini tasir
   const parsed = parseHash();
-  navigate(parsed.view, parsed.args, parsed.query, { replace: true });
+  replaceHash(parsed.view, parsed.args, parsed.query);
   await remount();
   toast(`Profil: ${player?.name}`, "info");
 }
@@ -117,8 +121,8 @@ function installDropAndPaste() {
     if (!overlay) {
       overlay = document.createElement("div");
       overlay.className = "drop-overlay";
-      overlay.innerHTML = `<div class="drop-frame reticle"><div class="micro">PGN'i bırak</div>
-        <div class="faint small">Toplama'ya aktarılır</div></div>`;
+      overlay.innerHTML = `<div class="drop-frame"><b>PGN dosyasını bırak</b>
+        <div class="faint small">Aktar ekranında açılır</div></div>`;
       document.body.appendChild(overlay);
     }
   });
@@ -149,34 +153,6 @@ function installDropAndPaste() {
       } } });
     }
   });
-}
-
-function paintGrain() {
-  // 128px gren karosu bir kez uretilir; dosya yerine tuval.
-  try {
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const ctx = c.getContext("2d");
-    const img = ctx.createImageData(128, 128);
-    for (let i = 0; i < img.data.length; i += 4) {
-      const v = Math.random() * 255;
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-      img.data[i + 3] = 255 * 0.035;
-    }
-    ctx.putImageData(img, 0, 0);
-    document.documentElement.style.setProperty("--grain", `url(${c.toDataURL()})`);
-    // muhurler icin murekkep maskesi
-    const m = document.createElement("canvas");
-    m.width = m.height = 64;
-    const mc = m.getContext("2d");
-    const mi = mc.createImageData(64, 64);
-    for (let i = 0; i < mi.data.length; i += 4) {
-      mi.data[i] = mi.data[i + 1] = mi.data[i + 2] = 0;
-      mi.data[i + 3] = 255 * (0.82 + Math.random() * 0.18);
-    }
-    mc.putImageData(mi, 0, 0);
-    document.documentElement.style.setProperty("--ink-mask", `url(${m.toDataURL()})`);
-  } catch { /* gren yalnizca suslemedir */ }
 }
 
 boot();

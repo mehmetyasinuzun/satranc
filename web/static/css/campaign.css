@@ -10,24 +10,21 @@
 .cp-balance:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cp-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .cp-kind { display: inline-flex; padding: 1px 7px; border-radius: var(--r-1); border: 1px solid var(--line-3);
-  font: 600 var(--fs-micro)/1.4 var(--f-cond); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-1); }
+  font: 600 var(--fs-micro)/1.4 var(--f-sans); color: var(--ink-1); }
 .cp-kind.cp-savunma { border-color: var(--dost); background: var(--dost-wash); }
 .cp-kind.cp-saldiri { border-color: var(--hasim); background: var(--hasim-wash); }
 .cp-kind.cp-tatbikat { border-color: var(--alt); background: color-mix(in srgb, var(--alt) 14%, transparent); }
-.cp-status { font: 600 var(--fs-micro)/1.3 var(--f-cond); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.cp-status { font: 600 var(--fs-micro)/1.3 var(--f-sans); color: var(--ink-3); }
 .cp-plus { color: var(--onay); }
 .cp-minus { color: var(--hasim); }
 
 /* ------------------------------------------------------------ harita */
-.cp-current { margin: var(--s-3) 0 var(--s-5); padding: var(--s-3) var(--s-4); border: 1px solid var(--dikkat);
-  border-left-width: 4px; border-radius: var(--r-2); background: var(--bg-1); }
+.cp-current { margin: var(--s-3) 0 var(--s-5); padding: var(--s-3) var(--s-4); border: 1px solid var(--line-3); border-radius: var(--r-2); background: var(--bg-1); }
 .cp-current-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-1); }
 .cp-current-row .grow { flex: 1 1 260px; min-width: 0; }
 .cp-current-title { font-size: var(--fs-md); color: var(--ink-1); display: block; margin-bottom: var(--s-1); }
 .cp-theatre { position: relative; padding: var(--s-4); border: 1px solid var(--line-2); border-radius: var(--r-3);
-  background-color: var(--bg-1);
-  background-image: radial-gradient(circle, var(--line-2) 1px, transparent 1.5px);
-  background-size: 22px 22px; }
+  background: var(--bg-1); }
 .cp-route { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-4) var(--s-5);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); counter-reset: cp-step;
   /* satir basindaki dugumun soluna tasan baglanti cizgisi kesilir; odak halkasi icin 4px pay */
@@ -104,12 +101,12 @@
 .cp-play-bar [hidden] { display: none; }
 .cp-play-note { flex: 1 1 200px; min-width: 0; }
 .cp-result-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
-.cp-outcome { font: 600 var(--fs-lg)/1.2 var(--f-cond); }
+.cp-outcome { font: 600 var(--fs-lg)/1.2 var(--f-sans); }
 .cp-outcome.cp-win { color: var(--onay); }
 .cp-outcome.cp-loss { color: var(--hasim); }
 .cp-unlocked { margin: var(--s-1) 0 0; padding-left: 18px; }
 .cp-home-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4);
-  padding: var(--s-3) var(--s-4); border: 1px solid var(--dikkat); border-left-width: 4px; border-radius: var(--r-2); background: var(--bg-1); }
+  padding: var(--s-3) var(--s-4); border: 1px solid var(--dikkat); border-radius: var(--r-2); background: var(--bg-1); }
 .cp-home-card .grow { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: var(--s-1); }
 .cp-home-card b { color: var(--ink-1); }
 .fc-intel { margin: var(--s-1) 0 0; font-weight: 600; }
@@ -118,7 +115,7 @@
 
 /* ------------------------------------------------------------ alarm: tahtanin ustunde, akista (ortmez) */
 .al { order: -2; width: min(100%, max(var(--stage-w, 100%), 480px)); margin: 0 auto var(--s-2);
-  padding: var(--s-2) var(--s-3); border: 1px solid var(--hasim); border-left-width: 4px; border-radius: var(--r-2);
+  padding: var(--s-2) var(--s-3); border: 1px solid var(--hasim); border-radius: var(--r-2);
   background: var(--hasim-wash); color: var(--ink-1); display: flex; flex-direction: column; gap: var(--s-1); }
 .al[hidden] { display: none; }
 .al-head { display: flex; align-items: center; gap: var(--s-2); }
@@ -151,7 +148,7 @@
 .cs-card { border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-1); padding: var(--s-4); }
 .cs-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); color: var(--ink-3); }
 .cs-time { color: var(--ink-1); }
-.cs-prompt { font: 500 var(--fs-prose)/1.5 var(--f-serif); margin: var(--s-3) 0; color: var(--ink-1); }
+.cs-prompt { font: 500 var(--fs-prose)/1.5 var(--f-sans); margin: var(--s-3) 0; color: var(--ink-1); }
 .cs-clues { margin: 0 0 var(--s-3); padding-left: 18px; display: grid; gap: var(--s-1); font-size: var(--fs-sm); color: var(--ink-2); }
 .cs-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-2); }
 .cs-option { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: var(--s-2) var(--s-3); text-align: left;

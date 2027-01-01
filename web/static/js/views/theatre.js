@@ -239,7 +239,7 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
       cancelAnimationFrame(tween); tween = 0;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" });
       // Dokunmatikte tek parmak sayfayi kaydirir (#30, touch-action: pan-y); harita iki parmakla tasinir.
-      if (e.pointerType !== "touch") el.setPointerCapture(e.pointerId);
+      // Yakalama ilk kaymada baslar: basista yakalansa tiklama ulkeye ulasmaz.
       moved = 0;
       gesture = null;
     });
@@ -251,6 +251,8 @@ export function theatreMap(data, { selected = null, onSelect = null, compact = f
       if (pointers.size === 1) {
         if (p.touch) return;
         moved += Math.abs(p.x - prev.x) + Math.abs(p.y - prev.y);
+        if (moved <= 6) return;
+        if (!el.hasPointerCapture(e.pointerId)) el.setPointerCapture(e.pointerId);
         cam.x -= (p.x - prev.x) / cam.k;
         cam.y -= (p.y - prev.y) / cam.k;
         clampCam();

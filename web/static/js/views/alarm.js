@@ -44,13 +44,14 @@ export function createAlarm() {
     if (effect) { if (r.solved) effect.resolve(); else effect.cancel(); effect = null; }
     raisedAt = null;
     const good = r.solved && r.in_time;
+    const paid = typeof r.intel_delta === "number";   // puan yalnizca seferde
     const delta = r.intel_delta ?? 0;
     const pts = h("b.mono.al-points", {}, "0");
     el.className = `al al-result ${good ? "al-good" : r.solved ? "al-late" : "al-miss"}`;
     el.replaceChildren(
       h("div.al-head", {}, icon(good ? "check" : "close", "sm"),
         h("b", {}, good ? "Alarm: buldun, zamanında" : r.solved ? "Alarm: buldun ama süre dolmuştu" : "Alarm: kazandıran hamle kaçtı"),
-        h("span.grow"), pts, h("span.small", {}, "puan")),
+        h("span.grow"), paid ? [pts, h("span.small", {}, "puan")] : null),
       h("p.al-text", {}, r.solution_san ? ["Kazandıran hamle: ", h("b", {}, fmtSan(r.solution_san)),
         r.line_san?.length > 1 ? ` (devam: ${r.line_san.slice(1, 4).map(fmtSan).join(" ")})` : ""] : null),
       r.explanation ? h("p.small", {}, r.explanation) : null,

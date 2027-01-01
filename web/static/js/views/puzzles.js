@@ -41,6 +41,7 @@ export async function mount(root, args, query) {
 
 export async function update(args, query) {
   if (!pz) return;
+  if (query.uret) { await generate(Number(query.uret) || 20); return; }
   if ((query.beceri || null) !== pz.skill) {
     pz.skill = query.beceri || null;
     pz.exclude = [];
@@ -72,7 +73,7 @@ async function next() {
   pz.puzzle = data.puzzle;
   pz.step = 0;
   pz.hints = 0;
-  pz.hintData = null;
+  pz.hintTier = 0;
   pz.done = false;
   pz.startedAt = performance.now();
   pz.streakNow = data.streak;
@@ -97,11 +98,9 @@ async function next() {
     renderPanel();
   }
   if (!pz || pz.puzzle !== p) return;
-  board.set({ legal: p.legal_moves, interactive: true, check: checkSquare(p.fen) });
+  board.set({ legal: p.legal_moves, interactive: true, check: p.check_square });
   pz.startedAt = performance.now();
 }
-
-function checkSquare() { return null; }
 
 function renderEmpty(data) {
   el.classList.remove("red-team");
@@ -191,7 +190,7 @@ async function onMove(uci) {
     pz.step = r.next_step;
     setSteps(pz.step);
     pz.ui.feedback.replaceChildren(h("div.notice.good", {}, icon("check", "sm"), h("div.msg", {}, r.message)));
-    pz.hintData = null;
+    pz.hintTier = 0;
     resetHintButtons();
     await new Promise((resolve) => setTimeout(resolve, 420));
     if (!pz || pz.puzzle !== p) return;
@@ -228,7 +227,7 @@ function finish(res, uci) {
     sound.wrong();
     const best = sol.solution_line_uci?.[pz.step * 2];
     if (best) setTimeout(() => {
-      if (!pz) return;
+      if (!pz || pz.puzzle !== p) return;
       board.revert();
       board.setArrows([{ from: best.slice(0, 2), to: best.slice(2, 4), kind: "dost", draw: true }]);
     }, 700);
@@ -288,7 +287,8 @@ async function generate(limit) {
     renderEmpty({ message: "Bulmacalar üretiliyor: hatalı hamlelerin taranıyor, her aday motorla doğrulanıyor.", counts: {}, busy: true });
     const card = jobCard(job);
     pz.jobBox.replaceChildren(card.el);
-    pz.stopJob = followJob(job, { card, onDone: () => { pz.exclude = []; next(); } });
+    pz.stopJob = followJob(job, { card, onDone: () => { if (pz) { pz.exclude = []; next(); } },
+      onError: () => { if (pz && !pz.puzzle) next(); } });
   } catch (e) { toast(e.message, "error"); }
 }
 

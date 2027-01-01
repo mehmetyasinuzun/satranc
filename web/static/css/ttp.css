@@ -24,7 +24,7 @@
 .ttp-tactic {
   display: inline-flex; align-items: center; min-height: 20px; padding: 0 var(--s-2); border-radius: var(--r-pill);
   border: 1px solid var(--line-2); background: var(--bg-2); color: var(--ink-2);
-  font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: 10px; white-space: nowrap;
+  font: var(--type-label);  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------ kart */
@@ -43,13 +43,13 @@
 
 .ttp-head { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 var(--s-2); }
 .ttp-pop-id { font: var(--type-data); color: var(--hasim); }
-.ttp-kind { justify-self: end; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: 10px; color: var(--ink-3); }
+.ttp-kind { justify-self: end; font: var(--type-label);  color: var(--ink-3); }
 .ttp-title { grid-column: 1 / -1; margin: 2px 0 0; font: var(--type-title); font-size: var(--fs-md); line-height: 1.3; color: var(--ink-1); overflow-wrap: anywhere; }
 .ttp-tactics { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .ttp-summary { margin: 0; color: var(--ink-1); font-size: var(--fs-base); line-height: 1.45; }
 .ttp-missing { color: var(--ink-3); font-size: var(--fs-sm); }
 .ttp-sec { padding-top: var(--s-2); border-top: 1px solid var(--line-1); }
-.ttp-sec-head { margin: 0 0 2px; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; font-size: 10px; color: var(--ink-3); }
+.ttp-sec-head { margin: 0 0 2px; font: var(--type-label);  color: var(--ink-3); }
 .ttp-sec-text { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
 .ttp-why { border-left: 2px solid var(--hasim); border-top: 0; padding: var(--s-1) 0 var(--s-1) var(--s-2); background: color-mix(in srgb, var(--hasim) 6%, transparent); }
 .ttp-detect .ttp-sec-head { color: var(--dost); }

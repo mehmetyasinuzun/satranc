@@ -7,7 +7,6 @@ import { api, qs } from "../core/api.js";
 import { translateQuery } from "../core/fold.js";
 import { toast } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
-import { lockOn } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { parseFen } from "../board/board.js";
 import { fmtSan } from "./common.js";
@@ -108,7 +107,6 @@ export function createOpeningPicker({ side, onSide, onChange }) {
               onclick: () => pickVar(v) }, v.variation)))) : null,
         h("p.small.faint.op-goal-note", {}, "Motor bu hattı oynar, sen kendi hamlelerini bulursun. Hat bitince oyun serbest devam eder."),
         h("button.btn.sm.ghost", { onclick: () => choose(null) }, icon("back", "sm"), "Başka açılış seç")));
-    if (lock) lockOn(panel);
     return panel;
   }
 

@@ -100,6 +100,7 @@ const ICONS = {
   close: '<path d="M5 5l10 10M15 5L5 15"/>',
   back: '<path d="M12.5 4 6.5 10l6 6"/>',
   next: '<path d="M7.5 4l6 6-6 6"/>',
+  down: '<path d="M4.5 7.5l5.5 5.5 5.5-5.5"/>',
   first: '<path d="M5 4v12M14.5 4l-6 6 6 6"/>',
   last: '<path d="M15 4v12M5.5 4l6 6-6 6"/>',
   play: '<path d="M6 4.2v11.6c0 .5.5.8 1 .5l9.2-5.8a.6.6 0 0 0 0-1L7 3.7c-.5-.3-1 0-1 .5z"/>',

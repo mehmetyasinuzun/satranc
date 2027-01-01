@@ -4,7 +4,7 @@ import { h, icon } from "../ui/dom.js";
 import { api } from "../core/api.js";
 import { store } from "../core/store.js";
 import { navigate } from "../core/router.js";
-import { dateLong, num, pct, relTime, dateShort, estimative } from "../core/format.js";
+import { num, pct, relTime, dateShort, estimative } from "../core/format.js";
 import { countUp } from "../ui/motion.js";
 import { radar } from "../charts/radar.js";
 import { missionTitle } from "./campaign.js";
@@ -59,7 +59,7 @@ export async function mount(el) {
     keys.key("o", () => navigate("oyna", [], { yeni: "1" }), "Yeni oyun");
     return;
   }
-  el.appendChild(h("h2.room-section", {}, "Analist masası"));
+  el.appendChild(h("h2.room-section", {}, "Oyunlarından çıkanlar"));
   el.appendChild(brief(player, profile, diagnosis));
   if ((profile.intel_bluf || []).length && profile.games) el.appendChild(intelBrief(profile.intel_bluf));
   const grid = h("div.home-grid.stagger");
@@ -81,7 +81,7 @@ export function unmount() {
 }
 
 function intelBrief(lines) {
-  return sheet("İstihbarat değerlendirmesi · ana bulgular", [
+  return sheet("Öne çıkan bulgular", [
     h("ol", {}, lines.map((line) => h("li", {}, line))),
     h("div.row", { style: { marginTop: "10px" } },
       h("button.btn.sm.primary", { onclick: () => navigate("istihbarat") }, icon("radar", "sm"), "Tam rapor", h("span.kbd", {}, "G I")),
@@ -107,12 +107,11 @@ function situation(player, c, profile) {
   if (go) keys.key("enter", () => go.click(), live ? "Göreve dön" : "Sıradaki görevin brifingi");
   return h("section.room-hero.appear", { "aria-label": "Durum" },
     h("div.room-main", {},
-      h("div.dateline", {}, h("span.micro", {}, dateLong())),
       h("h1.room-title", {}, fresh ? "Durum Odası'na hoş geldin" : `${greeting()}, ${player.name}`),
       h("p.room-lead", {}, fresh
-        ? "Üs Türkiye. Dünyanın dört bir yanında, kaynakların farklı ülkelerle ilişkilendirdiği tehdit grupları var. Her görev bir satranç oyunu: düşmanın tarzını oku, hamlesini tahmin et, bölge bölge ilerle."
+        ? "Her görev bir satranç oyunu, karşındaki her düşman kayıtlara geçmiş gerçek bir tehdit grubu. Dosyasını oku, hamlesini tahmin et, oyundan sonra tahtada gördüğünü kayıtlarla karşılaştır."
         : `Sefer: ${cleared}/${main.length} bölge temizlendi. ${next ? `Sıradaki hedef ${next.r.name}.` : "Açık görev kalmadı."}`),
-      h("div.room-stats", {},
+      fresh ? null : h("div.room-stats", {},
         h("div", {}, h("span.micro", {}, "Bakiye"), h("b.mono", {}, String(c.balance ?? 0)), h("small", {}, "puan")),
         h("div", {}, h("span.micro", {}, "Bölgeler"), h("b.mono", {}, `${cleared}/${main.length}`), h("small", {}, "temiz")),
         h("div", {}, h("span.micro", {}, "Kazanılan görev"), h("b.mono", {}, String(c.regions.reduce((n, r) => n + (r.won || 0), 0))))),
@@ -137,12 +136,12 @@ function attentionRow(active, c, cases, state) {
       "Devam et", () => navigate("oyna", [String(free.id)]), "dost"));
   }
   if (cases?.due) items.push(attentionItem("vaka", `${cases.due} vaka tekrar bekliyor`, "Daha önce sorulan konular: hatırlıyor musun?", "Vakaya git", () => navigate("vaka"), "dikkat"));
-  else items.push(attentionItem("vaka", "Vaka masası açık", "Tehdit gruplarının kayıtlarından sorular: doğru ve hızlı cevap istihbarat puanı getirir.", "Soru çöz", () => navigate("vaka"), "alt"));
   const counts = state.counts || {};
   if (counts.puzzles?.due) items.push(attentionItem("bulmaca", `${counts.puzzles.due} bulmaca tekrarı`, "Kendi hatalarından çıkan pozisyonlar.", "Çöz", () => navigate("bulmaca"), "dikkat"));
   if (counts.drill_due) items.push(attentionItem("repertuar", `${counts.drill_due} repertuar kartı`, "Açılış hatlarını aralıklı tekrarla.", "Tekrarla", () => navigate("repertuar", [], { mod: "tekrar" }), "dikkat"));
-  return h("section.room-attention.appear", { "aria-label": "Dikkat bekleyenler" },
-    h("h2.room-section", {}, "Dikkat bekleyenler"), h("div.room-attn-grid", {}, items));
+  if (!items.length) return null;
+  return h("section.room-attention.appear", { "aria-label": "Bekleyenler" },
+    h("h2.room-section", {}, "Bekleyenler"), h("div.room-attn-grid", {}, items));
 }
 
 function attentionItem(ic, title, text, action, onclick, kind) {
@@ -161,7 +160,7 @@ function brief(player, profile, diagnosis) {
     : h("p.bluf", {}, "Dosyan henüz boş. Bir oyun oyna ya da geçmiş oyunlarını aktar; sistem her hamleyi Stockfish ile inceleyip zayıf noktalarını çıkarır.");
   const hero = h("section.brief.appear", {},
     h("div", {},
-      h("h2.brief-title", {}, "Analist özeti"),
+      h("h2.brief-title", {}, "Genel durum"),
       summary,
       profile.games ? h("div.score-block", {},
         h("div.cell", {}, h("div.micro", {}, "Genel seviye"), h("div.figure.xl", {}, scoreEl, h("small", {}, "/100"))),
@@ -187,11 +186,11 @@ function brief(player, profile, diagnosis) {
 }
 
 function firstSteps() {
-  return h("section.room-other.appear", { "aria-label": "Başka yollar" },
-    h("h2.room-section", {}, "Başka yollar"),
-    h("p.small.faint", {}, "Seferden önce elini ısıtmak ya da kendi oyunlarını incelemek istersen:"),
+  return h("section.room-other.appear", { "aria-label": "Başka başlangıçlar" },
+    h("h2.room-section", {}, "Başka başlangıçlar"),
     h("div.row", {},
       h("button.btn.ghost.sm", { onclick: () => navigate("oyna", [], { yeni: "1" }) }, icon("oyna", "sm"), "Serbest oyun", h("span.kbd", {}, "O")),
+      h("button.btn.ghost.sm", { onclick: () => navigate("vaka") }, icon("vaka", "sm"), "Vaka sorusu çöz"),
       h("button.btn.ghost.sm", { onclick: () => navigate("aktar") }, icon("aktar", "sm"), "Geçmiş oyunlarını aktar"),
       h("button.btn.ghost.sm", { onclick: () => navigate("dusmanlar") }, icon("dusman", "sm"), "Düşman dosyalarını oku")));
 }
@@ -213,7 +212,7 @@ function tasks(diagnosis, state) {
   (diagnosis.plan || []).slice(0, 4).forEach((step) => {
     rows.push(h(`div.task.${step.priority}`, {},
       h("span.n", {}, String(step.step)),
-      h("div", {}, h("div.t", {}, step.label), h("div.why", {}, `${step.dimension_name} — ${step.why}`)),
+      h("div", {}, h("div.t", {}, step.label), h("div.why", {}, `${step.dimension_name}: ${step.why}`)),
       h("button.btn.sm", { onclick: () => act(step) }, "Başla")));
   });
   if (due || today.puzzle?.reviews) {
@@ -268,8 +267,8 @@ function blindspots(profile) {
 }
 
 function operations(games) {
-  if (!games.length) return sheet("Son operasyonlar", [h("p.faint", {}, "Henüz oyun yok.")]);
-  return sheet("Son operasyonlar", games.slice(0, 6).map((g) => {
+  if (!games.length) return sheet("Son oyunlar", [h("p.faint", {}, "Henüz oyun yok.")]);
+  return sheet("Son oyunlar", games.slice(0, 6).map((g) => {
     const opp = g.user_color === "white" ? g.black : g.white;
     return h("div.op-row", { onclick: () => navigate("analiz", [String(g.id)]), role: "link", tabindex: "0",
       onkeydown: (e) => { if (e.key === "Enter") navigate("analiz", [String(g.id)]); } },
@@ -285,7 +284,7 @@ function operations(games) {
 function drills(state) {
   const counts = state.counts || {};
   const today = counts.today || {};
-  return sheet("Tatbikat", [
+  return sheet("Antrenman", [
     h("div.counter-row", {},
       h("div.cell", {}, h("div.micro", {}, "Bulmaca arşivi"), h("div.figure", {}, String(counts.puzzles?.total || 0))),
       h("div.cell", {}, h("div.micro", {}, "Bugün çözülen"), h("div.figure", {}, String(today.puzzle?.reviews || 0))),

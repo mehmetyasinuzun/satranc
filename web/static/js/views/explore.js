@@ -98,6 +98,7 @@ export async function mount(root, args, query) {
 
 export async function update(args, query) {
   if (!ex) return;
+  if (query.hat) { unmount(); el.replaceChildren(); await mount(el, args, query); return; }
   if (query.fen && query.fen !== ex.history[ex.index]?.fen) loadFen(query.fen);
 }
 
@@ -121,7 +122,7 @@ async function analyze(fen, profile = null) {
     data = await api.post("/api/analyze/position", { fen, profile: profile || setting("analysisProfile") || "standard", multipv: 3 },
       { key: "explore" });
   } catch (e) {
-    if (e.name === "AbortError") return null;
+    if (!ex || e.name === "AbortError") return null;
     ui.engineStatus.replaceChildren(h("span.dot.bad"), e.message);
     toast(e.message, "error");
     return null;
@@ -159,7 +160,7 @@ function render(data) {
   if (tb) {
     const tone = { win: "onay", loss: "dikkat", draw: "alt" }[tb.category] || "alt";
     ui.tablebase.replaceChildren(
-      h("div.row", {}, h(`span.chip.${tone}`, {}, tb.label.toLocaleUpperCase("tr")),
+      h("div.row", {}, h(`span.chip.${tone}`, {}, tb.label),
         tb.dtm ? h("span.small.faint", {}, `mata ${Math.ceil(Math.abs(tb.dtm) / 2)} hamle`) : null,
         h("span.small.faint", {}, `${tb.pieces} taş · ${tb.source}`)),
       tb.moves.length ? h("div.chips", { style: { marginTop: "6px" } }, tb.moves.map((m) => h("button.chip", {
@@ -220,8 +221,10 @@ async function apply(uci, { quiet = false, profile = null } = {}) {
     data = await api.post("/api/analyze/apply", { fen: cur.fen, uci, profile: profile || setting("analysisProfile") || "standard", multipv: 3 },
       { key: "explore" });
   } catch (e) {
-    if (e.name === "AbortError") return false;
+    if (!ex) return false;
+    // Baska bir analiz istegi bunu iptal etmis olabilir: tas yerine doner, konum tutarli kalir.
     ex.board.revert();
+    if (e.name === "AbortError") return false;
     toast(e.message, "error");
     return false;
   }

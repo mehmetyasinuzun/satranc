@@ -63,14 +63,14 @@
 .ps-band {
   --ps-c: var(--dost);
   display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--line-2); border-left: 4px solid var(--ps-c); border-radius: var(--r-2);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ps-c) 14%, var(--bg-1)), var(--bg-1) 60%);
+  border: 1px solid var(--line-2); border-radius: var(--r-2);
+  background: color-mix(in srgb, var(--ps-c) 7%, var(--bg-1));
   color: var(--ink-2);
 }
 .ps-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
   color: var(--ps-c); background: color-mix(in srgb, var(--ps-c) 16%, transparent); border: 1px solid var(--ps-c); }
 .ps-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ps-title { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-1); }
+.ps-title { font: var(--type-label); color: var(--ink-1); }
 .ps-detail { font-size: var(--fs-sm); line-height: 1.35; overflow-wrap: anywhere; }
 .ps-detail:empty { display: none; }
 .ps-action:empty { display: none; }
@@ -79,7 +79,7 @@
 .ps-band[data-state="alarm"] { --ps-c: var(--hasim); }
 .ps-band[data-state="plan"] { --ps-c: var(--dikkat); }
 .ps-band[data-state="thinking"] { --ps-c: var(--line-3); }
-.ps-band[data-state="overtime"] { --ps-c: var(--dikkat); border-left-style: dashed; }
+.ps-band[data-state="overtime"] { --ps-c: var(--dikkat); }
 .ps-band[data-state="over"] { --ps-c: var(--onay); }
 /* bant zaten "saatler durdu" ve plan cagrisini tasir */
 .play-layout .ms-pause { display: none; }
@@ -89,10 +89,8 @@
 
 /* ------------------------------------------------------------ iki tarafin kimligi */
 .np-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.play-layout .nameplate { border-left: 3px solid transparent; padding-left: var(--s-2); border-radius: var(--r-1);
+.play-layout .nameplate { padding-left: var(--s-2); border-radius: var(--r-1);
   transition: background-color var(--t-panel) var(--e-standard); }
-.play-layout .nameplate.np-hasim { border-left-color: var(--hasim); }
-.play-layout .nameplate.np-dost { border-left-color: var(--dost); }
 .play-layout .nameplate.turn { background: color-mix(in srgb, var(--bg-2) 70%, transparent); }
 /* plaka tek satir: alinan taslar cogaldikca ya da alt yazi uzadikca plaka (ve tahta) yer degistirmez */
 .play-layout .nameplate .row.tight { flex-wrap: nowrap; min-width: 0; }
@@ -137,19 +135,16 @@
 }
 
 /* ------------------------------------------------------------ alarm seridi (fx.alarm halkasiyla) */
-.play-layout .al { border-left-width: 4px; }
 .al-head { display: flex; align-items: center; gap: var(--s-3); }
 .al-ring { flex: none; display: inline-flex; }
 .al-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.al-titles b { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; }
+.al-titles b { font: var(--type-label); }
 .al-status { color: var(--ink-2); }
 .al-points { font: var(--type-data); display: inline-block; }
 
 /* ------------------------------------------------------------ sonuc: olay sirasi */
 .ps-seal-host { display: flex; justify-content: center; min-height: 128px; margin-bottom: var(--s-3); }
 /* uzun sonuc sozcugu (YENİLGİ, BERABERE) muhrun ic halkasina tek satir sigsin */
-.ps-seal-host .fx-seal.ps-seal-long .fx-seal-text { max-width: 84px; overflow-wrap: normal; white-space: nowrap;
-  font-size: var(--fs-sm); letter-spacing: .02em; }
 .ps-outcome .term { font: var(--type-title); color: var(--ink-1); }
 /* muhurden sonra satirlar sirayla gelir; dugmeler en son (hareket azaltildiysa hepsi aninda) */
 /* kart --t-scan*2 sonra acilir (play.js REVEAL), muhur ardindan --t-stamp surer */
@@ -194,7 +189,6 @@
   .play-layout .nameplate .material img { width: 12px; height: 12px; }
   /* sonuc karti tahtanin icine sigar: muhur kucuk, dusman satiri raporda zaten var */
   .ps-seal-host { min-height: 0; margin-bottom: 0; }
-  .ps-seal-host .fx-seal { scale: .7; margin: -19px; }
   .endcard .ps-end-actor { display: none; }
   .ps-outcome .term { margin-bottom: var(--s-2); }
   .play-layout .endcard .inner { padding: var(--s-3); }
@@ -226,7 +220,7 @@
 @keyframes vault-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 
 /* ---- ortak baslik dili */
-.vault-kicker { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--dost); }
+.vault-kicker { margin: 0; font: var(--type-label); color: var(--dost); }
 .vault-title { margin: var(--s-1) 0 var(--s-2); font: var(--type-title); color: var(--ink-1); }
 .vault-text { margin: 0 0 var(--s-4); color: var(--ink-2); line-height: 1.55; }
 .vault-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-4); }
@@ -241,14 +235,14 @@
 
 /* ---- oyun sonunda yan seritteki sakin hatirlatma */
 .vault-nudge { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3);
-  border: 1px solid var(--line-2); border-left: 3px solid var(--dost); border-radius: var(--r-2);
-  background: linear-gradient(90deg, var(--dost-wash), var(--bg-1) 55%);
+  border: 1px solid var(--line-2); border-radius: var(--r-2);
+  background: var(--bg-2);
   transition: opacity var(--t-base) var(--e-standard), transform var(--t-base) var(--e-standard); }
 .vault-nudge.out { opacity: 0; transform: translateY(-4px); }
 .vault-nudge-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%;
   color: var(--dost); border: 1px solid var(--dost); }
 .vault-nudge-body { min-width: 0; }
-.vault-nudge-title { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-1); }
+.vault-nudge-title { margin: 0; font: var(--type-label); color: var(--ink-1); }
 .vault-nudge-text { margin: var(--s-1) 0 var(--s-2); font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-2); }
 .vault-nudge-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 
@@ -258,12 +252,12 @@
   margin: var(--s-3) 0; }
 .vault-col { min-width: 0; padding: var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-2); }
 .vault-col:last-child { border-color: var(--dikkat); background: color-mix(in srgb, var(--dikkat) 7%, var(--bg-2)); }
-.vault-col-head { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); }
+.vault-col-head { margin: 0; font: var(--type-label); color: var(--ink-3); }
 .vault-col-big { margin: var(--s-1) 0 0; color: var(--ink-2); }
 .vault-col-big b { font: var(--type-data); color: var(--ink-1); }
 .vault-col-sub { margin: var(--s-1) 0 0; font-size: var(--fs-xs); color: var(--ink-3); overflow-wrap: anywhere; }
 .vault-profs { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-1); }
-.vault-prof { display: grid; gap: 1px; padding: var(--s-1) var(--s-2); border-left: 2px solid var(--line-3); background: var(--bg-1); }
+.vault-prof { display: grid; gap: 1px; padding: var(--s-1) var(--s-2); border-radius: var(--r-1); background: var(--bg-1); }
 .vault-prof-name { display: flex; gap: var(--s-1); align-items: center; color: var(--ink-1); font-weight: 600; overflow-wrap: anywhere; }
 .vault-prof-meta, .vault-prof-when { font-size: var(--fs-xs); color: var(--ink-3); }
 .vault-demo { font-size: var(--fs-xs); }
@@ -286,11 +280,11 @@
 /* ---- bir kez gosterilen depolama uyarisi (alt kenar) */
 .vault-notice { position: fixed; z-index: 190; left: 50%; bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
   width: min(560px, calc(100vw - 2 * var(--s-4))); display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3);
-  border: 1px solid var(--line-2); border-left: 3px solid var(--dikkat); border-radius: var(--r-2); background: var(--bg-1);
+  border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--bg-1);
   box-shadow: var(--e3); opacity: 0; transform: translate(-50%, 12px);
   transition: opacity var(--t-panel) var(--e-decel), transform var(--t-panel) var(--e-decel); }
 .vault-notice.in { opacity: 1; transform: translate(-50%, 0); }
-.vault-notice[data-risk="full"], .vault-notice[data-risk="refused"] { border-left-color: var(--hasim); }
+.vault-notice[data-risk="full"], .vault-notice[data-risk="refused"] { border-color: var(--hasim); }
 .vault-notice-mark { flex: none; color: var(--dikkat); margin-top: 2px; }
 .vault-notice-body { flex: 1; min-width: 0; }
 .vault-notice-title { margin: 0; font-weight: 600; color: var(--ink-1); }
@@ -315,7 +309,7 @@
 .vault-lock-mark::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid var(--dikkat);
   animation: vault-ring var(--t-signature) var(--e-decel) infinite; }
 @keyframes vault-ring { from { opacity: .8; transform: scale(.85); } to { opacity: 0; transform: scale(1.25); } }
-.vault-lock-kicker { margin: 0; font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--dikkat); }
+.vault-lock-kicker { margin: 0; font: var(--type-label); color: var(--dikkat); }
 .vault-lock-title { margin: var(--s-1) 0 var(--s-2); font: var(--type-title); color: var(--ink-1); }
 .vault-lock-text { margin: 0; color: var(--ink-2); line-height: 1.55; }
 .vault-lock-actions { margin-top: var(--s-4); display: flex; justify-content: center; }
@@ -385,7 +379,6 @@
   .play-layout .cmd-caption { display: none; }
   /* sonuc karti tahtanin icinde (≈280 px): muhur kucuk, dusman satiri raporda */
   .ps-seal-host { min-height: 0; margin-bottom: 0; }
-  .ps-seal-host .fx-seal { scale: .5; margin: -32px; }
   .endcard .ps-end-actor, .endcard .ot-line { display: none; }
   .play-layout .endcard .inner { padding: var(--s-2) var(--s-3); max-height: calc(100% - 8px); overflow-y: auto; }
   .play-layout .endcard .row { gap: var(--s-1); }
@@ -416,7 +409,7 @@
 }
 
 /* kurulum: guc gostergesi (insan derecesi) */
-.readout .ps-human { font: var(--type-label); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-3); font-size: var(--fs-xs); }
+.readout .ps-human { font: var(--type-label); color: var(--ink-3); font-size: var(--fs-xs); }
 .ps-strength-note { margin: var(--s-1) 0 0; }
 
 /* ============================================================ oyun ekraninda bildirimler tahtayi ortmez

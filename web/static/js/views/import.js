@@ -26,8 +26,8 @@ export async function mount(root, args, query) {
     h("div.view-head", {}, h("h1.view-title", {}, "Aktar"),
       h("span.view-sub", {}, "Başka platformlarda oynadığın oyunları getir. Uygulamada oynadığın oyunlar zaten otomatik işlenir.")),
     h("div.channels.stagger", {},
-      platformChannel("lichess", "Lichess", "li", player.lichess_username, "lichess.org genel API'si — yalnızca herkese açık oyunlar okunur.", jobsBox),
-      platformChannel("chesscom", "Chess.com", "c.", player.chesscom_username, "api.chess.com aylık arşivleri — yalnızca herkese açık oyunlar.", jobsBox),
+      platformChannel("lichess", "Lichess", "li", player.lichess_username, "lichess.org genel API'si; yalnızca herkese açık oyunlar okunur.", jobsBox),
+      platformChannel("chesscom", "Chess.com", "c.", player.chesscom_username, "api.chess.com aylık arşivleri; yalnızca herkese açık oyunlar.", jobsBox),
       pgnChannel(jobsBox)),
     h("div.section-title", {}, h("h2", {}, "İşlem kuyruğu"), h("div.line")),
     jobsBox);
@@ -36,7 +36,12 @@ export async function mount(root, args, query) {
   poll = setInterval(() => loadJobs(jobsBox), 4000);
 }
 
-export function update() {}
+export async function update(args, query) {
+  if (!store.get("pendingPgn") && !query.kanal) return;
+  unmount();
+  el.replaceChildren();
+  await mount(el, args, query); // birakilan dosya acik ekranda da alinir
+}
 
 export function unmount() {
   keys?.dispose();
@@ -64,9 +69,10 @@ function platformChannel(key, name, mark, username, note, jobsBox) {
     [10, 20, 50, 100, 200].map((n) => h("option", { value: n, selected: n === 20 }, `son ${n} oyun`)));
   max.addEventListener("change", () => { state.max = Number(max.value); });
   const speedChips = h("div.chips", {}, SPEEDS.map(([k, label]) => {
-    const chip = h(`button.chip${state.speeds.has(k) ? ".solid" : ""}`, { onclick: () => {
+    const chip = h(`button.chip${state.speeds.has(k) ? ".solid" : ""}`, { "aria-pressed": String(state.speeds.has(k)), onclick: () => {
       if (state.speeds.has(k)) state.speeds.delete(k); else state.speeds.add(k);
       chip.classList.toggle("solid", state.speeds.has(k));
+      chip.setAttribute("aria-pressed", String(state.speeds.has(k)));
     } }, label);
     return chip;
   }));
@@ -89,7 +95,7 @@ function platformChannel(key, name, mark, username, note, jobsBox) {
   }
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
   return sheet(null, [h("div.channel", { "data-channel": key },
-    h("div.ch-head", {}, h("span.ch-mark", {}, mark), h("b", {}, name), h("span.ch-net", {}, "DIŞ BAĞLANTI")),
+    h("div.chan-head", {}, h("span.ch-mark", {}, mark), h("b", {}, name), h("span.ch-net", {}, "internetten")),
     input,
     h("div.row", {}, max, h("label.check.small", {}, rated, "yalnızca puanlı")),
     speedChips,
@@ -104,7 +110,7 @@ function pgnChannel(jobsBox) {
   const pending = store.get("pendingPgn");
   const text = h("textarea", { rows: 6, placeholder: "PGN metnini yapıştır ya da dosyayı bu alana bırak…", "aria-label": "PGN metni" });
   const file = h("input", { type: "file", accept: ".pgn,.txt,application/x-chess-pgn", style: { display: "none" } });
-  const drop = h("div.dropzone", { onclick: () => file.click() }, icon("doc"), h("div", {}, "PGN dosyası seç ya da bırak"),
+  const drop = h("button.dropzone", { type: "button", onclick: () => file.click() }, icon("doc"), h("div", {}, "PGN dosyası seç ya da bırak"),
     h("div.small", {}, "Çok oyunlu dosyalar desteklenir (en çok 2000 oyun)."));
   const name = h("input", { type: "text", placeholder: "PGN'deki adın (rengini bulmak için)", value: store.get("profile")?.name || "" });
   const color = h("select", { style: { width: "auto" }, "aria-label": "Hangi renkle oynadın" }, h("option", { value: "" }, "Renk: addan bul"),
@@ -142,7 +148,7 @@ function pgnChannel(jobsBox) {
     go.disabled = false;
   }
   return sheet(null, [h("div.channel", { "data-channel": "pgn" },
-    h("div.ch-head", {}, h("span.ch-mark", {}, "PGN"), h("b", {}, "Dosya"), h("span.ch-net.local", {}, "YEREL")),
+    h("div.chan-head", {}, h("span.ch-mark", {}, "PGN"), h("b", {}, "Dosya"), h("span.ch-net.local", {}, "cihazından")),
     drop, file, text, h("div.row", {}, h("div", { style: { flex: 1 } }, name), color),
     h("div.row.between", {}, h("span.micro", {}, "Analiz"), analysisSeg(state)),
     h("div.grow"), go)]);

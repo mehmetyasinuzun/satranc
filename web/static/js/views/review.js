@@ -10,7 +10,7 @@ import { navigate, replaceQuery } from "../core/router.js";
 import { num, pct, dateShort, relTime, evalText, plyLabel } from "../core/format.js";
 import { toast, confirm, popover } from "../ui/overlays.js";
 import { sound } from "../ui/sound.js";
-import { animate, typewriter, reduced } from "../ui/motion.js";
+import { animate, reduced } from "../ui/motion.js";
 import { EvalGraph } from "../charts/evalgraph.js";
 import { createPlanner } from "./planner.js";
 import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState, skeleton, resultBadge, sparkline, curveToWp, opCode, accCell } from "./common.js";
@@ -71,7 +71,7 @@ async function mountArchive(query) {
     } }, label)));
     return wrap;
   };
-  const search = h("input", { type: "search", placeholder: "Düşman, açılış ya da kod adı…", value: filters.search, "aria-label": "Oyun ara" });
+  const search = h("input", { type: "search", placeholder: "Düşman ya da açılış ara…", value: filters.search, "aria-label": "Oyun ara" });
   let t = null;
   search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { filters.search = search.value.trim(); load(false); }, 220); });
   const speed = h("select", { "aria-label": "Hız", style: { width: "auto" } },
@@ -157,9 +157,9 @@ async function mountReview(gameId, query) {
   const eloOf = (c) => (c === "white" ? (userColor === "white" ? game.user_elo : game.opp_elo) : (userColor === "black" ? game.user_elo : game.opp_elo));
   const plates = {
     white: nameplate({ name: nameOf("white"), sub: eloOf("white") ? String(eloOf("white")) : "", color: "white",
-      engine: /stockfish/i.test(game.white || ""), tag: userColor === "white" ? { text: "DOST", kind: "dost" } : { text: "DÜŞMAN", kind: "hasim" } }),
+      engine: /stockfish/i.test(game.white || ""), tag: userColor === "white" ? { text: "sen", kind: "dost" } : { text: "düşman", kind: "hasim" } }),
     black: nameplate({ name: nameOf("black"), sub: eloOf("black") ? String(eloOf("black")) : "", color: "black",
-      engine: /stockfish/i.test(game.black || ""), tag: userColor === "black" ? { text: "DOST", kind: "dost" } : { text: "DÜŞMAN", kind: "hasim" } }),
+      engine: /stockfish/i.test(game.black || ""), tag: userColor === "black" ? { text: "sen", kind: "dost" } : { text: "düşman", kind: "hasim" } }),
   };
 
   // --- baslik
@@ -178,7 +178,7 @@ async function mountReview(gameId, query) {
       h("button.btn", { onclick: () => startBriefing() }, icon("play", "sm"), "Brifing", h("span.kbd", {}, "B")),
       h("button.btn", { onclick: () => startExercises() }, icon("target", "sm"), "Tekrar dene", h("span.kbd", {}, "R")),
       h("button.btn.ghost", { onclick: (e) => moreMenu(e.currentTarget), "aria-label": "Diğer işlemler" }, "⋯")));
-  typewriter(code, game.codename);
+  code.textContent = game.codename;
 
   // --- duzen
   const boardCol = h("div.board-col.with-graph");
@@ -292,12 +292,12 @@ async function loadReport(gameId, box, moves) {
     r = await api.get(`/api/games/${gameId}/intel`);
   } catch { box.replaceChildren(h("p.small.faint", {}, "Rapor üretilemedi.")); return; }
   if (!r?.bluf) { box.replaceChildren(); return; }
-  const stampText = { win: "LEHİMİZE", loss: "DÜŞMAN LEHİNE", draw: "BERABERE", open: "SÜRÜYOR" }[r.outcome];
+  const stampText = { win: "Senin lehine", loss: "Düşman lehine", draw: "Beraberlik", open: "Sürüyor" }[r.outcome];
   const stamp = h(`span.stamp.small${r.outcome === "win" ? ".onay" : r.outcome === "loss" ? "" : ".dim"}`, {}, stampText);
   const idxOf = (ply) => moves.findIndex((m) => m.ply === ply) + 1;
   const stages = r.chain ? [["breach", "Kırılma"], ["exploit", "İstismar"], ["spread", "Yayılma"], ["impact", "Etki"], ["loss", "Sonuç"]] : [];
   box.replaceChildren(
-    h("div.row.between", { style: { marginBottom: "6px" } }, stamp, h("span.cf.c-low", {}, "DÜŞÜK GÜVEN · TEK OYUN")),
+    h("div.row.between", { style: { marginBottom: "6px" } }, stamp, h("span.cf.c-low", {}, "Tek oyun, düşük güven")),
     h("ol.bluf-lines", {}, r.bluf.map((line) => h("li", {}, line))),
     r.chain ? h("div.row.tight", { style: { marginTop: "8px", gap: "6px" } },
       h("span.micro", {}, "Zincir"),
@@ -418,8 +418,8 @@ function renderNote(m) {
     m.skill_names?.length && m.is_error ? h("div.small.faint", { style: { marginTop: "8px" } }, `Beceri: ${m.skill_names.join(", ")}`) : null,
     m.gambit ? h(`div.notice.${{ sound: "good", risky: "warn", unsound: "bad" }[m.gambit.verdict] || "warn"}.gambit-note`, { style: { marginTop: "8px" } },
       h("span.gambit-tag", {}, "♟"),
-      h("div", {}, h("div.micro", {}, { sound: "GAMBİT · SAĞLAM", risky: "GAMBİT · RİSKLİ", unsound: "KARŞILIKSIZ MATERYAL" }[m.gambit.verdict] || "MATERYAL AÇIKTA",
-        m.gambit.accepted ? " · KABUL EDİLDİ" : " · ALINMADI"), h("div.small", {}, m.gambit.text))) : null,
+      h("div", {}, h("div.micro", {}, { sound: "GAMBİT · SAĞLAM", risky: "GAMBİT · RİSKLİ", unsound: "Karşılıksız materyal" }[m.gambit.verdict] || "Materyal açıkta",
+        m.gambit.accepted ? " · kabul edildi" : " · ALINMADI"), h("div.small", {}, m.gambit.text))) : null,
   );
   // Hizli gezinmede (ok tusu basili) notu titretme.
   const now = performance.now();
@@ -569,11 +569,16 @@ function startBriefing() {
 // ---------------------------------------------------------------- dogrusunu bul
 
 async function startExercises() {
-  if (!rv || rv.exercise) return;
+  if (!rv || rv.exercise || rv.exercisePending) return;
+  const mine = rv;
+  mine.exercisePending = true;
   let list;
   try {
-    list = (await api.get(`/api/games/${rv.gameId}/review`)).exercises;
-  } catch (e) { toast(e.message, "error"); return; }
+    list = (await api.get(`/api/games/${mine.gameId}/review`)).exercises;
+  } catch (e) { toast(e.message, "error"); return; } finally { mine.exercisePending = false; }
+  if (rv !== mine) return;
+  clearTimeout(rv.briefTimer);
+  rv.briefing = false;
   if (!list.length) { toast("Bu oyunda yeniden denenecek hata yok.", "success"); return; }
   clearInterval(rv.autoplay);
   rv.exercise = { list, index: 0, results: [] };
@@ -593,7 +598,7 @@ async function startExercises() {
     msg.textContent = `${rv.exercise.index + 1}/${list.length} · ${plyLabel(ex.ply)} hamlesi`;
     rv.note.replaceChildren(h("div.head", {}, badge(ex.class, 22), h("span.label", {}, `${plyLabel(ex.ply)}?`),
       h("span.grow"), h("span.evals", {}, `kazanma şansı −%${num(ex.wp_loss, 0)}`)),
-    h("div.body", {}, `Oyunda burada ${fmtSan(ex.played_san)} oynamıştın. Tahtada daha iyisini bul — motorun ilk tercihi ya da ona denk bir hamle kabul edilir.`));
+    h("div.body", {}, `Oyunda burada ${fmtSan(ex.played_san)} oynamıştın. Tahtada daha iyisini bul; motorun ilk tercihi ya da ona denk bir hamle kabul edilir.`));
     board.setArrows([]);
     board.setMarks({});
     board.setLayers(null, []);

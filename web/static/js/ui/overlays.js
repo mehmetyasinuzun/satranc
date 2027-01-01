@@ -1,29 +1,36 @@
 // Ust katmanlar: bildirim, modal, onay, acilir menu, ipucu balonu.
 // Esc yalnizca en ustteki katmani kapatir.
 
-import { h, icon } from "./dom.js";
+import { h } from "./dom.js";
 
 const stack = [];
 
-export function pushLayer(close) {
-  stack.push(close);
+/** blocking: katman acikken harf kisayollari calismaz (pencere, menu, palet). */
+export function pushLayer(close, { blocking = false } = {}) {
+  const layer = { close, blocking };
+  stack.push(layer);
   return () => {
-    const index = stack.indexOf(close);
+    const index = stack.indexOf(layer);
     if (index >= 0) stack.splice(index, 1);
   };
 }
 
+export function hasBlockingLayer() {
+  return stack.some((layer) => layer.blocking);
+}
+
+/** Baska bolume gecerken acik katmanlar yeni ekranin ustunde kalmaz. */
+export function closeLayers() {
+  for (const layer of [...stack].reverse()) if (stack.includes(layer)) layer.close();
+}
+
 window.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || !stack.length) return;
-  const close = stack[stack.length - 1];
+  const { close } = stack[stack.length - 1];
   event.preventDefault();
   event.stopImmediatePropagation();
   close();
 }, true);
-
-export function hasLayer() {
-  return stack.length > 0;
-}
 
 // ---------------------------------------------------------------- bildirim
 
@@ -193,7 +200,7 @@ export function modal(content, { wide = false, onClose = null, dismissable = tru
   };
   if (dismissable) {
     overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) close(); });
-    removeLayer = pushLayer(close);
+    removeLayer = pushLayer(close, { blocking: true });
   }
   document.body.appendChild(overlay);
   trapFocus(box);
@@ -244,7 +251,7 @@ export function popover(anchor, build, { align = "end" } = {}) {
   el.style.transformOrigin = `${above ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
   const outside = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target)) close(); };
   setTimeout(() => document.addEventListener("mousedown", outside), 0);
-  const removeLayer = pushLayer(() => close());
+  const removeLayer = pushLayer(() => close(), { blocking: true });
   function close() {
     removeLayer();
     document.removeEventListener("mousedown", outside);
@@ -284,8 +291,4 @@ export function tooltip(el, text) {
   el.addEventListener("mousemove", (e) => showTip(e.clientX, e.clientY, typeof text === "function" ? text() : text));
   el.addEventListener("mouseleave", hideTip);
   return el;
-}
-
-export function closeButton(onclick) {
-  return h("button.icon-btn", { onclick, "aria-label": "Kapat" }, icon("close"));
 }

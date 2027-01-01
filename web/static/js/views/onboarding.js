@@ -17,17 +17,17 @@ const LEVELS = [
 ];
 
 const FIRST = [
-  { key: "play", title: "Motora karşı oyna", text: "Oyun bitince her hamle analiz edilir; profilin oyun oyun kurulur.", icon: "oyna" },
-  { key: "lichess", title: "Lichess'ten aktar", text: "Kullanıcı adınla son oyunların çekilir.", icon: "aktar" },
-  { key: "chesscom", title: "Chess.com'dan aktar", text: "Aylık arşivlerden son oyunların çekilir.", icon: "aktar" },
-  { key: "pgn", title: "PGN dosyası yükle", text: "Turnuva ya da kulüp oyunlarını sürükle-bırak.", icon: "doc" },
+  { key: "campaign", title: "Sefere başla", text: "Haritadan ilk görevini aç, düşmanın dosyasını oku ve oyna.", icon: "sefer" },
+  { key: "play", title: "Serbest oyun", text: "Gücünü seçtiğin bir rakiple tek oyun oyna.", icon: "oyna" },
+  { key: "lichess", title: "Lichess'ten aktar", text: "Kullanıcı adınla son oyunların çekilir ve incelenir.", icon: "aktar" },
+  { key: "pgn", title: "Başka yerden aktar", text: "Chess.com kullanıcı adı ya da PGN dosyası.", icon: "doc" },
 ];
 
 export function openOnboarding({ additional = false } = {}) {
   const players = store.get("state")?.players || [];
   const hasAny = players.length > 0;
   const demo = players.find((p) => p.is_demo);
-  const data = { name: "", rating: 1200, first: "play" };
+  const data = { name: "", rating: 1200, first: "campaign" };
   let step = 0;
   const body = h("div.onb");
   const m = modal(body, { dismissable: additional || hasAny, label: "Profil oluştur" });
@@ -59,9 +59,8 @@ export function openOnboarding({ additional = false } = {}) {
     mark?.classList.add("intro");
     return h("div.stack", {},
       mark ? h("div.onb-brand", {}, mark) : null,
-      h("div.micro", {}, additional ? "Yeni profil" : "Durum Odası'na hoş geldin"),
-      h("h2", {}, "Dosyayı kimin adına açalım?"),
-      h("p.faint", {}, "Her profilin kendi oyunları, bulmacaları ve gelişim geçmişi olur. Aynı bilgisayarı birden fazla kişi kullanabilir."),
+      h("h2", {}, additional ? "Yeni profil" : "Sana nasıl seslenelim?"),
+      h("p.faint", {}, "Oyunların ve ilerlemen bu profile kaydedilir. Aynı cihazda birden fazla profil açabilirsin."),
       h("div.badge-line", {}, tile, h("div", { style: { flex: 1 } }, input)),
       h("div.foot", {},
         !additional && demo ? h("button.btn.ghost", { onclick: () => { m.close(); toast("Demo profilindesin. Kendi profilini profil menüsünden açabilirsin.", "info"); } },
@@ -80,9 +79,8 @@ export function openOnboarding({ additional = false } = {}) {
       return b;
     }));
     return h("div.stack", {},
-      h("div.micro", {}, "Seviye"),
-      h("h2", {}, "Kendini nerede görüyorsun?"),
-      h("p.faint", {}, "Yalnızca başlangıç ayarı: motorun gücü buna göre önerilir. Profil oyunlarınla kendini düzeltir."),
+      h("h2", {}, "Satrançta seviyen ne?"),
+      h("p.faint", {}, "Rakibin gücünü buna göre öneririz. Sonradan değiştirebilirsin."),
       grid,
       h("div.foot", {}, h("button.btn.ghost", { onclick: () => go(0) }, "Geri"),
         h("button.btn.primary", { onclick: () => go(2) }, "Devam")));
@@ -98,11 +96,10 @@ export function openOnboarding({ additional = false } = {}) {
       } }, h("div.row.tight", {}, icon(f.icon, "sm"), h("b", {}, f.title)), h("span.small", {}, f.text));
       return b;
     }));
-    const create = h("button.btn.primary", { onclick: submit }, "Dosyayı aç");
+    const create = h("button.btn.primary", { onclick: submit }, "Başla");
     return h("div.stack", {},
-      h("div.micro", {}, "İlk veri"),
       h("h2", {}, "Nereden başlayalım?"),
-      h("p.faint", {}, "Sistem seni oynadığın oyunlardan tanır. Profil ~8 oyundan sonra güvenilir hâle gelir, 20 oyunda tam güvene ulaşır."),
+      h("p.faint", {}, "Hepsine sonra menüden de ulaşabilirsin."),
       grid,
       h("div.foot", {}, h("button.btn.ghost", { onclick: () => go(1) }, "Geri"), create));
   }
@@ -124,10 +121,10 @@ export function openOnboarding({ additional = false } = {}) {
       saveSetting("engineElo", Math.max(800, Math.min(2400, data.rating + 100)));
       sound.stamp();
       const routes = {
+        campaign: ["sefer", [], {}],
         play: ["oyna", [], { yeni: "1" }],
         lichess: ["aktar", [], { kanal: "lichess" }],
-        chesscom: ["aktar", [], { kanal: "chesscom" }],
-        pgn: ["aktar", [], { kanal: "pgn" }],
+        pgn: ["aktar", [], {}],
       };
       const [view, args, query] = routes[data.first];
       navigate(view, args, query);

@@ -121,11 +121,11 @@ function unitTrail(unit, unitIndex, nextKey) {
     h("span.tn-stars", {}, [0, 1, 2].map((k) => h(`i${k < l.stars ? ".on" : ""}`, {}, "★"))),
     h(`span.tn-label${xs[i] > W / 2 ? ".left" : ""}`, {}, h("b", {}, l.title),
       h("span", {}, `${l.eco} · ${l.side === "white" ? "beyazla" : "siyahla"} · ${Math.ceil(l.plies / 2)} hamle`)),
-    state === "next" ? h("span.tn-bubble", {}, "BAŞLA") : null);
+    state === "next" ? h("span.tn-bubble", {}, "Başla") : null);
     nodes.appendChild(node);
   });
   return h("section.unit.appear", { style: { animationDelay: `${unitIndex * 60}ms` } },
-    h("div.unit-head", {}, h("span.unit-no.mono", {}, String(unitIndex + 1).padStart(2, "0")),
+    h("div.unit-head", {}, 
       h("div", {}, h("h2", {}, unit.title), h("div.small.faint", {}, unit.subtitle)),
       h("div.unit-progress", {}, h("div.bar", {}, h("span", { style: { width: `${(done / Math.max(1, unit.lessons.length)) * 100}%`, background: "var(--onay)" } })),
         h("span.small.mono", {}, `${done}/${unit.lessons.length}`))),
@@ -293,7 +293,7 @@ async function finishLine() {
     ls.progress = res.progress || ls.progress;
   } catch (e) { toast(e.message, "error"); }
   const clean = step !== "recall" || mistakes <= 1;
-  const stamp = h(`div.stamp${clean ? ".onay" : ".dim"}`, {}, step === "learn" ? "TANIŞILDI" : clean ? "EZBERDE" : "TEKRAR ET");
+  const stamp = h(`div.stamp${clean ? ".onay" : ".dim"}`, {}, step === "learn" ? "Tanışıldı" : clean ? "Ezberde" : "Tekrar et");
   const nextStep = step === "learn" ? "recall" : "apply";
   ls.ui.story.replaceChildren(h("div.lesson-done", {}, stamp,
     h("p.story-text", {}, step === "learn"

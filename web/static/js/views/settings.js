@@ -165,7 +165,7 @@ function storageRow() {
   const paint = async () => {
     const { supported, persisted } = await storageStatus();
     state.className = `chip ${persisted ? "onay" : "dikkat"}`;
-    state.textContent = !supported ? "DESTEK YOK" : persisted ? "KALICI" : "SİLİNEBİLİR";
+    state.textContent = !supported ? "Destek yok" : persisted ? "Kalıcı" : "Silinebilir";
     line.textContent = !supported ? "Bu tarayıcı kalıcı depolamayı desteklemiyor; düzenli yedek al."
       : persisted ? "Tarayıcı bu veriyi silmeyecek." : "Tarayıcı yer daralınca bu veriyi silebilir.";
     // .btn display kurali [hidden]i ezer: gorunurluk dogrudan ayarlanir.
@@ -242,7 +242,7 @@ function dataSheet(profile) {
     row("Gizlilik", browserRuntime
       ? "Tüm oyunlar, analizler ve profil yalnızca bu tarayıcıda saklanır; sunucuya gönderilmez. Dışarıya yalnızca Lichess/Chess.com aktarımı bağlanır."
       : "Tüm oyunlar, analizler ve profil bu bilgisayardaki SQLite dosyasında. Dışarıya yalnızca Lichess/Chess.com aktarımı bağlanır.",
-      h("span.chip.onay", {}, "YEREL")),
+      h("span.chip.onay", {}, "Yerel")),
     browserRuntime ? storageRow() : null,
     ...backupRows(),
     row("Demo profili", "Örnek oyunlarla kurulan profil; kendi verine karışmaz.", h("button.btn.sm", { onclick: async () => {

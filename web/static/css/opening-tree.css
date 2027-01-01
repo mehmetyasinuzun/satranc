@@ -40,11 +40,11 @@
   display: inline-flex; align-items: center; gap: var(--s-0);
   grid-column: 3 / 4; justify-self: start;
   padding: 0 var(--s-1); border: 1px solid var(--dikkat); border-radius: var(--r-1);
-  font: 600 var(--fs-micro)/16px var(--f-cond); text-transform: uppercase; letter-spacing: .06em;
+  font: 600 var(--fs-micro)/16px var(--f-sans);
   color: var(--dikkat); background: var(--dikkat-wash);
 }
 .ot-tag-soft { border-style: dashed; background: none; }
-.ot-tag-side { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ot-tag-side { font-weight: 500; }
 .ot-is-gambit > .ot-row .ot-san { color: var(--dikkat); }
 
 .ot-more { padding: var(--s-1) var(--s-2) var(--s-1) calc(var(--s-2) + 28px); font-size: var(--fs-xs); color: var(--ink-3); }

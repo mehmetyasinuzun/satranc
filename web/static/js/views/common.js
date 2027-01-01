@@ -53,7 +53,7 @@ export function resultKind(score) {
 
 export function resultBadge(score) {
   const kind = resultKind(score);
-  return h(`span.res.${kind}`, {}, { win: "ZAFER", loss: "YENİLGİ", draw: "BERABERE", open: "SÜRÜYOR" }[kind]);
+  return h(`span.res.${kind}`, {}, { win: "Galibiyet", loss: "Mağlubiyet", draw: "Beraberlik", open: "Sürüyor" }[kind]);
 }
 
 /** SAN'dan uygun tahta sesi. */

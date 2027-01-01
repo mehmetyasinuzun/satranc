@@ -182,11 +182,10 @@ function card(a, q = "") {
   h("div.adv-card-head", {}, h("b.adv-name", {}, a.name), STATE_KINDS.has(a.kind) ? kindTag(a.kind, a.kind_tr) : null),
   matched ? h("div.small", {}, "Takma adı: ", h("b", {}, matched)) : null,
   h("div.adv-meta", {},
-    h("span", {}, a.country_tr ? `Atıf: ${a.country_tr}` : "Atıf yok"),
     a.active_since ? h("span", {}, sinceYear(a.active_since)) : null,
     a.technique_count ? h("span", {}, `${a.technique_count} teknik`) : null),
   aliases.length ? h("div.adv-aliases.small.faint", {}, aliases.join(" · ") + ((a.aliases || []).length > 3 ? " …" : "")) : null,
-  a.has_dossier ? h("span.chip.onay.adv-tr", {}, "Türkçe dosya") : null);
+  a.has_dossier ? null : h("span.small.faint", {}, "Türkçe dosyası yok"));
 }
 
 // ====================================================================== dosya

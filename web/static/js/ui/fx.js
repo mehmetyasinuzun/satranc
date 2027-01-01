@@ -310,39 +310,24 @@ export function alarm(el, { seconds = 30, onExpire, vignette = true, sound: with
 // ---------------------------------------------------------------- 4. muhur ve dosya
 
 /**
- * Gorev sonucu muhru: yuvarlak, cevresinde yazi olan bir murekkep muhru ogeye basilir.
- * Iner, hafif ezilir, kagit 1px titrer, toz halkasi dagilir.
+ * Gorev sonucu: sonucu yazan buyuk etiket, kisa bir belirmeyle gelir.
  *
- * @param {HTMLElement} hostEl     Muhrun eklenecegi kap (muhur akista, inline-block)
+ * @param {HTMLElement} hostEl     Etiketin eklenecegi kap
  * @param {object} o
- * @param {string} o.text          Orta yazi ("Tamam", "Başarısız")
- * @param {string} [o.ring]        Cevre yazisi ("Durum Odası · Görev raporu")
+ * @param {string} o.text          Sonuc ("Tamam", "Başarısız")
  * @param {"onay"|"hasim"|"dikkat"|"dost"} [o.kind="onay"]
  * @param {boolean} [o.sound=true]
  */
-export function seal(hostEl, { text, ring = "Durum Odası · Görev raporu", kind = "onay", sound: withSound = true } = {}) {
+export function seal(hostEl, { text, kind = "onay", sound: withSound = true } = {}) {
   const k = kindOf(kind, "onay");
-  const id = `fx-seal-${Math.random().toString(36).slice(2, 8)}`;
-  const art = svg("svg", { viewBox: "0 0 120 120", "aria-hidden": "true" },
-    svg("defs", {}, svg("path", { id, d: "M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" })),
-    svg("circle", { class: "o", cx: 60, cy: 60, r: 56 }),
-    svg("circle", { class: "i", cx: 60, cy: 60, r: 36 }),
-    svg("text", { class: "rt" }, svg("textPath", { href: `#${id}`, startOffset: "0", textLength: 272, lengthAdjust: "spacing" }, `${ring.toLocaleUpperCase("tr-TR")} · `)),
-    svg("path", { class: "st", d: "M30 60h6M84 60h6" }));
-  const el = h(`div.fx-seal.${k}`, { role: "img", "aria-label": text }, art, h("span.fx-seal-text", {}, text));
+  const el = h(`div.fx-seal.${k}`, {}, h("span.fx-seal-text", {}, text));
   hostEl.appendChild(el);
   const hd = handle(el);
   if (withSound) sound.seal(k);
   if (reduced()) { hd.finish(); return hd; }
-  hd.add(animate(el, [{ transform: "rotate(-8deg) scale(1.6)", opacity: 0 }, { transform: "rotate(-8deg) scale(1)", opacity: 1 }],
-    { spring: "stamp" }));
-  const dust = h("span.fx-seal-dust", { "aria-hidden": "true" });
-  el.appendChild(dust);
-  hd.add(animate(dust, [{ transform: "scale(.8)", opacity: 0.6 }, { transform: "scale(1.35)", opacity: 0 }],
-    { duration: tokenMs("--t-stamp", 420) * 1.4, delay: 110, easing: token("--e-decel"), fill: "both" }));
-  hd.after(110, () => hd.add(animate(hostEl, [{ transform: "translateY(0)" }, { transform: "translateY(1px)" }, { transform: "translateY(0)" }],
-    { duration: tokenMs("--t-instant", 80) })));
-  hd.after(tokenMs("--t-stamp", 420) * 1.6, () => { dust.remove(); hd.finish(); });
+  hd.add(animate(el, [{ transform: "translateY(4px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+    { duration: tokenMs("--t-panel", 240), easing: token("--e-decel") }));
+  hd.after(tokenMs("--t-panel", 240), () => hd.finish());
   return hd;
 }
 

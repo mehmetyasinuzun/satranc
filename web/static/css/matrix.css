@@ -19,7 +19,7 @@
 
 .mx-table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 560px; font-size: var(--fs-sm); }
 .mx-table th, .mx-table td { padding: var(--s-1); border-bottom: 1px solid var(--line-1); text-align: center; }
-.mx-table thead th { font: 600 var(--fs-micro)/1.2 var(--f-cond); letter-spacing: .04em; text-transform: uppercase;
+.mx-table thead th { font: 600 var(--fs-micro)/1.2 var(--f-sans);
   color: var(--ink-2); padding: var(--s-2) var(--s-1); border-bottom-color: var(--line-2); background: var(--bg-2); }
 .mx-stage { cursor: help; min-width: 64px; }
 
