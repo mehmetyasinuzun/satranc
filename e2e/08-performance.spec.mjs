@@ -3,7 +3,8 @@
 
 import { test } from "@playwright/test";
 import {
-  Findings, goto, isTouch, openGame, readyProfile, record, shot, startFrameProbe, stopFrameProbe, tapSquare,, touchSwipe } from "./helpers.mjs";
+  Findings, goto, isTouch, openGame, readyProfile, record, shot, startFrameProbe, stopFrameProbe, tapSquare, touchSwipe,
+} from "./helpers.mjs";
 
 async function throttle(page, testInfo, rate) {
   if (!testInfo.project.name.startsWith("chromium")) return null;
