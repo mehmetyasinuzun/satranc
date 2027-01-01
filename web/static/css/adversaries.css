@@ -86,7 +86,7 @@ button.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink
 
 /* Dar ekranda parmakla secilen fisler en az 32px */
 @media (max-width: 37.5em) {
-  .adv-countries .chip, .adp-results .chip { min-height: 32px; padding: 6px 10px; }
+  .adv-countries .chip, .adp-results .chip { min-height: 44px; padding: 6px 10px; }
 }
 @media (max-width: 63.9375em) {
   .adv-layout { grid-template-columns: minmax(0, 1fr); }

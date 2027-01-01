@@ -64,11 +64,11 @@ test("Tanıtım penceresi: bildirimler düğmeleri örtmez", async ({ page }) =>
   log.push(await expectClear(page, "ad yazılırken"));
   await press(page, onb.getByRole("button", { name: /Devam/ }));
   log.push(await expectClear(page, "deneyim"));
-  await press(page, onb.locator(".choice").first());
+  await press(page, onb.locator(".choice").nth(1));
   await press(page, onb.getByRole("button", { name: /^Devam$/ }));
   log.push(await expectClear(page, "hedef"));
   await press(page, onb.locator(".choice").first());
-  await press(page, onb.getByRole("button", { name: "Dosyayı aç" }));
+  await press(page, onb.getByRole("button", { name: /^Başla$/ }));
   await expect(onb).toBeHidden();
   // Pencere kapaninca bildirimler olagan yerlerine doner.
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.toastLayer ?? null)).toBe(null);
