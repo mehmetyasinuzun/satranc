@@ -32,6 +32,9 @@
   --dikkat: #E0AE55; --dikkat-wash: rgb(224 174 85 / .16);
   --alt: #B8A6E6;   --alt-wash: rgb(184 166 230 / .14);
   --onay: #89C48A;
+  /* sapkalar (Ogren): iki temada da ayni; halkasi yazi rengindedir */
+  --hat-siyah: #0B0C0D; --hat-gri: #8A9096; --hat-beyaz: #FFFFFF;
+  --sc-night: #07090A; /* cizgi sahnelerin en on silueti */
   --accent: var(--dost);
   /* ana eylem dugmesi: renk anlam tasisin diye notr */
   --cta: var(--ink-1); --cta-ink: var(--bg-0);

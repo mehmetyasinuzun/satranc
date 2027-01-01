@@ -118,12 +118,13 @@ export async function onboard(page, testInfo, name = "Deneme Analist") {
   await press(page, input);
   await input.fill(name);
   await press(page, onb.getByRole("button", { name: /Devam/ }));
-  await press(page, onb.locator(".choice").first());
+  // Ilgi: "Ikisi birden" (satranc seviyesi de sorulur), sonra seviye.
+  await press(page, onb.locator(".choice").nth(1));
   await press(page, onb.getByRole("button", { name: /^Devam$/ }));
   await press(page, onb.locator(".choice").first());
-  await press(page, onb.getByRole("button", { name: "Dosyayı aç" }));
+  await press(page, onb.getByRole("button", { name: /^Başla$/ }));
   await expect(onb).toBeHidden();
-  await page.waitForFunction(() => /oyna/.test(location.hash));
+  await page.waitForFunction(() => /ogren/.test(location.hash));
   return name;
 }
 

@@ -309,7 +309,8 @@ async function newFeatures() {
   r = rt.call("POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 100, mode: "mission", start_fen: MATE_IN_ONE }, pid);
   check(r.status === 200 && r.data.alarm?.kind === "mate" && r.data.alarm.remaining_ms > 0, `alarm: ${r.data.alarm?.text}`);
   r = rt.call("POST", `/api/play/${r.data.live_id}/move`, { uci: "a1a8" }, pid);
-  check(r.data.alarm_result?.solved === true && r.data.alarm_result.intel_delta > 0, `alarm çözüldü: ${r.data.alarm_result?.explanation} (+${r.data.alarm_result?.intel_delta})`);
+  check(// Ozel konumdan acilan oyunda alarm cozulur ama puan verilmez (ayni mat konumu tekrar tekrar acilip puan toplanamasin).
+    r.data.alarm_result?.solved === true && r.data.alarm_result.intel_delta === null, `alarm çözüldü, özel konumda puan yok: ${r.data.alarm_result?.explanation}`);
   check(true, `süre: alarm taraması ortanca ${median(alarmNew) - median(quietNew)} ms (görev ${median(alarmNew)} ms, düz ${median(quietNew)} ms)`);
 
   // Sefer: durum, ilk gorev, satin alma, kazanilan gorev, eksik tasli savunma

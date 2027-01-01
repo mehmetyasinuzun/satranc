@@ -3,11 +3,9 @@
 
 import { test, expect } from "@playwright/test";
 import { goto, isTouch, press, readyProfile } from "./helpers.mjs";
-import { skipArrival } from "./feature-helpers.mjs";
 
 test.beforeEach(async ({ page }, testInfo) => {
   await readyProfile(page, testInfo);
-  await skipArrival(page);
   await goto(page, "ayarlar");
 });
 

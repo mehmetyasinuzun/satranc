@@ -125,7 +125,7 @@ function unitTrail(unit, unitIndex, nextKey) {
     nodes.appendChild(node);
   });
   return h("section.unit.appear", { style: { animationDelay: `${unitIndex * 60}ms` } },
-    h("div.unit-head", {}, 
+    h("div.unit-head", {},
       h("div", {}, h("h2", {}, unit.title), h("div.small.faint", {}, unit.subtitle)),
       h("div.unit-progress", {}, h("div.bar", {}, h("span", { style: { width: `${(done / Math.max(1, unit.lessons.length)) * 100}%`, background: "var(--onay)" } })),
         h("span.small.mono", {}, `${done}/${unit.lessons.length}`))),
@@ -320,7 +320,6 @@ function showApply() {
     h("p.story-text", {}, `Şimdi gerçek oyun: motor bu rotada sana eşlik eder, sen ${lesson.side === "white" ? "beyazla" : "siyahla"} hattı sonuna kadar oynarsın. `
       + "Rotadan çıkarsan anında söyler; hat bitince harekât planına geçersin."),
     h("button.btn.primary.lg", { onclick: () => {
-      try { sessionStorage.setItem("satranc.pathLesson", lesson.key); } catch { /* */ }
       navigate("oyna", [], { hat: lesson.steps.map((s) => s.uci).join(" "), ad: lesson.title, satir: line, renk: lesson.side, patika: lesson.key });
     } }, icon("oyna", "sm"), "Motora karşı oyna"),
     ls.progress.apply ? h("p.small", { style: { marginTop: "8px", color: "var(--onay)" } }, "✓ Bu adımı tamamladın.") : null);

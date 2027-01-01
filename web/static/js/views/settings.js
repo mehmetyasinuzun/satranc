@@ -7,7 +7,8 @@ import { navigate } from "../core/router.js";
 import { hueOf, monogram, dateShort, relTime } from "../core/format.js";
 import { toast, confirm } from "../ui/overlays.js";
 import { sound, applyVolume } from "../ui/sound.js";
-import { applyTheme } from "../shell.js";
+import { applyTheme, buildShell } from "../shell.js";
+import { PACES, focusKey, defaultPace } from "../core/focus.js";
 import { keyScope, sheet } from "./common.js";
 import { browserRuntime, storageStatus, storageEstimate } from "../runtime/bridge.js";
 import { askPersistence, downloadBackup, downloadPgn, restoreFlow, loadSafetyCopy, dropSafetyCopy, NO_PGN } from "../core/vault.js";
@@ -22,6 +23,7 @@ export async function mount(el) {
     h("span.view-sub", {}, "Ayarlar profile özeldir ve bu tarayıcıda saklanır.")),
   h("div.settings.stagger", {},
     profile ? profileSheet(profile) : null,
+    interestSheet(),
     appearanceSheet(),
     boardSheet(),
     playSheet(),
@@ -35,9 +37,8 @@ function row(label, hint, control) {
   return h("div.setting-row", {}, h("div.lbl", {}, label, hint ? h("span.faint", {}, hint) : null), h("div", {}, control));
 }
 
-function seg(key, options, after = null) {
+function seg(key, options, after = null, current = setting(key)) {
   const wrap = h("div.seg");
-  const current = setting(key);
   options.forEach(([value, label]) => wrap.appendChild(h("button", { "aria-pressed": String(current === value), onclick: () => {
     saveSetting(key, value);
     wrap.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][0] === value)));
@@ -81,10 +82,23 @@ function profileSheet(profile) {
     h("div.row", { style: { justifyContent: "flex-end", marginTop: "10px" } }, save)]);
 }
 
+/** Ne one cikacak, oyun ne siklikla soru soracak. Hicbir bolumu kapatmaz. */
+function interestSheet() {
+  return sheet("Ne arıyorsun?", [
+    row("İlgi", "Menüde ve Pano'da neyin önce geleceği. Bütün bölümler her zaman açık.",
+      seg("focus", [["cti", "Siber istihbarat"], ["ikisi", "İkisi de"], ["satranc", "Satranç"]], () => { buildShell(); markActive(); }, focusKey())),
+    row("Oyun sırasında soru", `${Object.values(PACES).map((p) => `${p.label}: ${p.text}`).join(" ")} Yeni oyunlarda geçerlidir.`,
+      seg("pace", Object.entries(PACES).map(([key, p]) => [key, p.label]), null, defaultPace())),
+  ]);
+}
+
+const markActive = () => document.querySelector('.rail a[data-view="ayarlar"]')?.classList.add("active");
+
 function appearanceSheet() {
   return sheet("Görünüm", [
-    row("Tema", "Gece Vardiyası koyu, Gündüz Brifingi açık.", seg("theme", [["system", "Sistem"], ["gece", "Gece"], ["gunduz", "Gündüz"]], applyTheme)),
+    row("Tema", "", seg("theme", [["system", "Sistem"], ["gece", "Koyu"], ["gunduz", "Açık"]], applyTheme)),
     row("Hareket", "Azaltılmış hareket animasyonları kısaltır.", seg("motion", [["system", "Sistem"], ["reduced", "Azaltılmış"], ["full", "Tam"]], applyTheme)),
+    row("Çizgi sahneler", "Öğren bölümündeki çizimler açılışta çizilir.", toggle("scenes", "Canlandır")),
     row("Kontrast", "", seg("contrast", [["normal", "Normal"], ["high", "Yüksek"]], applyTheme)),
     row("Notasyon", "Hamle listelerinde taş gösterimi.", seg("notation", [["figurine", "♘f3"], ["turkish", "Af3"], ["english", document.createTextNode("Nf3")]])),
     row("Değerlendirme", "Grafik ve çubuk kimin açısından.", seg("evalView", [["self", "Benim açım"], ["white", "Beyaz açısı"]])),

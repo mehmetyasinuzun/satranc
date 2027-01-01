@@ -7,7 +7,6 @@ import {
   MATE_IN_ONE, MIDDLE_FEN, MISSION_FEN, PROMO_FEN, api, boardGeom, gameMoves, inView, layoutState,
   isTouch, openGame, press, readyProfile, shot, tapSquare,
 } from "./helpers.mjs";
-import { skipArrival } from "./feature-helpers.mjs";
 
 /** Sunucuda en az n hamle olana dek bekler. */
 async function movesAtLeast(page, id, n, timeout = 30_000) {
@@ -39,7 +38,6 @@ async function notCovered(locator) {
 
 test.beforeEach(async ({ page }, testInfo) => {
   await readyProfile(page, testInfo);
-  await skipArrival(page);
 });
 
 test("#21 ön-hamle motor düşünürken girilir ve oynanır", async ({ page }, testInfo) => {

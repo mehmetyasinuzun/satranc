@@ -9,6 +9,7 @@ import { navigate } from "../core/router.js";
 import { num, plyLabel } from "../core/format.js";
 import { toast } from "../ui/overlays.js";
 import { miniBoard } from "../board/extras.js";
+import { paceSeg } from "./pace.js";
 import { createForecast } from "./forecast.js";
 import { createIntent } from "./intent.js";
 import { renderMatrix } from "./matrix.js";
@@ -141,7 +142,16 @@ export function createMission({ liveId, board, hooks }) {
   const planLine = h("div.ms-plan", { hidden: true });
   const lineNote = h("p.ms-linenote.small", { hidden: true });
   const reportSlot = h("div");
-  const strip = h("div.ms-strip", {}, pauseNote, fc.el, nudge, planLine, lineNote, reportSlot);
+  // Oyunu bolen sorular buradan kisilir: acik soru once gecilir, sonra siklik degisir.
+  const pace = paceSeg({ onPick: async (key) => {
+    if (key === "akici" && current) { endScan(); await send({ skip: true }); }
+    if (dead) return;
+    try {
+      hooks.applyState(await api.post(`/api/play/${liveId}/pace`, { pace: key }), { animate: false });
+    } catch (e) { toast(e.message, "error"); throw e; }
+  } });
+  const paceRow = h("div.ms-pace", {}, h("span.micro", {}, "Oyun sırasında soru"), pace.el);
+  const strip = h("div.ms-strip", {}, pauseNote, fc.el, nudge, planLine, lineNote, reportSlot, paceRow);
 
   // Baslik bilesenin icinde (secenek/beyan gorunumu); burada yalnizca giris metni basliklidir.
   const intro = h("div.ms-intro", {},
@@ -304,6 +314,8 @@ export function createMission({ liveId, board, hooks }) {
     if (!m || dead) return;
     const active = state.status === "active";
     const pending = active ? m.forecast_pending : null;
+    paceRow.hidden = !active;
+    pace.set(m.pace);
     if (pending && (!fc.active || current?.index !== pending.index)) {
       current = pending;
       fc.ask(pending);

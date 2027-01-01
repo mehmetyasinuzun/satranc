@@ -363,9 +363,6 @@ export const SCENARIOS = [
     async run(doc, expect, win) {
       const pop = () => doc.querySelector(".ttp-pop.in");
       const inView = (el) => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= win.innerWidth && r.top >= 0 && r.bottom <= win.innerHeight; };
-      // Acilis tanitimi (gorsel isci) ilk tusu kendisi yakalar: once oyuncu gibi gecilir.
-      const intro = doc.querySelector(".arrival");
-      if (intro) { intro.click(); await until(() => !doc.querySelector(".arrival"), 3000); }
       const game = await call(win, "POST", "/api/play/new", { color: "white", elo: 1320, movetime_ms: 300, mode: "mission", adversary: "G0034" });
       win.location.hash = `#/oyna/${game.live_id}`;
       const chip = await until(() => doc.querySelector(".ps-rail .ms-ttp .ttp-chip"), 10000);
@@ -384,7 +381,7 @@ export const SCENARIOS = [
           chip.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           const closed = await until(() => !doc.querySelector(".ttp-pop"), 2000);
           expect(closed && doc.activeElement === chip, `Esc kartı kapatmadı ya da odak cipe dönmedi (kart ${closed ? "kapandı" : "açık"}, `
-            + `odak ${doc.activeElement?.tagName}.${doc.activeElement?.className || ""}, tanıtım ${doc.querySelector(".arrival") ? "var" : "yok"})`);
+            + `odak ${doc.activeElement?.tagName}.${doc.activeElement?.className || ""})`);
           chip.click();
           if (await until(pop, 3000)) { await sleep(400); await auditHere(doc, expect, "TTP kartı"); }
         }
@@ -416,7 +413,7 @@ export const SCENARIOS = [
       card.click();
       const goal = await until(() => doc.querySelector(".op-goal"));
       expect(goal, "Kart tıklanınca rota paneli açılmadı");
-      expect(goal.querySelectorAll(":scope > .lk").length === 4, "Seçim kilitlenme köşeleri (4) yok");
+      expect(goal.querySelector(".op-goal-board canvas") && goal.querySelector(".op-goal-name")?.textContent, "Rota panelinde tahta ya da açılış adı yok");
       const start = [...doc.querySelectorAll(".preview .btn.primary")].pop();
       expect(start && !start.disabled, "Açılış seçilince 'Oyunu başlat' etkinleşmedi");
       const chip = await until(() => doc.querySelectorAll(".op-vars .chip")[1], 2500);

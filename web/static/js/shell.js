@@ -6,24 +6,29 @@ import { navigate, href } from "./core/router.js";
 import { hotkeys } from "./core/hotkeys.js";
 import { score, highlight, translateQuery } from "./core/fold.js";
 import { hueOf, monogram } from "./core/format.js";
+import { focus } from "./core/focus.js";
 import { h, icon, monoTile, brandMark } from "./ui/dom.js";
 import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute, setAmbient } from "./ui/sound.js";
 
-// Uc grup: oyunun kendisi, antrenman ve analiz araclari, altta yardim ve ayarlar.
+// [gorunum, ad, simge, "Diğer"deki grup, orada gorunen kisa aciklama]
 const NAV = [
-  ["pano", "Pano", "pano", "oyun"], ["sefer", "Sefer", "sefer", "oyun"], ["oyna", "Oyna", "oyna", "oyun"],
-  ["vaka", "Vaka", "vaka", "oyun"], ["dusmanlar", "Düşmanlar", "dusman", "oyun"],
-  ["patika", "Patika", "patika", "antrenman"], ["bulmaca", "Bulmaca", "bulmaca", "antrenman"],
-  ["repertuar", "Repertuar", "repertuar", "antrenman"],
-  ["analiz", "Analiz", "analiz", "analiz"], ["kesif", "Keşif", "kesif", "analiz"],
-  ["istihbarat", "İstihbarat", "radar", "analiz"], ["dosya", "Dosya", "dosya", "analiz"], ["aktar", "Aktar", "aktar", "analiz"],
-  ["rehber", "Rehber", "doc", "alt"], ["ayarlar", "Ayarlar", "ayarlar", "alt"],
+  ["pano", "Pano", "pano", "ogren", "Bugün ne yapacağın"], ["ogren", "Öğren", "ogren", "ogren", "Hikâye, araçlar, teknikler"],
+  ["vaka", "Vaka", "vaka", "ogren", "Kanıttan suçluyu bul"], ["dusmanlar", "Düşmanlar", "dusman", "ogren", "Gerçek tehdit grupları"],
+  ["sefer", "Sefer", "sefer", "oyun", "Hikâyeli görevler"], ["oyna", "Oyna", "oyna", "oyun", "Serbest satranç oyunu"],
+  ["patika", "Patika", "patika", "antrenman", "Adım adım satranç dersleri"], ["bulmaca", "Bulmaca", "bulmaca", "antrenman", "Kısa taktik soruları"],
+  ["repertuar", "Repertuar", "repertuar", "antrenman", "Açılışlarını ezberle"],
+  ["analiz", "Analiz", "analiz", "analiz", "Oynadığın oyunları incele"], ["kesif", "Keşif", "kesif", "analiz", "Tahtada serbestçe dene"],
+  ["istihbarat", "İstihbarat", "radar", "analiz", "Rakiplerinin eğilimleri"], ["dosya", "Dosya", "dosya", "analiz", "Güçlü ve zayıf yanların"],
+  ["aktar", "Aktar", "aktar", "analiz", "Lichess, chess.com, PGN"],
+  ["rehber", "Rehber", "doc", "alt", "Nasıl oynanır?"], ["ayarlar", "Ayarlar", "ayarlar", "alt", "Tema, ses, soru sıklığı"],
 ];
-const GROUPS = { oyun: "Oyun", antrenman: "Antrenman", analiz: "Analiz araçları", alt: "Yardım ve ayarlar" };
-// Dar ekranda alt cubukta oyunun dort ana hedefi durur; gerisi "Diğer"de.
-const PRIMARY = new Set(["sefer", "oyna", "vaka", "dusmanlar"]);
-const EXTRA = NAV.filter(([v]) => !PRIMARY.has(v));
+const GROUPS = { ogren: "Siber istihbarat", oyun: "Oyun", antrenman: "Satranç antrenmanı", analiz: "Satranç analizi", alt: "Yardım" };
+// Menude az secenek: kisinin ilgisine gore dort bolum (core/focus.js) ve "Diğer". Genis ekranda ayrica
+// Pano ile Ayarlar durur. Kalan bolumler "Diğer"de, gruplu ve aciklamali.
+const primary = () => focus().primary;
+const WIDE = ["pano", "ayarlar"];
+const hiddenNav = () => NAV.filter(([v]) => !document.querySelector(`.rail a[data-view="${v}"]`)?.getClientRects().length);
 
 export function applyTheme() {
   const root = document.documentElement;
@@ -48,15 +53,21 @@ export function cycleTheme() {
   toast({ system: "Tema: sistem", gece: "Tema: koyu", gunduz: "Tema: açık" }[next], "info");
 }
 
+function link(view) {
+  const [, label, ic] = NAV.find(([v]) => v === view);
+  const kind = primary().includes(view) ? "" : WIDE.includes(view) ? ".rail-wide" : ".rail-x";
+  return h(`a${kind}`, { href: href(view), "data-view": view }, icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }));
+}
+
 export function buildShell() {
   const rail = document.getElementById("rail");
   rail.replaceChildren(
-    ...NAV.flatMap(([view, label, ic, group], i) => [
-      i && NAV[i - 1][3] !== group ? h(group === "alt" ? "div.grow" : "div.rail-sep", { role: "separator", "aria-label": GROUPS[group] }) : null,
-      h(`a${PRIMARY.has(view) ? "" : ".rail-x"}`, { href: href(view), "data-view": view },
-        icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }))]),
+    link("pano"), ...primary().map(link),
     h("button.rail-more", { type: "button", "aria-haspopup": "dialog", "aria-label": "Diğer bölümler",
       onclick: (e) => moreSheet(e.currentTarget) }, h("span.more-ic", {}, icon("layers")), h("span.more-label", {}, "Diğer")),
+    h("div.grow"), link("ayarlar"),
+    // Gorunmez kayitlar: etkin bolum ve rozetler "Diğer" dugmesine buradan yansir.
+    ...NAV.map(([v]) => v).filter((v) => !primary().includes(v) && !WIDE.includes(v)).map(link),
   );
   if (!shellBuilt) rail.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-view]");
@@ -251,7 +262,7 @@ export function syncMore() {
   const btn = document.querySelector(".rail-more");
   if (!btn) return;
   const current = document.querySelector(".rail a.active")?.dataset.view;
-  const extra = EXTRA.find(([v]) => v === current);
+  const extra = hiddenNav().find(([v]) => v === current);
   btn.classList.toggle("active", !!extra);
   btn.querySelector(".more-ic").replaceChildren(icon(extra ? extra[2] : "layers"));
   btn.querySelector(".more-label").textContent = extra ? extra[1] : "Diğer";
@@ -260,11 +271,16 @@ export function syncMore() {
 function moreSheet(anchor) {
   popover(anchor, (el, close) => {
     el.classList.add("more-sheet");
-    el.appendChild(h("div.micro", { style: { padding: "6px 14px" } }, "Diğer bölümler"));
     const current = document.querySelector(".rail a.active")?.dataset.view;
-    el.appendChild(h("div.more-grid", {}, EXTRA.map(([view, label, ic]) => h(`button.more-item${view === current ? ".active" : ""}`, {
-      onclick: () => { close(); navigate(view); } }, icon(ic), h("span", {}, label)))));
-  });
+    const rest = hiddenNav();
+    for (const [group, title] of Object.entries(GROUPS)) {
+      const items = rest.filter((n) => n[3] === group);
+      if (!items.length) continue;
+      el.appendChild(h("section.more-group", {}, h("h2.more-title", {}, title), h("div.more-grid", {}, items.map(([view, label, ic, , text]) =>
+        h(`button.more-item${view === current ? ".active" : ""}`, { onclick: () => { close(); navigate(view); } },
+          icon(ic), h("span.more-t", {}, h("b", {}, label), h("span", {}, text)))))));
+    }
+  }, { beside: anchor.getBoundingClientRect().left < 20 && innerWidth > 839 });
 }
 
 // ---------------------------------------------------------------- profil menusu

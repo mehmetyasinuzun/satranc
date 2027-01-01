@@ -1,0 +1,101 @@
+/* Cizgi sahneler (ui/scenes.js): dort ton derinlik, cizgi ve tek isik rengi. Renkler tokens.css'ten turetilir. */
+
+.scene { --sc-sky: color-mix(in srgb, var(--bg-0) 82%, var(--ink-1) 6%); --sc-1: color-mix(in srgb, var(--bg-0) 90%, var(--ink-1)); --sc-2: color-mix(in srgb, var(--bg-0) 82%, var(--ink-1));
+  --sc-3: color-mix(in srgb, var(--bg-0) 74%, var(--ink-1)); --sc-4: color-mix(in srgb, var(--bg-0) 64%, var(--ink-1)); --sc-ink: var(--sc-night); --sc-line: var(--ink-2); --sc-faint: color-mix(in srgb, var(--ink-3) 60%, transparent);
+  --sc-pap: color-mix(in srgb, var(--ink-1) 82%, var(--bg-0)); --sc-gri: var(--hat-gri); --sc-lit: var(--dikkat);
+  display: block; width: 100%; height: auto; background: var(--sc-sky); border-radius: var(--r-2); overflow: hidden; }
+:root[data-resolved-theme="gunduz"] .scene .vignette { opacity: .35; }
+:root[data-resolved-theme="gunduz"] .scene { --sc-lit: color-mix(in srgb, var(--dikkat) 70%, var(--hat-beyaz)); --sc-pap: var(--hat-beyaz); --sc-4: color-mix(in srgb, var(--bg-0) 52%, var(--ink-1)); --sc-line: var(--ink-1); }
+
+.scene path, .scene circle, .scene rect { stroke-linecap: round; stroke-linejoin: round; }
+.scene .f1 { fill: var(--sc-1); } .scene .f2 { fill: var(--sc-2); } .scene .f3 { fill: var(--sc-3); } .scene .f4 { fill: var(--sc-4); }
+.scene .ink { fill: var(--sc-ink); } .scene .pap { fill: var(--sc-pap); } .scene .gri { fill: var(--sc-gri); } .scene .scr { fill: var(--sc-1); }
+.scene .lit { fill: var(--sc-lit); } .scene .lit.dim { opacity: .55; }
+.scene stop { stop-color: var(--sc-lit); } .scene stop.dark { stop-color: var(--sc-night); } .scene stop.line { stop-color: var(--sc-line); }
+.scene .halo { fill: url(#sc-halo); } .scene .haze { fill: url(#sc-haze); } .scene .vignette { fill: url(#sc-edge); pointer-events: none; }
+.scene .glow { fill: url(#sc-down); } .scene .glow.right { fill: url(#sc-right); } .scene .glow.left { fill: url(#sc-left); } .scene .lens { fill: var(--sc-lit); fill-opacity: .1; }
+.scene .shade { opacity: .55; }
+.scene .t1, .scene .t2, .scene .t3, .scene .t4, .scene .ln, .scene .lf, .scene .la, .scene .rim, .scene .edge, .scene .dot, .scene .rain, .scene .brick, .scene .slat,
+.scene .chalk, .scene .cage, .scene .tape, .scene .slash, .scene .chain { fill: none; }
+.scene .t1 { stroke: var(--sc-1); stroke-width: 5; } .scene .t2 { stroke: var(--sc-3); stroke-width: 4; } .scene .t3 { stroke: var(--sc-4); stroke-width: 5; } .scene .t4 { stroke: var(--sc-ink); stroke-width: 5; }
+.scene .thin { stroke-width: 1.5; }
+.scene .ln { stroke: var(--sc-line); stroke-width: 1.4; } .scene .lf { stroke: var(--sc-faint); stroke-width: 1; }
+.scene .la { stroke: var(--sc-lit); stroke-width: 2; } .scene .edge { stroke: var(--sc-ink); stroke-width: 1.3; opacity: .7; }
+.scene .rim { stroke: var(--sc-line); stroke-width: 3; } .scene .rim.wide { stroke-width: 11; stroke: var(--sc-ink); }
+.scene .dot { stroke: var(--sc-line); stroke-width: 1.6; opacity: .55; } .scene .rain { stroke: var(--sc-line); stroke-width: .9; opacity: .32; }
+.scene .brick { stroke: var(--sc-3); stroke-width: 1.2; } .scene .slat { stroke: var(--sc-1); stroke-width: 4; }
+.scene .chalk { stroke: var(--sc-pap); stroke-width: 2; } .scene .cage { stroke: var(--sc-line); stroke-width: 1; opacity: .5; }
+.scene .tape { stroke: var(--sc-lit); stroke-width: 13; stroke-linecap: butt; } .scene .slash { stroke: var(--sc-ink); stroke-width: 4; stroke-linecap: butt; }
+.scene .chain { stroke: var(--sc-line); stroke-width: 7; stroke-dasharray: 11 8; }
+.scene .num { fill: var(--sc-night); font: 700 13px/1 var(--f-sans); text-anchor: middle; }
+
+/* ---------------------------------------------- hareket: yalniz "live" sinifi varken */
+.scene.live .l0 { animation: sc-in-0 900ms var(--e-decel) backwards; }
+.scene.live .l1 { animation: sc-in-1 900ms var(--e-decel) backwards; }
+.scene.live .l2 { animation: sc-in-2 900ms var(--e-decel) backwards; }
+.scene.live .l3 { animation: sc-fade 600ms var(--e-decel) 500ms backwards; }
+@keyframes sc-in-0 { from { opacity: 0; } }
+@keyframes sc-in-1 { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes sc-in-2 { from { opacity: 0; transform: translateX(18px); } }
+@keyframes sc-fade { from { opacity: 0; } }
+.scene.live [pathLength]:not(.chalk) { stroke-dasharray: 1; animation: sc-draw 1100ms var(--e-standard) 250ms backwards; }
+.scene.live .chalk { stroke-dasharray: 1; animation: sc-draw 1200ms var(--e-standard) 700ms backwards; }
+.scene.live .m-draw { stroke-dasharray: 1; animation: sc-draw 1200ms var(--e-standard) 700ms backwards; }
+@keyframes sc-draw { from { stroke-dashoffset: 1; } }
+
+.scene .m-flow { stroke-dasharray: 2 14; }
+.scene.live .m-flow { animation: sc-flow 1600ms linear infinite; }
+@keyframes sc-flow { to { stroke-dashoffset: -32; } }
+.scene.live .m-scan { animation: sc-scan 4200ms linear infinite; }
+@keyframes sc-scan { 0% { stroke-dashoffset: 1; } 62%, 74% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+.scene.live .m-rain { animation: sc-rain 1100ms linear infinite; }
+@keyframes sc-rain { from { transform: translate(0, 0); } to { transform: translate(-15px, 240px); } }
+.scene .m-sway { transform-box: view-box; transform-origin: 0 0; }
+.scene .m-sway.deep { transform-origin: 322px 104px; }
+.scene.live .m-sway { animation: sc-sway 5200ms ease-in-out infinite alternate; }
+@keyframes sc-sway { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+.scene.live .m-hoist { animation: sc-hoist 7s ease-in-out infinite alternate; }
+@keyframes sc-hoist { to { transform: translateX(-9px); } }
+.scene.live .m-ship { animation: sc-ship 16s ease-in-out infinite alternate; }
+@keyframes sc-ship { from { transform: translate(14px, 0); } 50% { transform: translate(0, 1.5px); } to { transform: translate(-14px, 0); } }
+.scene.live .m-sea { animation: sc-sea 4800ms ease-in-out infinite alternate; }
+@keyframes sc-sea { to { transform: translateX(-12px); } }
+.scene.live .m-sub { animation: sc-sub 9s ease-in-out infinite alternate; }
+@keyframes sc-sub { to { transform: translate(22px, 5px); } }
+.scene.live .m-fish { animation: sc-fish 8s ease-in-out infinite alternate; }
+@keyframes sc-fish { to { transform: translate(26px, -4px); } }
+.scene.live .m-breathe { animation: sc-breathe 3600ms ease-in-out infinite alternate; }
+@keyframes sc-breathe { to { opacity: .55; } }
+.scene .lit.m-breathe { opacity: 1; }
+.scene.live .lit.m-breathe { animation-name: sc-ember; }
+@keyframes sc-ember { to { opacity: .6; } }
+.scene.live .m-blink { animation: sc-blink 2400ms steps(1) infinite; }
+.scene.live .m-blink.slow { animation-duration: 5s; }
+@keyframes sc-blink { 0%, 62% { opacity: 1; } 63%, 100% { opacity: .15; } }
+.scene.live .m-wave { animation: sc-wave 2800ms ease-out calc(var(--w) * 240ms) infinite both; }
+.scene .m-wave { opacity: calc(.95 - var(--w) * .1); }
+@keyframes sc-wave { 0%, 100% { opacity: .12; } 30% { opacity: 1; } }
+.scene.live .m-seek { animation: sc-seek 11s ease-in-out infinite; }
+@keyframes sc-seek { 50% { transform: translate(-54px, 14px); } }
+.scene .m-dial { transform-box: view-box; transform-origin: 386px 120px; }
+.scene.live .m-dial { animation: sc-dial 12s cubic-bezier(.6, 0, .4, 1) infinite; }
+@keyframes sc-dial { 20%, 28% { transform: rotate(96deg); } 48%, 56% { transform: rotate(-42deg); } 76%, 84% { transform: rotate(150deg); } }
+.scene .m-sweep { transform-box: view-box; transform-origin: 372px 24px; }
+.scene.live .m-sweep { animation: sc-sweep 9s ease-in-out infinite alternate; }
+@keyframes sc-sweep { from { transform: rotate(10deg); } to { transform: rotate(-26deg); } }
+.scene.live .m-crawl { animation: sc-crawl 18s linear infinite; }
+@keyframes sc-crawl { 0% { transform: translateX(-90px); opacity: 0; } 8%, 90% { opacity: 1; } 100% { transform: translateX(260px); opacity: 0; } }
+.scene.live .m-plane { animation: sc-plane 6s ease-in-out calc(var(--w) * 420ms) infinite alternate; }
+@keyframes sc-plane { to { transform: translate(-24px, 9px); } }
+.scene.live .m-crowd { animation: sc-crowd 3200ms ease-in-out infinite alternate; }
+@keyframes sc-crowd { to { transform: translate(9px, 2px); } }
+.scene .m-steam { opacity: .6; }
+.scene.live .m-steam { animation: sc-steam 3600ms ease-in-out infinite; }
+@keyframes sc-steam { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: .7; } 100% { opacity: 0; transform: translateY(-7px); } }
+.scene.live .m-type path { animation: sc-draw 1200ms steps(40) 900ms backwards; stroke-dasharray: 1; }
+.scene.live .m-fall { animation: sc-fall 900ms var(--e-accel, ease-in) 700ms backwards; }
+@keyframes sc-fall { from { transform: translateY(-120px); opacity: 0; } }
+
+.scene.off * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .scene * { animation: none !important; } }
+:root[data-motion="reduced"] .scene * { animation: none !important; }

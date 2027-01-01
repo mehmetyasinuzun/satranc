@@ -40,16 +40,12 @@
 }
 
 /* ------------------------------------------------------------ kabuk */
-.rail-sep { flex: none; height: 1px; margin: var(--s-2) 14px; background: var(--line-3); }
 .strip-balance { display: inline-flex; align-items: center; gap: 6px; min-height: 1.5rem; padding: 0 9px; border: 1px solid var(--line-2);
   border-radius: var(--r-pill); color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap; text-decoration: none;
   transition: border-color var(--t-fast) var(--e-standard); }
 .strip-balance b { color: var(--ink-1); font-weight: 600; }
 .strip-balance .icon { color: var(--sinyal); }
 .strip-balance:hover { border-color: var(--sinyal); text-decoration: none; }
-@media (max-width: 52.4375em) {
-  .rail-sep { display: none; }
-}
 @media (pointer: coarse), (max-width: 37.4375em) {
   .strip-balance { min-height: 2.125rem; }
 }

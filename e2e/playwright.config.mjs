@@ -10,6 +10,8 @@ const LIVE = process.env.E2E_URL?.replace(/\/$/, "");
 // E2E_OUT: cikti klasoru (varsayilan e2e-output); ayni anda iki calistirma birbirinin ciktisini silmesin.
 export const OUT = process.env.E2E_OUT || "e2e-output";
 
+// E2E_CHROMIUM: Playwright'in kendi surumu yerine kurulu bir Chromium'un yolu.
+const chromium = process.env.E2E_CHROMIUM ? { launchOptions: { executablePath: process.env.E2E_CHROMIUM } } : {};
 const touch = (device) => ({ ...device, hasTouch: true, isMobile: device.isMobile ?? true });
 
 export default defineConfig({
@@ -48,9 +50,9 @@ export default defineConfig({
     { name: "webkit-iphone", use: { ...devices["iPhone 15"] } },
     { name: "webkit-iphone-land", use: { ...devices["iPhone 15 landscape"] } },
     { name: "webkit-ipad", use: { ...touch(devices["iPad Pro 11"]) } },
-    { name: "chromium-pixel", use: { ...devices["Pixel 7"] } },
+    { name: "chromium-pixel", use: { ...devices["Pixel 7"], ...chromium } },
     { name: "firefox-desktop", use: { ...devices["Desktop Firefox"], viewport: { width: 1280, height: 800 } } },
-    { name: "chromium-1280", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
-    { name: "chromium-1920", use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } } },
+    { name: "chromium-1280", use: { ...devices["Desktop Chrome"], ...chromium, viewport: { width: 1280, height: 800 } } },
+    { name: "chromium-1920", use: { ...devices["Desktop Chrome"], ...chromium, viewport: { width: 1920, height: 1080 } } },
   ],
 });

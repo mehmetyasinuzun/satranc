@@ -2,16 +2,15 @@
 // tahta sahnesi, hamle sesi, kivilcim grafigi, is karti.
 
 import { setEngineThinking } from "../shell.js";
-import { h, svg, icon, monoTile, setTextFilter } from "../ui/dom.js";
+import { h, svg, monoTile, setTextFilter } from "../ui/dom.js";
 import { hotkeys } from "../core/hotkeys.js";
 import { api, watchJob } from "../core/api.js";
 import { store, setting } from "../core/store.js";
-import { clock, hueOf, monogram, num, pct, san as sanFmt, sanInText, plyLabel } from "../core/format.js";
+import { clock, hueOf, monogram, pct, san as sanFmt, sanInText, plyLabel } from "../core/format.js";
 import { Board } from "../board/board.js";
 import { EvalBar, materialFor } from "../board/extras.js";
 import { sound } from "../ui/sound.js";
 import { toast } from "../ui/overlays.js";
-import { navigate } from "../core/router.js";
 
 /** Gorunume ait kisayollar ve basili-tut tuslari; unmount'ta hepsi kalkar. */
 export function keyScope(view) {
@@ -28,10 +27,6 @@ export function sheet(label, body = [], { right = null, cls = "", id = null } = 
   return h(`section.sheet${cls ? `.${cls.split(" ").join(".")}` : ""}`, { id },
     label ? h("header.sheet-head", {}, h("div.micro", {}, label), right) : null,
     body);
-}
-
-export function sectionTitle(text, right = null) {
-  return h("div.section-title", {}, h("h2", {}, text), h("div.line"), right);
 }
 
 export function emptyState(title, text, actions = []) {
@@ -339,12 +334,7 @@ export function followJob(job, { card = null, onDone = null, onError = null, toa
   });
 }
 
-export function goPuzzles(params = {}) {
-  navigate("bulmaca", [], params);
-}
-
 export function profileName() {
   return store.get("profile")?.name || "Sen";
 }
 
-export { num, pct, icon };

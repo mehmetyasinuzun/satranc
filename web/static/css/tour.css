@@ -81,7 +81,7 @@ body:has(.tour) .toasts { z-index: 430; }
 @media (max-width: 52.4375em) {
   .ht-layout { grid-template-columns: minmax(0, 1fr); }
   .ht-toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; }
-  .ht-toc a { border: 1px solid var(--line-2); border-radius: var(--r-1); }
+  .ht-toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-1); }
 }
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion="full"]) .tour-ring, :root:not([data-motion="full"]) .tour-card, :root:not([data-motion="full"]) .tour-bar i { transition: none; }

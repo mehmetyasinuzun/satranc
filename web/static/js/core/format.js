@@ -58,12 +58,6 @@ export function relTime(iso) {
   return RTF.format(Math.round(diff / (86400 * 365)), "year");
 }
 
-export function dateLong(date = new Date()) {
-  return new Intl.DateTimeFormat("tr-TR", {
-    day: "numeric", month: "long", year: "numeric", weekday: "long",
-  }).format(date);
-}
-
 export function dateShort(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -90,14 +84,10 @@ export function upperTR(text) {
 // Ek, rakamin okunusuna gore secilir (bir, iki, uc, dort, bes, alti, yedi, sekiz).
 const LOC = { 1: "'de", 2: "'de", 3: "'te", 4: "'te", 5: "'te", 6: "'da", 7: "'de", 8: "'de" };
 const DAT = { 1: "'e", 2: "'ye", 3: "'e", 4: "'e", 5: "'e", 6: "'ya", 7: "'ye", 8: "'e" };
-const ACC = { 1: "'i", 2: "'yi", 3: "'ü", 4: "'ü", 5: "'i", 6: "'yı", 7: "'yi", 8: "'i" };
 
 export const sqDat = (sq) => `${sq}${DAT[sq[1]]}`;
 export const sqLoc = (sq) => `${sq}${LOC[sq[1]]}`;
-export const sqAcc = (sq) => `${sq}${ACC[sq[1]]}`;
-
 export const PIECE_TR = { p: "piyon", n: "at", b: "fil", r: "kale", q: "vezir", k: "şah" };
-const PIECE_ACC = { p: "piyonu", n: "atı", b: "fili", r: "kaleyi", q: "veziri", k: "şahı" };
 
 // ---------------------------------------------------------------- notasyon
 const FIGURINE = { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘" };
@@ -170,10 +160,3 @@ export function monogram(name) {
   return upperTR(letters);
 }
 
-export function piecesLabel(symbol) {
-  return PIECE_TR[symbol?.toLowerCase()] || "";
-}
-
-export function pieceAcc(symbol) {
-  return PIECE_ACC[symbol?.toLowerCase()] || "taşı";
-}

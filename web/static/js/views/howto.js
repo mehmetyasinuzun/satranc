@@ -8,7 +8,7 @@ import { keyScope, emptyState, skeleton } from "./common.js";
 import { startTour, tourActive } from "./tour.js";
 
 let keys = null;
-const SCREEN = { sefer: "Sefer", oyna: "Oyna", vaka: "Vaka", dusmanlar: "Düşmanlar" };
+const SCREEN = { ogren: "Öğren", sefer: "Sefer", oyna: "Oyna", vaka: "Vaka", dusmanlar: "Düşmanlar" };
 
 export async function mount(el) {
   keys = keyScope("rehber");
@@ -31,7 +31,7 @@ export async function mount(el) {
     h("div.view-head", {}, h("h1.view-title", {}, guide.title || "Nasıl oynanır"),
       h("span.view-sub", {}, "Kurallar, puanlar ve ekranlar; sayılar oyunun kendi ayarlarından.")),
     h("div.ht-layout", {},
-      h("nav.ht-toc", { "aria-label": "Bölümler" }, sections.map((s) => h("a", { href: `#ht-${s.id}`,
+      h("nav.ht-toc", { "aria-label": "Bölümler" }, sections.map((s) => h("a.ht-link", { href: `#ht-${s.id}`,
         onclick: (e) => { e.preventDefault(); el.querySelector(`#ht-${s.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); } }, s.title))),
       h("div.ht-main", {},
         h("section.ht-hero", { "aria-label": "İlk görev turu" },

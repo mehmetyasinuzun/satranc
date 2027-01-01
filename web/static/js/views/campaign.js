@@ -18,6 +18,7 @@ import { createCaseCard } from "./cases.js";
 import { theatreMap, regionStatusText } from "./theatre.js";
 import { recall, remember } from "../core/store.js";
 import * as fx from "../ui/fx.js";
+import { paceSeg } from "./pace.js";
 import { chapterNav, chapterHead, mainPath, optionalList, casesBoard, fictionDoc, intelDoc, chapterClosed } from "./story.js";
 import { debriefCard } from "./debrief.js";
 import { tourOfferBanner } from "./tour.js";
@@ -366,12 +367,13 @@ async function renderBriefing(key) {
   };
   drawBalance();
 
+  const pace = paceSeg();
   const start = h("button.btn.primary.lg.wide", { "data-tour": "mission-start", onclick: () => begin() }, active ? "Göreve dön" : "Göreve başla", h("span.kbd", {}, "⏎"));
   async function begin() {
     if (active) { navigate("oyna", [String(active.live_id)]); return; }
     start.disabled = true;
     try {
-      const st = await api.post(`/api/campaign/missions/${encodeURIComponent(key)}/start`, best && restore.checked ? { restore: true } : {});
+      const st = await api.post(`/api/campaign/missions/${encodeURIComponent(key)}/start`, { restore: !!(best && restore.checked), pace: pace.value });
       sound.whoosh();
       navigate("oyna", [String(st.live_id)]);
     } catch (e) {
@@ -437,6 +439,7 @@ async function renderBriefing(key) {
           h("label.check", {}, restore, `Eksik ${PIECE_TR[best.piece] || best.piece} (${best.square}) geri gelsin · ${price} puan`),
           restoreNote) : null,
         actorSlot,
+        active ? null : h("div.field", {}, h("span.micro", {}, "Oyun sırasında soru"), pace.el),
         start,
         h("button.btn.ghost.wide", { onclick: () => navigate("sefer", [back]) }, icon("back", "sm"), "Bölüme dön"))));
   effects.push(fx.dossier(el.querySelector(".mf-docs"), { kind: "dost", sound: false }));
@@ -445,6 +448,14 @@ async function renderBriefing(key) {
 }
 
 // ---------------------------------------------------------------- defter
+
+/** Satirin nereden geldigi: sefer gorevi ya da Ogren sahnesi. */
+function ledgerLink(r) {
+  if (!r.mission_key) return null;
+  const [to, text] = r.kind === "lesson" ? [href("ogren", ["akis"], { sahne: r.mission_key.replace("ders:", "") }), "sahneye git"]
+    : [href("sefer", ["gorev", r.mission_key]), "göreve git"];
+  return h("span.small.faint", {}, " · ", h("a", { href: to }, text));
+}
 
 async function renderLedger() {
   el.append(skeleton(4));
@@ -470,7 +481,7 @@ async function renderLedger() {
       h("thead", {}, h("tr", {}, h("th", {}, "Tarih"), h("th", {}, "Neden"), h("th.num", {}, "Puan"), h("th.num", {}, "Bakiye"))),
       h("tbody", {}, rows.map((r) => h("tr", {},
         h("td.small", {}, dateShort(r.created_at)),
-        h("td", {}, r.reason, r.mission_key ? h("span.small.faint", {}, " · ", h("a", { href: href("sefer", ["gorev", r.mission_key]) }, "göreve git")) : null,
+        h("td", {}, r.reason, ledgerLink(r),
           r.live_id && !seenGames.has(r.live_id) && seenGames.add(r.live_id) ? h("button.linklike.small.cp-debrief-btn", { type: "button", onclick: () => openDebrief(r.live_id) }, "Değerlendirme") : null),
         h(`td.num.mono.${r.delta >= 0 ? "cp-plus" : "cp-minus"}`, {}, `${r.delta > 0 ? "+" : ""}${r.delta}`),
         h("td.num.mono", {}, String(r.balance)))))))

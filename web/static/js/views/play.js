@@ -17,12 +17,13 @@ import { createOpeningPicker, fenAfter } from "./openingPicker.js";
 import { createMission, missionNote, openBriefing, overtimeBanner, overtimeEnd, outcomeOf, adversaryTtp } from "./mission.js";
 import { createAdversaryPicker } from "./adversaryPicker.js";
 import { createAlarm } from "./alarm.js";
+import { paceSeg } from "./pace.js";
 import { createCampaignPlay } from "./campaignPlay.js";
 import { createStateBand, stateOf } from "./playState.js";
 import * as fx from "../ui/fx.js";
 import { setEngineThinking } from "../shell.js";
 import { onGameEnd as vaultGameEnd, forgetGameEnd } from "../core/vault.js";
-import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, jobCard, emptyState } from "./common.js";
+import { keyScope, sheet, nameplate, boardStage, moveList, moveSound, fmtSan, followJob, emptyState } from "./common.js";
 
 let keys = null;
 let ctx = null;        // canli oyun durumu
@@ -153,9 +154,10 @@ async function mountSetup(query) {
     sideButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === key)));
   };
   let picker = null;
+  const pace = paceSeg();
   function renderMode() {
     if (form.mode === "mission") {
-      modeBody.replaceChildren(missionNote());
+      modeBody.replaceChildren(missionNote(), h("div.micro", { style: { marginTop: "12px" } }, "Oyun sırasında soru"), pace.el);
       return;
     }
     if (form.mode !== "opening") {
@@ -184,6 +186,8 @@ async function mountSetup(query) {
   const startLabel = h("span", {}, "Oyunu başlat");
   const start = h("button.btn.primary.lg.wide.ps-start", { onclick: () => (form.mode === "mission" ? brief() : begin()) },
     startLabel, h("span.kbd", {}, "⏎"));
+  // Brifing isteyene: istemeyen tek dokunusla tahtaya gecer.
+  const direct = h("button.btn.ghost.wide", { onclick: () => begin(direct) }, "Brifingsiz oyna");
   const fenNote = form.fen ? h("div.notice.warn", {}, icon("pin", "sm"),
     h("div", {}, "Özel bir pozisyondan başlıyor. Bu oyun yardımlı sayılır ve profil ölçümüne katılmaz.")) : null;
 
@@ -212,6 +216,7 @@ async function mountSetup(query) {
       h("dt", {}, "Ölçüm"), h("dd", {}, form.assisted || form.fen ? "profiline işlenmez" : "profiline işlenir"));
     start.disabled = form.mode === "opening" && !form.goal;
     startLabel.textContent = form.mode === "mission" ? "Brifinge geç" : "Oyunu başlat";
+    direct.hidden = form.mode !== "mission";
   }
 
   // Gorev brifingi: ayarlarin yerine acilis haritasi; Esc ya da "Ayarlara don" geri getirir.
@@ -235,7 +240,7 @@ async function mountSetup(query) {
         color: form.color, elo: s.elo ?? null, movetime_ms: movetimeFor(s.elo),
         mode: form.mode, opening_uci: form.mode === "opening" ? form.goal?.uci : null,
         base_sec: tc.base || null, inc_sec: tc.inc || 0, start_fen: form.fen, assisted: form.assisted,
-        adversary: form.adversary?.id || null,
+        adversary: form.adversary?.id || null, pace: pace.value,
       });
       if (s.elo) saveSetting("engineElo", s.elo);
       if (query.patika) {
@@ -280,7 +285,7 @@ async function mountSetup(query) {
         step("Seçenekler", h("div.stack", {},
           h("label.check", {}, assisted, "Yardımlı oyun: geri alma serbest, profil ölçümüne katılmaz"),
           h("p.small.faint", {}, "İpucu her oyunda kullanılabilir; ipucu alınan hamle ölçüme katılmaz.")))),
-      h("aside.preview", {}, previewBoard, sheet("Görev özeti", [summary]), fenNote, start)));
+      h("aside.preview", {}, previewBoard, sheet("Oyun özeti", [summary]), fenNote, start, direct)));
   renderMode();
   refresh();
   keys.key("enter", () => (briefed ? begin(briefed.start) : form.mode === "mission" ? brief() : begin()), "Oyunu başlat");
@@ -336,7 +341,7 @@ async function mountGame(liveId) {
   const boardCol = h("div.board-col");
   const panel = h("aside.panel.play-panel", { "aria-label": "Kontrol paneli" });
   const title = h("div.view-head.play-title", {},
-    h("h1.view-title", {}, state.campaign ? "Sefer görevi" : { opening: "Açılış antrenmanı", mission: "Görev" }[state.mode] || "Operasyon"),
+    h("h1.view-title", {}, state.campaign ? "Sefer görevi" : { opening: "Açılış antrenmanı", mission: "Görev" }[state.mode] || "Serbest oyun"),
     h("span.view-sub", { id: "play-opening" }, ""));
   // Yan serit: oyunun durumuna gore degisen her sey (bant, alarm, tahmin, plan, harita, puan, rapor).
   // Tahta sutununda yalniz plakalar, tahta ve komuta seridi durur: hicbir panel tahtayi oynatmaz.
@@ -1144,7 +1149,7 @@ function showEnd(state, { replay = true } = {}) {
     setTimeout(() => {
       if (!ctx || ctx.disposed) return;
       if (sealed) ctx.fx.push(longSeal(fx.seal(stamp, { text: stampText, kind: sealKind })));
-      else { sound.stamp(); stampIn(stamp, inner); }
+      else { sound.stamp(); stampIn(stamp); }
     }, REVEAL + 220);
     // kaybedenin sahi devrilir
     if (outcome === "win" || outcome === "loss") {
@@ -1313,7 +1318,7 @@ async function rematch(state) {
     const next = await api.post("/api/play/new", {
       color: state.user_color === "white" ? "black" : "white", elo: state.engine_elo ?? null,
       movetime_ms: state.movetime_ms || 600, mode: state.mode === "mission" ? "mission" : "free",
-      adversary: state.adversary?.id || null,
+      adversary: state.adversary?.id || null, pace: state.mission?.pace || undefined,
       base_sec: tc ? Math.round(tc.base_ms / 1000) : null, inc_sec: tc ? Math.round((tc.inc_ms || 0) / 1000) : 0,
     });
     sound.whoosh();

@@ -4,7 +4,7 @@
 // Oyun tarzi bir benzetmedir ve oyle gosterilir. Veri: web/routes/adversaries.py.
 
 import { h, icon } from "../ui/dom.js";
-import { api, qs } from "../core/api.js";
+import { api } from "../core/api.js";
 import { navigate, replaceQuery, href } from "../core/router.js";
 import { modal } from "../ui/overlays.js";
 import { keyScope, sheet, emptyState, skeleton } from "./common.js";

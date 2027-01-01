@@ -99,6 +99,7 @@ function installGlobalKeys() {
   hotkeys.add("global", "/", () => openPalette(), "Komut paleti");
   hotkeys.add("global", "?", () => openShortcuts(), "Kısayollar");
   hotkeys.add("global", "g h", go("pano"), "Pano");
+  hotkeys.add("global", "g l", go("ogren"), "Öğren");
   hotkeys.add("global", "g o", go("oyna"), "Oyna");
   hotkeys.add("global", "g p", go("patika"), "Eğitim patikası");
   hotkeys.add("global", "g a", go("analiz"), "Analiz arşivi");

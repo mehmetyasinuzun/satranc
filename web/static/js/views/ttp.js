@@ -330,5 +330,3 @@ export function signatureChips(list = [], { limit = 6 } = {}) {
     ttpChip({ id: s.id, name: s.name, tactics: s.tactics }, { why: s.why })));
 }
 
-/** Test ve gorsel isci icin: acik karti kapatir. */
-export function closeTtp() { closePop(); }

@@ -43,6 +43,9 @@ export const DEFAULT_SETTINGS = {
   layers: { review: ["tehdit"], explore: [], play: [] },
   analysisProfile: "standard",
   density: "comfortable",
+  focus: null,              // cti | ikisi | satranc (bkz. core/focus.js); null: ikisi
+  pace: null,               // akici | az | tam; null: ilgiye gore
+  scenes: true,             // cizgi sahneler acilista cizilsin mi
   showMoveInput: false,
 };
 

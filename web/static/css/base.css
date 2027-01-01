@@ -135,15 +135,19 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .icon.sm { width: 16px; height: 16px; }
 
 /* ------------------------------------------------------------ ray */
-.rail-more { display: none; position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+.rail-more { display: flex; flex: 0 0 56px; position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   border: 0; background: none; color: var(--ink-3); font: 500 0.6875rem/1 var(--f-sans); cursor: pointer; }
 .rail-more:hover, .rail-more.active { color: var(--ink-1); }
 .rail-more .more-ic { display: flex; }
-.rail-more.active::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; background: var(--accent); }
-.more-sheet { min-width: 260px; }
-.more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 8px 8px; }
-.more-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border: 1px solid transparent;
-  border-radius: var(--r-2); background: none; color: var(--ink-2); font: 500 0.75rem/1.1 var(--f-sans); cursor: pointer; }
+.rail-more.active::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--accent); }
+.more-sheet { width: min(460px, calc(100vw - 16px)); padding: var(--s-2); overflow-y: auto; }
+.more-group + .more-group { margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--line-1); }
+.more-title { padding: 4px 8px; font: 600 var(--fs-xs)/1rem var(--f-sans); color: var(--ink-3); }
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.more-item { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: 6px 8px; border: 1px solid transparent; text-align: left;
+  border-radius: var(--r-2); background: none; color: var(--ink-2); font: 400 var(--fs-xs)/1.3 var(--f-sans); cursor: pointer; }
+.more-t { min-width: 0; display: grid; gap: 1px; }
+.more-t b { font: 600 var(--fs-base)/1.25rem var(--f-sans); color: var(--ink-1); }
 .more-item:hover { background: var(--bg-2); color: var(--ink-1); }
 .more-item.active { border-color: var(--accent); color: var(--ink-1); }
 .rail {
@@ -168,6 +172,7 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
   font: 600 0.625rem/1rem var(--f-mono); text-align: center;
 }
 .rail .grow { flex: 1; }
+.rail a.rail-x { display: none; }
 
 /* ------------------------------------------------------------ gorunum alani */
 .main {
@@ -422,8 +427,8 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
   }
   .rail { overflow: hidden; }
   .rail a, .rail-more { flex: 1 1 0; min-width: 0; height: 56px; }
-  .rail a.rail-x { display: none; }
-  .rail-more { display: flex; }
+  .rail a.rail-wide { display: none; }
+  .rail-more.active::before { left: 12px; right: 12px; top: 0; bottom: auto; width: auto; height: 3px; }
   .rail a span { display: block; }
   .rail a.active::before { left: 12px; right: 12px; top: 0; bottom: auto; width: auto; height: 3px; }
   .rail .grow { display: none; }

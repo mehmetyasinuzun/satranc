@@ -68,3 +68,8 @@
 .ms-ttp-list .ttp-list { gap: var(--s-1) var(--s-1); }
 .ms-ttp-list .ttp-chip { max-width: 100%; }
 .ms-ttp-report { margin: var(--s-2) 0 var(--s-4); }
+
+/* ------------------------------------------------------------ soru sikligi */
+.pace { display: flex; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin-top: var(--s-1); }
+.ms-pace { padding-top: var(--s-2); }
+.ms-pace[hidden] { display: none; }

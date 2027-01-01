@@ -3,13 +3,15 @@
 import { h, icon } from "../ui/dom.js";
 import { api } from "../core/api.js";
 import { store } from "../core/store.js";
-import { navigate } from "../core/router.js";
+import { navigate, href } from "../core/router.js";
 import { num, pct, relTime, dateShort, estimative } from "../core/format.js";
 import { countUp } from "../ui/motion.js";
 import { radar } from "../charts/radar.js";
 import { missionTitle } from "./campaign.js";
 import { theatreMap } from "./theatre.js";
 import { tourOfferBanner } from "./tour.js";
+import { focusKey } from "../core/focus.js";
+import { storyHero } from "./storyHero.js";
 import { sheet, emptyState, skeleton, resultBadge, sparkline, curveToWp, keyScope, opCode, accCell } from "./common.js";
 
 let keys = null;
@@ -33,10 +35,12 @@ export async function mount(el) {
     return;
   }
   el.append(skeleton(5));
-  let profile, diagnosis, games, campaign, cases;
+  let profile, diagnosis, games, campaign, cases, lessons;
   try {
-    const [p, g, c, cs] = await Promise.all([api.get("/api/profile"), api.get("/api/games?limit=7"),
-      api.get("/api/campaign").catch(() => null), api.get("/api/cases/summary").catch(() => null)]);
+    const [p, g, c, cs, ls] = await Promise.all([api.get("/api/profile"), api.get("/api/games?limit=7"),
+      api.get("/api/campaign").catch(() => null), api.get("/api/cases/summary").catch(() => null),
+      api.get("/api/learn").catch(() => null)]);
+    lessons = ls;
     campaign = c;
     cases = cs;
     profile = p.profile;
@@ -48,14 +52,22 @@ export async function mount(el) {
   }
   el.replaceChildren();
   const active = state.active_games || [];
-  // Sira: once sefer (durum ve siradaki gorev), sonra dikkat bekleyenler, en son analiz.
-  // Ilk acilistan sonra bir kez: ilk gorev turu teklifi (ekrana gomulu, hicbir seyi ortmez).
-  if (campaign && !profile.games) el.append(tourOfferBanner());
-  if (campaign) el.appendChild(situation(player, campaign, profile));
+  // Sira ilgiye gore: ogrenmek isteyende once ders, satranc isteyende once sefer; sonra bekleyenler, en son analiz.
+  const chessFirst = focusKey() === "satranc";
+  // Ilk gun sade kalir: tek ana is, altinda uygulama kapilari. Ogrenmeye gelen icin hep boyledir.
+  const simple = lessons && !chessFirst && (focusKey() === "cti" || !profile.games);
+  if (lessons && !chessFirst) el.appendChild(storyHero(lessons, keys));
+  if (simple) el.appendChild(doors(campaign, cases));
+  else {
+    // Ilk gorev turu teklifi bir kez, ekrana gomulu; hicbir seyi ortmez.
+    if (campaign && !profile.games) el.append(tourOfferBanner());
+    if (campaign) el.appendChild(situation(player, campaign, profile, chessFirst));
+  }
   const attention = attentionRow(active, campaign, cases, state);
   if (attention) el.appendChild(attention);
+  if (lessons && chessFirst) el.appendChild(lesson(lessons));
   if (!profile.games) {
-    el.appendChild(firstSteps());
+    if (!simple) el.appendChild(firstSteps());
     keys.key("o", () => navigate("oyna", [], { yeni: "1" }), "Yeni oyun");
     return;
   }
@@ -80,6 +92,26 @@ export function unmount() {
   keys?.dispose();
 }
 
+/** Satranc onde olanlar icin Ogren'e acilan tek satirlik kapi. */
+function lesson(d) {
+  const now = d.chapters.find((c) => c.key === d.current);
+  return h("section.home-lesson.appear", { "aria-label": "Öğren" },
+    h("div", {}, h("p.small.faint", {}, `${d.title} · ${d.learned}/${d.total} kart${d.due ? ` · ${d.due} tekrar bekliyor` : ""}`),
+      h("h2", {}, now ? now.title : "Hikâye tamam"), h("p", {}, now ? now.goal : "Tekrarlarla bilgiyi canlı tut.")),
+    h("button.btn", { onclick: () => navigate("ogren", now || d.due ? ["akis"] : [], now ? {} : { mod: d.due ? "tekrar" : null }) },
+      d.started ? "Öğrenmeye devam" : "Sıfırdan başla"));
+}
+
+/** Ogrenmek icin gelen kisi: ana dugme ustte (ders); altta uygulama icin uc sade kapi, satranc ayrintisi yok. */
+function doors(campaign, cases) {
+  const door = (ic, title, text, view) => h("a.home-door", { href: href(view) }, icon(ic), h("span", {}, h("b", {}, title), h("span.small", {}, text)));
+  return h("section.home-doors", { "aria-label": "Öğrendiğini dene" }, h("h2.room-section", {}, "Öğrendiğini dene"),
+    door("vaka", "Vaka çöz", cases?.due ? `${cases.due} vaka tekrar bekliyor` : "Kanıtlara bak, hangi grup olduğunu bul", "vaka"),
+    door("dusman", "Düşmanlar", "Gerçek tehdit gruplarının dosyaları", "dusmanlar"),
+    campaign ? door("sefer", "Sefer", "Öğrendiğini satranç tahtasında dene", "sefer") : null,
+    focusKey() === "ikisi" ? door("oyna", "Serbest oyun", "Bilgisayara karşı, istediğin güçte", "oyna") : null);
+}
+
 function intelBrief(lines) {
   return sheet("Öne çıkan bulgular", [
     h("ol", {}, lines.map((line) => h("li", {}, line))),
@@ -91,7 +123,7 @@ function intelBrief(lines) {
 }
 
 /** Durum odasi girisi: sefer durumu, siradaki hedef ve harita. Yeni oyuncu icin tek, belirgin baslangic. */
-function situation(player, c, profile) {
+function situation(player, c, profile, lead = true) {
   const main = c.regions.filter((r) => r.track === "main");
   const cleared = main.filter((r) => r.status === "cleared").length;
   let next = null;
@@ -101,10 +133,10 @@ function situation(player, c, profile) {
   const map = theatreMap(c, { compact: true, onSelect: (key) => navigate("sefer", [key]) });
   miniMap = map;
   const go = live
-    ? h("button.btn.primary.lg", { onclick: () => navigate("oyna", [String(live.live_id)]) }, "Göreve dön", h("span.kbd", {}, "⏎"))
-    : next ? h("button.btn.primary.lg", { onclick: () => navigate("sefer", ["gorev", next.m.key]) },
+    ? h(`button.btn.lg${lead ? ".primary" : ""}`, { onclick: () => navigate("oyna", [String(live.live_id)]) }, "Göreve dön", h("span.kbd", {}, "⏎"))
+    : next ? h(`button.btn.lg${lead ? ".primary" : ""}`, { onclick: () => navigate("sefer", ["gorev", next.m.key]) },
       fresh ? "İlk görevin brifingi" : "Brifinge geç", h("span.kbd", {}, "⏎")) : null;
-  if (go) keys.key("enter", () => go.click(), live ? "Göreve dön" : "Sıradaki görevin brifingi");
+  if (go && lead) keys.key("enter", () => go.click(), live ? "Göreve dön" : "Sıradaki görevin brifingi");
   return h("section.room-hero.appear", { "aria-label": "Durum" },
     h("div.room-main", {},
       h("h1.room-title", {}, fresh ? "Durum Odası'na hoş geldin" : `${greeting()}, ${player.name}`),

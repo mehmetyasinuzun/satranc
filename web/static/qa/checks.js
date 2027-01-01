@@ -4,7 +4,7 @@
 
 const INTERACTIVE = "button, a[href], [role=button], [role=option], [role=tab], input:not([type=hidden]), select, textarea, summary";
 // Bilerek sonsuz donen animasyonlar: yukleme ve "dusunuyor" gostergeleri.
-const LOOP_OK = new Set(["skel", "busy", "spin", "think", "bm-scan", "bm-breathe", "pulse", "blink", "live-pulse", "caret", "busy-line", "indeterminate"]);
+const LOOP_OK = new Set(["skel", "busy", "spin", "think", "bm-scan", "bm-breathe", "pulse", "blink", "live-pulse", "caret", "busy-line", "indeterminate", "sc-"]);
 
 export function path(el) {
   const parts = [];
@@ -163,8 +163,8 @@ export function runChecks(doc, { width, iconNames, theme }) {
     if (!visible(el)) continue;
     textParents.add(el);
     if (/\b(undefined|NaN)\b|\[object Object\]|\bnull\b(?!\s*hamle)/.test(t)) add("metin", "hata", `Ham deger gorunuyor: “${t.slice(0, 60)}”`, el);
-    // Motor degerlendirmesi (+0.30) satranc notasyonudur, ondalik kurali disinda.
-    if (!el.closest(".mono, code, kbd, .kbd, .line, .route, .fen, .eco, pre, .san-ref, .movelist, input, .scale, .evalbar")
+    // Motor degerlendirmesi (+0.30) satranc notasyonudur; .la-when saattir (08.10). Ondalik kurali disinda.
+    if (!el.closest(".mono, code, kbd, .kbd, .line, .route, .fen, .eco, pre, .san-ref, .movelist, input, .scale, .evalbar, .la-when")
       && /(^|[\s(])\d+\.\d+(?=[\s)%,;:]|$)/.test(t)) add("ondalik", "uyari", `Ondalik nokta: “${t.slice(0, 50)}” (Turkcede virgul)`, el);
   }
   for (const el of textParents) {

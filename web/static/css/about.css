@@ -3,7 +3,7 @@
 
 .ab-wrap { max-width: 760px; }
 .ab-lead { font-size: var(--fs-prose); line-height: 1.6; color: var(--ink-1); margin: 0 0 var(--s-3); }
-.ab-counts { margin: 0 0 var(--s-2); font-family: var(--f-mono); font-size: var(--fs-sm); }
+.ab-counts { margin: 0 0 var(--s-2); font-size: var(--fs-sm); }
 .ab-actions { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin: var(--s-3) 0 0; }
 .ab-note:empty { display: none; }
 

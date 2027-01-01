@@ -1,4 +1,4 @@
-// Ilk kurulum: kimlik -> seviye -> ilk veri. Uc adim, her biri tek karar.
+// Ilk kurulum: ad -> ne ariyorsun -> (satranc oynayacaksa) seviye. Her adim tek karar.
 
 import { h, icon, monoTile, brandMark } from "../ui/dom.js";
 import { modal, toast } from "../ui/overlays.js";
@@ -6,8 +6,10 @@ import { api } from "../core/api.js";
 import { store, saveSetting } from "../core/store.js";
 import { hueOf, monogram } from "../core/format.js";
 import { navigate } from "../core/router.js";
+import { FOCUS } from "../core/focus.js";
 import { animate } from "../ui/motion.js";
 import { sound } from "../ui/sound.js";
+import { buildShell } from "../shell.js";
 
 const LEVELS = [
   { key: 800, title: "Yeni başlıyorum", text: "Kuralları biliyorum, taktik görüşüm gelişiyor." },
@@ -16,26 +18,19 @@ const LEVELS = [
   { key: 2000, title: "Turnuva oyuncusu", text: "Repertuarım ve oyun sonu bilgim sağlam." },
 ];
 
-const FIRST = [
-  { key: "campaign", title: "Sefere başla", text: "Haritadan ilk görevini aç, düşmanın dosyasını oku ve oyna.", icon: "sefer" },
-  { key: "play", title: "Serbest oyun", text: "Gücünü seçtiğin bir rakiple tek oyun oyna.", icon: "oyna" },
-  { key: "lichess", title: "Lichess'ten aktar", text: "Kullanıcı adınla son oyunların çekilir ve incelenir.", icon: "aktar" },
-  { key: "pgn", title: "Başka yerden aktar", text: "Chess.com kullanıcı adı ya da PGN dosyası.", icon: "doc" },
-];
-
 export function openOnboarding({ additional = false } = {}) {
   const players = store.get("state")?.players || [];
   const hasAny = players.length > 0;
   const demo = players.find((p) => p.is_demo);
-  const data = { name: "", rating: 1200, first: "campaign" };
+  const data = { name: "", rating: 1200, focus: "cti" };
   let step = 0;
   const body = h("div.onb");
   const m = modal(body, { dismissable: additional || hasAny, label: "Profil oluştur" });
 
-  const stepsHead = () => h("div.steps-head", {}, [0, 1, 2].map((i) => h(`i${i <= step ? ".on" : ""}`)));
+  const stepsHead = () => h("div.steps-head", {}, (data.focus === "cti" ? [0, 1] : [0, 1, 2]).map((i) => h(`i${i <= step ? ".on" : ""}`)));
 
   function render() {
-    body.replaceChildren(stepsHead(), [identity, level, first][step]());
+    body.replaceChildren(stepsHead(), [identity, interest, level][step]());
     const target = body.lastChild;
     animate(target, [{ opacity: 0, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], { spring: "panel" });
     // Klavyeyle ilerleyen icin odak her adimda anlamli bir ogeye gecer.
@@ -82,26 +77,32 @@ export function openOnboarding({ additional = false } = {}) {
       h("h2", {}, "Satrançta seviyen ne?"),
       h("p.faint", {}, "Rakibin gücünü buna göre öneririz. Sonradan değiştirebilirsin."),
       grid,
-      h("div.foot", {}, h("button.btn.ghost", { onclick: () => go(0) }, "Geri"),
-        h("button.btn.primary", { onclick: () => go(2) }, "Devam")));
+      h("div.foot", {}, h("button.btn.ghost", { onclick: () => go(1) }, "Geri"),
+        h("div.row", {}, h("button.btn", { onclick: (e) => submit(e, ["aktar", [], {}]) }, "Oyunlarımı aktar"),
+          h("button.btn.primary", { onclick: submit }, "Başla"))));
   }
 
-  function first() {
-    const grid = h("div.choice-grid", {}, FIRST.map((f) => {
-      const b = h("button.choice", { "aria-pressed": String(data.first === f.key), onclick: () => {
-        data.first = f.key;
+  function interest() {
+    const last = () => data.focus === "cti";
+    const next = h("button.btn.primary");
+    const sync = () => { next.textContent = last() ? "Başla" : "Devam"; };
+    const grid = h("div.choice-grid.onb-focus", {}, Object.entries(FOCUS).map(([key, f]) => {
+      const b = h("button.choice", { "aria-pressed": String(data.focus === key), onclick: () => {
+        data.focus = key;
         grid.querySelectorAll(".choice").forEach((c) => c.setAttribute("aria-pressed", "false"));
         b.setAttribute("aria-pressed", "true");
         sound.tick();
+        sync();
       } }, h("div.row.tight", {}, icon(f.icon, "sm"), h("b", {}, f.title)), h("span.small", {}, f.text));
       return b;
     }));
-    const create = h("button.btn.primary", { onclick: submit }, "Başla");
+    next.addEventListener("click", (e) => (last() ? submit(e) : go(2)));
+    sync();
     return h("div.stack", {},
-      h("h2", {}, "Nereden başlayalım?"),
-      h("p.faint", {}, "Hepsine sonra menüden de ulaşabilirsin."),
+      h("h2", {}, "Buraya ne için geldin?"),
+      h("p.faint", {}, "Hiçbir bölüm kapanmaz, yalnızca sıralama değişir. Ayarlar'dan istediğin an değiştirirsin."),
       grid,
-      h("div.foot", {}, h("button.btn.ghost", { onclick: () => go(1) }, "Geri"), create));
+      h("div.foot", {}, h("button.btn.ghost", { onclick: () => go(0) }, "Geri"), next));
   }
 
   function go(n) {
@@ -110,7 +111,7 @@ export function openOnboarding({ additional = false } = {}) {
     render();
   }
 
-  async function submit(e) {
+  async function submit(e, target = null) {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -120,13 +121,9 @@ export function openOnboarding({ additional = false } = {}) {
       await switchProfile(profile.id);
       saveSetting("engineElo", Math.max(800, Math.min(2400, data.rating + 100)));
       sound.stamp();
-      const routes = {
-        campaign: ["sefer", [], {}],
-        play: ["oyna", [], { yeni: "1" }],
-        lichess: ["aktar", [], { kanal: "lichess" }],
-        pgn: ["aktar", [], {}],
-      };
-      const [view, args, query] = routes[data.first];
+      saveSetting("focus", data.focus);
+      buildShell();
+      const [view, args, query] = target || (data.focus === "satranc" ? ["oyna", [], { yeni: "1" }] : ["ogren", [], {}]);
       navigate(view, args, query);
     } catch (error) {
       btn.disabled = false;

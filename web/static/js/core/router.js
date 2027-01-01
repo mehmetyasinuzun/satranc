@@ -9,6 +9,7 @@ import { viewTransition } from "../ui/motion.js";
 
 const VIEWS = {
   pano: () => import("../views/home.js"),
+  ogren: () => import("../views/learn.js"),
   oyna: () => import("../views/play.js"),
   analiz: () => import("../views/review.js"),
   bulmaca: () => import("../views/puzzles.js"),

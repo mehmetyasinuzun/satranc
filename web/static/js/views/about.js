@@ -30,6 +30,8 @@ const COMPONENTS = [
   ["IBM Plex", "Yazı tipleri", "OFL-1.1", "https://github.com/IBM/plex"],
   ["MITRE ATT&CK® Enterprise v20.1", "Tehdit grupları, teknikler, taktikler", "MITRE ATT&CK lisansı",
     "https://attack.mitre.org/"],
+  ["Chapter Zero, Alparslan Akyıldız", "Öğren bölümünün konu kaynaklarından; metin alınmadı, kartlar kendi cümlelerimizle yazıldı", "CC BY-NC-ND 4.0",
+    "https://github.com/alparslanakyildiz/ChapterZero"],
   ["Natural Earth", "Sefer haritası", "Kamu malı", "https://www.naturalearthdata.com/"],
   ["lichess-org/chess-openings", "Açılış kitabı", "CC0-1.0", "https://github.com/lichess-org/chess-openings"],
 ];
@@ -38,6 +40,7 @@ const RULES = [
   ["Kaynak zorunlu", "Düşmanlar hakkındaki her bilgi MITRE ATT&CK kaydına ya da kaydın kaynak listesindeki bir rapora bağlıdır; kaynağı yanında yazar."],
   ["İhtiyat korunur", "Kaynak “şüpheleniliyor” diyorsa oyun da öyle der; bir şüphe kesin bilgiye çevrilmez."],
   ["Bilinmeyen bilinmiyor kalır", "Kaynağı olmayan alan doldurulmaz, “bilinmiyor” yazar."],
+  ["Öğren kaynaklıdır", "Poyraz Liman hikâyesi kurgudur; araçlar, teknikler ve kanunlar gerçektir, kartların altında kaynağı yazar. Saldırı araçları ne, neden ve nasıl yakalanır düzeyinde anlatılır; komut verilmez."],
   ["Kurgu etiketlidir", "Görev senaryoları oyun için yazılmış kurgudur ve her yerde öyle işaretlenir. Oyun tarzı ve görev sonu benzetmeleri “benzetme” diye yazar."],
 ];
 
@@ -54,7 +57,7 @@ export async function mount(el) {
       h("span.view-sub", {}, "Oyunun ne olduğu, bilgilerin nereden geldiği ve kullanılan bileşenlerin lisansları.")),
     h("div.ab-wrap.stagger", {},
       sheet("Durum Odası", [
-        h("p.ab-lead", {}, "Satranç oynayarak siber tehdit istihbaratı öğreten bir oyun. Karşındaki her rakip, ",
+        h("p.ab-lead", {}, "Siber tehdit istihbaratını sıfırdan öğreten bir oyun. Öğren bölümünde kısa kartlarla bir hikâyeyi izlersin; seferde karşındaki her rakip, ",
           "MITRE ATT&CK'te kayıtlı gerçek bir tehdit grubu; tahtada onun kayıtlı tekniklerinden türetilen bir tarzla oynar. ",
           "Türkiye'deki üsten başlayıp dünya haritası üzerinde bölüm bölüm ilerlersin; her görevden önce düşmanın ",
           "kaynaklı dosyasını okur, oyunda hamlesini tahmin eder, planını beyan edersin."),

@@ -237,7 +237,7 @@ function trapFocus(box) {
 
 // ---------------------------------------------------------------- acilir menu
 
-export function popover(anchor, build, { align = "end" } = {}) {
+export function popover(anchor, build, { align = "end", beside = false } = {}) {
   const el = h("div.popover", { role: "menu" });
   build(el, () => close());
   document.body.appendChild(el);
@@ -249,6 +249,12 @@ export function popover(anchor, build, { align = "end" } = {}) {
   const above = rect.bottom + 6 + el.offsetHeight > window.innerHeight && rect.top > el.offsetHeight + 12;
   el.style.top = `${above ? rect.top - el.offsetHeight - 6 : rect.bottom + 6}px`;
   el.style.transformOrigin = `${above ? "bottom" : "top"} ${align === "end" ? "right" : "left"}`;
+  // Yan raydaki dugme: pencere rayi ortmez, sagina acilir ve ekrana sigar.
+  if (beside) {
+    el.style.left = `${Math.min(rect.right + 6, window.innerWidth - width - 8)}px`;
+    el.style.top = `${Math.max(8, Math.min(rect.top, window.innerHeight - el.offsetHeight - 8))}px`;
+    el.style.transformOrigin = "left top";
+  }
   const outside = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target)) close(); };
   setTimeout(() => document.addEventListener("mousedown", outside), 0);
   const removeLayer = pushLayer(() => close(), { blocking: true });

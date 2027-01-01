@@ -1,7 +1,5 @@
 // DOM yardimcilari: hiperskript, ikonlar, guvenli metin, canli kare referanslari.
 
-import { escapeHtml } from "../core/fold.js";
-
 export function h(tag, attrs = {}, ...children) {
   // "etiket.sinif#kimlik" bicimi: kimlik herhangi bir yerde olabilir.
   let id = null;
@@ -77,6 +75,7 @@ const ICONS = {
   // ray: gezinme
   pano: '<rect x="3" y="3" width="6" height="8" rx="1.2"/><rect x="11" y="3" width="6" height="4.5" rx="1.2"/><rect x="11" y="9.5" width="6" height="7.5" rx="1.2"/><rect x="3" y="13" width="6" height="4" rx="1.2"/>',
   oyna: '<circle cx="10" cy="5.2" r="2.4"/><path d="M7.2 9.2h5.6M8.7 9.2c0 2.6-.9 4.4-2.4 5.8M11.3 9.2c0 2.6.9 4.4 2.4 5.8"/><rect x="4.5" y="15" width="11" height="2.5" rx="1"/>',
+  ogren: '<path d="M10 5.2C8.4 3.9 6 3.4 3 3.6v11.2c3-.2 5.4.3 7 1.6 1.6-1.3 4-1.8 7-1.6V3.6c-3-.2-5.4.3-7 1.6zM10 5.2v11.2"/>',
   patika: '<circle cx="4.6" cy="15.2" r="1.6"/><circle cx="15.4" cy="4.8" r="1.6" class="f"/><path d="M6.2 15.2H13a2.6 2.6 0 0 0 0-5.2H7a2.6 2.6 0 0 1 0-5.2h6.8"/>',
   analiz: '<path d="M3 3v14h14"/><path d="M6 13.5l3.2-4.2 3 2.2L16.5 5.5"/><circle cx="16.5" cy="5.5" r=".9" class="f"/>',
   bulmaca: '<path d="M4 6h3.2a1.8 1.8 0 1 1 3.6 0H14v3.2a1.8 1.8 0 1 1 0 3.6V16H4z"/>',
@@ -241,11 +240,3 @@ export function liveProse(text, { onSquare, onMove } = {}) {
   return span;
 }
 
-export function safe(text) {
-  return escapeHtml(text);
-}
-
-export function clear(el) {
-  el.replaceChildren();
-  return el;
-}
