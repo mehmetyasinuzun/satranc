@@ -101,7 +101,7 @@ function head(f, profile) {
     Object.entries(speeds).map(([k, v]) => h("option", { value: k, selected: f.speed === k }, v)));
   speed.addEventListener("change", () => navigate("dosya", [], { ...currentQuery(f), hiz: speed.value || null }));
   return h("div.dossier-head", {},
-    h("div", {}, h("h1.view-title", {}, "Analist dosyası"),
+    h("div", {}, h("h1.view-title", {}, "Gelişimin"),
       h("div.view-sub", {}, `${profile.games} oyun · ${profile.user_moves} hamle · ${profile.saved_at ? `son kayıt ${dateShort(profile.saved_at)}` : "henüz kayıt yok"}`)),
     h("div.grow"),
     seg([["", "Tümü"], [20, "Son 20"], [50, "Son 50"]], f.window, "pencere"),

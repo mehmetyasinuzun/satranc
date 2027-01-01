@@ -428,20 +428,19 @@ export const SCENARIOS = [
     },
   },
   {
-    name: "Dar ekran: Diğer menüsü", view: "pano", widths: [375],
+    name: "Dar ekran: beş kapı ve iç sekmeler", view: "pano", widths: [375],
     async run(doc, expect, win) {
-      const more = await until(() => doc.querySelector(".rail-more"));
-      expect(more && more.getBoundingClientRect().width > 0, "Alt çubukta 'Diğer' düğmesi görünmüyor");
-      const visibleRail = [...doc.querySelectorAll(".rail a")].filter((a) => a.getBoundingClientRect().width > 0);
-      expect(visibleRail.length === 4, `Alt çubukta 4 ana bölüm olmalı (${visibleRail.length})`);
-      more.click();
-      const sheet = await until(() => doc.querySelector(".more-sheet"));
-      expect(sheet, "'Diğer' menüsü açılmadı");
-      expect(inViewport(sheet), "'Diğer' menüsü ekranın dışına taşıyor");
-      [...sheet.querySelectorAll(".more-item")].find((b) => /Keşif/.test(b.textContent))?.click();
-      expect(await until(() => /\/kesif\b/.test(win.location.hash)), "Menüden Keşif'e gidilemedi");
-      expect(await until(() => /Keşif/.test(doc.querySelector(".rail-more")?.textContent || "")),
-        "'Diğer' düğmesi bulunulan bölümü (Keşif) göstermiyor");
+      expect(await until(() => doc.querySelector('.rail a[data-door="satranc"]')), "Satranç kapısı yok");
+      const shown = [...doc.querySelectorAll(".rail a")].filter((a) => a.getBoundingClientRect().width > 0);
+      expect(shown.length === 5, `Alt çubukta 5 kapı olmalı (${shown.length})`);
+      expect(shown.every(inViewport), "Alt çubuktaki kapılardan biri ekranın dışında");
+      doc.querySelector('.rail a[data-door="satranc"]').click();
+      const tabs = await until(() => doc.querySelector(".sub-tabs"));
+      expect(tabs, "Satranç kapısında iç sekmeler yok");
+      [...tabs.querySelectorAll("a")].find((a) => /Serbest tahta/.test(a.textContent))?.click();
+      expect(await until(() => /\/kesif\b/.test(win.location.hash)), "Sekmeden Serbest tahta'ya gidilemedi");
+      expect(await until(() => doc.querySelector('.rail a[data-door="satranc"][aria-current]')), "Kapı seçili görünmüyor");
+      expect(await until(() => /Serbest tahta/.test(doc.querySelector(".sub-tabs a[aria-current]")?.textContent || "")), "Bulunulan sekme seçili görünmüyor");
     },
   },
   {

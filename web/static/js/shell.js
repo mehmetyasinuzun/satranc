@@ -6,29 +6,10 @@ import { navigate, href } from "./core/router.js";
 import { hotkeys } from "./core/hotkeys.js";
 import { score, highlight, translateQuery } from "./core/fold.js";
 import { hueOf, monogram } from "./core/format.js";
-import { focus } from "./core/focus.js";
+import { ALL, DOORS, FOOT, landing } from "./core/sections.js";
 import { h, icon, monoTile, brandMark } from "./ui/dom.js";
 import { popover, modal, toast, pushLayer } from "./ui/overlays.js";
 import { sound, applyVolume, toggleMute, setAmbient } from "./ui/sound.js";
-
-// [gorunum, ad, simge, "Diğer"deki grup, orada gorunen kisa aciklama]
-const NAV = [
-  ["pano", "Pano", "pano", "ogren", "Bugün ne yapacağın"], ["ogren", "Öğren", "ogren", "ogren", "Hikâye, araçlar, teknikler"],
-  ["vaka", "Vaka", "vaka", "ogren", "Kanıttan suçluyu bul"], ["dusmanlar", "Düşmanlar", "dusman", "ogren", "Gerçek tehdit grupları"],
-  ["sefer", "Sefer", "sefer", "oyun", "Hikâyeli görevler"], ["oyna", "Oyna", "oyna", "oyun", "Serbest satranç oyunu"],
-  ["patika", "Patika", "patika", "antrenman", "Adım adım satranç dersleri"], ["bulmaca", "Bulmaca", "bulmaca", "antrenman", "Kısa taktik soruları"],
-  ["repertuar", "Repertuar", "repertuar", "antrenman", "Açılışlarını ezberle"],
-  ["analiz", "Analiz", "analiz", "analiz", "Oynadığın oyunları incele"], ["kesif", "Keşif", "kesif", "analiz", "Tahtada serbestçe dene"],
-  ["istihbarat", "İstihbarat", "radar", "analiz", "Rakiplerinin eğilimleri"], ["dosya", "Dosya", "dosya", "analiz", "Güçlü ve zayıf yanların"],
-  ["aktar", "Aktar", "aktar", "analiz", "Lichess, chess.com, PGN"],
-  ["rehber", "Rehber", "doc", "alt", "Nasıl oynanır?"], ["ayarlar", "Ayarlar", "ayarlar", "alt", "Tema, ses, soru sıklığı"],
-];
-const GROUPS = { ogren: "Siber istihbarat", oyun: "Oyun", antrenman: "Satranç antrenmanı", analiz: "Satranç analizi", alt: "Yardım" };
-// Menude az secenek: kisinin ilgisine gore dort bolum (core/focus.js) ve "Diğer". Genis ekranda ayrica
-// Pano ile Ayarlar durur. Kalan bolumler "Diğer"de, gruplu ve aciklamali.
-const primary = () => focus().primary;
-const WIDE = ["pano", "ayarlar"];
-const hiddenNav = () => NAV.filter(([v]) => !document.querySelector(`.rail a[data-view="${v}"]`)?.getClientRects().length);
 
 export function applyTheme() {
   const root = document.documentElement;
@@ -53,21 +34,16 @@ export function cycleTheme() {
   toast({ system: "Tema: sistem", gece: "Tema: koyu", gunduz: "Tema: açık" }[next], "info");
 }
 
-function link(view) {
-  const [, label, ic] = NAV.find(([v]) => v === view);
-  const kind = primary().includes(view) ? "" : WIDE.includes(view) ? ".rail-wide" : ".rail-x";
-  return h(`a${kind}`, { href: href(view), "data-view": view }, icon(ic), h("span", {}, label), h("span.badge.hidden", { "data-badge": view }));
-}
+const badge = (view) => h("span.badge.hidden", { "data-badge": view });
 
 export function buildShell() {
   const rail = document.getElementById("rail");
+  // Her ekranda ayni bes kapi, ayni sirada. Kapinin icindekiler ekranin ustunde sekme olarak durur.
   rail.replaceChildren(
-    link("pano"), ...primary().map(link),
-    h("button.rail-more", { type: "button", "aria-haspopup": "dialog", "aria-label": "Diğer bölümler",
-      onclick: (e) => moreSheet(e.currentTarget) }, h("span.more-ic", {}, icon("layers")), h("span.more-label", {}, "Diğer")),
-    h("div.grow"), link("ayarlar"),
-    // Gorunmez kayitlar: etkin bolum ve rozetler "Diğer" dugmesine buradan yansir.
-    ...NAV.map(([v]) => v).filter((v) => !primary().includes(v) && !WIDE.includes(v)).map(link),
+    ...DOORS.map((d) => h("a", { href: href(landing(d)), "data-door": d.key, "data-view": landing(d) }, icon(d.icon), h("span", {}, d.label),
+      d.key === "oyna" ? badge("oyna") : d.key === "satranc" ? badge("bulmaca") : null)),
+    h("div.grow"),
+    ...FOOT.map(([view, label, ic]) => h("a.rail-wide", { href: href(view), "data-door": view, "data-view": view }, icon(ic), h("span", {}, label))),
   );
   if (!shellBuilt) rail.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-view]");
@@ -88,7 +64,6 @@ export function buildShell() {
   if (shellBuilt) return;
   shellBuilt = true;
   store.on("net", refreshStrip);
-  document.addEventListener("route:active", syncMore);
   document.addEventListener("route:active", loadBalance);
   // Yarim kalan ilk gorev turu sayfa yenilense de kaldigi adimdan surer.
   document.addEventListener("route:active", () => import("./views/tour.js").then((t) => t.resumeTour()), { once: true });
@@ -238,7 +213,6 @@ export function refreshStrip() {
   const liveGames = (state.active_games || []).length;
   const playBadge = document.querySelector('[data-badge="oyna"]');
   if (playBadge) { playBadge.textContent = liveGames; playBadge.classList.toggle("hidden", !liveGames); }
-  syncMore();
   updateTitle();
 }
 
@@ -253,34 +227,6 @@ export function setEngineThinking(on) {
   engineThinking = !!on;
   document.documentElement.toggleAttribute("data-busy", engineThinking
     || !!(store.get("state")?.jobs || []).find((j) => !j.network));
-}
-
-// ---------------------------------------------------------------- dar ekran: diger bolumler
-
-/** "Diger" dugmesi bulunulan ikincil bolumu gosterir; boylece kullanici nerede oldugunu kaybetmez. */
-export function syncMore() {
-  const btn = document.querySelector(".rail-more");
-  if (!btn) return;
-  const current = document.querySelector(".rail a.active")?.dataset.view;
-  const extra = hiddenNav().find(([v]) => v === current);
-  btn.classList.toggle("active", !!extra);
-  btn.querySelector(".more-ic").replaceChildren(icon(extra ? extra[2] : "layers"));
-  btn.querySelector(".more-label").textContent = extra ? extra[1] : "Diğer";
-}
-
-function moreSheet(anchor) {
-  popover(anchor, (el, close) => {
-    el.classList.add("more-sheet");
-    const current = document.querySelector(".rail a.active")?.dataset.view;
-    const rest = hiddenNav();
-    for (const [group, title] of Object.entries(GROUPS)) {
-      const items = rest.filter((n) => n[3] === group);
-      if (!items.length) continue;
-      el.appendChild(h("section.more-group", {}, h("h2.more-title", {}, title), h("div.more-grid", {}, items.map(([view, label, ic, , text]) =>
-        h(`button.more-item${view === current ? ".active" : ""}`, { onclick: () => { close(); navigate(view); } },
-          icon(ic), h("span.more-t", {}, h("b", {}, label), h("span", {}, text)))))));
-    }
-  }, { beside: anchor.getBoundingClientRect().left < 20 && innerWidth > 839 });
 }
 
 // ---------------------------------------------------------------- profil menusu
@@ -304,7 +250,8 @@ function profileMenu(anchor) {
       const { openOnboarding } = await import("./views/onboarding.js");
       openOnboarding({ additional: true });
     } }, icon("plus", "sm"), "Yeni profil"));
-    el.appendChild(h("button.item", { onclick: () => { close(); navigate("ayarlar"); } }, icon("ayarlar", "sm"), "Profili düzenle"));
+    el.appendChild(h("button.item", { onclick: () => { close(); navigate("ayarlar"); } }, icon("ayarlar", "sm"), "Ayarlar ve profil"));
+    el.appendChild(h("button.item", { onclick: () => { close(); navigate("rehber"); } }, icon("doc", "sm"), "Nasıl oynanır?"));
   });
 }
 
@@ -354,8 +301,7 @@ export function openPalette() {
 
   const base = () => {
     const out = [];
-    for (const [view, label] of NAV) out.push({ group: "Git", label, run: () => navigate(view) });
-    out.push({ group: "Git", label: "Ayarlar", run: () => navigate("ayarlar") });
+    for (const [view, label] of ALL) out.push({ group: "Git", label, run: () => navigate(view) });
     out.push({ group: "Eylem", label: "Yeni oyun: Beyaz · 1700", run: () => navigate("oyna", [], { yeni: "1", renk: "white" }) });
     out.push({ group: "Eylem", label: "Yeni oyun: Siyah · 1700", run: () => navigate("oyna", [], { yeni: "1", renk: "black" }) });
     out.push({ group: "Eylem", label: "Bulmaca çöz", run: () => navigate("bulmaca") });
@@ -392,7 +338,7 @@ export function openPalette() {
         run: () => navigate("kesif", [], { hat: o.uci.join(" ") }) });
     }
     if (/^([rnbqkpRNBQKP1-8]+\/){7}[rnbqkpRNBQKP1-8]+ [wb]/.test(q)) {
-      pool.unshift({ group: "Pozisyon", label: "Keşifte aç", sub: q, run: () => navigate("kesif", [], { fen: q }) });
+      pool.unshift({ group: "Pozisyon", label: "Serbest tahtada aç", sub: q, run: () => navigate("kesif", [], { fen: q }) });
     }
     const scored = pool.map((item) => ({ item, s: q ? score(q, `${item.label} ${item.sub || ""}`) : 1 }))
       .filter((x) => x.s > 0).sort((a, b) => b.s - a.s);

@@ -2,6 +2,7 @@
 // Secim istege bagli; secilmezse motor tarzsiz oynar ("Stockfish").
 
 import { h, icon } from "../ui/dom.js";
+import { fieldNote } from "./learnField.js";
 import { api } from "../core/api.js";
 import { navigate } from "../core/router.js";
 import { sound } from "../ui/sound.js";
@@ -66,9 +67,10 @@ export function createAdversaryPicker({ initial = null, onChange }) {
 
 /** Brifing icin dusman ozeti: dosya ozeti ve oyun tarzi (dosyaya baglanti ile). */
 export async function adversaryBrief(id) {
-  const [d, style] = await Promise.all([
+  const [d, style, known] = await Promise.all([
     api.get(`/api/adversaries/${encodeURIComponent(id)}`),
     api.get(`/api/adversaries/${encodeURIComponent(id)}/style`).catch(() => null),
+    fieldNote(id).catch(() => null),
   ]);
   const g = d.group || {};
   const summary = d.dossier?.summary?.text || d.actor?.summary_tr || null;
@@ -82,5 +84,5 @@ export async function adversaryBrief(id) {
         : english ? [h("p.small.faint", {}, "Türkçe dosya yok; ATT&CK'in İngilizce açıklaması:"), h("p.small.adp-summary", { lang: "en" }, english)]
           : h("p.small.adv-unknown-text", {}, "Özet: bilinmiyor"),
       h("button.btn.sm.ghost", { onclick: () => navigate("dusmanlar", [d.id]) }, icon("doc", "sm"), "Dosyanın tamamı")),
-    styleSheet(style, { compact: true }));
+    known, styleSheet(style, { compact: true }));
 }

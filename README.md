@@ -123,13 +123,13 @@ Oyunun yanında, oyunlarını inceleyen araçlar da vardır:
 
 | Ekran | Ne var |
 |---|---|
-| **Patika** | 6 ünitede 32 açılış dersi; her ders tanış, hatırla, uygula, kurgula adımlarıyla |
-| **Analiz** | Oynanan oyunların hamle hamle incelemesi, kazanma olasılığı kaybıyla hamle notu |
+| **Dersler** | 6 ünitede 32 açılış dersi; her ders tanış, hatırla, uygula, kurgula adımlarıyla |
+| **Oyunların** | Oynanan oyunların hamle hamle incelemesi, kazanma olasılığı kaybıyla hamle notu |
 | **Bulmaca** | Kendi hatalarından üretilen, motorla doğrulanmış bulmacalar |
-| **Repertuar** | 3865 açılışlık kitaptan repertuar ve aralıklı tekrar |
-| **Keşif** | Serbest analiz masası: iki tarafı da oyna, motor hatları, teori, durum tablosu |
+| **Açılışlar** | 3865 açılışlık kitaptan kendi listen ve aralıklı tekrar |
+| **Serbest tahta** | Serbest analiz masası: iki tarafı da oyna, motor hatları, teori, durum tablosu |
 | **İstihbarat** | Oyunlarından CTI ürünü: öncü göstergeler, saldırı zinciri, TTP kataloğu, rakip hipotezler (ACH) |
-| **Dosya** | Beceri profili, zayıflık teşhisi, çalışma planı |
+| **Gelişimin** | Beceri profili, zayıflık teşhisi, çalışma planı |
 | **Aktar** | Lichess, Chess.com ya da PGN'den oyun aktarma |
 
 ---

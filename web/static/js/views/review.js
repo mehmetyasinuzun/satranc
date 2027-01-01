@@ -84,7 +84,7 @@ async function mountArchive(query) {
   source.addEventListener("change", () => { filters.source = source.value; load(false); });
 
   el.append(
-    h("div.view-head", {}, h("h1.view-title", {}, "Analiz arşivi"), countEl),
+    h("div.view-head", {}, h("h1.view-title", {}, "Oyunların"), countEl, h("span.grow"), h("button.btn", { onclick: () => navigate("aktar") }, icon("aktar", "sm"), "Oyun aktar")),
     h("div.filters", {}, search,
       seg("color", [["", "Tümü"], ["white", "Beyaz"], ["black", "Siyah"]]),
       seg("result", [["", "Tümü"], ["win", "Zafer"], ["loss", "Yenilgi"], ["draw", "Berabere"]]),

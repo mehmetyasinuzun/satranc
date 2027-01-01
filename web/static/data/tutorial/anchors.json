@@ -2,29 +2,24 @@
  "about": "Rehber katmaninin isaret edebilecegi arayuz ogeleri ve durumlar. 'exists': secici bugunku arayuzde var (kaynak dosya:satir). 'missing': oge ya da kanca yok; 'proposal' eklenmesi gereken data-tour niteligini verir. Secicilerde rota on eki (#/@profil/) olabilir: rotalar sondan eslestirilir.",
  "anchors": {
   "nav-sefer": {
-   "selector": "#rail a[data-view=\"sefer\"]",
+   "selector": "#rail a[data-door=\"oyna\"]",
    "status": "exists",
-   "source": "web/static/js/shell.js:56"
+   "source": "web/static/js/shell.js:43"
   },
   "nav-ogren": {
-   "selector": "#rail a[data-view=\"ogren\"]",
+   "selector": "#rail a[data-door=\"ogren\"]",
    "status": "exists",
-   "source": "web/static/js/shell.js:56"
+   "source": "web/static/js/shell.js:43"
   },
   "nav-vaka": {
-   "selector": "#rail a[data-view=\"vaka\"]",
+   "selector": "#rail a[data-door=\"arastir\"]",
    "status": "exists",
-   "source": "web/static/js/shell.js:56"
-  },
-  "nav-dusmanlar": {
-   "selector": "#rail a[data-view=\"dusmanlar\"]",
-   "status": "exists",
-   "source": "web/static/js/shell.js:56"
+   "source": "web/static/js/shell.js:43"
   },
   "strip-balance": {
    "selector": "a.strip-balance",
    "status": "exists",
-   "source": "web/static/js/shell.js:206",
+   "source": "web/static/js/shell.js:184",
    "note": "Yalnizca profil ve bakiye yuklendiyse cizilir."
   },
   "wm-home": {

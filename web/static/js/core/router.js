@@ -6,6 +6,7 @@ import { store } from "./store.js";
 import { hotkeys } from "./hotkeys.js";
 import { closeLayers } from "../ui/overlays.js";
 import { viewTransition } from "../ui/motion.js";
+import { doorOf, sectionTabs } from "./sections.js";
 
 const VIEWS = {
   pano: () => import("../views/home.js"),
@@ -127,14 +128,21 @@ function unmount(view) {
 }
 
 function markRail(view) {
+  const door = doorOf(view)?.key || view;
   document.querySelectorAll(".rail a").forEach((a) => {
-    a.classList.toggle("active", a.dataset.view === view);
-    if (a.dataset.view === view) {
-      a.setAttribute("aria-current", "page");
-      if (matchMedia("(max-width: 839px)").matches) a.scrollIntoView({ inline: "center", block: "nearest" });
-    } else a.removeAttribute("aria-current");
+    a.classList.toggle("active", a.dataset.door === door);
+    if (a.dataset.door === door) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   document.dispatchEvent(new CustomEvent("route:active", { detail: view }));
+}
+
+/** Kapinin sekmeleri gorunumun ustunde durur; dar ekranda secili sekme gorunur alana kayar. */
+function placeTabs(parsed) {
+  const old = root.querySelector(":scope > .sub-tabs");
+  const tabs = sectionTabs(parsed, href);
+  if (old && tabs) old.replaceWith(tabs); else if (tabs) root.prepend(tabs); else old?.remove();
+  const now = tabs?.querySelector("[aria-current]");
+  if (now) tabs.scrollLeft = now.offsetLeft - (tabs.clientWidth - now.offsetWidth) / 2;
 }
 
 /**
@@ -152,6 +160,7 @@ export async function route() {
     if (owner.mounting) await owner.mounting; // ayni gorunumun kurulumu bitmeden guncellenmez
     if (mine !== token || current !== owner) return;
     const changed = key !== owner.key;
+    if (changed) placeTabs(parsed);
     owner.key = key;
     await track(owner, (async () => owner.module.update(parsed.args, parsed.query, changed))());
     return;
@@ -180,6 +189,7 @@ export async function route() {
     hotkeys.setScope(parsed.view);
     current = owner;
     root.replaceChildren(el);
+    placeTabs(parsed);
     root.scrollTo({ top: 0, behavior: "instant" });
     if (failure) showError(el, failure);
     else mounting = track(owner, (async () => module.mount(el, parsed.args, parsed.query))());

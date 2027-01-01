@@ -135,21 +135,6 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
 .icon.sm { width: 16px; height: 16px; }
 
 /* ------------------------------------------------------------ ray */
-.rail-more { display: flex; flex: 0 0 56px; position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  border: 0; background: none; color: var(--ink-3); font: 500 0.6875rem/1 var(--f-sans); cursor: pointer; }
-.rail-more:hover, .rail-more.active { color: var(--ink-1); }
-.rail-more .more-ic { display: flex; }
-.rail-more.active::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--accent); }
-.more-sheet { width: min(460px, calc(100vw - 16px)); padding: var(--s-2); overflow-y: auto; }
-.more-group + .more-group { margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--line-1); }
-.more-title { padding: 4px 8px; font: 600 var(--fs-xs)/1rem var(--f-sans); color: var(--ink-3); }
-.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.more-item { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: 6px 8px; border: 1px solid transparent; text-align: left;
-  border-radius: var(--r-2); background: none; color: var(--ink-2); font: 400 var(--fs-xs)/1.3 var(--f-sans); cursor: pointer; }
-.more-t { min-width: 0; display: grid; gap: 1px; }
-.more-t b { font: 600 var(--fs-base)/1.25rem var(--f-sans); color: var(--ink-1); }
-.more-item:hover { background: var(--bg-2); color: var(--ink-1); }
-.more-item.active { border-color: var(--accent); color: var(--ink-1); }
 .rail {
   grid-row: 2; display: flex; flex-direction: column; align-items: stretch;
   background: var(--bg-1); border-right: 1px solid var(--line-2); padding: var(--s-2) 0;
@@ -172,7 +157,15 @@ button.chip-status:hover { border-color: var(--line-3); color: var(--ink-1); }
   font: 600 0.625rem/1rem var(--f-mono); text-align: center;
 }
 .rail .grow { flex: 1; }
-.rail a.rail-x { display: none; }
+
+/* ------------------------------------------------------------ kapinin sekmeleri */
+.sub-tabs { display: flex; gap: var(--s-1); max-width: 1560px; margin: 0 auto; padding: var(--s-3) var(--s-6) 0; overflow-x: auto; scrollbar-width: none; }
+.sub-tabs::-webkit-scrollbar { display: none; }
+.sub-tabs a { flex: none; display: flex; align-items: center; min-height: 40px; padding: 0 var(--s-3); border-bottom: 2px solid transparent; color: var(--ink-2);
+  text-decoration: none; font-size: var(--fs-base); white-space: nowrap; }
+.sub-tabs a:hover { color: var(--ink-1); }
+.sub-tabs a[aria-current] { color: var(--ink-1); font-weight: 600; border-color: var(--ink-1); }
+.sub-tabs + .view { padding-top: var(--s-4); }
 
 /* ------------------------------------------------------------ gorunum alani */
 .main {
@@ -426,9 +419,8 @@ table.data tr.clickable:hover td { background: var(--bg-2); }
     overflow-x: auto; overflow-y: hidden;
   }
   .rail { overflow: hidden; }
-  .rail a, .rail-more { flex: 1 1 0; min-width: 0; height: 56px; }
+  .rail a { flex: 1 1 0; min-width: 0; height: 56px; }
   .rail a.rail-wide { display: none; }
-  .rail-more.active::before { left: 12px; right: 12px; top: 0; bottom: auto; width: auto; height: 3px; }
   .rail a span { display: block; }
   .rail a.active::before { left: 12px; right: 12px; top: 0; bottom: auto; width: auto; height: 3px; }
   .rail .grow { display: none; }
@@ -524,7 +516,7 @@ button.chip:active, .seg button:active { transform: translateY(1px); }
 
 /* alt cubuk etiketleri buyuk yazida birbirine degmez (#32) */
 @media (max-width: 52.4375em) {
-  .rail a span:not(.badge), .rail-more .more-label { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail a span:not(.badge) { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* klavye acik ve gorunur alan kisa: alt gezinme cubugu yazi alanini ortmesin (#34; shell.js) */
 @media (max-width: 52.4375em) {

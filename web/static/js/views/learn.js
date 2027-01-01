@@ -3,6 +3,8 @@
 //   #/ogren                 kaldigin yer, bes perde, karakterin
 //   #/ogren/akis            kart akisi: 15-20 saniyelik bilgi, kucuk bir soru, siradaki. Beser kartlik turlar.
 //   #/ogren/akis?sahne=x    yalniz o sahne   ·   ?mod=tekrar  yalniz zamani gelen tekrarlar
+//   #/ogren/dosya           dosya masasi: uzun incelemeler (learnLabs.js)
+//   #/ogren/olcum           olcum ve basamak (learnMeasure.js)
 //   #/ogren/aletler         "hangi is, hangi alet?" dolabi
 //   #/ogren/teknikler       ATT&CK gezgini
 //   #/ogren/defter          ogrendiklerin
@@ -19,6 +21,10 @@ import { toast, confirm } from "../ui/overlays.js";
 import { keyScope, sheet, emptyState, skeleton } from "./common.js";
 import { askWidget } from "./learnAsk.js";
 import { ttpChip } from "./ttp.js";
+import { drillCard } from "./learnDrill.js";
+import { labList, labDesk, labState } from "./learnLabs.js";
+import { measurePage, testPage, rankSheet, testOffer } from "./learnMeasure.js";
+import { rivalLine } from "./learnField.js";
 
 const LENS = {
   temel: ["Temel", "temel"], kirmizi: ["Saldırgan gözü", "kirmizi"], mavi: ["Savunma", "mavi"],
@@ -27,10 +33,12 @@ const LENS = {
 const HAT = { siyah: "Siyah şapka", gri: "Gri şapka", beyaz: "Beyaz şapka" };
 const SIDE = { saldiri: "Saldırı", savunma: "Savunma", osint: "Açık kaynak", ikisi: "İki taraf da" };
 const ROUND = 5;
-const TABS = [["", "Hikâye"], ["aletler", "Alet dolabı"], ["teknikler", "Teknikler"], ["defter", "Defter"]];
+const TABS = [["", "Hikâye"], ["dosya", "Dosya masası"], ["aletler", "Kütüphane"], ["olcum", "Ölçüm"]];
+const LIBRARY = [["aletler", "Alet dolabı"], ["teknikler", "Teknikler"], ["defter", "Defterin"]];
 
 let el = null;
 let keys = null;
+let drop = null;   // acik tahta gorevinin temizligi
 let life = 0;      // her cizimde artar: gec gelen cevap yeni ekrana yazmaz
 
 export async function mount(root, args, query) {
@@ -44,20 +52,28 @@ export async function update(args, query) {
 
 export function unmount() {
   life++;
+  drop?.();
+  drop = null;
   keys?.dispose();
   keys = null;
 }
 
 async function render(args, query) {
   const mine = ++life;
+  drop?.();
+  drop = null;
   keys?.dispose();
   keys = keyScope("ogren");
   const page = args[0] || "";
   const body = h("div");
-  el.replaceChildren(...(page === "akis" ? [body] : [header(page), body]));
+  // Is basindayken (akis, masa, olcum) baslik ve sekmeler cekilir.
+  const busy = page === "akis" || (args[1] && ["dosya", "olcum"].includes(page));
+  el.replaceChildren(...(busy ? [body] : [header(page), body]));
   if (page === "akis") return flow(body, query, mine);
   body.append(skeleton(5));
-  const draw = { "": hub, aletler: cabinet, teknikler: techniques, defter: notes }[page] || hub;
+  const tools = { alive: () => mine === life, keys };
+  const draw = busy ? (page === "dosya" ? () => labDesk(body, args[1], tools) : () => testPage(body, tools))
+    : { "": hub, dosya: labList, olcum: measurePage, aletler: cabinet, teknikler: techniques, defter: notes }[page] || hub;
   try {
     await draw(body, query, () => mine === life);
   } catch (error) {
@@ -67,9 +83,12 @@ async function render(args, query) {
 }
 
 function header(page) {
+  const inLibrary = LIBRARY.some(([key]) => key === page);
+  const tabs = (list, cls, label, on) => h(`nav.${cls}`, { "aria-label": label }, list.map(([key, name]) =>
+    h("a.la-tab", { href: href("ogren", key ? [key] : []), "aria-current": on(key) ? "page" : null }, name)));
   return h("header.view-head.la-head", {}, h("h1.view-title", {}, "Öğren"),
-    h("nav.la-tabs", { "aria-label": "Öğren bölümleri" }, TABS.map(([key, label]) =>
-      h("a.la-tab", { href: href("ogren", key ? [key] : []), "aria-current": key === page ? "page" : null }, label))));
+    tabs(TABS, "la-tabs", "Öğren bölümleri", (key) => key === page || (key === "aletler" && inLibrary)),
+    inLibrary ? tabs(LIBRARY, "la-shelf", "Kütüphane", (key) => key === page) : null);
 }
 
 const techniqueChips = (list) => (list?.length
@@ -82,9 +101,9 @@ const sourceLine = (list) => (list?.length ? h("p.la-src", {}, "Kaynak: ", list.
 async function hub(body, query, alive) {
   const d = await api.get("/api/learn");
   if (!alive()) return;
-  body.replaceChildren(storyHero(d, keys),
+  body.replaceChildren(storyHero(d, keys), testOffer(d.test) || "",
     h("div.la-grid", {}, h("div.la-acts", {}, d.acts.map((act, i) => actSection(act, i, d))),
-      h("div", {}, d.ending ? endingSheet(d.ending) : null, characterSheet(d))));
+      h("div", {}, d.ending ? endingSheet(d.ending) : null, rankSheet(d.rank), characterSheet(d))));
 }
 
 /** Perde: kapaliyken tek satir, acikken sahneleri. Yalnizca icinde bulundugun perde acik gelir. */
@@ -102,7 +121,9 @@ function actSection(act, index, d) {
       h("a.la-chapter", { href: href("ogren", ["akis"], { sahne: c.key }), class: c.key === d.current ? "is-now" : "" },
         h("span.la-ch-t", {}, h("b", {}, c.title), h("span.small.faint", {}, c.goal)),
         c.hat ? h(`span.la-hat.h-${c.hat}`, { title: `Kararın: ${HAT[c.hat]}` }, HAT[c.hat].split(" ")[0]) : null,
-        h("span.la-count", {}, `${c.learned}/${c.total}`))))));
+        h("span.la-count", {}, `${c.learned}/${c.total}`)),
+      c.lab ? h("a.la-lab", { href: href("ogren", ["dosya", c.lab.key]) }, icon("dosya", "sm"), h("span", {}, h("b", {}, "Dosya: "), c.lab.title),
+        h("span.la-count", {}, labState({ ...c.lab, at: 0 }))) : null))));
 }
 
 function when(ts) {
@@ -164,6 +185,9 @@ function flow(body, query, mine) {
     dots.setAttribute("aria-label", `Bu turda ${round.done} / ${ROUND} kart`);
   };
   const put = (...nodes) => {
+    drop?.();
+    drop = null;
+    stage.parentElement.classList.remove("is-wide");
     stage.replaceChildren(h("div.la-card", {}, nodes));
     document.getElementById("main")?.scrollTo?.({ top: 0, behavior: "instant" });
   };
@@ -187,6 +211,7 @@ function flow(body, query, mine) {
       item = await api.get(`/api/learn/next${qs({ mode, chapter })}`);
     } catch (error) { return fail(error, next); }
     if (!alive()) return;
+    if (item.kind === "drill") return drill(item);
     if (item.kind === "decision") return decision(item);
     if (item.kind === "chapter-done" || item.kind === "rest") return rest(item);
     if (item.opening) return opening(item);
@@ -243,6 +268,15 @@ function flow(body, query, mine) {
     h("h1.la-title", {}, c.title), c.text ? h("p.la-text", {}, c.text) : null, ask.el, result);
   }
 
+  /** Kartlar bitti: ayni dusunce bir de tahtada. Cozulse de atlansa da hikaye surer. */
+  function drill(item) {
+    put();
+    stage.parentElement.classList.add("is-wide");
+    const card_ = drillCard(item.drill, { done: (label) => button(label, next) });
+    drop = card_.dispose;
+    stage.replaceChildren(h("div.la-card", {}, card_.el));
+  }
+
   function decision(item) {
     const d = item.decision;
     // Siyah-gri-beyaz sirasi ele vermesin: sahneye gore degismeyen bir karisim.
@@ -290,10 +324,20 @@ function flow(body, query, mine) {
         r.others.map((x) => h("p.small", {}, h(`b.la-hat.h-${x.hat}`, {}, HAT[x.hat]), ` ${x.t} `, h("span.faint", {}, x.out)))),
       end ? h("div.la-ending", {}, scene(end.hat === "siyah" ? "sorusturma" : "rapor"), h("p.la-when", {}, "Hikâyenin sonu"),
         h("h2.la-title", {}, end.title), h("p.la-text", {}, end.text)) : null,
+      practice(r.practice),
       button(end ? "Dosyayı kapat" : r.inquiry ? "Kapı çalıyor" : "Sıradaki sahne", () => {
         if (end || chapter) navigate("ogren"); else next();
       }));
     sound.stamp();
+  }
+
+  /** Sahneden hemen sonra uygulama: varsa dosya masasi, yanina ayni teknikleri kullanan gercek rakip. */
+  function practice(p) {
+    if (!p || (!p.lab && !p.rival)) return null;
+    return h("section.la-practice", { "aria-label": "Şimdi uygula" }, h("h2", {}, "Şimdi uygula"),
+      p.lab ? h("a.la-lab", { href: href("ogren", ["dosya", p.lab.key]) }, icon("dosya", "sm"), h("span", {}, h("b", {}, "Dosya: "), p.lab.title),
+        h("span.la-count", {}, `${p.lab.lines} satır kayıt · ${p.lab.minutes} dk`)) : null,
+      rivalLine(p.rival));
   }
 
   function pauseCard() {

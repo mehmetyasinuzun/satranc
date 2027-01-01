@@ -15,15 +15,15 @@ const mark = (el, ok) => { if (ok === undefined || ok === null) return; el.class
 export function askWidget(ask, { onSubmit }) {
   let locked = false;
   const send = (answer) => { if (!locked) { locked = true; lock(); onSubmit(answer); } };
-  const lock = () => el.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+  const lock = () => el.querySelectorAll("button, input").forEach((b) => { b.disabled = true; });
   const check = (label = "Kontrol et") => h("button.btn.primary.la-check", { type: "button", disabled: true }, label);
-  const make = { choice, tf, sort, order, spot, match, build }[ask.type];
+  const make = { choice, tf, sort, order, spot, match, build, value }[ask.type];
   const view = make();
   const el = h(`div.la-ask.k-${ask.type}`, {}, h("p.la-q", {}, ask.q), view.body);
   return {
     el,
     show: view.show,
-    unlock() { locked = false; el.querySelectorAll("button").forEach((b) => { b.disabled = false; }); view.sync?.(); },
+    unlock() { locked = false; el.querySelectorAll("button, input").forEach((b) => { b.disabled = false; }); view.sync?.(); },
     key(n) { if (!locked) view.keys?.()[n - 1]?.click(); },
   };
 
@@ -181,5 +181,15 @@ export function askWidget(ask, { onSubmit }) {
         if (r.solution.includes(c.id)) mark(chips[i], true);
         else if (r.parts[c.id] === false) mark(chips[i], false);
       }) };
+  }
+
+  function value() {
+    const input = h("input", { type: "text", "aria-label": ask.label, placeholder: ask.label, autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: "120" });
+    const go = h("button.btn.primary.la-check", { type: "submit", disabled: true }, "Kontrol et");
+    const sync = () => { go.disabled = !input.value.trim(); };
+    input.addEventListener("input", sync);
+    const form = h("form.la-value", { onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send(input.value); } }, input, go);
+    return { body: form, sync, keys: () => [],
+      show: (r) => { input.classList.add(r.correct ? "is-right" : "is-wrong"); if (!r.correct) form.append(h("span.la-fix", {}, `Doğrusu: ${r.solution}`)); } };
   }
 }

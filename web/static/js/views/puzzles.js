@@ -249,7 +249,7 @@ function finish(res, uci) {
       h("button.btn.primary", { onclick: () => next(), autofocus: true }, "Sonraki", h("span.kbd", {}, "N")),
       sol.game_id ? h("button.btn", { onclick: () => navigate("analiz", [String(sol.game_id)], { ply: sol.ply || 0 }) },
         "Oyundaki anı aç") : null,
-      h("button.btn.ghost", { onclick: () => navigate("kesif", [], { fen: p.fen }) }, "Keşifte incele")));
+      h("button.btn.ghost", { onclick: () => navigate("kesif", [], { fen: p.fen }) }, "Serbest tahtada incele")));
   if (!reduced()) animate(pz.ui.after, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { spring: "panel" });
 }
 

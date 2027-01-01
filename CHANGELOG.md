@@ -13,6 +13,13 @@ ana dala giren değişikliktir.
 - **Öğren:** siber tehdit istihbaratını sıfırdan anlatan tek hikâye (Poyraz Dosyası): 5 perde, 22 sahne, 168 kısa kart,
   aralıklı tekrar, siyah/gri/beyaz şapka kararları ve buna bağlı sonlar; 85 gerçek araçlık alet dolabı, ATT&CK teknik
   gezgini ve defter. Konu kaynaklarından biri Alparslan Akyıldız'ın *Chapter Zero* kitabıdır.
+- **Dosya masası:** baştan sona incelenen sekiz kurgu kayıt (e-posta, pasif DNS, web sunucusu, kimlik doğrulama, süreç,
+  ağ, fidye, son rapor); satır işaretleme, süzgeç, ipucu, vaka notu ve puanlı rapor.
+- **Tahtada dene:** her sahnenin düşüncesi bir satranç konumunda; 22 görev, motorla doğrulanmış.
+- **Sahada:** sahnede görülen teknikleri kullanan gerçek grup önerilir; brifing ve oyun sonu, tanıdığın teknikleri ve bir
+  hatırlama sorusunu gösterir.
+- **Basamaklar ve ölçüm:** Aday'dan İstihbarat masası şefi'ne beş basamak; başta ve sonda on soruluk ölçüm, gün aşırı
+  hatırlama oranı, kopyalanabilir özet. Veriler cihazda kalır.
 - **"Ne arıyorsun?":** ilk açılışta seçilen ilgi (siber istihbarat, ikisi, satranç) menüyü ve Pano'yu buna göre sıralar.
 - **Çizgi sahneler:** her hikâye sahnesi için katmanlı, hareketli kara film çizimi (SVG ve CSS; görüntü dosyası yok).
   "Hareketi azalt" ayarına uyar, ekran dışında durur, Ayarlar'dan kapatılabilir.
@@ -20,7 +27,8 @@ ana dala giren değişikliktir.
 
 ### Değişti
 
-- Menüde dört ana bölüm ve "Diğer" kaldı; Pano'da tek ana düğme var. Yeni gelen yalnızca hikâyeyi ve deneme kapılarını görür.
+- Menü her genişlikte aynı beş kapı: Pano, Öğren, Araştır, Oyna, Satranç. Alt ekranlar kapının içinde sekme olarak durur. Pano'da tek ana düğme var. Yeni gelen yalnızca hikâyeyi ve deneme kapılarını görür.
+- Ekran adları: Patika → Dersler, Repertuar → Açılışlar, Analiz → Oyunların, Keşif → Serbest tahta, Dosya → Gelişimin.
 - Görsel dil sadeleşti: nötr yüzeyler, yalnızca anlam taşıyan renk, süs animasyonlarının kaldırılması.
 
 ### Düzeltildi

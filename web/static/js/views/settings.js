@@ -92,7 +92,7 @@ function interestSheet() {
   ]);
 }
 
-const markActive = () => document.querySelector('.rail a[data-view="ayarlar"]')?.classList.add("active");
+const markActive = () => document.querySelector('.rail a[data-door="ayarlar"]')?.classList.add("active");
 
 function appearanceSheet() {
   return sheet("Görünüm", [

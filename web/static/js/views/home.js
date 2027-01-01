@@ -259,7 +259,7 @@ function tasks(diagnosis, state) {
     const done = drillDue === 0;
     rows.push(h(`div.task${done ? ".done" : ""}`, {},
       h("span.n", {}, done ? "✓" : "↻"),
-      h("div", {}, h("div.t", {}, done ? "Repertuar kartları tamam" : `${drillDue} repertuar kartı bekliyor`),
+      h("div", {}, h("div.t", {}, done ? "Açılış kartları tamam" : `${drillDue} açılış kartı bekliyor`),
         h("div.why", {}, `Bugün ${today.drill?.reviews || 0} kart tekrarlandı.`)),
       done ? h("span") : h("button.btn.sm", { onclick: () => navigate("repertuar", [], { mod: "tekrar" }) }, "Tekrarla")));
   }
@@ -324,6 +324,6 @@ function drills(state) {
     h("hr.rule"),
     h("div.stack", {},
       h("button.btn.wide", { onclick: () => navigate("bulmaca") }, icon("bulmaca", "sm"), counts.puzzles?.total ? "Bulmaca çöz" : "Oyunlarından bulmaca üret"),
-      h("button.btn.wide", { onclick: () => navigate("repertuar") }, icon("repertuar", "sm"), counts.repertoires ? "Repertuarı tekrarla" : "Repertuar kur")),
+      h("button.btn.wide", { onclick: () => navigate("repertuar") }, icon("repertuar", "sm"), counts.repertoires ? "Açılışları tekrarla" : "Açılış seç")),
   ]);
 }

@@ -24,7 +24,7 @@ export async function mount(root, args, query) {
   keys = keyScope("kesif");
   const boardCol = h("div.board-col");
   const panel = h("aside.panel");
-  el.append(h("div.view-head", {}, h("h1.view-title", {}, "Keşif"),
+  el.append(h("div.view-head", {}, h("h1.view-title", {}, "Serbest tahta"),
     h("span.view-sub", {}, "Analiz masası: iki tarafı da oyna, motorun ve teorinin ne dediğine bak.")),
   h("div.split.wide-panel", {}, boardCol, panel));
   const stage = boardStage(boardCol, { orientation: "white", interactive: true, evalbar: true });

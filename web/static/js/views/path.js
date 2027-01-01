@@ -55,7 +55,7 @@ async function mountOverview() {
   el.append(skeleton(4));
   let data;
   try { data = await api.get("/api/path"); } catch (e) {
-    el.replaceChildren(emptyState("Patika yüklenemedi", e.message));
+    el.replaceChildren(emptyState("Dersler yüklenemedi", e.message));
     return;
   }
   el.replaceChildren();
@@ -69,7 +69,7 @@ async function mountOverview() {
       h("p.lede", {}, "Her ders bir açılışın ana hattı: önce oklarla tanış, sonra oksuz hatırla, motora karşı uygula, "
         + "sonunda o yapıda saldırı planını birlikte kur."),
       next ? h("button.btn.primary.lg", { onclick: () => navigate("patika", [next.key]) }, icon("play", "sm"),
-        `Sıradaki: ${next.title}`, h("span.kbd", {}, "⏎")) : h("div.stamp.onay", {}, "Patika tamam")),
+        `Sıradaki: ${next.title}`, h("span.kbd", {}, "⏎")) : h("div.stamp.onay", {}, "Dersler tamam")),
     h("div.path-score", {}, ring, h("div.figure", {}, `${t.stars}`, h("small", {}, ` / ${t.max_stars} yıldız`)),
       h("div.small.faint", {}, `${t.done} / ${t.lessons} ders tamam`))));
   if (next) keys.key("enter", () => navigate("patika", [next.key]), "Sıradaki ders");
@@ -138,7 +138,7 @@ async function mountLesson(key, query) {
   el.append(skeleton(4));
   let lesson;
   try { lesson = await api.get(`/api/path/${key}`); } catch (e) {
-    el.replaceChildren(emptyState("Ders bulunamadı", e.message, [h("button.btn", { onclick: () => navigate("patika") }, "Patikaya dön")]));
+    el.replaceChildren(emptyState("Ders bulunamadı", e.message, [h("button.btn", { onclick: () => navigate("patika") }, "Derslere dön")]));
     return;
   }
   el.replaceChildren();
@@ -148,7 +148,7 @@ async function mountLesson(key, query) {
   const boardCol = h("div.board-col");
   const panel = h("aside.panel");
   el.append(
-    h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("patika") }, icon("back", "sm"), "Patika"),
+    h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("patika") }, icon("back", "sm"), "Dersler"),
       h("div", {}, h("div.micro", {}, lesson.unit_title), h("h1.view-title", { lang: "tr" }, lesson.title)),
       h("span.view-sub", { lang: "en" }, `${lesson.eco} · ${lesson.book_name} · ${lesson.side === "white" ? "beyazla" : "siyahla"}`)),
     h("div.split", {}, boardCol, panel));

@@ -10,6 +10,10 @@ kurallarını ve ekranlarını anlatır. Aynı içerik oyundaki "Nasıl oynanır
 
 Her sahne bir kararla biter. Siyah, gri ya da beyaz şapkayı seçebilirsin; itibarın, paran ve bıraktığın iz değişir, hikâyenin sonu buna göre yazılır.
 
+Kartların ardından aynı düşünceyi küçük bir tahta görevinde denersin; takılırsan ipucu alır ya da çözümü açarsın. Dosya masasında ise sahte kayıtları baştan sona kendin okursun: satır işaretler, adresi yazar, raporu kapatırsın. Sekiz dosya var, her biri yaklaşık on dakika.
+
+Bir sahnede gördüğün teknikleri kullanan gerçek grup sahnenin sonunda önerilir. Ona karşı oynarsan, brifingde ve oyun sonunda tanıdığın teknikleri görürsün. Ölçüm sekmesi başta ve sonda on soru sorar, ne kadarını hatırladığını gösterir; sonuçlar cihazından çıkmaz.
+
 Yanlış bildiğin kart on dakika sonra, doğru bildiğin gittikçe uzayan aralıklarla geri gelir. Alet dolabında gerçek araçlar, hangi iş için ve neden kullanıldıklarıyla durur; saldırı araçlarının kullanım komutu bilerek verilmez.
 
 ## İlk görev, adım adım

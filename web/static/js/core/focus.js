@@ -1,15 +1,15 @@
-// "Ne ariyorsun?": kisinin ilgisine gore menudeki dort bolum, Pano sirasi ve oyun ici soru sikligi.
+// "Ne ariyorsun?": kisinin ilgisine gore Pano sirasi, "Oyna" kapisinin actigi ekran ve oyun ici soru sikligi.
 // Hicbir bolumu kapatmaz; yalnizca neyin one ciktigini belirler. Ayarlar'dan her an degisir.
 
 import { setting } from "./store.js";
 
 export const FOCUS = {
   cti: { title: "Siber istihbarat öğrenmek", text: "Sıfırdan başla: 20 saniyelik kartlar, gerçek araçlar, tek bir hikâye. Satranç bilmen gerekmez.",
-    icon: "ogren", primary: ["ogren", "vaka", "dusmanlar", "sefer"], pace: "az" },
+    icon: "ogren", pace: "az" },
   ikisi: { title: "İkisi birden", text: "Hikâyede öğren, satrançta uygula. Rakiplerin gerçek tehdit aktörleri.",
-    icon: "sefer", primary: ["ogren", "sefer", "oyna", "vaka"], pace: "az" },
+    icon: "sefer", pace: "az" },
   satranc: { title: "Satranç oynamak ve gelişmek", text: "Oyun, analiz, bulmaca ve repertuar önde. Oyun sırasında soru sorulmaz.",
-    icon: "oyna", primary: ["oyna", "analiz", "bulmaca", "sefer"], pace: "akici" },
+    icon: "oyna", pace: "akici" },
 };
 
 export const PACES = {

@@ -101,14 +101,14 @@ function installGlobalKeys() {
   hotkeys.add("global", "g h", go("pano"), "Pano");
   hotkeys.add("global", "g l", go("ogren"), "Öğren");
   hotkeys.add("global", "g o", go("oyna"), "Oyna");
-  hotkeys.add("global", "g p", go("patika"), "Eğitim patikası");
-  hotkeys.add("global", "g a", go("analiz"), "Analiz arşivi");
+  hotkeys.add("global", "g p", go("patika"), "Satranç dersleri");
+  hotkeys.add("global", "g a", go("analiz"), "Oyunların");
   hotkeys.add("global", "g b", go("bulmaca"), "Bulmaca");
-  hotkeys.add("global", "g r", go("repertuar"), "Repertuar");
-  hotkeys.add("global", "g k", go("kesif"), "Keşif");
+  hotkeys.add("global", "g r", go("repertuar"), "Açılışlar");
+  hotkeys.add("global", "g k", go("kesif"), "Serbest tahta");
   hotkeys.add("global", "g t", go("aktar"), "Aktar");
-  hotkeys.add("global", "g d", go("dosya"), "Analist dosyası");
-  hotkeys.add("global", "g i", go("istihbarat"), "İstihbarat raporu");
+  hotkeys.add("global", "g d", go("dosya"), "Gelişimin");
+  hotkeys.add("global", "g i", go("istihbarat"), "Rakiplerin ve eğilimlerin");
   hotkeys.add("global", "g s", go("ayarlar"), "Ayarlar");
   hotkeys.add("global", "m", () => toast(toggleMute() ? "Ses kapalı · M" : "Ses açık · M", "info"), "Sesi aç/kapa");
   hotkeys.add("global", "D", () => cycleTheme(), "Temayı değiştir");
@@ -146,7 +146,7 @@ function installDropAndPaste() {
     const text = e.clipboardData?.getData("text")?.trim() || "";
     if (!text) return;
     if (/^([rnbqkpRNBQKP1-8]+\/){7}[rnbqkpRNBQKP1-8]+ [wb] /.test(text)) {
-      toast("FEN algılandı", "info", { action: { label: "Keşifte aç ⏎", run: () => navigate("kesif", [], { fen: text }) } });
+      toast("FEN algılandı", "info", { action: { label: "Serbest tahtada aç ⏎", run: () => navigate("kesif", [], { fen: text }) } });
     } else if (/\[Event |^1\.\s?[a-hNBRQKO]/.test(text)) {
       toast("PGN algılandı", "info", { action: { label: "Aktar ⏎", run: () => {
         store.set("pendingPgn", { text, name: "yapıştırılan" });

@@ -17,16 +17,12 @@ test("İlk açılıştan ilk göreve", async ({ page }, testInfo) => {
   t.onboarding = Date.now() - s;
   shots.push(await shot(page, testInfo, "2-oyna"));
 
-  // Sefer: ana gezintiden (dar ekranda alt cubuk ya da "Diger" menusu).
-  const railLink = page.locator('.rail a[href*="sefer"]').first();
-  if (await railLink.isVisible()) await press(page, railLink);
-  else {
-    const more = page.locator(".rail-more");
-    if (await more.isVisible()) {
-      await press(page, more);
-      await press(page, page.locator(".more-sheet .more-item", { hasText: "Sefer" }).first());
-    } else await page.evaluate(() => { location.hash = "#/sefer"; });
-  }
+  // Sefer: ana gezintideki Oyna kapisindan (bes kapi her genislikte gorunur, arkasinda menu yoktur).
+  const doors = page.locator(".rail a:visible:not(.brand)");
+  f.check(await page.locator('.rail a[data-door="satranc"]').isVisible(), "yuksek", "Satranç kapısı görünmüyor");
+  f.check((await doors.count()) >= 5, "yuksek", "Ana gezintide beş kapı yok");
+  await press(page, page.locator('.rail a[data-door="oyna"]'));
+  await page.waitForFunction(() => /#\/sefer/.test(location.hash), null, { timeout: 20_000 });
   // Siradaki gorev kartinin ana dugmesi (metni anlati calismasiyla degisebiliyor: "Brifinge geç", "Görev dosyası").
   const brief = page.locator(".cp-current .btn.primary").first();
   await expect(brief).toBeVisible({ timeout: 20_000 });

@@ -45,7 +45,7 @@ async function mountList() {
   try { reps = (await api.get("/api/repertoire")).repertoires; } catch (e) { toast(e.message, "error"); }
   el.replaceChildren();
   const due = reps.reduce((a, r) => a + (r.due || 0), 0);
-  el.append(h("div.view-head", {}, h("h1.view-title", {}, "Repertuar"),
+  el.append(h("div.view-head", {}, h("h1.view-title", {}, "Açılışlar"),
     h("span.view-sub", {}, "Açılış repertuarın: sistem hatları çıkarır, sen aralıklı tekrarla ezberlersin."),
     h("span", { style: { flex: 1 } }),
     due ? h("button.btn.primary", { onclick: () => navigate("repertuar", [], { mod: "tekrar" }) }, icon("repertuar", "sm"),
@@ -53,7 +53,7 @@ async function mountList() {
   if (due) keys.key("t", () => navigate("repertuar", [], { mod: "tekrar" }), "Tekrara başla");
   el.append(builder());
   if (reps.length) {
-    el.append(h("div.section-title", {}, h("h2", {}, "Repertuarların"), h("div.line")),
+    el.append(h("div.section-title", {}, h("h2", {}, "Ezberlediğin açılışlar"), h("div.line")),
       h("div.rep-grid.stagger", {}, reps.map((r) => repCard(r))));
   } else {
     el.append(h("div", { style: { marginTop: "16px" } }, emptyState("Henüz repertuar yok",
@@ -218,7 +218,7 @@ async function mountDetail(id) {
     h("div.route", { style: { marginTop: "8px" } }, line.line_san));
   const due = lines.reduce((a, l) => a + l.plies.filter(isDue).length, 0);
   el.append(
-    h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar") }, icon("back", "sm"), "Repertuar"),
+    h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar") }, icon("back", "sm"), "Açılışlar"),
       h("h1.view-title", { lang: "en" }, rep.name), h("span.view-sub", {}, `${rep.color === "white" ? "Beyaz" : "Siyah"} · ${rep.notes || ""}`),
       h("span", { style: { flex: 1 } }),
       h("button.btn.primary", { disabled: !due, onclick: () => navigate("repertuar", [String(id)], { mod: "tekrar" }) },
@@ -252,8 +252,8 @@ async function mountDetail(id) {
 async function mountDrill(repId) {
   const boardCol = h("div.board-col");
   const panel = h("aside.panel");
-  el.append(h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar", repId ? [String(repId)] : []) }, icon("back", "sm"), "Repertuar"),
-    h("h1.view-title", {}, "Repertuar tekrarı"), h("span.view-sub", { id: "dr-count" }, "")),
+  el.append(h("div.view-head", {}, h("button.btn.ghost", { onclick: () => navigate("repertuar", repId ? [String(repId)] : []) }, icon("back", "sm"), "Açılışlar"),
+    h("h1.view-title", {}, "Açılış tekrarı"), h("span.view-sub", { id: "dr-count" }, "")),
   h("div.split", {}, boardCol, panel));
   const stage = boardStage(boardCol, { orientation: "white", evalbar: false });
   dr = { stage, board: stage.board, panel, repId, exclude: [], card: null, startedAt: 0, done: 0, correct: 0, answered: false };
@@ -278,7 +278,7 @@ async function nextCard() {
     dr.panel.replaceChildren(sheet("Tekrar", [
       h("p.prose", {}, dr.done ? `Oturum tamam: ${dr.done} kartın ${dr.correct} tanesini bildin.` : data.message),
       data.next_due_at ? h("p.small.faint", {}, `Sıradaki kart ${relTime(data.next_due_at)}.`) : null,
-      h("button.btn.primary", { onclick: () => navigate("repertuar") }, "Repertuara dön")]));
+      h("button.btn.primary", { onclick: () => navigate("repertuar") }, "Açılışlara dön")]));
     if (dr.done) sound.win();
     return;
   }

@@ -12,6 +12,7 @@ import { sound } from "../ui/sound.js";
 import { animate, stampIn, reduced } from "../ui/motion.js";
 import { miniBoard } from "../board/extras.js";
 import { parseFen } from "../board/board.js";
+import { fieldNote } from "./learnField.js";
 import { createPlanner } from "./planner.js";
 import { createOpeningPicker, fenAfter } from "./openingPicker.js";
 import { createMission, missionNote, openBriefing, overtimeBanner, overtimeEnd, outcomeOf, adversaryTtp } from "./mission.js";
@@ -716,7 +717,7 @@ function checkRouteDone(state) {
   try { lessonKey = JSON.parse(sessionStorage.getItem("satranc.pathGames") || "{}")[ctx.liveId] || null; } catch { /* */ }
   if (lessonKey) {
     api.post(`/api/path/${lessonKey}/progress`, { step: "apply" })
-      .then(() => toast("Patika: Uygula adımı tamam. Kurgula adımı seni bekliyor.", "success",
+      .then(() => toast("Ders: Uygula adımı tamam. Kurgula adımı seni bekliyor.", "success",
         { action: { label: "Derse dön", run: () => navigate("patika", [lessonKey], { adim: "kurgula" }) } }))
       .catch(() => {});
   }
@@ -1123,6 +1124,9 @@ function showEnd(state, { replay = true } = {}) {
         } catch (e) { toast(e.message || "Kopyalanamadı.", "error"); }
       } }, icon("copy", "sm"), "PGN")));
   (ctx.mission?.strip || ui.otSlot).after(analysisBox);
+  // Oyunun ardindan: bu rakibin, Ogren'de gordugun teknikleri (ve tek bir hatirlama sorusu).
+  if (state.adversary) fieldNote(state.adversary.id, { title: `${state.adversary.name}: tanıdığın teknikler` })
+    .then((node) => { if (node && analysisBox.isConnected) { node.classList.add("ps-late"); analysisBox.after(node); } }).catch(() => {});
   const peekBtn = h("button.btn.ghost.sm.peek-btn", { onclick: () => togglePeek() }, icon("eye", "sm"), "Tahtayı gör");
   // "Tahtayi gor" eylem satirinda (PGN'in yaninda): kart dar ekranda tahtanin icine sigar.
   inner.querySelector(".row").appendChild(peekBtn);
@@ -1288,7 +1292,7 @@ function intelCycle(state) {
         follow.puzzles ? h("button.chip.dost", { onclick: () => navigate("bulmaca") }, `${follow.puzzles} yeni bulmaca`) : null,
         follow.snapshot ? h("span.chip.onay", {}, "Gelişim kaydı alındı") : null,
         h("button.chip", { onclick: () => navigate("istihbarat") }, "İstihbarat raporu"),
-        h("button.chip", { onclick: () => navigate("patika") }, "Patika")));
+        h("button.chip", { onclick: () => navigate("patika") }, "Dersler")));
       detail.textContent = "Döngü tamam: bulgular profiline ve tatbikata işlendi.";
     },
   };

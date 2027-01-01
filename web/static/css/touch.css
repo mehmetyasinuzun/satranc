@@ -15,5 +15,5 @@
   label.check { min-height: 44px; min-width: 44px; }
   /* metin ici baglantilar: dikey dolgu kutuyu 44px'e buyutur, satir yerlesimi degismez */
   .view a:not(.btn):not([class*="la-"]):not([class*="card"]):not(.home-door):not(.ht-link):not(.mark):not(.room-map):not(.cp-balance),
-  .popover a:not(.btn):not(.more-item) { display: inline; padding: 15px 6px; margin: 0 -6px; }
+  .popover a:not(.btn) { display: inline; padding: 15px 6px; margin: 0 -6px; }
 }
