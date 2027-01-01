@@ -14,6 +14,6 @@ if ! command -v stockfish >/dev/null 2>&1 && [ -z "${STOCKFISH_PATH:-}" ]; then
   exit 1
 fi
 
-PORT="${PORT:-8733}"
+PORT="${SATRANC_PORT:-${PORT:-8733}}"
 echo "Sunucu:  http://127.0.0.1:${PORT}"
 exec .venv/bin/python -m uvicorn web.app:app --host 127.0.0.1 --port "${PORT}" "$@"

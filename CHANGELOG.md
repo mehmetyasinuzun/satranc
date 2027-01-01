@@ -6,6 +6,28 @@ yaklaşımını izler; sürümler [Anlamsal Sürümleme](https://semver.org/lang
 Bağlantılar: `#n` birleştirilmiş çekme isteğidir (PR); kısa karma (ör. `27b0f62`) PR akışı başlamadan doğrudan
 ana dala giren değişikliktir.
 
+## [Yayımlanmamış]
+
+### Eklendi
+
+- **Öğren:** siber tehdit istihbaratını sıfırdan anlatan tek hikâye (Poyraz Dosyası): 5 perde, 22 sahne, 168 kısa kart,
+  aralıklı tekrar, siyah/gri/beyaz şapka kararları ve buna bağlı sonlar; 85 gerçek araçlık alet dolabı, ATT&CK teknik
+  gezgini ve defter. Konu kaynaklarından biri Alparslan Akyıldız'ın *Chapter Zero* kitabıdır.
+- **"Ne arıyorsun?":** ilk açılışta seçilen ilgi (siber istihbarat, ikisi, satranç) menüyü ve Pano'yu buna göre sıralar.
+- **Çizgi sahneler:** her hikâye sahnesi için katmanlı, hareketli kara film çizimi (SVG ve CSS; görüntü dosyası yok).
+  "Hareketi azalt" ayarına uyar, ekran dışında durur, Ayarlar'dan kapatılabilir.
+- **Soru sıklığı:** oyun içi tahmin, plan ve alarm soruları "sorma, ara sıra, sık" olarak seçilir.
+
+### Değişti
+
+- Menüde dört ana bölüm ve "Diğer" kaldı; Pano'da tek ana düğme var. Yeni gelen yalnızca hikâyeyi ve deneme kapılarını görür.
+- Görsel dil sadeleşti: nötr yüzeyler, yalnızca anlam taşıyan renk, süs animasyonlarının kaldırılması.
+
+### Düzeltildi
+
+- Sunucu, veri bütünlüğü ve arayüz denetiminde bulunan hatalar (ayrıntı: c54bc9f ve sonraki gönderimler).
+- Sürüm numarası uygulama içinde ve belgelerde aynı; `run.sh` README'de yazan `SATRANC_PORT` değişkenini okuyor.
+
 ## [1.0.0] · Durum Odası: CTI seferi
 
 İlk sürüm. Proje, kendi oyunlarını Stockfish ile inceleyen bir satranç analiz aracı olarak başladı; bu sürümle

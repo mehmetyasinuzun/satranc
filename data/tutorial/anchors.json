@@ -6,6 +6,11 @@
    "status": "exists",
    "source": "web/static/js/shell.js:56"
   },
+  "nav-ogren": {
+   "selector": "#rail a[data-view=\"ogren\"]",
+   "status": "exists",
+   "source": "web/static/js/shell.js:56"
+  },
   "nav-vaka": {
    "selector": "#rail a[data-view=\"vaka\"]",
    "status": "exists",

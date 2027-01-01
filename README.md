@@ -1,6 +1,8 @@
 # Durum Odası: satranç tahtasında tehdit istihbaratı
 
-Satranç oynayarak siber tehdit istihbaratı (CTI) öğreten bir oyun. Karşındaki her rakip,
+Siber tehdit istihbaratını (CTI) sıfırdan öğreten bir oyun. Hiçbir şey bilmeden gelebilirsin:
+**Öğren** bölümü tek bir hikâyeyi 20 saniyelik kartlarla anlatır, satranç ise öğrendiğini
+denediğin yerdir. Seferde karşındaki her rakip,
 MITRE ATT&CK'te kayıtlı gerçek bir tehdit grubu; tahtada onun kayıtlı tekniklerinden
 türetilen bir tarzla oynuyor. Türkiye'deki üssünden başlayıp gerçek bir dünya haritası
 üzerinde bölüm bölüm ilerliyorsun, her görevden önce düşmanın kaynaklı dosyasını okuyorsun,
@@ -31,6 +33,21 @@ her yerde kurgu olarak etiketlenir. Hamle değerlendirmesi Stockfish'ten, yorum 
 ---
 
 ## Oyunda neler var
+
+### Öğren: Poyraz Dosyası
+
+Bir limana yapılan saldırının bir haftalık kurgu hikâyesi. **5 perde, 22 sahne, 168 kart.**
+
+- **Kısa kartlar.** Her bilgi 15-20 saniyede okunur, hemen ardından küçük bir soru gelir (eşleştir,
+  sırala, kayıtta şüpheliyi bul, sorguyu kur). Beş kartta bir mola, aralıklı tekrar ve kaynak bağlantısı.
+- **Konular.** Ağın dili, kimlik avı ve sosyal mühendislik, karanlık ağ, OSINT, Google operatörleri,
+  RSS ve Telegram botları, web açıkları, parola, kablosuz ağ, tünel, SOC, IOC, ATT&CK araştırması,
+  sinyal istihbaratı, hizmet engelleme, fidye ve rapor.
+- **Karakter özgürlüğü.** Her sahne bir kararla biter: siyah, gri ya da beyaz şapka. İtibar, kirli para ve
+  bıraktığın iz değişir; hikâyenin sonu buna göre yazılır. En iyi beyaz son, saldırganın yöntemini de öğreneni bekler.
+- **Alet dolabı.** 85 gerçek araç: hangi iş için, neden o ve savunmanın gördüğü iz. Saldırı araçlarında
+  kullanım komutu bilerek yoktur.
+- **Teknik gezgini ve defter.** ATT&CK'i taktik taktik gez; öğrendiğin her kart defterinde durur.
 
 ### Sefer
 
@@ -71,6 +88,7 @@ olmayan **6 devlet siber birimi** (Unit 8200 dahil).
      bu plana uyup uymadığı ölçülür.
    - **Alarm:** kazandıran bir an (mat ya da materyal) sezildiğinde süreli bir uyarı çıkar;
      çözüm söylenmez, hamleyi sen bulursun.
+   Bu soruların sıklığı oyunu başlatırken seçilir: sorma, ara sıra, sık.
 3. **Görev sonu değerlendirmesi:** oyundan ölçülen gerçekler ve açıkça "benzetme" diye
    işaretlenmiş satırlar (tahtadakinin grubun kayıtlı davranışına benzetilmesi).
 
@@ -222,7 +240,11 @@ Komut satırından da oyun aktarılıp profil çıkarılabilir; tüm komutlar i�
 ## Testler
 
 ```bash
-.venv/bin/python -m pytest -q --ignore=tests/test_ui.py
+.venv/bin/pip install -r requirements-dev.txt
+```
+
+```bash
+.venv/bin/python -m pytest -q -n 4 --dist loadfile --ignore=tests/test_ui.py
 ```
 
 ```bash
@@ -233,9 +255,9 @@ Komut satırından da oyun aktarılıp profil çıkarılabilir; tüm komutlar i�
 npm run smoke
 ```
 
-- Birinci komut Python test takımıdır: taktik regresyonları, API uçları, sefer, vaka
+- İlk komut test araçlarını kurar. İkincisi Python test takımıdır: taktik regresyonları, API uçları, sefer, vaka
   soruları (tek doğru cevabın veriyle sınanması), düşman verisi ve sözlük denetimleri.
-- İkincisi **arayüz denetimi**: denetleyiciyi (`web/static/qa/`) geçici veritabanı ve demo
+- Üçüncüsü **arayüz denetimi**: denetleyiciyi (`web/static/qa/`) geçici veritabanı ve demo
   verisiyle başlıksız Chrome'da koşturur; her ekranı 360–1440 px genişliklerde ve iki temada
   yatay taşma, adsız düğme, küçük dokunma hedefi, WCAG karşıtlığı, konsol hatası gibi
   sorunlar için tarar. "hata" düzeyi bulgu testi düşürür, rapor `data/ui-denetim.json`.
@@ -283,7 +305,7 @@ core/        satranç ve veri çekirdeği
              forecast.py, intent.py      tahmin ve plan beyanı
              openings.py, opening_tree.py açılış kitabı ve ağacı
              analyzer.py, annotate.py, tactics.py, features.py   analiz ve Türkçe yorum
-training/    campaign.py (sefer), cases.py (vaka soruları), path.py (patika),
+training/    academy.py, learn/ (Öğren hikâyesi, kartlar, araçlar), campaign.py (sefer), cases.py (vaka soruları), path.py (patika),
              puzzles.py, repertoire.py, srs.py (aralıklı tekrar)
 profiling/   db.py (SQLite), metrics.py, diagnose.py, intel.py, matrix.py
 ingest/      Lichess / Chess.com / PGN aktarımı
@@ -318,6 +340,7 @@ docs/        veri-kaynaklari.md
 | Dünya haritası | Sefer haritası (`web/static/data/world.json`, `tools/build-world-map.py` ile üretilir) | Kamu malı | [Natural Earth](https://www.naturalearthdata.com/), Made with Natural Earth |
 | IBM Plex yazı tipleri | Arayüz | SIL Open Font License 1.1 ([`web/static/fonts/OFL.txt`](web/static/fonts/OFL.txt)) | [IBM/plex](https://github.com/IBM/plex) |
 | cburnett taş seti | Tahta taşları (`web/static/pieces/`) | Colin M.L. Burnett. Wikimedia Commons'taki özgün eser GFDL 1.2+, CC BY-SA 3.0, BSD ve GPL 2+ lisanslarıyla yayımlanmış ("istediğin lisansı seçebilirsin"); lichess-org/lila GPLv2+ olarak listeler. Burada GPL sürüm 2 ya da sonrası ile kullanılır, GPL-3.0 metniyle dağıtılır | [Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces), [lila COPYING.md](https://github.com/lichess-org/lila/blob/master/COPYING.md) |
+| Chapter Zero, Alparslan Akyıldız | Öğren bölümünde konu kaynağı; metin alınmadı, kartlar kendi cümlelerimizle yazıldı ve kaynak gösterildi | CC BY-NC-ND 4.0 | [alparslanakyildiz/ChapterZero](https://github.com/alparslanakyildiz/ChapterZero) |
 | Lichess yaklaşımı | Kazanma olasılığı formülü ve hamle isabeti eğrisi | — | [lichess.org](https://lichess.org) |
 
 Sitede dağıtılan her üçüncü taraf bileşenin listesi ve lisans metinleri, derlemede

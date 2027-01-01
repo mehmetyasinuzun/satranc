@@ -22,7 +22,7 @@ def utcnow_minute() -> str:
     from profiling.db import utcnow
     return utcnow()[:16]
 
-VERSION = "2.0.0"
+VERSION = "1.0.0"
 DEMO_PGN = os.path.join(config.ROOT, "data", "demo", "demo_games.pgn")
 
 

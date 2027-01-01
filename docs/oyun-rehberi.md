@@ -1,8 +1,16 @@
 # Oyun rehberi: Nasıl oynanır
 
-Durum Odası'nda satranç tahtasında gerçek tehdit gruplarına karşı görev oynarsın. Bu rehber oyunun
+Durum Odası'nda siber istihbaratı sıfırdan öğrenir, öğrendiğini satranç tahtasında gerçek tehdit gruplarına karşı denersin. Bu rehber oyunun
 kurallarını ve ekranlarını anlatır. Aynı içerik oyundaki "Nasıl oynanır" sayfasının verisidir
 (`data/tutorial/how-to-play.json`); sayılar `data/campaign/campaign.json` ve kodla aynıdır.
+
+## Öğren: sıfırdan siber istihbarat
+
+Öğren'de tek bir hikâye var: Poyraz Liman'a yapılan kurgu bir saldırının bir haftası. Her bilgi yaklaşık 20 saniyelik bir karttır, hemen ardından küçük bir soru gelir; beş kartta bir mola verilir.
+
+Her sahne bir kararla biter. Siyah, gri ya da beyaz şapkayı seçebilirsin; itibarın, paran ve bıraktığın iz değişir, hikâyenin sonu buna göre yazılır.
+
+Yanlış bildiğin kart on dakika sonra, doğru bildiğin gittikçe uzayan aralıklarla geri gelir. Alet dolabında gerçek araçlar, hangi iş için ve neden kullanıldıklarıyla durur; saldırı araçlarının kullanım komutu bilerek verilmez.
 
 ## İlk görev, adım adım
 
@@ -105,6 +113,10 @@ Plan tamamlanınca ya da pozisyon değişip anlamını yitirince yeni bir plan s
 Senin sıranda kazandıran bir an (bir ya da iki hamlede mat, ya da materyal kazancı) varsa süreli bir alarm çıkar; çözüm söylenmez. İki alarm arasında en az sekiz hamlen geçer.
 
 Süre mat 1 için 30, mat 2 için 45, materyal için 40 saniyedir. Sefer görevlerinde zamanında bulursan 4 ya da 5 puan ve hızına göre 3 puana kadar ek kazanırsın; kaçırırsan 1 puan gider, geç bulmak puan değiştirmez. Seferin dışındaki görevlerde alarm puan getirmez.
+
+## Sorular oyunu ne kadar kessin?
+
+Oyunu başlatırken soru sıklığını sen seçersin. "Sorma" oyunu hiç kesmez, "Ara sıra" yalnızca önemli anlarda kısa bir soru getirir, "Sık" tahmin, plan ve alarmların hepsini açar. Varsayılanı Ayarlar'dan değiştirebilirsin.
 
 ## Puanlar
 

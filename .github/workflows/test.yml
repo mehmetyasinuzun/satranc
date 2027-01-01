@@ -1,0 +1,48 @@
+# Her gonderimde: kod denetimi, Python testleri, tarayici derlemesi ve duman testi.
+# Arayuz denetimi (tests/test_ui.py) ve e2e uzun surdugu icin yerelde kosulur; bkz. README "Testler".
+name: Testler
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: sudo apt-get update && sudo apt-get install -y stockfish
+      - run: echo "/usr/games" >> "$GITHUB_PATH"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m pytest -q -n 4 --dist loadfile --ignore=tests/test_ui.py
+
+  tarayici:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: .cache/vendor
+          key: vendor-${{ hashFiles('tools/build-web.mjs') }}
+      - run: npm ci
+      - run: npm run build
+      - run: npm run smoke
