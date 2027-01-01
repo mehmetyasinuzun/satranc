@@ -394,7 +394,6 @@ def _plan(key: str, title: str, score: float, why: list[str], steps: list[str], 
 
 def build(board: chess.Board, us: Optional[chess.Color] = None, pool: Any = None) -> dict[str, Any]:
     us = board.turn if us is None else us
-    them = not us
     king = king_report(board, us)
     ksq = chess.parse_square(king["square"]) if king else None
     tg = targets(board, us)

@@ -104,7 +104,7 @@ Plan tamamlanınca ya da pozisyon değişip anlamını yitirince yeni bir plan s
 
 Senin sıranda kazandıran bir an (bir ya da iki hamlede mat, ya da materyal kazancı) varsa süreli bir alarm çıkar; çözüm söylenmez. İki alarm arasında en az sekiz hamlen geçer.
 
-Süre mat 1 için 30, mat 2 için 45, materyal için 40 saniyedir. Zamanında bulursan 4 ya da 5 puan ve hızına göre 3 puana kadar ek kazanırsın; kaçırırsan 1 puan gider, geç bulmak puan değiştirmez.
+Süre mat 1 için 30, mat 2 için 45, materyal için 40 saniyedir. Sefer görevlerinde zamanında bulursan 4 ya da 5 puan ve hızına göre 3 puana kadar ek kazanırsın; kaçırırsan 1 puan gider, geç bulmak puan değiştirmez. Seferin dışındaki görevlerde alarm puan getirmez.
 
 ## Puanlar
 

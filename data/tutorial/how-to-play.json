@@ -51,7 +51,7 @@
   {"id": "alarm", "title": "Alarm", "screen": "oyna", "anchors": ["alarm"],
    "paragraphs": [
     "Senin sıranda kazandıran bir an (bir ya da iki hamlede mat, ya da materyal kazancı) varsa süreli bir alarm çıkar; çözüm söylenmez. İki alarm arasında en az sekiz hamlen geçer.",
-    "Süre mat 1 için 30, mat 2 için 45, materyal için 40 saniyedir. Zamanında bulursan 4 ya da 5 puan ve hızına göre 3 puana kadar ek kazanırsın; kaçırırsan 1 puan gider, geç bulmak puan değiştirmez."],
+    "Süre mat 1 için 30, mat 2 için 45, materyal için 40 saniyedir. Sefer görevlerinde zamanında bulursan 4 ya da 5 puan ve hızına göre 3 puana kadar ek kazanırsın; kaçırırsan 1 puan gider, geç bulmak puan değiştirmez. Seferin dışındaki görevlerde alarm puan getirmez."],
    "sources": ["data/campaign/campaign.json: alarm, economy.alarm", "training/campaign.py"]},
   {"id": "puan", "title": "Puanlar", "screen": "sefer", "anchors": ["cp-balance", "strip-balance", "purchase-bar"],
    "paragraphs": [

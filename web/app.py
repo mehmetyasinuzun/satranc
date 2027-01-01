@@ -102,6 +102,12 @@ async def value_error(request: Request, exc: ValueError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": str(exc) or "Geçersiz değer."})
 
 
+@app.exception_handler(OverflowError)
+async def overflow_error(request: Request, exc: OverflowError) -> JSONResponse:
+    # SQLite'in tamsayi sinirini asan kimlik: boyle bir kayit olamaz.
+    return JSONResponse(status_code=400, content={"detail": "Geçersiz kimlik."})
+
+
 @app.exception_handler(Exception)
 async def unexpected(request: Request, exc: Exception) -> JSONResponse:
     log.exception("beklenmeyen hata: %s %s", request.method, request.url.path)

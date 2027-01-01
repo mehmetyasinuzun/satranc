@@ -27,7 +27,7 @@ from typing import Any
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DEFAULTS: dict[str, Any] = {
-    "server": {"host": "127.0.0.1", "port": 8733},
+    "server": {"port": 8733},
     "database": {"path": os.path.join(ROOT, "data", "satranc.db")},
     "engine": {
         "path": None,
@@ -38,8 +38,6 @@ DEFAULTS: dict[str, Any] = {
     },
     "analysis": {
         "default_profile": "standard",
-        "import_profile": "scan",
-        "play_profile": "standard",
         # Ikinci gecis: sig analizde supheli gorunen hamleler bir kademe
         # daha derin yeniden aranir. Esik kazanma-olasiligi puanidir.
         "refine_threshold_wp": 4.0,
@@ -79,7 +77,6 @@ DEFAULTS: dict[str, Any] = {
     "srs": {
         "fast_ms": 8000,
         "slow_ms": 30000,
-        "new_per_day": 20,
         "relearn_minutes": 10,
     },
     "tablebase": {

@@ -95,10 +95,6 @@ def square_name(square: int) -> str:
     return chess.square_name(square)
 
 
-def piece_tr(piece_type: chess.PieceType) -> str:
-    return PIECE_NAMES_TR.get(piece_type, "tas")
-
-
 def flip_turn(board: chess.Board) -> chess.Board:
     """Sira hakkini karsi tarafa veren bir kopya (hareket kabiliyeti olcumu icin)."""
     probe = board.copy(stack=False)
@@ -143,14 +139,6 @@ def mobility(board: chess.Board, color: chess.Color) -> int:
     if board.turn == color:
         return board.legal_moves.count()
     return flip_turn(board).legal_moves.count()
-
-
-def controlled_squares(board: chess.Board, color: chess.Color) -> chess.SquareSet:
-    """Rengin saldirdigi tum kareler."""
-    squares = chess.SquareSet()
-    for square in chess.SquareSet(board.occupied_co[color]):
-        squares |= board.attacks(square)
-    return squares
 
 
 def attack_count(board: chess.Board, color: chess.Color, squares: list[int]) -> int:

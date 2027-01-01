@@ -149,7 +149,8 @@ def to_eval(board: chess.Board, data: dict[str, Any], prof: AnalysisProfile,
             break
         category = _FLIP.get(move.get("category"), move.get("category"))
         dtm = move.get("dtm")
-        value = _value(category, abs(dtm) + 1 if dtm else None)
+        # Mat eden hamlede kaynak uzaklik vermez (``dtm: null, checkmate: true``).
+        value = _mate(1) if move.get("checkmate") else _value(category, abs(dtm) + 1 if dtm is not None else None)
         if value is None:
             continue
         try:

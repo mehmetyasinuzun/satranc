@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import io
 import threading
 from typing import Any, Optional
 
@@ -13,12 +12,12 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
 from core import analyzer
-from core.annotate import CLASS_META, MoveClass
+from core.tactics import MOTIF_LABELS
 from core.engine import cp_for, cp_to_wp, format_cp, interactive_pool
 from ingest import pipeline
 from training import puzzles as puzzles_mod
 from web.deps import db, player_id
-from web.presenters import codename, enrich_move, game_row
+from web.presenters import enrich_move, game_row
 
 router = APIRouter(prefix="/api/games", tags=["games"])
 
@@ -46,7 +45,7 @@ def list_games(
     database = db()
     filters = {"color": color, "source": source, "opening_family": opening_family,
                "speed": speed, "result": result, "search": search,
-               "ids": [int(i) for i in ids.split(",") if i.strip().isdigit()] if ids else None}
+               "ids": [int(i) for i in ids.split(",") if i.strip().isdigit() and len(i.strip()) < 19] if ids else None}
     rows = database.list_games(pid, limit=limit, offset=offset, **filters)
     return {"total": database.count_games(pid, **filters),
             "all": database.count_games(pid),
@@ -264,7 +263,8 @@ def answer_exercise(game_id: int, ply: int, payload: ReviewAnswer,
                     side_to_move=move["color"], solution_uci=verified.solution_uci[0],
                     solution_san=verified.solution_san[0], solution_line=verified.solution_san,
                     solution_line_uci=verified.solution_uci, theme=verified.theme,
-                    theme_label=verified.theme, skill="tactics_offense",
+                    theme_label=MOTIF_LABELS.get(verified.theme, verified.theme),
+                    skill=(move.get("skills") or ["tactics_offense"])[0],
                     skills=",".join(move.get("skills") or []), difficulty=verified.difficulty,
                     played_uci=move["uci"], played_san=move["san"], cp_swing=int(verified.gap),
                     origin="missed")

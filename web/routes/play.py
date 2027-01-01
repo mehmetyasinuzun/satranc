@@ -28,6 +28,7 @@ from training import campaign as campaign_mod
 from training import puzzles as puzzles_mod
 from core.engine import format_cp, interactive_pool
 from ingest import pipeline
+from ingest.sources import fingerprint
 from web.deps import db, player_id
 from web.presenters import board_state, game_outcome, termination_tr
 from web.routes import adversaries, mission
@@ -39,10 +40,13 @@ _locks: dict[int, threading.Lock] = {}
 _locks_guard = threading.Lock()
 
 
-def _lock(live_id: int) -> threading.Lock:
-    """Ayni canli oyuna eszamanli iki hamle istegi hamle kaybettirmesin."""
+def _lock(live_id: int) -> threading.RLock:
+    """Ayni canli oyuna eszamanli iki hamle istegi hamle kaybettirmesin.
+
+    Yeniden girilebilir: satin alma kilidi tutarken ipucu kaydi ayni kilidi alir.
+    """
     with _locks_guard:
-        return _locks.setdefault(live_id, threading.Lock())
+        return _locks.setdefault(live_id, threading.RLock())
 
 
 def _now_ms() -> int:
@@ -61,11 +65,16 @@ class NewGameRequest(BaseModel):
     start_fen: Optional[str] = None
     assisted: bool = False
     adversary: Optional[str] = Field(default=None, max_length=80)
+    pace: str = Field(default="tam", pattern="^(akici|az|tam)$")
+
+
+class PaceRequest(BaseModel):
+    """Oyun ici soru sikligi: ``akici`` (oyun bolunmez), ``az`` ya da ``tam``."""
+    pace: str = Field(pattern="^(akici|az|tam)$")
 
 
 class MoveRequest(BaseModel):
     uci: str
-    client_ms: Optional[int] = None
 
 
 class ForecastRequest(BaseModel):
@@ -195,6 +204,7 @@ def _state(live: dict[str, Any], extra: Optional[dict[str, Any]] = None) -> dict
     if mission.is_mission(live):
         state["alarm"] = mission.public_alarm(live.get("alarm"), _now_ms()) if live.get("status") == "active" else None
         block: dict[str, Any] = {
+            "pace": mission.pace(live),
             "forecast_pending": live.get("forecast_pending"),
             "forecast_line": live.get("forecast_line"),
             "forecasts": list(live.get("forecasts") or []),
@@ -486,6 +496,7 @@ def new_game(payload: NewGameRequest, pid: int = Depends(player_id)) -> dict[str
         start_fen=payload.start_fen, mode=payload.mode, opening_goal=opening_goal,
         goal_uci=goal_uci, base_ms=base_ms, inc_ms=payload.inc_sec * 1000 if base_ms else None,
         assisted=payload.assisted or bool(payload.start_fen), adversary_id=actor_id,
+        pace=payload.pace,
     )
     live = database.get_live_game(live_id, pid)
     try:
@@ -521,7 +532,6 @@ def _engine_turn(database: Any, live: dict[str, Any], board: chess.Board, moves:
     bitirilir; motorun hamlesi oynanmamis sayilir.
     """
     user = mission.user_color(live)
-    user_key = "white_ms" if user == chess.WHITE else "black_ms"
     engine_key = "black_ms" if user == chess.WHITE else "white_ms"
     timed = _timed(live)
     if game_outcome(board) is not None:
@@ -598,7 +608,7 @@ def _raise_alarm(database: Any, live_id: int) -> None:
 
 def _alarm_move(database: Any, live: dict[str, Any], board: chess.Board, move: chess.Move,
                 fields: dict[str, Any]) -> Optional[dict[str, Any]]:
-    """Alarm acikken oynanan hamleyi notlar; puani deftere yazar, alarmi kapatir."""
+    """Alarm acikken oynanan hamleyi notlar, alarmi kapatir. Puan hamle kaydedilince yazilir (``_alarm_points``)."""
     alarm = live.get("alarm")
     if not alarm:
         return None
@@ -607,14 +617,24 @@ def _alarm_move(database: Any, live: dict[str, Any], board: chess.Board, move: c
         return None  # eskimis alarm (geri alma vb.)
     hinted = (board.ply() + 1) in (live.get("hints") or [])
     result = mission.resolve_alarm(alarm, move, _now_ms(), hinted)
-    if result["intel_delta"]:
-        row = campaign_mod.post(database, int(live["player_id"]), result["intel_delta"],
-                                f"Alarm ({alarm['kind_tr']}): {'bulundu' if result['solved'] else 'kaçırıldı'}",
-                                "alarm", mission_key=live.get("campaign_mission"), live_id=int(live["id"]))
-        result["intel_delta"], result["intel_balance"] = row["delta"], row["balance"]
+    if not live.get("campaign_mission"):
+        # Puan yalnizca seferde: serbest gorevde geri alma ve ozel konum alarmi sinirsiz yineleyebilir.
+        result["intel_delta"] = None
+    result["kind_tr"] = alarm["kind_tr"]
     fields["alarms"] = [*(live.get("alarms") or []),
-                        {k: result[k] for k in ("index", "kind", "detail", "solved", "in_time", "intel_delta")}]
+                        {k: result[k] for k in ("index", "kind", "detail", "solved", "in_time", "intel_delta", "solution_san")}]
     return result
+
+
+def _alarm_points(database: Any, live: dict[str, Any], result: Optional[dict[str, Any]]) -> None:
+    """Notlanan alarmin puanini deftere yazar. Hamle saklandiktan sonra cagrilir: hata verip
+    yinelenen bir hamle puani ikinci kez yazdirmasin."""
+    if not result or not result["intel_delta"]:
+        return
+    row = campaign_mod.post(database, int(live["player_id"]), result["intel_delta"],
+                            f"Alarm ({result['kind_tr']}): {'bulundu' if result['solved'] else 'kaçırıldı'}",
+                            "alarm", mission_key=live.get("campaign_mission"), live_id=int(live["id"]))
+    result["intel_delta"], result["intel_balance"] = row["delta"], row["balance"]
 
 
 def _intel_points(database: Any, live: dict[str, Any], result: Optional[dict[str, Any]]) -> None:
@@ -707,6 +727,7 @@ def play_move(live_id: int, payload: MoveRequest, pid: int = Depends(player_id))
             fields["move_times"] = times
             fields["turn_started"] = None
             database.update_live_game(live_id, **fields)
+            _alarm_points(database, live, alarm_result)
             extra["forecast_prompt"] = prompt
             if gambit_report:
                 extra["gambit"] = {**gambit_report, "accepted": None}
@@ -716,8 +737,10 @@ def play_move(live_id: int, payload: MoveRequest, pid: int = Depends(player_id))
         engine_move, source, engine_flagged = _engine_turn(database, live, board, moves, times, fields, style_info)
         extra["engine_style"] = style_info.get("style")
         if engine_flagged:
+            _alarm_points(database, live, alarm_result)
             return _state(database.get_live_game(live_id, pid), {**extra, "engine_flagged": True})
         line_result = _store_turn(database, live, board, moves, times, fields)
+        _alarm_points(database, live, alarm_result)
         extra.update(engine_move=engine_move.uci() if engine_move else None, engine_source=source)
         if line_result:
             extra["forecast_line_result"] = line_result
@@ -830,25 +853,30 @@ def continue_overtime(live_id: int, pid: int = Depends(player_id)) -> dict[str, 
         return _state(live, {"continued": True, **extra})
 
 
+def settle_flag(database: Any, live: dict[str, Any]) -> dict[str, Any]:
+    """Saati bitmis oyunu sureden kapatir ve guncel kaydi doner (kilit altinda cagrilir).
+
+    Oyunu degistiren her uc bunu once cagirir: ikinci bir sekme, dusmus bayragi geri alma,
+    ek sure ya da erken bitirmeyle gecersiz kilamaz.
+    """
+    board, _ = _board(live)
+    clocks = _clocks(live, board)
+    if live.get("status") != "active" or not clocks or not clocks["running"] or clocks[f"{clocks['running']}_ms"] > 0:
+        return live
+    loser = chess.WHITE if clocks["running"] == "white" else chess.BLACK
+    result = "0-1" if loser == chess.WHITE else "1-0"
+    if board.has_insufficient_material(not loser):
+        result = "1/2-1/2"
+    _close(database, live, result, "Süre bitti", **{f"{clocks['running']}_ms": 0})
+    return database.get_live_game(live["id"], live["player_id"])
+
+
 @router.post("/{live_id}/flag")
 def flag(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     """Istemci saati sifira indiginde sunucu dogrular."""
     database = db()
     with _lock(live_id):
-        live = _get_live(pid, live_id)
-        board, _ = _board(live)
-        clocks = _clocks(live, board)
-        if live.get("status") == "active" and clocks and clocks["running"]:
-            remaining = clocks[f"{clocks['running']}_ms"]
-            if remaining <= 0:
-                loser = chess.WHITE if clocks["running"] == "white" else chess.BLACK
-                result = "0-1" if loser == chess.WHITE else "1-0"
-                if board.has_insufficient_material(not loser):
-                    result = "1/2-1/2"
-                database.update_live_game(live_id, status="finished", result=result,
-                                          termination="Süre bitti", turn_started=None,
-                                          **{f"{clocks['running']}_ms": 0})
-        return _state(database.get_live_game(live_id, pid))
+        return _state(settle_flag(database, _get_live(pid, live_id)))
 
 
 CAMPAIGN_PAID = "Sefer görevinde ipucu ve plan istihbarat puanıyla alınır (/api/campaign/purchase)."
@@ -921,7 +949,7 @@ def _record_hint(database: Any, live_id: int, pid: int, ply: int) -> list[int]:
 def takeback(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     database = db()
     with _lock(live_id):
-        live = _get_live(pid, live_id)
+        live = settle_flag(database, _get_live(pid, live_id))
         if live.get("status") != "active":
             raise HTTPException(400, "Bitmiş oyunda geri alınamaz.")
         if live.get("campaign_mission"):
@@ -929,6 +957,8 @@ def takeback(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
         board, moves = _board(live)
         user = chess.WHITE if live["user_color"] == "white" else chess.BLACK
         keep = list(moves)
+        if not moves:
+            raise HTTPException(400, "Geri alınacak bir hamlen yok.")
         times = list(live.get("move_times") or [])
         # Kullanicinin son hamlesine kadar geri al (motorun cevabi dahil).
         while keep:
@@ -963,11 +993,29 @@ def takeback(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
         return _state(live, {"took_back": True, **extra})
 
 
+@router.post("/{live_id}/pace")
+def set_pace(live_id: int, payload: PaceRequest, pid: int = Depends(player_id)) -> dict[str, Any]:
+    """Suren gorevde soru sikligini degistirir; ``akici`` acik alarmi da kaldirir.
+
+    Bekleyen tahmin sorusu burada kapanmaz (dusmanin hamlesi ona bagli): istemci once soruyu gecer.
+    """
+    database = db()
+    with _lock(live_id):
+        live = _get_live(pid, live_id)
+        if live.get("status") != "active" or not mission.is_mission(live):
+            raise HTTPException(400, "Soru sıklığı yalnızca süren bir görevde değişir.")
+        fields: dict[str, Any] = {"pace": payload.pace}
+        if payload.pace == "akici" and live.get("alarm"):
+            fields["alarm"] = None
+        database.update_live_game(live_id, **fields)
+        return _state(database.get_live_game(live_id, pid))
+
+
 @router.post("/{live_id}/resign")
 def resign(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
     database = db()
     with _lock(live_id):
-        live = _get_live(pid, live_id)
+        live = settle_flag(database, _get_live(pid, live_id))
         board, _ = _board(live)
         if live.get("status") != "active" or game_outcome(board) is not None:
             raise HTTPException(400, "Bu oyun zaten bitti; terk edilemez.")
@@ -1042,8 +1090,15 @@ def live_pgn(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
 
 @router.post("/{live_id}/finish")
 def finish(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
+    # Okuma, kapatma ve is acma tek kilit altinda: motorun mat hamlesiyle yarisan bir istek gercek
+    # sonucu "yarida" diye ezmesin, es zamanli iki istek iki analiz baslatmasin.
+    with _lock(live_id):
+        return _finish(live_id, pid)
+
+
+def _finish(live_id: int, pid: int) -> dict[str, Any]:
     database = db()
-    live = _get_live(pid, live_id)
+    live = settle_flag(database, _get_live(pid, live_id))
     board, moves = _board(live)
     reanalyze_id: Optional[int] = None
     if live.get("game_id"):
@@ -1052,8 +1107,7 @@ def finish(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
         if (stored is None or live.get("overtime_ply") is None
                 or int(stored["ply_count"] or 0) >= len(moves)):
             if live.get("status") == "active":
-                with _lock(live_id):
-                    _close(database, live, "*", "Yarıda bırakıldı")
+                _close(database, live, "*", "Yarıda bırakıldı")
             return {"game_id": live["game_id"], "already_analyzed": True}
         reanalyze_id = int(live["game_id"])
     if len(moves) < 4:
@@ -1064,25 +1118,26 @@ def finish(live_id: int, pid: int = Depends(player_id)) -> dict[str, Any]:
         return {"job": existing.to_dict()}
     if live.get("status") == "active":
         outcome = game_outcome(board)
-        with _lock(live_id):
-            _close(database, live, outcome.result() if outcome else "*",
-                   termination_tr(outcome) if outcome else "Yarıda bırakıldı")
+        _close(database, live, outcome.result() if outcome else "*",
+               termination_tr(outcome) if outcome else "Yarıda bırakıldı")
         live = database.get_live_game(live_id, pid)
     player = database.get_player(pid)
     game = _pgn_for(live, player["name"], player["rating_estimate"])
     user_color = chess.WHITE if live["user_color"] == "white" else chess.BLACK
+    generation = database.generation
     job = manager.create(pid, "finish", f"Oyun analizi · {len(moves)} yarım hamle", source=str(live_id))
 
     def work(j: pipeline.Job) -> dict[str, Any]:
         j.message = "Her pozisyon analiz ediliyor…"
         report = analyzer.analyze_game(game, profile="standard", source="play",
-                                       source_id=f"play:{live_id}", stop=j.stop,
+                                       source_id=f"play:{live_id}#{fingerprint(game)}", stop=j.stop,
                                        progress=lambda c, t: j.report(c, t, "pozisyon"))
         game_id = database.insert_report(
             pid, report, user_color, assisted=bool(live.get("assisted")),
             hints_used=len(live.get("hints") or []), live_id=live_id,
             hinted_plies=live.get("hints") or [], game_id=reanalyze_id,
             overtime_ply=live.get("overtime_ply"), adversary_id=live.get("adversary_id"),
+            generation=generation,
         )
         database.update_live_game(live_id, game_id=game_id)
         # Oyun sonrasi istihbarat dongusu: gunluk anlik goruntu + bu oyundan bulmaca.

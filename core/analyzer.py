@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import io
 import threading
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import dataclass, field
-from typing import Callable, Iterable, Optional, Sequence
+from typing import Callable, Optional, Sequence
 
 import chess
 import chess.pgn
@@ -25,11 +25,9 @@ from . import features as feat
 from . import openings
 from .turkish import decimal
 from .annotate import (
-    CLASS_META,
     AnnotatedMove,
     MoveClass,
     annotate_move,
-    move_accuracy,
 )
 from .annotate import CRITICAL_GAP
 from .engine import (
@@ -39,7 +37,6 @@ from .engine import (
     cp_for,
     cp_to_wp,
     deeper,
-    format_cp,
     get_profile,
     is_mate_score,
     shared_pool,
@@ -179,17 +176,6 @@ class GameReport:
     def moves_for(self, color: chess.Color) -> list[AnnotatedMove]:
         return [m for m in self.moves if m.color == color]
 
-    def player_color(self, username: str) -> Optional[chess.Color]:
-        """Kullanici adina gore rengi bulur."""
-        needle = username.strip().lower()
-        if not needle:
-            return None
-        if self.white.lower() == needle:
-            return chess.WHITE
-        if self.black.lower() == needle:
-            return chess.BLACK
-        return None
-
     def result_for(self, color: chess.Color) -> Optional[float]:
         """Rengin sonucu: 1.0 kazanc, 0.5 beraberlik, 0.0 kayip."""
         if self.result == "1-0":
@@ -232,14 +218,6 @@ class GameReport:
 # ---------------------------------------------------------------------------
 # PGN yardimcilari
 # ---------------------------------------------------------------------------
-
-def parse_time_control(value: Optional[str]) -> tuple[Optional[int], int]:
-    """'300+3' -> (300, 3). Canli olmayan (yazismali, sinirsiz) -> (None, 0)."""
-    tc = timecontrol.parse(value)
-    if tc.kind != "live":
-        return None, 0
-    return tc.base, tc.inc
-
 
 def _header_int(headers: dict[str, str], key: str) -> Optional[int]:
     raw = headers.get(key)
@@ -528,20 +506,6 @@ def _aggregate(report: GameReport) -> None:
 # ---------------------------------------------------------------------------
 # Kolaylik fonksiyonlari
 # ---------------------------------------------------------------------------
-
-
-def analyze_pgn(
-    pgn_text: str,
-    pool: Optional[EnginePool] = None,
-    profile: AnalysisProfile | str = "standard",
-    progress: Optional[Callable[[int, int], None]] = None,
-    source: str = "manual",
-) -> list[GameReport]:
-    """PGN metnindeki tum oyunlari analiz eder."""
-    return [
-        analyze_game(game, pool=pool, profile=profile, progress=progress, source=source)
-        for game in read_games(pgn_text)
-    ]
 
 
 def analyze_moves(

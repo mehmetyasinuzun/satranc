@@ -54,7 +54,7 @@ def resolve_player(database: Database, header_id: Optional[str], slug: Optional[
             pid = int(header_id)
         except ValueError:
             pid = -1
-        if database.get_player(pid) is not None:
+        if abs(pid) < 2**63 and database.get_player(pid) is not None:
             return pid
         # Silinmis/bilinmeyen profil kimligi baska bir profile sessizce dusmesin.
         return None

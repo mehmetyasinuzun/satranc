@@ -4,6 +4,7 @@
 
 import { store } from "./store.js";
 import { hotkeys } from "./hotkeys.js";
+import { closeLayers } from "../ui/overlays.js";
 import { viewTransition } from "../ui/motion.js";
 
 const VIEWS = {
@@ -25,14 +26,21 @@ const VIEWS = {
   rehber: () => import("../views/howto.js"),
 };
 
-let current = { name: null, module: null, el: null, key: null };
+// mounting: gorunumun suren kurulumu ya da guncellemesi (bitince null).
+let current = { name: null, module: null, el: null, key: null, mounting: null };
 let root = null;
-let busy = false;
+let token = 0;
+// Terk edilmis ama hala veri bekleyen kurulumlar: modul -> soz. Ayni gorunume donulurse once bu biter,
+// yoksa eski kurulum yeni ekranin durumunu ezerdi.
+const leftovers = new Map();
+const LEFTOVER_WAIT = 8000;
 
 export function parseHash(hash = location.hash) {
   const raw = hash.replace(/^#\/?/, "");
   const [pathPart, queryPart = ""] = raw.split("?");
-  const segments = pathPart.split("/").filter(Boolean).map(decodeURIComponent);
+  const segments = pathPart.split("/").filter(Boolean).map((part) => {
+    try { return decodeURIComponent(part); } catch { return part; } // elle bozulmus adres bos ekran acmasin
+  });
   let slug = null;
   if (segments[0]?.startsWith("@")) slug = segments.shift().slice(1);
   const view = segments.shift() || "pano";
@@ -61,6 +69,11 @@ export function navigate(view, args = [], query = {}, { replace = false } = {}) 
   }
 }
 
+/** Adresi gecmise yazmadan ve ekrani yeniden kurmadan degistirir. */
+export function replaceHash(view, args = [], query = {}) {
+  history.replaceState(null, "", href(view, args, query));
+}
+
 /** Gorunum icinde ply gibi kucuk degisiklikler: gecmisi kirletmez. */
 export function replaceQuery(query) {
   const parsed = parseHash();
@@ -68,74 +81,129 @@ export function replaceQuery(query) {
   history.replaceState(null, "", next);
 }
 
+function settle(promise, limit) {
+  return Promise.race([promise.catch(() => {}), new Promise((done) => setTimeout(done, limit))]);
+}
+
+/** Kurulum hatasi: eski ekran yeni adreste kalmaz, ne oldugu ve cikis yolu soylenir. */
+function showError(el, error) {
+  console.error(error);
+  const retry = document.createElement("button");
+  retry.className = "btn primary";
+  retry.textContent = "Yeniden dene";
+  retry.addEventListener("click", () => remount());
+  const box = document.createElement("div");
+  box.className = "empty";
+  box.setAttribute("role", "alert");
+  const title = document.createElement("p");
+  title.className = "prose";
+  title.textContent = "Bu bölüm açılamadı.";
+  const detail = document.createElement("p");
+  detail.className = "small faint";
+  detail.textContent = error?.message || "Bilinmeyen hata.";
+  box.append(title, detail, retry);
+  el.replaceChildren(box);
+}
+
+/** Suren is bitince: gorunum bu arada terk edildiyse geriye sayac, dinleyici birakmamasi saglanir. */
+function track(owner, promise) {
+  const run = Promise.resolve(promise).catch((error) => {
+    if (current === owner) showError(owner.el, error);
+  });
+  owner.mounting = run;
+  run.then(() => {
+    if (owner.mounting === run) owner.mounting = null;
+    if (current !== owner && leftovers.get(owner.module) === run) {
+      leftovers.delete(owner.module);
+      if (current.module !== owner.module) unmount(owner);
+    }
+  });
+  return run;
+}
+
+function unmount(view) {
+  try { view.module?.unmount?.(); } catch (error) { console.error(error); }
+}
+
+function markRail(view) {
+  document.querySelectorAll(".rail a").forEach((a) => {
+    a.classList.toggle("active", a.dataset.view === view);
+    if (a.dataset.view === view) {
+      a.setAttribute("aria-current", "page");
+      if (matchMedia("(max-width: 839px)").matches) a.scrollIntoView({ inline: "center", block: "nearest" });
+    } else a.removeAttribute("aria-current");
+  });
+  document.dispatchEvent(new CustomEvent("route:active", { detail: view }));
+}
+
+/**
+ * Adresteki gorunumu acar. Veri yuklemesi gezinmeyi bekletmez: yavas ya da takilan bir istek surerken
+ * baska bolume gecilebilir; son gezinme gecerlidir (token).
+ */
 export async function route() {
-  if (busy) {
-    queued = true;
+  const mine = ++token;
+  const parsed = parseHash();
+  const key = `${parsed.view}/${parsed.args.join("/")}`;
+  store.set("route", parsed);
+
+  if (current.name === parsed.view && current.module?.update) {
+    const owner = current;
+    if (owner.mounting) await owner.mounting; // ayni gorunumun kurulumu bitmeden guncellenmez
+    if (mine !== token || current !== owner) return;
+    const changed = key !== owner.key;
+    owner.key = key;
+    await track(owner, (async () => owner.module.update(parsed.args, parsed.query, changed))());
     return;
   }
-  busy = true;
+
+  let module = null;
+  let failure = null;
   try {
-    const parsed = parseHash();
-    const key = `${parsed.view}/${parsed.args.join("/")}`;
-    store.set("route", parsed);
-    if (current.name === parsed.view && current.module?.update) {
-      await current.module.update(parsed.args, parsed.query, key !== current.key);
-      current.key = key;
-      return;
-    }
-    const loader = VIEWS[parsed.view];
-    const module = await loader();
-    // Gecis yalnizca DOM degisimini sarar; veri yuklemesi gecisin DISINDA surer.
-    // Aksi halde tarayici gecis bitene (veri gelene) kadar ekrani boyamaz: iskelet
-    // gorunmez, eski sayfa donmus kalir.
-    let mounting = null;
-    const swap = () => {
-      if (current.module?.unmount) {
-        try { current.module.unmount(); } catch (error) { console.error(error); }
-      }
-      hotkeys.setScope(parsed.view);
-      root.replaceChildren();
-      const el = document.createElement("div");
-      el.className = `view view-${parsed.view}`;
-      root.appendChild(el);
-      current = { name: parsed.view, module, el, key };
-      root.scrollTo({ top: 0, behavior: "instant" });
-      mounting = module.mount(el, parsed.args, parsed.query);
-    };
-    await viewTransition(swap);
-    await mounting;
-    document.querySelectorAll(".rail a").forEach((a) => {
-      a.classList.toggle("active", a.dataset.view === parsed.view);
-      if (a.dataset.view === parsed.view) {
-        a.setAttribute("aria-current", "page");
-        if (matchMedia("(max-width: 839px)").matches) a.scrollIntoView({ inline: "center", block: "nearest" });
-      } else a.removeAttribute("aria-current");
-    });
-    document.dispatchEvent(new CustomEvent("route:active", { detail: parsed.view }));
+    module = await VIEWS[parsed.view]();
   } catch (error) {
-    console.error(error);
-    store.set("routeError", error);
-  } finally {
-    busy = false;
-    if (queued) {
-      queued = false;
-      route();
-    }
+    failure = error;
   }
+  if (module && leftovers.has(module)) await settle(leftovers.get(module), LEFTOVER_WAIT);
+  if (mine !== token) return;
+
+  const leaving = current;
+  if (leaving.mounting) leftovers.set(leaving.module, leaving.mounting);
+  const el = document.createElement("div");
+  el.className = `view view-${parsed.view}`;
+  const owner = { name: failure ? null : parsed.view, module, el, key, mounting: null };
+  // Gecis yalnizca DOM degisimini sarar; veri yuklemesi gecisin DISINDA surer.
+  let mounting = null;
+  await viewTransition(() => {
+    unmount(leaving);
+    if (leaving.name && leaving.name !== parsed.view) closeLayers();
+    hotkeys.setScope(parsed.view);
+    current = owner;
+    root.replaceChildren(el);
+    root.scrollTo({ top: 0, behavior: "instant" });
+    if (failure) showError(el, failure);
+    else mounting = track(owner, (async () => module.mount(el, parsed.args, parsed.query))());
+  });
+  markRail(parsed.view);
+  await mounting;
 }
-let queued = false;
 
 export function startRouter(container) {
   root = container;
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => {
+    // Geri tusu baska bir profilin adresine donebilir: profil de onunla degisir.
+    const { slug } = parseHash();
+    if (slug && slug !== store.get("profile")?.slug && onProfile) onProfile(slug);
+    else route();
+  });
   route();
 }
 
-export function currentView() {
-  return current;
+let onProfile = null;
+export function setProfileHandler(fn) {
+  onProfile = fn;
 }
 
 export function remount() {
-  current = { name: null, module: current.module, el: null, key: null };
+  current = { ...current, name: null };
   return route();
 }

@@ -14,7 +14,7 @@ import re
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Iterable, Iterator, Optional, Sequence
+from typing import Optional, Sequence
 
 import chess
 import chess.pgn
@@ -251,6 +251,8 @@ def fetch_chesscom(
     wanted_classes = (
         {class_map[s] for s in speeds if s in class_map} if speeds else None
     )
+    if wanted_classes is not None and not wanted_classes:
+        raise SourceError("Chess.com'da klasik hız kategorisi yok. Kurşun, yıldırım ya da hızlı seç.")
 
     try:
         with httpx.Client(timeout=timeout, follow_redirects=True) as client:
@@ -294,7 +296,7 @@ def fetch_chesscom(
                     if rated_only and not entry.get("rated"):
                         skipped += 1
                         continue
-                    if wanted_classes and entry.get("time_class") not in wanted_classes:
+                    if wanted_classes is not None and entry.get("time_class") not in wanted_classes:
                         skipped += 1
                         continue
                     pgn_text = entry.get("pgn")
@@ -345,10 +347,17 @@ def fetch_pgn_text(
     """
     if not pgn_text.strip():
         raise SourceError("PGN metni boş.")
-    all_games = read_games(pgn_text, limit=max_games)
+    all_games = read_games(pgn_text, limit=max_games + 1)
     if not all_games:
         raise SourceError("PGN içinde geçerli oyun bulunamadı.")
+    truncated = len(all_games) > max_games
+    all_games = all_games[:max_games]
+    limit_note = f"Dosya uzun: yalnızca ilk {max_games} oyun okundu. Kalanı ayrı bir dosyayla aktar." if truncated else None
     kept, skipped = _filter_games(all_games, username, min_plies)
+    if not kept and username and any(plays_in(g, username) is not None for g in all_games):
+        # Ad dogru; oyunlar baska nedenle elendi.
+        return FetchResult(games=[], source="pgn", username=username, skipped_variant=skipped, raw_count=len(all_games),
+                           note=f"Oyunlar alınmadı: {min_plies} yarım hamleden kısa ya da standart satranç değil.")
     if not kept and username:
         # Kullanici adi eslesmedi; renk secimini cagirana birak.
         kept, skipped = _filter_games(all_games, None, min_plies)
@@ -360,7 +369,7 @@ def fetch_pgn_text(
             raw_count=len(all_games),
             note=(
                 f"'{username}' adı PGN başlıklarında bulunamadı; "
-                f"oyunlar renk seçimiyle alındı."
+                f"oyunlar renk seçimiyle alındı." + (f" {limit_note}" if limit_note else "")
             ),
         )
     return FetchResult(
@@ -369,6 +378,7 @@ def fetch_pgn_text(
         username=username or "",
         skipped_variant=skipped,
         raw_count=len(all_games),
+        note=limit_note,
     )
 
 

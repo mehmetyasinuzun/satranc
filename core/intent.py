@@ -86,6 +86,13 @@ def _move(board: chess.Board, move: Any) -> chess.Move:
     return move
 
 
+#: Hedef turunun olculebilmesi icin zorunlu alanlari.
+_REQUIRED: dict[str, tuple[str, ...]] = {
+    "press": ("square",), "outpost": ("square",), "file": ("file",), "lever": ("from", "to"),
+    "develop": ("squares",), "zone": ("squares",), "passer": ("file",),
+}
+
+
 def _declared(declared: Any) -> dict[str, Any]:
     if not isinstance(declared, dict):
         raise ValueError("Beyan edilen plan bir sözlük olmalı.")
@@ -107,6 +114,10 @@ def _declared(declared: Any) -> dict[str, Any]:
             _file(goal["file"])
         for name in goal.get("pawn_files", []):
             _file(name)
+        needed = (*_REQUIRED.get(goal["type"], ()), *(("king_file",) if goal.get("kind") == "king" else ()))
+        missing = [key for key in needed if key not in goal]
+        if missing:
+            raise ValueError(f"Planın hedefi eksik: {', '.join(missing)}. Seçenekler listesinden bir plan beyan et.")
     except (TypeError, AttributeError):
         raise ValueError("Planın hedef alanları bozuk.") from None
     return goal

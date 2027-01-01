@@ -409,6 +409,7 @@ def test_alarm_mate_found_in_time_pays(client, ph):
     assert "solutions" not in alarm and "best_san" not in alarm  # cevap gizli
     reloaded = client.get(f"/api/play/{lid}", headers=ph).json()["alarm"]
     assert reloaded["raised_at"] == alarm["raised_at"] and reloaded["remaining_ms"] <= alarm["remaining_ms"]
+    pdb.get_db().update_live_game(lid, campaign_mission="tr-01-g1041")  # puan yalnizca seferde
     st = client.post(f"/api/play/{lid}/move", json={"uci": "a1a8"}, headers=ph).json()
     result = st["alarm_result"]
     assert result["solved"] is True and result["in_time"] is True and result["detail"] == "mate1"
@@ -422,7 +423,7 @@ def test_alarm_missed_costs_and_rate_limit(client, ph):
     assert st["alarm"]["kind"] == "material"
     st = client.post(f"/api/play/{lid}/move", json={"uci": "b1c3"}, headers=ph).json()
     result = st["alarm_result"]
-    assert result["solved"] is False and result["intel_delta"] == -1 and "Nxh4" in result["explanation"]
+    assert result["solved"] is False and result["intel_delta"] is None and "Nxh4" in result["explanation"]
     if st["mission"]["forecast_pending"]:
         st = client.post(f"/api/play/{lid}/forecast", json={"skip": True}, headers=ph).json()
     # Iki alarm arka arkaya gelmez: en az 8 oyuncu hamlesi araligi.

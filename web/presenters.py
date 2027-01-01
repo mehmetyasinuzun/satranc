@@ -110,7 +110,7 @@ def enrich_move(move: dict[str, Any], viewer_is_user: Optional[bool] = None) -> 
     try:
         symbol, label, is_error, color = CLASS_META[MoveClass(raw_class)]
     except (ValueError, KeyError):
-        symbol, label, is_error, color = "·", raw_class, False, "#A3ACB5"
+        symbol, label, is_error, _color = "·", raw_class, False, "#A3ACB5"
     move["symbol"] = symbol
     move["class_label"] = label
     move["is_error"] = is_error

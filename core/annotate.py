@@ -35,7 +35,7 @@ from .engine import (
     mate_distance,
 )
 from .skills import dimension_name
-from .tactics import MOTIFS, Motif
+from .tactics import Motif
 from .turkish import join_and, ply_label
 
 # ---------------------------------------------------------------------------
@@ -606,10 +606,6 @@ def render_comment(move: Any, viewer: str = "self") -> str:
 
 
 # Geriye donuk uyumluluk
-def build_comment(move: AnnotatedMove) -> str:
-    return render_comment(move.to_dict(), viewer="neutral")
-
-
 # ---------------------------------------------------------------------------
 # Ana yorumlama fonksiyonu
 # ---------------------------------------------------------------------------

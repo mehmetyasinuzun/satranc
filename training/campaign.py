@@ -1041,7 +1041,8 @@ def settle(database: Any, live: dict[str, Any]) -> Optional[dict[str, Any]]:
         delta = reward if first_win else int(round(reward * float(economy["repeat_win_share"])))
         reason = f"{m['title']}: zafer" + ("" if first_win else " (tekrar)")
     elif outcome == "draw":
-        delta = int(round(reward * float(economy["draw_share"]))) if not int(previous.get("wins") or 0) else 0
+        delta = int(round(reward * float(economy["draw_share"]))) if not int(previous.get("wins") or 0) and not int(previous.get("draws") or 0) else 0
+        # Beraberlik payi gorev basina bir kez: ust uste beraberlik, tekrar kazanmaktan karli olmasin.
         reason = f"{m['title']}: berabere"
     else:
         delta = -int(economy["loss"])

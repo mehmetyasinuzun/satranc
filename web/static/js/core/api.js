@@ -132,15 +132,28 @@ export function watchJob(jobId, onUpdate, { interval = 700 } = {}) {
   let failures = 0;
   const tick = async () => {
     if (stopped) return;
+    let job = null;
     try {
-      const job = await api.get(`/api/jobs/${jobId}`);
+      job = await api.get(`/api/jobs/${jobId}`);
       failures = 0;
-      onUpdate(job);
-      store.set("jobTick", { id: jobId, job });
-      if (["done", "error", "cancelled"].includes(job.status)) return;
     } catch (error) {
       failures += 1;
-      if (failures > 20) return;
+      // Is kaybolduysa (sunucu yeniden basladi) ya da baglanti geri gelmediyse sessizce donup kalmaz.
+      if (error.status === 404 || failures > 20) {
+        onUpdate({ id: jobId, status: "error", error: error.status === 404
+          ? "İş artık bulunamıyor. Sunucu yeniden başlamış olabilir; işlemi tekrar başlat."
+          : "İşin durumu alınamıyor." });
+        return;
+      }
+    }
+    if (stopped) return;
+    if (job) {
+      // Cagiranin hatasi baglanti hatasi sayilmaz: yoksa ayni sonuc bildirimi tekrar tekrar gelirdi.
+      const finished = ["done", "error", "cancelled"].includes(job.status);
+      if (!finished) setTimeout(tick, interval);
+      onUpdate(job);
+      store.set("jobTick", { id: jobId, job });
+      return;
     }
     setTimeout(tick, interval);
   };

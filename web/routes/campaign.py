@@ -6,6 +6,7 @@ Model ve kurallar ``training.campaign``; oyunun kendisi ``web.routes.play``
 
 from __future__ import annotations
 
+import threading
 from typing import Any, Optional
 
 import chess
@@ -22,11 +23,21 @@ router = APIRouter(prefix="/api/campaign", tags=["campaign"])
 class StartRequest(BaseModel):
     """``restore``: gorev baslamadan eksik taslarindan birini (en degerlisini) puanla geri al."""
     restore: bool = False
+    pace: str = Field(default="tam", pattern="^(akici|az|tam)$")
 
 
 class PurchaseRequest(BaseModel):
     item: str = Field(pattern="^(hint|plan|time)$")
     live_id: int
+
+
+_start_locks: dict[int, threading.Lock] = {}
+_start_guard = threading.Lock()
+
+
+def _start_lock(pid: int) -> threading.Lock:
+    with _start_guard:
+        return _start_locks.setdefault(pid, threading.Lock())
 
 
 def _active(pid: int) -> list[dict[str, Any]]:
@@ -54,6 +65,13 @@ def get_ledger(pid: int = Depends(player_id), limit: int = 100) -> dict[str, Any
 
 @router.post("/missions/{key}/start")
 def start_mission(key: str, payload: Optional[StartRequest] = None, pid: int = Depends(player_id)) -> dict[str, Any]:
+    # "Suren oyun var mi" denetimi ile oyunun acilmasi ayni kilitte: cift tiklama iki oyun acip
+    # iki kez puan dusurmesin.
+    with _start_lock(pid):
+        return _start_mission(key, payload, pid)
+
+
+def _start_mission(key: str, payload: Optional[StartRequest], pid: int) -> dict[str, Any]:
     database = db()
     payload = payload or StartRequest()
     m = campaign.mission(key)
@@ -90,7 +108,7 @@ def start_mission(key: str, payload: Optional[StartRequest] = None, pid: int = D
         movetime_ms=int(campaign.config()["strength"]["movetime_ms"]), mode="mission",
         base_sec=tc["base_sec"], inc_sec=tc["inc_sec"], adversary=m["adversary"],
         start_fen=None if fen == chess.STARTING_FEN else fen,
-        assisted=True,
+        assisted=True, pace=payload.pace,
     )
     try:
         state = play.new_game(request, pid)
@@ -129,9 +147,19 @@ def mission_case(key: str, pid: int = Depends(player_id)) -> dict[str, Any]:
 
 @router.post("/purchase")
 def purchase(payload: PurchaseRequest, pid: int = Depends(player_id)) -> dict[str, Any]:
-    """Gorev icinde puanla: ipucu, harekat plani ya da ek sure."""
+    """Gorev icinde puanla: ipucu, harekat plani ya da ek sure.
+
+    Denetim, odeme ve etki oyunun kilidi altindadir: es zamanli istekler siniri asamaz,
+    ayni hamlenin ipucu iki kez odetilmez.
+    """
+    _campaign_live(pid, payload.live_id)
+    with play._lock(payload.live_id):
+        return _purchase(payload, pid)
+
+
+def _purchase(payload: PurchaseRequest, pid: int) -> dict[str, Any]:
     database = db()
-    live = _campaign_live(pid, payload.live_id)
+    live = play.settle_flag(database, _campaign_live(pid, payload.live_id))
     if live.get("status") != "active":
         raise HTTPException(400, "Oyun bitti; satın alma yapılamaz.")
     cost = campaign.price(payload.item)
@@ -144,6 +172,12 @@ def purchase(payload: PurchaseRequest, pid: int = Depends(player_id)) -> dict[st
             if board.turn != campaign_color(live):
                 raise HTTPException(400, "İpucu yalnızca senin sıranda alınır.")
         label = "İpucu" if payload.item == "hint" else "Harekât planı"
+        ticket = f"{payload.item}:{board.ply() + 1}"
+        if ticket in live["bought"]:
+            # Bu konumda zaten alindi (sayfa yenilendi): ayni bilgi yeniden odetilmez.
+            effect = (play.hint_payload(database, live, pid) if payload.item == "hint"
+                      else play.plan_payload(database, live, pid))
+            return {"item": payload.item, "balance": campaign.balance(database, pid), "ledger": None, "effect": effect}
         try:
             row = campaign.post(database, pid, -cost, label, payload.item, mission_key=key,
                                 live_id=payload.live_id, purchase=True)
@@ -156,6 +190,7 @@ def purchase(payload: PurchaseRequest, pid: int = Depends(player_id)) -> dict[st
             campaign.post(database, pid, cost, f"{label} üretilemedi: iade", "refund", mission_key=key,
                           live_id=payload.live_id)
             raise
+        database.update_live_game(payload.live_id, bought=[*live["bought"], ticket])
         return {"item": payload.item, "balance": row["balance"], "ledger": row, "effect": effect}
 
     # Ek sure
@@ -165,18 +200,14 @@ def purchase(payload: PurchaseRequest, pid: int = Depends(player_id)) -> dict[st
     if campaign.time_purchases(database, pid, payload.live_id) >= int(economy["max_time_purchases"]):
         raise HTTPException(409, f"Bu görevde en fazla {economy['max_time_purchases']} kez ek süre alınır.")
     seconds = int(economy["extra_time_sec"])
-    with play._lock(payload.live_id):
-        live = play._get_live(pid, payload.live_id)
-        if live.get("status") != "active" or not play._timed(live):
-            raise HTTPException(400, "Oyun bitti; satın alma yapılamaz.")
-        try:
-            row = campaign.post(database, pid, -cost, f"Ek süre: +{seconds} sn", "time", mission_key=key,
-                                live_id=payload.live_id, purchase=True)
-        except campaign.InsufficientPoints as exc:
-            raise HTTPException(402, str(exc))
-        user_key = "white_ms" if live["user_color"] == "white" else "black_ms"
-        database.update_live_game(payload.live_id, **{user_key: int(live[user_key]) + seconds * 1000})
-        state = play._state(database.get_live_game(payload.live_id, pid))
+    try:
+        row = campaign.post(database, pid, -cost, f"Ek süre: +{seconds} sn", "time", mission_key=key,
+                            live_id=payload.live_id, purchase=True)
+    except campaign.InsufficientPoints as exc:
+        raise HTTPException(402, str(exc))
+    user_key = "white_ms" if live["user_color"] == "white" else "black_ms"
+    database.update_live_game(payload.live_id, **{user_key: int(live[user_key]) + seconds * 1000})
+    state = play._state(database.get_live_game(payload.live_id, pid))
     return {"item": "time", "balance": row["balance"], "ledger": row, "effect": {"seconds": seconds}, "state": state}
 
 

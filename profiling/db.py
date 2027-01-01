@@ -27,7 +27,7 @@ import chess
 
 from core import config
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
@@ -425,6 +425,12 @@ MIGRATIONS: list[tuple[int, list[tuple[str, str, str]]]] = [
         # Vaka suresi sorunun ekranda gorundugu andan olculur (#14): sunucu saatiyle, bir kez.
         ("case_issued", "shown_at", "REAL"),
     ]),
+    (10, [
+        # Oyun ici soru sikligi: akici (hic bolunmez) | az | tam. Bos deger eski oyundur: tam.
+        ("live_games", "pace", "TEXT"),
+        # Seferde alinan bilgi ("hint:12"): sayfa yenilenince ayni ipucu yeniden odetilmez.
+        ("live_games", "bought", "TEXT"),
+    ]),
 ]
 
 POST_MIGRATION_SQL = """
@@ -597,7 +603,7 @@ class Database:
                 source.backup(self._conn())
                 self._initialised = False
                 self.init()
-            self.generation += 1
+                self.generation += 1
         finally:
             source.close()
         return {
@@ -794,8 +800,12 @@ class Database:
         hinted_plies: Sequence[int] = (),
         overtime_ply: Optional[int] = None,
         adversary_id: Optional[str] = None,
+        generation: Optional[int] = None,
     ) -> int:
         """Analiz raporunu kaydeder.
+
+        ``generation``: isin basladigi andaki ``self.generation``. Arada yedek yuklendiyse
+        profil kimlikleri baskasina ait olabilir; kayit ``InterruptedError`` ile durur.
 
         ``game_id`` verilirse oyun **yerinde** guncellenir: kimlik degismez,
         bulmacalar ve canli oyun baglantisi korunur, islem atomiktir.
@@ -868,6 +878,8 @@ class Database:
         hinted = set(hinted_plies)
 
         with self.tx() as conn:
+            if generation is not None and generation != self.generation:
+                raise InterruptedError("Yedek yüklendi; eski iş durduruldu.")
             if game_id is not None:
                 keep = {k: v for k, v in game_values.items()
                         if k not in ("player_id", "source", "source_id", "played_at", "live_id")
@@ -902,7 +914,6 @@ class Database:
     @staticmethod
     def _move_record(game_id: int, player_id: int, move: Any, user_color: chess.Color,
                      hinted: bool) -> dict[str, Any]:
-        from core.engine import MATE_BASE
 
         def pov(cp: int) -> int:
             clamped = max(-1000, min(1000, cp))
@@ -986,9 +997,9 @@ class Database:
             where.add("user_score = 0")
         elif filters.get("result") == "draw":
             where.add("user_score = 0.5")
-        if filters.get("ids"):
+        if filters.get("ids") is not None:
             ids = [int(i) for i in filters["ids"]]
-            where.add(f"id IN ({', '.join('?' * len(ids))})", *ids)
+            where.add(f"id IN ({', '.join('?' * len(ids))})" if ids else "0", *ids)
         if filters.get("search"):
             term = f"%{filters['search']}%"
             where.add("(white LIKE ? OR black LIKE ? OR opening_name LIKE ? OR eco LIKE ?)",
@@ -1175,10 +1186,12 @@ class Database:
 
     def previous_snapshot(self, player_id: int, layer: str, dimension: str,
                           filter_key: str = "") -> Optional[dict[str, Any]]:
+        """Bugunden onceki son anlik goruntu: gun icinde kaydedilen goruntu ayni veriden gelir,
+        onunla karsilastirilan egilim hep sifir cikardi."""
         row = self.query_one(
             "SELECT score, created_at, games FROM metric_snapshots "
             "WHERE player_id = ? AND layer = ? AND dimension = ? AND COALESCE(filter_key,'') = ? "
-            "ORDER BY created_at DESC LIMIT 1",
+            "AND date(created_at, 'localtime') < date('now', 'localtime') ORDER BY created_at DESC LIMIT 1",
             (player_id, layer, dimension, filter_key),
         )
         return dict(row) if row else None
@@ -1384,7 +1397,9 @@ class Database:
         return True
 
     def reviews_today(self, player_id: int, kind: str) -> dict[str, int]:
-        start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0).isoformat(timespec="seconds")
+        # "Bugun" oyuncunun yerel gunudur; kayitlar UTC tutulur.
+        start = datetime.now().astimezone().replace(hour=0, minute=0, second=0, microsecond=0) \
+            .astimezone(timezone.utc).isoformat(timespec="seconds")
         row = self.query_one(
             "SELECT COUNT(*) AS n, SUM(correct) AS c FROM review_log WHERE player_id=? AND kind=? "
             "AND reviewed_at >= ?", (player_id, kind, start))
@@ -1417,7 +1432,7 @@ class Database:
                 "avg_seconds": round((row["ms"] or 0) / 1000.0, 1),
             }
         daily = self.query(
-            "SELECT substr(reviewed_at, 1, 10) AS day, COUNT(*) AS n, SUM(correct) AS correct "
+            "SELECT date(reviewed_at, 'localtime') AS day, COUNT(*) AS n, SUM(correct) AS correct "
             "FROM review_log WHERE player_id = ? AND reviewed_at >= ? GROUP BY day ORDER BY day",
             (player_id, since),
         )
@@ -1430,24 +1445,25 @@ class Database:
                     "turn_started", "move_times", "assisted", "hints", "termination",
                     "forecast_pending", "forecasts", "forecast_line", "intent", "adherence",
                     "overtime_ply", "overtime_result", "overtime_termination", "style_balance",
-                    "campaign_mission", "alarm", "alarms"}
+                    "campaign_mission", "alarm", "alarms", "pace", "bought"}
     #: JSON saklanan alanlar ve okunurken bos degerleri.
     _LIVE_JSON = {"move_times": [], "hints": [], "forecast_pending": None, "forecasts": [],
-                  "forecast_line": None, "intent": None, "adherence": [], "alarm": None, "alarms": []}
+                  "forecast_line": None, "intent": None, "adherence": [], "alarm": None, "alarms": [], "bought": []}
 
     def create_live_game(self, player_id: int, user_color: str, engine_elo: Optional[int],
                          movetime_ms: int, start_fen: Optional[str] = None, mode: str = "free",
                          opening_goal: Optional[str] = None, goal_uci: Optional[str] = None,
                          base_ms: Optional[int] = None, inc_ms: Optional[int] = None,
-                         assisted: bool = False, adversary_id: Optional[str] = None) -> int:
+                         assisted: bool = False, adversary_id: Optional[str] = None,
+                         pace: Optional[str] = None) -> int:
         cur = self.execute(
             "INSERT INTO live_games(player_id, created_at, updated_at, user_color, engine_elo, "
             "movetime_ms, start_fen, mode, opening_goal, goal_uci, base_ms, inc_ms, white_ms, "
-            "black_ms, turn_started, move_times, assisted, hints, adversary_id, style_balance) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "black_ms, turn_started, move_times, assisted, hints, adversary_id, style_balance, pace) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (player_id, utcnow(), utcnow(), user_color, engine_elo, movetime_ms, start_fen, mode,
              opening_goal, goal_uci, base_ms, inc_ms, base_ms, base_ms, None, "[]", int(assisted), "[]",
-             adversary_id, 0.0),
+             adversary_id, 0.0, pace),
         )
         return int(cur.lastrowid)
 

@@ -64,21 +64,31 @@ function openStore() {
 }
 
 async function loadDatabase() {
-  try {
-    const store = await openStore();
+  // Okuma bir anlik hata verebilir; bos veritabaniyla acilip kayitli veriyi ezmemek icin birkac kez denenir.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
     try {
-      return await new Promise((resolve, reject) => {
-        const req = store.transaction(DB_STORE).objectStore(DB_STORE).get(DB_KEY);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    } finally {
-      store.close();
+      const image = await readDatabase();
+      storage.openFailed = false;
+      return image;
+    } catch (error) {
+      console.warn("[satranc] kayıtlı veri okunamadı:", error);
+      storage.openFailed = true;
     }
-  } catch (error) {
-    console.warn("[satranc] kayıtlı veri okunamadı:", error);
-    storage.openFailed = true;
-    return null;
+  }
+  return null;
+}
+
+async function readDatabase() {
+  const store = await openStore();
+  try {
+    return await new Promise((resolve, reject) => {
+      const req = store.transaction(DB_STORE).objectStore(DB_STORE).get(DB_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    store.close();
   }
 }
 
@@ -89,9 +99,14 @@ function storageIssue(detail) {
 
 let saving = null;
 let queued = null;
+let retryTimer = null;
+let retryDelay = 2000;
 
 async function saveDatabase(buffer) {
   if (revoked) return;
+  // Kayitli veri okunamadiysa icerigi bilinmiyor: ustune yazmak gercek ilerlemeyi silerdi.
+  if (storage.openFailed) return;
+  clearTimeout(retryTimer);
   queued = buffer;
   if (saving) return;
   while (queued) {
@@ -110,11 +125,18 @@ async function saveDatabase(buffer) {
     })();
     try {
       await saving;
+      storage.saveFailed = false;
+      retryDelay = 2000;
     } catch (error) {
       console.error("[satranc] veri kaydedilemedi:", error);
       if (!storage.saveFailed) {
         storage.saveFailed = true;
         storageIssue({ saveFailed: true });
+      }
+      // Python bu goruntuyu kaydedilmis sayar: yenisi gelmediyse ayni goruntu yeniden denenir.
+      if (!queued) {
+        retryTimer = setTimeout(() => saveDatabase(data), retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 60000);
       }
     }
   }

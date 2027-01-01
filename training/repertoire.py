@@ -262,7 +262,10 @@ def build_from_query(db: Database, player_id: int, query: str, color: str,
     if uci:
         board = chess.Board()
         for u in uci:
-            board.push(chess.Move.from_uci(u))
+            move = chess.Move.from_uci(u)
+            if not board.is_legal(move):
+                raise ValueError(f"Hat yasal değil: {u}")
+            board.push(move)
         entry = book().lookup(board)
         return build(db, player_id, list(uci), color, name or (tr_opening(entry.family) if entry else query),
                      max_depth, opponent_branches, max_lines, use_engine,

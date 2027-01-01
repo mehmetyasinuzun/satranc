@@ -229,7 +229,7 @@ _WORDS: dict[str, str] = {
     "Yugoslav": "Yugoslav", "Latvian": "Leton", "Greek": "Yunan", "Irish": "İrlanda", "Portuguese": "Portekiz",
     "Argentine": "Arjantin", "Australian": "Avustralya", "American": "Amerikan", "Belgrade": "Belgrad",
     "Budapest": "Budapeşte", "Leningrad": "Leningrad", "Moscow": "Moskova", "Petersburg": "Petersburg",
-    "Prague": "Prag", "Vienna": "Viyana", "Berlin": "Berlin", "Paris": "Paris", "London": "London",
+    "Prague": "Prag", "Berlin": "Berlin", "Paris": "Paris", "London": "London",
     "Catalan": "Katalan", "Slav": "Slav", "Semi-Slav": "Yarı Slav", "Anglo-Slav": "İngiliz-Slav",
     "Anglo-Indian": "İngiliz-Hint", "Anglo-Dutch": "İngiliz-Hollanda", "Anglo-Scandinavian": "İngiliz-İskandinav",
     "Neo-Grünfeld": "Yeni Grünfeld", "Semi-Tarrasch": "Yarı Tarrasch", "Semi-Benoni": "Yarı Benoni",

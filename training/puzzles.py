@@ -357,14 +357,12 @@ def check_move(puzzle: dict[str, Any], uci: str, step: int = 0,
     best_wp = max(values.values()) if values else 0.0
     played_wp = values.get(played, 0.0)
     loss = best_wp - played_wp
+    expected_san = board.san(chess.Move.from_uci(expected_uci)) if expected_uci else None
     if loss <= ALTERNATIVE_TOLERANCE and best_wp >= 55.0:
         return {"correct": True, "done": True, "reason": "alternative", "played_san": played_san,
                 "loss": round(loss, 1),
-                "message": f"{played_san} hamlesi de kazanıyor — beklenen {puzzle.get('solution_san')} "
+                "message": f"{played_san} hamlesi de kazanıyor — beklenen {expected_san} "
                            f"ama bu hamle de kazancı koruyor (kazanma şansında %{decimal(loss, 1)} fark)."}
-    expected_san = None
-    if expected_uci:
-        expected_san = board.san(chess.Move.from_uci(expected_uci))
     return {"correct": False, "done": True, "reason": "worse", "played_san": played_san,
             "loss": round(loss, 1), "expected_san": expected_san,
             "message": f"{played_san} çözüm değil: kazanma şansını %{loss:.0f} düşürüyor. "
@@ -372,12 +370,6 @@ def check_move(puzzle: dict[str, Any], uci: str, step: int = 0,
 
 
 # Geriye donuk uyumluluk
-def check_answer(puzzle: dict[str, Any], uci: str, pool: Optional[EnginePool] = None) -> dict[str, Any]:
-    result = check_move(puzzle, uci, 0, pool)
-    result["line"] = puzzle.get("solution_line") or []
-    return result
-
-
 def hint(puzzle: dict[str, Any], step: int, tier: int) -> dict[str, Any]:
     """Kademeli ipucu: 1 = motif, 2 = hangi tas, 3 = hamle."""
     board = position_at(puzzle, step)
@@ -413,6 +405,7 @@ def to_api(puzzle: dict[str, Any], reveal: bool = False) -> dict[str, Any]:
         "kind_label": TYPE_LABELS.get(kind, ""),
         "prompt": PROMPTS.get(kind, "En iyi hamleyi bul."),
         "solver_moves": (len(line) + 1) // 2,
+        "check_square": chess.square_name(board.king(board.turn)) if board.is_check() else None,
         "reps": puzzle.get("reps"),
         "lapses": puzzle.get("lapses"),
         "times_shown": puzzle.get("times_shown"),

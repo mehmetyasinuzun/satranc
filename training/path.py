@@ -19,7 +19,7 @@ from core.openings import book
 
 #: (anahtar, baslik, alt baslik, ders listesi). Ders: (kitaptaki tam ad, Turkce baslik, ogrenen taraf | None)
 UNITS: list[tuple[str, str, str, list[tuple[str, str, Optional[str]]]]] = [
-    ("acik", "Açık oyunlar", "1.e4 e5 — merkez, hızlı gelişim, erken taktikler", [
+    ("acik", "Açık oyunlar", "1.e4 e5: merkez, hızlı gelişim, erken taktikler", [
         ("Italian Game", "İtalyan Oyunu", "white"),
         ("Ruy Lopez", "İspanyol Açılışı", "white"),
         ("Scotch Game", "İskoç Oyunu", "white"),
@@ -35,14 +35,14 @@ UNITS: list[tuple[str, str, str, list[tuple[str, str, Optional[str]]]]] = [
         ("Pirc Defense", "Pirc Savunması", "black"),
         ("Alekhine Defense", "Aljehin Savunması", "black"),
     ]),
-    ("kapali", "Vezir piyonu oyunları", "1.d4 d5 — yapı, merkez gerginliği, planlı oyun", [
+    ("kapali", "Vezir piyonu oyunları", "1.d4 d5: yapı, merkez gerginliği, planlı oyun", [
         ("Queen's Gambit Declined", "Vezir Gambiti (reddedilmiş)", "white"),
         ("Queen's Gambit Accepted", "Vezir Gambiti (kabul)", "black"),
         ("Slav Defense", "Slav Savunması", "black"),
         ("Queen's Pawn Game: London System", "Londra Sistemi", "white"),
         ("Catalan Opening", "Katalan Açılışı", "white"),
     ]),
-    ("hint", "Hint savunmaları", "1.d4 ♞f6 — esnek, karşı saldırıya hazır yapılar", [
+    ("hint", "Hint savunmaları", "1.d4 ♞f6: esnek, karşı saldırıya hazır yapılar", [
         ("King's Indian Defense", "Şah Hint Savunması", "black"),
         ("Nimzo-Indian Defense", "Nimzo-Hint Savunması", "black"),
         ("Queen's Indian Defense", "Vezir Hint Savunması", "black"),
@@ -55,7 +55,7 @@ UNITS: list[tuple[str, str, str, list[tuple[str, str, Optional[str]]]]] = [
         ("Zukertort Opening", "Réti / Zukertort", "white"),
         ("Bird Opening", "Bird Açılışı", "white"),
     ]),
-    ("gambit", "Gambitler", "Materyal ver, inisiyatif al — saldırgan oyunun okulu", [
+    ("gambit", "Gambitler", "Materyal ver, inisiyatif al: saldırgan oyunun okulu", [
         ("Italian Game: Evans Gambit", "Evans Gambiti", "white"),
         ("King's Gambit", "Şah Gambiti", "white"),
         ("Sicilian Defense: Smith-Morra Gambit", "Smith-Morra Gambiti", "white"),

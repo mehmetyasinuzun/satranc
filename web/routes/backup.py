@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import PlainTextResponse, Response
 
+from ingest import pipeline
 from profiling import diagnose
 from profiling.db import SCHEMA_VERSION, SQLITE_HEADER, utcnow
 from web.deps import db, player_id
@@ -128,6 +129,10 @@ async def restore_backup(request: Request) -> dict[str, Any]:
     data = await request.body()
     if len(data) > MAX_BACKUP_BYTES:
         raise ValueError("Yedek dosyası çok büyük.")
+    # Yuklenen yedekte ayni kimlik baska birinin profili olabilir: suren isler once durur.
+    # Yazmaya ramak kalmis bir is de ``generation`` denetimine takilir (insert_report).
+    for job in pipeline.job_manager().active_jobs():
+        job.cancel()
     result = db().restore(data)
     diagnose._CACHE.clear()
     return {"ok": True, **result}

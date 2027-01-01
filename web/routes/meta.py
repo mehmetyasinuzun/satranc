@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from core import config, engine, openings, timecontrol
@@ -167,9 +167,15 @@ def reset_demo() -> dict[str, Any]:
     """Demo profilini ornek oyunlardan yeniden kurar (arka plan isi)."""
     database = db()
     existing = next((p for p in database.list_players() if p["is_demo"]), None)
+    # Once yenisi kurulur: ad baska bir profildeyse eskisi silinmis ve yerine bir sey gelmemis olmasin.
+    taken = {str(p["name"]).casefold() for p in database.list_players()}
+    temporary = next(n for n in (f"Demo {i}" for i in range(2, 1000)) if n.casefold() not in taken) \
+        if "demo" in taken else "Demo"
+    demo_id = database.create_player(temporary, rating_estimate=1320, is_demo=True)
     if existing is not None:
         database.delete_player(int(existing["id"]))
-    demo_id = database.create_player("Demo", rating_estimate=1320, is_demo=True)
+        if str(existing["name"]).casefold() == "demo":
+            database.update_player(demo_id, name="Demo")
     if not os.path.isfile(DEMO_PGN):
         return {"profile_id": demo_id, "job": None, "message": "Örnek oyun dosyası yok."}
     with open(DEMO_PGN, encoding="utf-8") as handle:

@@ -68,12 +68,10 @@ import math
 import random
 import statistics
 from dataclasses import dataclass
-from typing import Any, Callable, Iterable, Optional, Sequence
+from typing import Any, Callable, Iterable, Sequence
 
 import chess
 import chess.engine
-
-from . import exchange as ex
 
 # ---------------------------------------------------------------------------
 # Hedefler
@@ -162,7 +160,22 @@ LEVELS: tuple[HumanLevel, ...] = (
 
 
 def level_for(elo: int) -> HumanLevel:
-    return min(LEVELS, key=lambda lv: (abs(lv.elo - elo), lv.elo))
+    """Istenen derecenin seviyesi; kalibre edilmis iki seviyenin arasi dogrusal aradegerlenir.
+
+    En yakina yuvarlamak, seferde "kaybettikce biraz kolaylasir" (75 puan) kuralini
+    gorunen dereceyi degistirip oyunu degistirmeyen bir yaziya ceviriyordu.
+    """
+    elo = max(LEVELS[0].elo, min(LEVELS[-1].elo, int(elo)))
+    for lo, hi in zip(LEVELS, LEVELS[1:]):
+        if lo.elo <= elo <= hi.elo:
+            t = (elo - lo.elo) / (hi.elo - lo.elo)
+            if t in (0.0, 1.0):
+                return hi if t else lo
+            return HumanLevel(elo, (hi if t > 0.5 else lo).label,
+                              lo.temperature + (hi.temperature - lo.temperature) * t,
+                              lo.lapse + (hi.lapse - lo.lapse) * t,
+                              int(lo.nodes + (hi.nodes - lo.nodes) * t))
+    return LEVELS[-1]
 
 
 #: Gozden kacirma (dalginlik) modu: en az ``OVERSIGHT_MIN`` cp kaybettiren hamleler
@@ -173,11 +186,18 @@ OVERSIGHT_MIN = 150
 OVERSIGHT_SCALE = 50.0
 #: Sure baskisinin sicakliga etkisi (kaynaksiz model varsayimi): baski 1 iken T x 1.6.
 PRESSURE_GAIN = 0.6
+#: Rakipte tas kalmamis kazanilmis sonda gozden kacirma oraninin carpani.
+WON_ENDING_CALM = 0.2
 #: Agirlik hesabinda kaybin tavani: felaket hamleler imkansiz olmasin (insan da
 #: mat tehdidini kacirir) ama sik da secilmesin.
 LOSS_CAP = 700
-#: Puanlamada mat/kazanc degerlerinin tavani.
-_CP_CLIP = 1500
+#: Bu degere kadar puanlar oldugu gibi kalir; ustu sikistirilir ama **siralama korunur**.
+#: Duz bir tavan, kazanilmis konumda butun hamleleri esitliyordu: rakip bir hamlede
+#: mati goremiyor, vezir-sah sonunu kazanamiyordu.
+_CP_LINEAR = 1500
+_CP_WINNING_SPAN = 600       # tavan ustu kazanc en cok bu kadar eklenir
+_CP_MATE_BASE = 2300         # her mat, mat olmayan her kazanctan iyidir
+_CP_MATE_STEP = 25           # mata bir hamle daha yakin olmanin degeri
 
 # ---------------------------------------------------------------------------
 # Puanlama
@@ -186,7 +206,15 @@ _CP_CLIP = 1500
 
 def _cp(score: chess.engine.PovScore, color: chess.Color) -> int:
     from .engine import pov_cp
-    return max(-_CP_CLIP, min(_CP_CLIP, pov_cp(score, color)))
+    mate = score.pov(color).mate()
+    if mate is not None:
+        value = _CP_MATE_BASE + _CP_MATE_STEP * (20 - min(20, abs(mate)))
+        return value if mate > 0 else -value
+    cp = pov_cp(score, color)
+    if abs(cp) <= _CP_LINEAR:
+        return cp
+    over = min(_CP_WINNING_SPAN, int((abs(cp) - _CP_LINEAR) * 0.5))
+    return (_CP_LINEAR + over) * (1 if cp > 0 else -1)
 
 
 def scored_moves(engine: Any, board: chess.Board, nodes: int) -> list[tuple[chess.Move, int]]:
@@ -303,7 +331,13 @@ def pick(board: chess.Board, scored: Sequence[tuple[chess.Move, int]], level: Hu
         pool = list(scored)
         kind = "sampled"
     stress = _complexity(len(scored)) * (1.0 + PRESSURE_GAIN * max(0.0, min(1.0, pressure)))
-    lapse = rng.random() < min(0.9, level.lapse * stress)
+    # Ciplak sah karsisinda tas birakmak icin baski yoktur: kazanilmis sonda dalginlik seyrelir
+    # (kaynaksiz varsayim; kalibrasyon yalnizca "canli" hamleleri olctugu icin onu degistirmez).
+    simple = best_cp >= 900 and not any(
+        board.pieces(pt, not board.turn) for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN))
+    lapse = rng.random() < min(0.9, level.lapse * stress * (WON_ENDING_CALM if simple else 1.0))
+    if not lapse and best_cp >= _CP_MATE_BASE + _CP_MATE_STEP * 19:
+        return result(best_move, best_cp, "mate")  # dalmayan oyuncu tek hamlelik mati oynar
     oversights = [(m, cp) for m, cp in pool if best_cp - cp >= OVERSIGHT_MIN]
     weights = []
     if lapse and oversights:
@@ -400,13 +434,6 @@ def measure(play: Callable[[chess.Board, int, Any], chess.Move], score: Callable
         "wp_loss": round(statistics.mean(wp_losses), 2),
         "target": target(elo),
     }
-
-
-def exchange_safe(board: chess.Board, move: chess.Move) -> bool:
-    """Hamle tasi statik degis-tokusta kaybettirmiyor mu (yardimci; testlerde kullanilir)."""
-    after = board.copy(stack=False)
-    after.push(move)
-    return ex.exchange_on(after, move.to_square, after.turn) <= 0
 
 
 def match(play: Callable[[chess.Board, int, Any], chess.Move], score: Callable[[chess.Board], int],

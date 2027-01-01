@@ -1,0 +1,5 @@
+# Yalnizca gercek hatalar: sozdizimi, tanimsiz ad, kullanilmayan import/degisken, tekrar eden anahtar.
+extend-exclude = ["dist", "node_modules"]
+
+[lint]
+select = ["E9", "F"]

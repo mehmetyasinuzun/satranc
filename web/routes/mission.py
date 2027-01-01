@@ -80,6 +80,17 @@ def _seeded(live: dict[str, Any], ply: int, what: str) -> float:
 
 MAX_LINE = 4
 
+#: Oyun ici soru sikligi. ``akici``: oyun hic bolunmez (tahmin, alarm ve plan durtmesi yok);
+#: ``az``: oyun basina birkac tahmin, plan bir kez hatirlatilir; ``tam``: butun kritik anlar.
+PACES = ("akici", "az", "tam")
+FEW_MAX_FORECASTS = 2
+FEW_MIN_INTERVAL = 8
+
+
+def pace(live: dict[str, Any]) -> str:
+    value = live.get("pace")
+    return value if value in PACES else "tam"
+
 
 def is_mission(live: dict[str, Any]) -> bool:
     return (live.get("mode") or "free") == "mission"
@@ -109,7 +120,15 @@ def ask(live: dict[str, Any], board: chess.Board, pool: Any) -> Optional[dict[st
     """Kullanicinin hamlesinden sonra (sira dusmanda) tahmin sorulacak mi."""
     if not is_mission(live):
         return None
+    if live.get("forecast_line"):
+        return None  # acik hat tahmini notlanmadan yeni soru yok: hattin kaydi ezilmesin
+    how_often = pace(live)
+    asked = len(live.get("forecasts") or [])
+    if how_often == "akici" or (how_often == "az" and asked >= FEW_MAX_FORECASTS):
+        return None
     last = last_asked_ply(live)
+    if how_often == "az" and last is not None and board.ply() - last < 2 * FEW_MIN_INTERVAL:
+        return None
     try:
         prompt = forecast.should_ask(board, user_color(live), pool=decider(pool), last_asked_ply=last)
     except ValueError:
@@ -263,8 +282,12 @@ def intent_status(live: dict[str, Any], board: chess.Board) -> dict[str, Any]:
         except ValueError as exc:
             checks[horizon] = {"valid": False, "achieved": False, "reason": str(exc)}
     due, reason = False, None
-    if live.get("status") == "active" and not board.is_game_over():
-        if not declared.get("short") and not declared.get("long"):
+    how_often = pace(live)
+    declared_any = bool(declared.get("short") or declared.get("long"))
+    # "az": yalnizca ilk beyan hatirlatilir; gecersizlesen plan panelde gorunur ama oyuncu durtulmez.
+    nudge = how_often == "tam" or (how_often == "az" and not declared_any)
+    if nudge and live.get("status") == "active" and not board.is_game_over():
+        if not declared_any:
             if not openings.book().is_book(board):
                 due, reason = True, "Teoriden çıktın. Düşmana karşı kısa ve uzun vadeli planını beyan et."
         else:
@@ -345,7 +368,7 @@ def _material(board: chess.Board, color: chess.Color) -> int:
 
 def alarm_due(live: dict[str, Any], board: chess.Board) -> bool:
     """Alarm aranabilir mi: gorev kipi, oyuncunun sirasi, bekleyen soru/alarm yok, araliga uyuyor."""
-    if not is_mission(live) or live.get("status") != "active" or live.get("alarm"):
+    if not is_mission(live) or live.get("status") != "active" or live.get("alarm") or pace(live) == "akici":
         return False
     if live.get("forecast_pending") or board.turn != user_color(live) or board.is_game_over():
         return False

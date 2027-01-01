@@ -26,7 +26,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from queue import Empty, LifoQueue
-from typing import Callable, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterator, Optional, Sequence
 
 import chess
 import chess.engine
@@ -331,6 +331,12 @@ def strength_for(elo: Optional[int]) -> Strength:
 # ---------------------------------------------------------------------------
 
 
+def _alive(engine: Any) -> bool:
+    """Motor sureci calisiyor mu (WASM motorunda surec yoktur: her zaman calisir sayilir)."""
+    returncode = getattr(getattr(engine, "protocol", None), "returncode", None)
+    return returncode is None or not returncode.done()
+
+
 class EnginePool:
     """Yeniden kullanilabilir Stockfish ornekleri havuzu (thread-safe)."""
 
@@ -402,6 +408,18 @@ class EnginePool:
             if self._pool.empty() and self._created < self.size:
                 self._created += 1
                 spawn = True
+        if not spawn:
+            try:
+                engine = self._pool.get(timeout=timeout)
+            except Empty as exc:
+                raise RuntimeError("Motor havuzu zaman asimina ugradi.") from exc
+            if not _alive(engine):
+                # Motor sureci havuzda beklerken olmus (bellek, elle kapatma): yerine yenisi acilir.
+                try:
+                    engine.close()
+                except Exception:  # noqa: BLE001 - olu surec kapanirken hata verebilir
+                    pass
+                engine, spawn = None, True
         if spawn:
             try:
                 engine = self._spawn()
@@ -409,11 +427,6 @@ class EnginePool:
                 with self._lock:
                     self._created -= 1
                 raise
-        if engine is None:
-            try:
-                engine = self._pool.get(timeout=timeout)
-            except Empty as exc:
-                raise RuntimeError("Motor havuzu zaman asimina ugradi.") from exc
 
         with self._lock:
             self._busy += 1
@@ -545,7 +558,7 @@ class EnginePool:
         gucte kullanilir. ``info["humanlike"]`` secimin ayrintisini tasir.
         """
         if elo is not None:
-            level = humanlike.level_for(int(strength_for(elo).elo or elo))
+            level = humanlike.level_for(int(elo))
             with self.acquire() as engine:
                 # Cok izlekli arama dugum sinirinda bile tekrarlanabilir degil (14 konumun
                 # 14'unde degerler degisti); insan modeli tek izlekle arar, sonra geri alinir.

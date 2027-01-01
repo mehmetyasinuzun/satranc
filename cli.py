@@ -27,7 +27,6 @@ import chess
 
 from core import analyzer, engine, openings
 from profiling import diagnose as diagnose_mod
-from profiling import metrics as metrics_mod
 from profiling.db import get_db, slugify
 from ingest import pipeline, sources
 from training import puzzles as puzzles_mod
@@ -133,12 +132,15 @@ def cmd_import(args: argparse.Namespace, source: str) -> int:
     pool = engine.shared_pool()
     stats = pipeline.import_games(
         db, player_id, fetched, pool=pool, profile=args.profile,
-        default_color=default_color,
+        default_color=default_color, max_new=getattr(args, "max", None),
         on_progress=progress_printer("analiz"),
     )
     print()
     print(f"  kaydedilen: {stats.stored} · zaten vardi: "
           f"{stats.skipped_duplicate} · hata: {stats.failed}")
+    if stats.skipped_other:
+        print(f"  {stats.skipped_other} oyun alinmadi: hangi renkle oynadigin belli degil. "
+              "--username ADIN ya da --color white|black ekle.")
     for error in stats.errors[:3]:
         print(f"    ! {error}")
     print(f"  toplam oyun: {db.count_games(player_id)}")

@@ -61,10 +61,10 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname === "/sw.js") return;
-  const key = request.mode === "navigate" ? "/" : url.pathname;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(key);
+    // Gezinme de once kendi dosyasini arar (lisans metinleri); yoksa uygulama kabugu acilir.
+    const hit = await cache.match(url.pathname) || (request.mode === "navigate" ? await cache.match("/") : null);
     if (hit) return isolate(hit);
     try {
       return isolate(await fetch(request));

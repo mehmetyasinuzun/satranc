@@ -635,7 +635,3 @@ def allowed_opportunity(
 
 see = ex.see
 
-
-def square_exchange(board: chess.Board, square: int, attacker_color: chess.Color) -> int:
-    """Karedeki tasin alinmasinin degeri, tasin sahibi perspektifinde (negatif = kayip)."""
-    return -ex.exchange_on(board, square, attacker_color)

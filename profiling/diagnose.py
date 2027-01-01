@@ -17,6 +17,7 @@ from core.turkish import decimal
 from core.openings_tr import tr_opening
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Optional, Sequence
 
 from core.skills import DIMENSIONS, REMEDIES
@@ -329,12 +330,6 @@ def _recommendation_for(key: str, metric: MetricResult) -> tuple[str, list[Train
 #: Boyuta gore ornek secimi: bir hamle hem "kacirdim" hem "izin verdim"
 #: etiketini tasiyabilir; ornekler o boyutun asil kanitini gostermeli, yoksa
 #: iki ayri bulgu ayni pozisyonlari listeler.
-_EXAMPLE_REQUIRES: dict[str, str] = {
-    "tactics_offense": "motifs_missed",
-    "tactics_defense": "motifs_allowed",
-}
-
-
 _EXAMPLE_REQUIRES: dict[str, tuple[str, ...]] = {
     "tactics_offense": ("missed", "both", "mate_missed"),
     "tactics_defense": ("allowed", "both", "mate_allowed"),
@@ -651,8 +646,9 @@ def auto_snapshot(db: Database, player_id: int) -> Optional[str]:
     """Oyun bittiginde/aktarildiginda gunde en fazla bir anlik goruntu kaydeder (gelisim cizgisi icin)."""
     last = db.query_one("SELECT MAX(created_at) AS at FROM metric_snapshots WHERE player_id = ? "
                         "AND COALESCE(filter_key,'') = ''", (player_id,))
-    from profiling.db import utcnow
-    if last and last["at"] and str(last["at"])[:10] == utcnow()[:10]:
-        return None
+    if last and last["at"]:
+        saved = datetime.fromisoformat(str(last["at"]))
+        if saved.astimezone().date() == datetime.now().astimezone().date():
+            return None
     snapshot, _ = full_report(db, player_id, save=True)
     return snapshot.saved_at if snapshot.games else None

@@ -21,9 +21,9 @@ EASE_MAX = 2.7
 EASE_DEFAULT = 2.5
 
 #: Dogru cevap icin "hizli" sayilan ust sinir (ms).
-FAST_MS = 8_000
+FAST_MS = int(config.get("srs.fast_ms", 8_000))
 #: Dogru ama bu surenin uzerindeyse zorlanmis sayilir (ms).
-SLOW_MS = 30_000
+SLOW_MS = int(config.get("srs.slow_ms", 30_000))
 
 
 @dataclass(slots=True)

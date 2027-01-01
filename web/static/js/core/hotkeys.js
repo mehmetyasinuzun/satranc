@@ -1,6 +1,8 @@
 // Kapsamli kisayollar: global + etkin gorunum. "g h" gibi diziler desteklenir.
 // Metin alanindayken tek harfli kisayollar calismaz.
 
+import { hasBlockingLayer } from "../ui/overlays.js";
+
 const bindings = new Map();   // scope -> [{combo, fn, desc, when}]
 let scope = "global";
 let pending = null;
@@ -79,6 +81,8 @@ window.addEventListener("keydown", (event) => {
   const combo = normalize(event);
   const isTyping = typing(event.target);
   if (isTyping && !combo.startsWith("mod+") && combo !== "escape") return;
+  // Acik pencerenin arkasindaki ekran klavyeyle degismez (Esc katmani kapatir).
+  if (hasBlockingLayer() && !combo.startsWith("mod+")) return;
   // Odakli dugme/baglantida Enter ve Space o ogenin kendisine aittir.
   const control = event.target?.closest?.("button,a[href],summary,[role=button],[role=link],[role=option],[role=menuitemcheckbox],[role=menuitem]");
   if (control && (combo === "enter" || combo === "space")) return;

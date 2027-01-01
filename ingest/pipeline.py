@@ -8,6 +8,7 @@ beklemez.
 
 from __future__ import annotations
 
+import io
 import logging
 import threading
 import traceback
@@ -49,6 +50,20 @@ class ImportStats:
         }
 
 
+def _backfill_identities(db: Database, player_id: int) -> None:
+    """Uygulamada oynanan eski oyunlara parmak izi ekler (``play:12`` -> ``play:12#...``).
+
+    Parmak izi olmadan, disa aktarilan PGN geri yuklenince ayni oyun ikinci kez sayiliyordu.
+    """
+    rows = db.query("SELECT id, source_id, pgn FROM games WHERE player_id = ? AND source = 'play' "
+                    "AND source_id NOT LIKE '%#%'", (player_id,))
+    for row in rows:
+        game = chess.pgn.read_game(io.StringIO(row["pgn"] or ""))
+        if game is not None:
+            db.execute("UPDATE games SET source_id = ? WHERE id = ?",
+                       (f"{row['source_id']}#{fingerprint(game)}", row["id"]))
+
+
 def import_games(
     db: Database,
     player_id: int,
@@ -68,6 +83,8 @@ def import_games(
     pool = pool or shared_pool()
     prof = get_profile(profile)
     games = fetched.games
+    generation = db.generation
+    _backfill_identities(db, player_id)
     stats = ImportStats(total=min(len(games), max_new) if max_new else len(games))
 
     for game in games:
@@ -102,7 +119,8 @@ def import_games(
                 continue
             stats.analyzed += 1
             game_id = db.insert_report(player_id=player_id, report=report,
-                                       user_color=color, played_at=played_at(game))
+                                       user_color=color, played_at=played_at(game),
+                                       generation=generation)
             stats.stored += 1
             stats.game_ids.append(game_id)
         except InterruptedError:
@@ -209,6 +227,10 @@ class JobManager:
         with self._lock:
             jobs = [self._jobs[i] for i in reversed(self._order) if i in self._jobs]
         return [j for j in jobs if player_id is None or j.player_id == player_id]
+
+    def active_jobs(self) -> list[Job]:
+        with self._lock:
+            return [job for job in self._jobs.values() if job.active]
 
     def find_active(self, player_id: int, kind: str, key: Optional[str] = None) -> Optional[Job]:
         for job in self.list_jobs(player_id):

@@ -321,10 +321,12 @@ def test_purchases_take_effect_and_balance_never_negative(client, database):
     assert client.post("/api/campaign/purchase", json={"item": "time", "live_id": lid}, headers=ph).status_code == 409
 
     # Bakiyeyi harcayip yetmeyen satin almayi dene: reddedilir, bakiye degismez.
-    while balance >= 8:
-        balance = client.post("/api/campaign/purchase", json={"item": "plan", "live_id": lid},
-                              headers=ph).json()["balance"]
-    poor = client.post("/api/campaign/purchase", json={"item": "hint", "live_id": lid}, headers=ph)
+    # Ayni konumda ikinci ipucu yeniden odetilmez (sayfa yenilendi).
+    again = client.post("/api/campaign/purchase", json={"item": "hint", "live_id": lid}, headers=ph).json()
+    assert again["balance"] == balance and again["ledger"] is None and again["effect"]["uci"]
+    campaign.post(database, pid, -(balance - 3), "test: bakiye 3", "test")
+    balance = 3
+    poor = client.post("/api/campaign/purchase", json={"item": "plan", "live_id": lid}, headers=ph)
     assert poor.status_code == 402 and "puanın yetmiyor" in poor.json()["detail"]
     assert client.get("/api/campaign", headers=ph).json()["balance"] == balance
     # Kayip cezasi bakiyeyi sifirin altina indirmez.

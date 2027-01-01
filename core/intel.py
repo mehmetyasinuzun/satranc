@@ -13,7 +13,7 @@ import chess
 
 from . import exchange as ex
 from .features import _king_ring, pawn_structure
-from .turkish import at_square, at_square_acc, piece
+from .turkish import at_square, at_square_acc
 
 
 def _names(squares) -> list[str]:
