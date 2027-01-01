@@ -190,6 +190,9 @@ def test_first_chapter_end_to_end(client, database):
                         headers=ph).json()
         assert r["correct"] and r["next_in"] == "yarın" and not r["practice"]
         first = client.get("/api/learn/next", headers=ph).json()
+    assert first["kind"] == "drill" and first["drill"]["key"] == "ilk-gun"
+    client.post("/api/learn/drills/ilk-gun/skip", headers=ph)
+    first = client.get("/api/learn/next", headers=ph).json()
     assert first["kind"] == "decision" and {o["hat"] for o in first["decision"]["options"]} == set(academy.HATS)
     before = campaign.balance(database, pid)
     done = client.post("/api/learn/decide", json={"chapter": "ilk-gun", "hat": "beyaz"}, headers=ph).json()

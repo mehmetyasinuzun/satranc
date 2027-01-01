@@ -1,0 +1,265 @@
+{
+ "_note": "Ölçüm: on konu, iki eşdeğer form. İlk ölçümde biri, sonraki ölçümde öteki sorulur. Cevap sonrası gösterilmez; yalnızca konu sonucu verilir.",
+ "questions": [
+  {
+   "id": "oltalama-a",
+   "act": "ilk-iz",
+   "topic": "oltalama",
+   "form": "a",
+   "q": "Bankandan gelen e-postada gönderen adı doğru görünüyor. Sahte olup olmadığını en iyi ne gösterir?",
+   "right": "Doğrulama sonuçları ile bağlantının gittiği gerçek alan adı",
+   "wrong": [
+    "Yazım hatası olup olmaması",
+    "Bankanın logosunun bulunması",
+    "Gönderen adının doğru yazılması"
+   ]
+  },
+  {
+   "id": "oltalama-b",
+   "act": "ilk-iz",
+   "topic": "oltalama",
+   "form": "b",
+   "q": "Müdüründen acil ödeme isteyen bir ileti geldi, adres de doğru görünüyor. En güvenli ilk adım?",
+   "right": "Bildiğin numaradan arayıp doğrulamak",
+   "wrong": [
+    "İletiye cevap yazıp sormak",
+    "İletideki numarayı aramak",
+    "Ödemeyi yapıp sonra bildirmek"
+   ]
+  },
+  {
+   "id": "aktor-a",
+   "act": "ilk-iz",
+   "topic": "aktor",
+   "form": "a",
+   "q": "Bir saldırının arkasında kimin olduğunu düşünürken ilk sorulacak soru hangisi?",
+   "right": "Bundan kim, ne kazanır?",
+   "wrong": [
+    "Hangi ülkeden bağlanılmış?",
+    "Hangi programlama dili kullanılmış?",
+    "Saat kaçta olmuş?"
+   ]
+  },
+  {
+   "id": "aktor-b",
+   "act": "ilk-iz",
+   "topic": "aktor",
+   "form": "b",
+   "q": "Aylarca sessiz kalıp yalnızca yazışmaları kopyalayan bir grup büyük olasılıkla neyin peşindedir?",
+   "right": "Casusluk",
+   "wrong": [
+    "Fidye",
+    "Reklam geliri",
+    "Ses getirmek"
+   ]
+  },
+  {
+   "id": "katmanlar-a",
+   "act": "acik",
+   "topic": "katmanlar",
+   "form": "a",
+   "q": "Deep web ile dark web arasındaki fark nedir?",
+   "right": "Deep web aramada çıkmayan her şeydir; dark web özel yazılım gerektiren küçük bir parçasıdır",
+   "wrong": [
+    "İkisi aynı şeydir",
+    "Dark web yasaldır, deep web yasa dışıdır",
+    "Deep web yalnızca Tor ile açılır"
+   ]
+  },
+  {
+   "id": "katmanlar-b",
+   "act": "acik",
+   "topic": "katmanlar",
+   "form": "b",
+   "q": "Hangisi deep web'in parçasıdır ama dark web değildir?",
+   "right": "Giriş yapınca görünen e-posta kutun",
+   "wrong": [
+    "Bir .onion forumu",
+    "Arama motorunda çıkan bir haber",
+    "Herkese açık bir blog"
+   ]
+  },
+  {
+   "id": "osint-a",
+   "act": "acik",
+   "topic": "osint",
+   "form": "a",
+   "q": "Şüpheli bir alan adının sahte kardeşlerini, ona hiç dokunmadan nasıl bulursun?",
+   "right": "Sertifika günlükleri ve pasif DNS kayıtlarına bakarak",
+   "wrong": [
+    "Siteye port taraması yaparak",
+    "Sitedeki formu doldurarak",
+    "Alan adının sahibine yazarak"
+   ]
+  },
+  {
+   "id": "osint-b",
+   "act": "acik",
+   "topic": "osint",
+   "form": "b",
+   "q": "İki sahte sitenin aynı kişiye ait olduğuna dair en güçlü işaret hangisi?",
+   "right": "İkisinde de aynı özgün betiğin bulunması",
+   "wrong": [
+    "Aynı kayıt firmasını kullanmaları",
+    "İkisinin de ücretsiz sertifika kullanması",
+    "Aynı ülkede barınmaları"
+   ]
+  },
+  {
+   "id": "web-a",
+   "act": "canta",
+   "topic": "web",
+   "form": "a",
+   "q": "Sunucu kaydında, adres çubuğuna tek tırnak konmuş bir isteğe 500 hatası dönmüş. Ne düşünürsün?",
+   "right": "Girdi sorguya karışıyor olabilir: SQL enjeksiyonu denemesi",
+   "wrong": [
+    "Site kapanmış",
+    "Kullanıcının interneti yavaş",
+    "Parola yanlış girilmiş"
+   ]
+  },
+  {
+   "id": "web-b",
+   "act": "canta",
+   "topic": "web",
+   "form": "b",
+   "q": "Görsel yükleme klasöründe .php uzantılı bir dosya ve ona giden istekler var. Bu büyük olasılıkla nedir?",
+   "right": "Web kabuğu",
+   "wrong": [
+    "Bozuk bir görsel",
+    "Önbellek dosyası",
+    "Yedek"
+   ]
+  },
+  {
+   "id": "parola-a",
+   "act": "canta",
+   "topic": "parola",
+   "form": "a",
+   "q": "Otuz farklı hesaba aynı adresten birer parola denenmiş, hiçbiri kilitlenmemiş. Bu nedir?",
+   "right": "Parola püskürtme",
+   "wrong": [
+    "Kaba kuvvet",
+    "Kimlik avı",
+    "Hizmet engelleme"
+   ]
+  },
+  {
+   "id": "parola-b",
+   "act": "canta",
+   "topic": "parola",
+   "form": "b",
+   "q": "Başka bir siteden sızan kullanıcı adı ve parolaların senin sitende denenmesine ne denir?",
+   "right": "Kimlik bilgisi doldurma",
+   "wrong": [
+    "Parola püskürtme",
+    "Sözlük saldırısı",
+    "Oturum çalma"
+   ]
+  },
+  {
+   "id": "zincir-a",
+   "act": "savunma",
+   "topic": "zincir",
+   "form": "a",
+   "q": "Kayıtta Word'ün PowerShell başlattığını görüyorsun. İlk yorumun?",
+   "right": "Makrolu bir belge açılmış olabilir, öncelikle incele",
+   "wrong": [
+    "Normal güncelleme",
+    "Yazıcı sorunu",
+    "Antivirüs taraması"
+   ]
+  },
+  {
+   "id": "zincir-b",
+   "act": "savunma",
+   "topic": "zincir",
+   "form": "b",
+   "q": "Etkilenen makineyi buldun. Kanıtı kaybetmeden yayılmayı durdurmak için ne yaparsın?",
+   "right": "Ağdan ayırır, açık bırakırım",
+   "wrong": [
+    "Fişini çekerim",
+    "Yeniden başlatırım",
+    "Hemen format atarım"
+   ]
+  },
+  {
+   "id": "sinyal-a",
+   "act": "savunma",
+   "topic": "sinyal",
+   "form": "a",
+   "q": "Şifreli trafikte bir makine beş dakikada bir aynı adrese aynı boyutta veri gönderiyor. Bu neyi düşündürür?",
+   "right": "Uzaktan yönetilen bir yazılımın kalp atışını",
+   "wrong": [
+    "Kullanıcının haber okumasını",
+    "Video izlendiğini",
+    "Bağlantının koptuğunu"
+   ]
+  },
+  {
+   "id": "sinyal-b",
+   "act": "savunma",
+   "topic": "sinyal",
+   "form": "b",
+   "q": "Acı Piramidi'ne göre saldırganın değiştirmesi en zor olan hangisi?",
+   "right": "Davranış biçimi (TTP)",
+   "wrong": [
+    "IP adresi",
+    "Dosya özeti",
+    "Alan adı"
+   ]
+  },
+  {
+   "id": "fidye-a",
+   "act": "son",
+   "topic": "fidye",
+   "form": "a",
+   "q": "Saldırgan pazartesi girdi, cuma şifreledi. Hangi yedekten dönersin?",
+   "right": "Pazar gecesi alınmış, çevrimdışı yedek",
+   "wrong": [
+    "En yeni yedek",
+    "Perşembe gecesi alınmış ağ yedeği",
+    "Saldırganın önerdiği anahtar"
+   ]
+  },
+  {
+   "id": "fidye-b",
+   "act": "son",
+   "topic": "fidye",
+   "form": "b",
+   "q": "Fidye yazılımından dakikalar önce en sık görülen işaret hangisi?",
+   "right": "Gölge kopyaların silinmesi",
+   "wrong": [
+    "Ekranın kararması",
+    "Yazıcının durması",
+    "İnternetin hızlanması"
+   ]
+  },
+  {
+   "id": "rapor-a",
+   "act": "son",
+   "topic": "rapor",
+   "form": "a",
+   "q": "Kanıtın güçlü ama eksik. Atıf cümlesi nasıl olmalı?",
+   "right": "Büyük olasılıkla X; güven orta; şu kanıta dayanıyor",
+   "wrong": [
+    "Kesinlikle X",
+    "Kim olduğu hiçbir zaman bilinemez",
+    "X olabilir de olmayabilir de"
+   ]
+  },
+  {
+   "id": "rapor-b",
+   "act": "son",
+   "topic": "rapor",
+   "form": "b",
+   "q": "Zararlı yazılımda yabancı dilde bir yorum satırı bulundu. Atıfta değeri nedir?",
+   "right": "Zayıf: bilerek bırakılmış olabilir",
+   "wrong": [
+    "Kesin kanıt",
+    "Ülkeyi gösterir, yeterlidir",
+    "Hiç kaydedilmemeli"
+   ]
+  }
+ ]
+}

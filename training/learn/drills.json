@@ -1,0 +1,513 @@
+{
+ "_note": "Her sahnenin tahta görevi. line: beyan edilen çözüm (oyuncu, yanıt, oyuncu...). ok: her oyuncu hamlesinde kabul edilenler (Stockfish, derinlik 16). trap: özel açıklaması olan yanlışlar.",
+ "drills": [
+  {
+   "key": "ilk-gun",
+   "title": "Açık port",
+   "fen": "6k1/pp3ppp/2p5/8/8/2P5/PP3PPP/3R2K1 w - - 0 1",
+   "line": [
+    "d1d8"
+   ],
+   "goal": "Açık kalan tek yoldan gir: bir hamlede mat.",
+   "hint": "Sütunlara bak. Piyonsuz olan yalnızca biri; sonunda şah duruyor.",
+   "board": "Kalenin önünde tek açık sütun vardı. Şahın önündeki piyonlar onu korumadı, kaçışını kapattı.",
+   "cyber": "Açık port da böyledir: duvar ne kadar sağlam olursa olsun, dinleyen tek bir kapı yeter. Savunmanın ilk işi \"hangi kapım açık?\" diye sormaktır.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "d1d8"
+    ]
+   ]
+  },
+  {
+   "key": "garip-eposta",
+   "title": "Yem",
+   "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+   "line": [
+    "d6e5"
+   ],
+   "goal": "Siyahsın. Rakip vezirini ortada bıraktı. Ne yaparsın?",
+   "hint": "Bedava görünen şeyi alırsan sonra ne olur? Önce şahının önüne bak.",
+   "board": "Vezir yemdi. Alsaydın fil f7'de şah çekecek, at d5'te mat edecekti. Doğrusu, tehlikeli atı almak.",
+   "cyber": "Kimlik avı da önüne istediğin şeyi koyar. Soru \"bu iyi mi?\" değil, \"bunu neden bana veriyor?\" olmalı.",
+   "trap": {
+    "g4d1": "Yemi yuttun: fil f7'de şah çeker, at d5'te mat eder. Bedava vezir, oltanın ucundaki ekti."
+   },
+   "last": null,
+   "ok": [
+    [
+     "d6e5",
+     "g4e6"
+    ]
+   ]
+  },
+  {
+   "key": "insan",
+   "title": "Kapıyı ona açtır",
+   "fen": "r4r1k/6pp/7N/8/2Q5/8/PP4PP/6K1 w - - 0 1",
+   "line": [
+    "c4g8",
+    "f8g8",
+    "h6f7"
+   ],
+   "goal": "İki hamlede mat. Rakibe kendi kaçışını kapattır.",
+   "hint": "En değerli taşını, alınmak zorunda kalacağı yere koy. Alan taş, şahın tek çıkışına oturur.",
+   "board": "Veziri almak zorundaydı. Alan kale şahın kaçış karesine oturdu, at da boğmaca mat etti.",
+   "cyber": "Sosyal mühendis kilidi kırmaz, kilidi sana açtırır. Zorunlu hissettiren her istekte (acele, korku, otorite) dur.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "c4g8"
+    ],
+    [
+     "h6f7"
+    ]
+   ]
+  },
+  {
+   "key": "kim-bunlar",
+   "title": "Amacı ne?",
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+   "line": [
+    "g7g6"
+   ],
+   "goal": "Siyahsın. Rakip ne istiyor? Önce bunu bul, sonra durdur.",
+   "hint": "Vezir ve fil aynı kareye bakıyor. O kareyi yalnızca şahın koruyor.",
+   "board": "Hedef f7'ydi: sıradaki hamle mattı. Niyeti görünce basit bir hamle yetti.",
+   "cyber": "Aktörün amacını bilmek, hangi kapıyı tutacağını söyler. Niyeti okumadan alınan önlem rastgeledir.",
+   "trap": {
+    "g8f6": "Gelişti, hatta vezire saldırdı. Ama f7 savunmasız kaldı: vezir f7'de mat eder."
+   },
+   "last": null,
+   "ok": [
+    [
+     "g7g6",
+     "d8e7",
+     "d8f6",
+     "g8h6"
+    ]
+   ]
+  },
+  {
+   "key": "buzdagi",
+   "title": "Öndekinin arkası",
+   "fen": "r1b1kbnr/pp3ppp/4p3/3pP3/3q4/3B4/PP3PPP/RNBQK2R w KQkq - 0 8",
+   "line": [
+    "d3b5",
+    "c8d7",
+    "d1d4"
+   ],
+   "goal": "Görünmeyen saldırıyı ortaya çıkar ve veziri kazan.",
+   "hint": "d sütununda iki vezir karşı karşıya, arada senin filin var. Fil şah çekerek çekilirse?",
+   "board": "Fil şah çekerek çekildi; arkasındaki vezirin hattı açıldı. Rakip şahı kurtarırken vezirini kaybetti.",
+   "cyber": "Yüzeyde tek hareket görürsün, asıl iş altındadır. Karanlık ağdaki ilan da böyle okunur: görünen satıcı, arkadaki sızıntı.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "d3b5"
+    ],
+    [
+     "d1d4",
+     "b5d7"
+    ]
+   ]
+  },
+  {
+   "key": "acik-kaynak",
+   "title": "Arkasındakini gör",
+   "fen": "q7/5ppp/8/3k4/8/8/4BPPP/6K1 w - - 0 1",
+   "line": [
+    "e2f3",
+    "d5d4",
+    "f3a8"
+   ],
+   "goal": "Öndekine dokun, arkadakini al.",
+   "hint": "Şah ile vezir aynı çaprazda. Şah çekilince arkası açık kalır.",
+   "board": "Şaha saldırdın, şah çekildi, arkasındaki vezir açıkta kaldı. Buna şiş denir.",
+   "cyber": "OSINT'te pivot aynı harekettir: alan adından IP'ye, IP'den aynı sunucudaki öteki alan adlarına yürürsün.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "e2f3"
+    ],
+    [
+     "f3a8"
+    ]
+   ]
+  },
+  {
+   "key": "arama-akis",
+   "title": "Tek sonuç",
+   "fen": "8/4Pp1k/1b6/6Q1/p1pP4/5P2/PP3PK1/R7 w - - 0 39",
+   "line": [
+    "a1h1"
+   ],
+   "goal": "Sekiz farklı şah var, yalnızca biri mat. Onu bul.",
+   "hint": "Vezir, şahın çevresini zaten tutuyor. Eksik olan h sütunu.",
+   "board": "Gürültü çoktu, doğru sorgu tekti: vezir kaçışları tuttu, kale hattı kapattı.",
+   "cyber": "İyi bir dork da budur: operatörleri doğru birleştirince binlerce sonuç tek satıra iner.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "a1h1"
+    ]
+   ]
+  },
+  {
+   "key": "lab",
+   "title": "Yetkisi yok",
+   "fen": "6rk/6p1/7p/7Q/8/8/1B3PPP/6K1 w - - 0 1",
+   "line": [
+    "h5h6"
+   ],
+   "goal": "h6 korunuyor gibi duruyor. Gerçekten öyle mi? Bir hamlede mat.",
+   "hint": "g7 piyonu alabilir mi? b2'deki filin çizgisini izle.",
+   "board": "g7 piyonu filin açmazındaydı; kâğıt üzerinde koruyordu, oynamaya izni yoktu.",
+   "cyber": "Testte de önce kapsam sorulur: bir şeyi yapabiliyor olman, yapmaya yetkin olduğu anlamına gelmez.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "h5h6"
+    ]
+   ]
+  },
+  {
+   "key": "web",
+   "title": "Zayıf uç nokta",
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "line": [
+    "h5f7"
+   ],
+   "goal": "Vitrindeki en zayıf noktadan gir: bir hamlede mat.",
+   "hint": "Hangi kareyi yalnızca şah koruyor?",
+   "board": "f7'yi yalnızca şah koruyordu. İki taş aynı zayıf noktaya bakınca kapı açıldı.",
+   "cyber": "Web sitesinde de saldırgan en kalabalık sayfayı değil, girdisi denetlenmeyen tek formu arar.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "h5f7"
+    ]
+   ]
+  },
+  {
+   "key": "acik",
+   "title": "Yetki yükseltme",
+   "fen": "3r2k1/4Pppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+   "line": [
+    "e7d8q"
+   ],
+   "goal": "Piyon en düşük yetkili taş. Onu en yetkiliye çevir ve bitir.",
+   "hint": "Sekizinci yatayda iki yol var. Biri korunan kareye, diğeri korumanın kendisine gider.",
+   "board": "Piyon kaleyi alarak vezir oldu. Düz gitseydi kale onu alırdı.",
+   "cyber": "Yetki yükseltme tam olarak budur: sıradan kullanıcı, yanlış ayarlı tek bir hizmet yüzünden yönetici olur.",
+   "trap": {
+    "e7e8q": "Yetki aldın ama korunan kapıda: kale hemen geri alır. Saldırgan da yükselttiği hesabı en gürültülü yerde denerse yakalanır."
+   },
+   "last": null,
+   "ok": [
+    [
+     "e7d8q",
+     "e7d8r"
+    ]
+   ]
+  },
+  {
+   "key": "parola",
+   "title": "Sırayla daralt",
+   "fen": "8/6k1/R7/1R6/8/8/6PP/6K1 w - - 0 1",
+   "line": [
+    "b5b7",
+    "g7g8",
+    "a6a8"
+   ],
+   "goal": "İki hamlede mat. Alanı yatay yatay kapat.",
+   "hint": "Bir kale yedinci yatayı kapatsın, öteki son yatayı alsın.",
+   "board": "Her hamle bir yatayı kapattı, sonunda kaçacak yer kalmadı.",
+   "cyber": "Kaba kuvvet de sabırla daraltır. Kısa parolada alan birkaç saatte biter; her eklenen karakter tahtaya yeni yataylar ekler.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "b5b7"
+    ],
+    [
+     "a6a8"
+    ]
+   ]
+  },
+  {
+   "key": "ortadaki",
+   "title": "Araya gir",
+   "fen": "3rkr2/3p1p2/8/8/4B3/4R3/5PPP/r5K1 w - - 0 1",
+   "line": [
+    "e4b1"
+   ],
+   "goal": "Şahın tehdit altında. Araya gir, ama boşuna değil.",
+   "hint": "Fil araya girerse arkasındaki kalenin önü açılır.",
+   "board": "Fil hattın ortasına girdi, hem şahı kesti hem kalenin yolunu açtı: mat.",
+   "cyber": "Ortadaki adam iki ucun konuşmasını keser ve kendi lehine kullanır. Şifreli ve doğrulanmış hat, araya girecek boşluk bırakmaz.",
+   "trap": {
+    "e3e1": "Bu da araya girer, ama yalnızca kendini korur. Kale e1'de kaybedilir ve mat olursun."
+   },
+   "last": null,
+   "ok": [
+    [
+     "e4b1"
+    ]
+   ]
+  },
+  {
+   "key": "hava",
+   "title": "Sahte ağ",
+   "fen": "3r2k1/pp3ppp/8/n2b3n/8/3Q4/5PPP/2R3K1 w - - 0 1",
+   "line": [
+    "d3d5",
+    "d8d5",
+    "c1c8",
+    "d5d8",
+    "c8d8"
+   ],
+   "goal": "Nöbetçiyi yerinden çağır. Üç hamlede bitir.",
+   "hint": "d8'deki kale son yatayın tek nöbetçisi. Onu başka kareye çekecek bir yem bul.",
+   "board": "Kale veziri almaya gitti, son yatay boş kaldı. Geri döndüğünde geç kalmıştı.",
+   "cyber": "İkiz ağ da cihazı gerçek erişim noktasından koparıp kendine çağırır. Cihaz bildiği adı görünce yerinden kalkar.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "d3d5"
+    ],
+    [
+     "c1c8"
+    ],
+    [
+     "c8d8"
+    ]
+   ]
+  },
+  {
+   "key": "tunel",
+   "title": "Surun altından",
+   "fen": "8/ppp3k1/8/PPP5/8/8/8/6K1 w - - 0 1",
+   "line": [
+    "b5b6",
+    "a7b6",
+    "c5c6",
+    "b7c6",
+    "a5a6"
+   ],
+   "goal": "Üç piyona karşı üç piyon; geçit yok gibi. Birini geçir.",
+   "hint": "Ortadakini feda et. Hangisiyle alırsa alsın, yanında bir boşluk açılır.",
+   "board": "İki piyon verdin, biri surun öte yanına geçti ve artık durdurulamıyor.",
+   "cyber": "Tünel de kuralı kırmaz, izinli trafiğin içinden geçer. Bu yüzden çıkışta hacme, süreye ve hedefe bakılır.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "b5b6"
+    ],
+    [
+     "c5c6"
+    ],
+    [
+     "a5a6"
+    ]
+   ]
+  },
+  {
+   "key": "iceride",
+   "title": "Tek hesap, iki kapı",
+   "fen": "q3kb1r/p4ppp/4p3/1N6/8/8/PP3PPP/3R2K1 w k - 0 1",
+   "line": [
+    "b5c7",
+    "e8e7",
+    "c7a8"
+   ],
+   "goal": "Tek taşla iki hedefe aynı anda saldır.",
+   "hint": "At nereye gitse hem şahı hem veziri tehdit eder?",
+   "board": "At tek sıçrayışta iki hedefe bastı. Rakip ikisini birden koruyamadı.",
+   "cyber": "İçeri giren saldırgan da tek hesapla birden çok makineye uzanır. Aynı yerel yönetici parolası, bu çatalı ona hediye eder.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "b5c7"
+    ],
+    [
+     "c7a8"
+    ]
+   ]
+  },
+  {
+   "key": "nobet",
+   "title": "Hangi alarm gerçek?",
+   "fen": "r4rk1/pb3ppp/8/6q1/8/2N5/PP3PPP/R2Q1RK1 w - - 0 1",
+   "line": [
+    "g2g3"
+   ],
+   "goal": "Rakibin tek gerçek tehdidini bul ve kapat.",
+   "hint": "Vezir ile fil aynı kareye bakıyor: g2.",
+   "board": "Tehdit g2'de mattı. Öteki her şey gürültüydü.",
+   "cyber": "Nöbette de yüz alarm gelir. Triyaj, \"bunu şimdi kapatmazsam ne olur?\" sorusuna göre sıralamaktır.",
+   "trap": {
+    "c3d5": "Güzel bir kare, ama alarmı okumadın: vezir g2'de mat eder.",
+    "c3e4": "Vezire saldırdın; o ise g2'de mat eder. Önce yanan yeri söndür."
+   },
+   "last": null,
+   "ok": [
+    [
+     "g2g3",
+     "f2f3"
+    ]
+   ]
+  },
+  {
+   "key": "izler",
+   "title": "Dayanağı kaldır",
+   "fen": "r2q1rk1/pp3ppp/5n2/6B1/4Q3/8/PPB2PPP/6K1 w - - 0 1",
+   "line": [
+    "g5f6",
+    "g7g6",
+    "f6d8"
+   ],
+   "goal": "Vezirin h7'ye bakıyor ama bir at orayı koruyor. Ne yaparsın?",
+   "hint": "Hedefe değil, hedefi koruyana saldır.",
+   "board": "Koruyan at gidince hem mat hem vezir tehdidi doğdu. İkisine birden yetişemedi.",
+   "cyber": "Acı Piramidi'nin üstü de budur: tek bir IP'yi değil, saldırının dayandığı davranışı vurursan bütün plan çöker.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "g5f6"
+    ],
+    [
+     "f6d8"
+    ]
+   ]
+  },
+  {
+   "key": "harita",
+   "title": "Zincirin iki halkası",
+   "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+   "line": [
+    "b3b8",
+    "d7b8",
+    "d1d8"
+   ],
+   "goal": "İki hamlede mat. Her hamlenin bir görevi var.",
+   "hint": "İlk hamle yolu açar, ikincisi bitirir. d sütununu tıkayan at neyi almak zorunda kalır?",
+   "board": "Birinci hamle engeli çekti, ikincisi bitirdi. Morphy bunu 1858'de Paris operasında oynadı.",
+   "cyber": "ATT&CK de böyle okunur: her teknik bir sonrakine yol açar. Zinciri tek halkasından kırmak, mat gelmeden durdurmaktır.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "b3b8"
+    ],
+    [
+     "d1d8"
+    ]
+   ]
+  },
+  {
+   "key": "sinyal",
+   "title": "Son hamlenin bilgisi",
+   "fen": "8/k1K5/8/Pp6/4B3/8/R4PP1/8 w - b6 0 1",
+   "line": [
+    "a5b6"
+   ],
+   "goal": "Siyah az önce b7-b5 oynadı. Bu bilgi sana bir mat verir.",
+   "hint": "Geçerken alma yalnızca hemen ardından yapılabilir. Son hamleyi bilmeyen bu hakkı görmez.",
+   "board": "Tahtanın resmi aynı kalsa da, son hamleyi bilmeseydin bu mat yoktu.",
+   "cyber": "Üstveri de budur: içerik değil, kimin ne zaman ne yaptığı. Sinyal istihbaratı çoğu zaman buradan konuşur.",
+   "trap": {},
+   "last": "b7b5",
+   "ok": [
+    [
+     "a5b6"
+    ]
+   ]
+  },
+  {
+   "key": "kesinti",
+   "title": "Aşırı yük",
+   "fen": "6k1/5ppp/pbq5/8/1Q6/8/5PPP/4R1K1 w - - 0 1",
+   "line": [
+    "b4b6",
+    "c6b6",
+    "e1e8"
+   ],
+   "goal": "Siyah vezir iki işi birden yapıyor. Birini zorla, öteki çöksün.",
+   "hint": "Vezir hem fili hem son yatayı koruyor.",
+   "board": "Vezir fili korumaya gitti, son yatay boş kaldı. İki işe tek savunmacı yetmedi.",
+   "cyber": "Hizmet engelleme de bunu yapar. Bazen gürültü asıl hedef değildir: ekip kapıdaki kalabalıkla uğraşırken veri arkadan çıkar.",
+   "trap": {},
+   "last": null,
+   "ok": [
+    [
+     "b4b6"
+    ],
+    [
+     "e1e8"
+    ]
+   ]
+  },
+  {
+   "key": "fidye",
+   "title": "Yedek kapı",
+   "fen": "3r2k1/Rbb2ppp/8/8/P7/1PP5/1B3PPP/6K1 w - - 0 1",
+   "line": [
+    "f2f3"
+   ],
+   "goal": "Bedava fil duruyor. Ama önce: şahının bir çıkışı var mı?",
+   "hint": "Siyah kale d1'e inerse şah nereye kaçar?",
+   "board": "Önce kaçış yolunu açtın. Oyun hâlâ zor, ama ayaktasın.",
+   "cyber": "Yedek de böyledir: saldırı gelmeden hazır değilse yoktur. Ganimete uzanmadan önce geri dönüş yolunu dene.",
+   "trap": {
+    "a7b7": "Fili aldın, kale d1'e indi: mat. Yedeksiz kurumun fidye gecesi böyle başlar."
+   },
+   "last": null,
+   "ok": [
+    [
+     "f2f3",
+     "g1f1",
+     "a7a8",
+     "f2f4"
+    ]
+   ]
+  },
+  {
+   "key": "rapor",
+   "title": "Fazlasını iddia etme",
+   "fen": "8/5P1k/5K2/8/8/8/8/8 w - - 0 1",
+   "line": [
+    "f7f8r",
+    "h7h6",
+    "f8h8"
+   ],
+   "goal": "Piyonu neye çevirirsen kazanırsın? En güçlüsü doğru cevap olmayabilir.",
+   "hint": "Vezir yaparsan siyahın oynayacak hamlesi kalır mı?",
+   "board": "Vezir pat ederdi: oyun berabere. Kale yetiyordu, kazandıran da oydu.",
+   "cyber": "Raporda da kanıtının taşıdığından fazlasını söylersen elindeki doğruyu yakarsın. \"Büyük olasılıkla\", bazen \"kesin\"den güçlüdür.",
+   "trap": {
+    "f7f8q": "Pat. En güçlü taşı istedin, oyun berabere bitti. Kanıtı aşan iddia da raporu böyle yakar."
+   },
+   "last": null,
+   "ok": [
+    [
+     "f7f8r"
+    ],
+    [
+     "f8h8"
+    ]
+   ]
+  }
+ ]
+}

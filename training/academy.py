@@ -16,7 +16,7 @@ import random
 from functools import lru_cache
 from typing import Any, Iterable, Optional
 
-from training import srs
+from training import asks, srs
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "learn")
 HATS = ("siyah", "gri", "beyaz")
@@ -143,36 +143,6 @@ def _ask(card_id: str, seen: int) -> dict[str, Any]:
     return _index()[card_id][1]["ask"]
 
 
-def _public_ask(ask: dict[str, Any], rng: random.Random) -> dict[str, Any]:
-    """Cevabi ele vermeyen soru: dogru/yanlis ve gerekceler cikarilir, sira karistirilir."""
-    kind = ask["type"]
-    out: dict[str, Any] = {"type": kind, "q": ask["q"]}
-
-    def mixed(labels: Iterable[str]) -> list[dict[str, Any]]:
-        rows = [{"id": i, "t": t} for i, t in enumerate(labels)]
-        rng.shuffle(rows)
-        return rows
-
-    if kind == "choice":
-        out["options"] = mixed(o["t"] for o in ask["options"])
-    elif kind == "sort":
-        out["buckets"] = ask["buckets"]
-        out["items"] = mixed(i["t"] for i in ask["items"])
-    elif kind == "order":
-        out["items"] = mixed(ask["items"])
-        if [r["id"] for r in out["items"]] == list(range(len(out["items"]))):
-            out["items"].reverse()
-    elif kind == "spot":
-        out["lines"] = [{"id": i, "t": line["t"]} for i, line in enumerate(ask["lines"])]
-    elif kind == "match":
-        out["left"] = [{"id": i, "t": p["a"]} for i, p in enumerate(ask["pairs"])]
-        out["right"] = mixed(p["b"] for p in ask["pairs"])
-    elif kind == "build":
-        out["need"] = len(ask["need"])
-        out["chips"] = mixed(ask["need"] + ask["extra"])
-    return out
-
-
 def sources(keys: Iterable[str]) -> list[dict[str, str]]:
     table = story()["sources"]
     return [table[k] for k in keys or [] if k in table]
@@ -180,7 +150,7 @@ def sources(keys: Iterable[str]) -> list[dict[str, str]]:
 
 def public_card(card_id: str, seen: int = 0) -> dict[str, Any]:
     """Istemciye giden kart: metin, kaynak, araclar ve cevapsiz soru."""
-    ask = _public_ask(_ask(card_id, seen), random.Random(f"{card_id}:{seen}:{os.urandom(4).hex()}"))
+    ask = asks.public(_ask(card_id, seen), random.Random(f"{card_id}:{seen}:{os.urandom(4).hex()}"))
     if card_id.startswith(TOOL_PREFIX):
         return {"id": card_id, "lens": "alet", "title": "Hangi alet?", "text": None, "ask": ask,
                 "chapter": None, "tools": [], "ttp": [], "sources": []}
@@ -191,70 +161,9 @@ def public_card(card_id: str, seen: int = 0) -> dict[str, Any]:
             "sources": sources(card.get("src", []))}
 
 
-def _ints(value: Any) -> list[int]:
-    if not isinstance(value, list) or len(value) > 40:
-        raise ValueError("Cevap biçimi geçersiz.")
-    return [int(v) for v in value]
-
-
-def _mapping(value: Any) -> dict[int, int]:
-    if not isinstance(value, dict) or len(value) > 40:
-        raise ValueError("Cevap biçimi geçersiz.")
-    return {int(k): int(v) for k, v in value.items()}
-
-
 def grade(card_id: str, answer: Any, seen: int = 0) -> dict[str, Any]:
-    """Cevabi notlar. ``parts``: hangi parca dogruydu; ``solution``: istemcinin gosterecegi dogru cevap."""
-    ask = _ask(card_id, seen)
-    kind = ask["type"]
-    why = ask.get("why", "")
-    notes: list[str] = []
-    try:
-        if kind == "choice":
-            chosen = int(answer)
-            options = ask["options"]
-            if not 0 <= chosen < len(options):
-                raise ValueError("Seçenek yok.")
-            right = next(i for i, o in enumerate(options) if o["ok"])
-            correct = chosen == right
-            parts, solution = {chosen: correct}, right
-            why = options[right]["why"] if correct else f"{options[chosen]['why']} {options[right]['why']}"
-        elif kind == "tf":
-            if not isinstance(answer, bool):
-                raise ValueError("Cevap biçimi geçersiz.")
-            correct = answer == ask["ok"]
-            parts, solution = {}, ask["ok"]
-        elif kind == "sort":
-            given = _mapping(answer)
-            solution = {i: item["b"] for i, item in enumerate(ask["items"])}
-            parts = {i: given.get(i) == b for i, b in solution.items()}
-            correct = all(parts.values())
-        elif kind == "order":
-            given_order = _ints(answer)
-            solution = list(range(len(ask["items"])))
-            parts = {i: pos < len(given_order) and given_order[pos] == i for pos, i in enumerate(solution)}
-            correct = given_order == solution
-        elif kind == "spot":
-            marked = set(_ints(answer))
-            solution = [i for i, line in enumerate(ask["lines"]) if line["bad"]]
-            parts = {i: (i in marked) == bool(line["bad"]) for i, line in enumerate(ask["lines"])}
-            correct = all(parts.values())
-            notes = [f"{line['t'].strip()}: {line['why']}" for line in ask["lines"] if line.get("why")]
-        elif kind == "match":
-            given = _mapping(answer)
-            solution = {i: i for i in range(len(ask["pairs"]))}
-            parts = {i: given.get(i) == i for i in solution}
-            correct = all(parts.values())
-        elif kind == "build":
-            picked = set(_ints(answer))
-            solution = list(range(len(ask["need"])))
-            parts = {i: i in solution for i in picked}
-            correct = picked == set(solution)
-        else:  # pragma: no cover - veri testleri turleri denetler
-            raise ValueError("Bilinmeyen soru türü.")
-    except (TypeError, KeyError) as exc:
-        raise ValueError("Cevap biçimi geçersiz.") from exc
-    return {"correct": correct, "parts": parts, "solution": solution, "why": why, "notes": notes}
+    """Kartin sorusunu notlar (bkz. training/asks.py)."""
+    return asks.grade(_ask(card_id, seen), answer)
 
 
 # ---------------------------------------------------------------- tekrar
@@ -365,8 +274,11 @@ def scene(chapter_data: dict[str, Any]) -> dict[str, Any]:
 
 def next_item(rows: dict[str, dict[str, Any]], choices: list[dict[str, Any]], now: float, *,
               new_today: int = 0, reviews_today: int = 0, mode: str = "akis",
-              chapter_key: Optional[str] = None) -> dict[str, Any]:
-    """Siradaki kucuk is: tekrar, yeni kart, karar ya da bitis.
+              chapter_key: Optional[str] = None, drills: Iterable[str] = (),
+              drilled: Iterable[str] = ()) -> dict[str, Any]:
+    """Siradaki kucuk is: tekrar, yeni kart, tahta gorevi, karar ya da bitis.
+
+    ``drills``: tahta gorevi olan sahneler; ``drilled``: gorevi cozulen ya da atlanan sahneler.
 
     ``mode``: ``akis`` hikaye ile tekrari karistirir, ``tekrar`` yalnizca zamani gelenleri verir.
     ``chapter_key``: yalnizca o sahne (sirasi gelmemis olsa da acilabilir).
@@ -387,6 +299,8 @@ def next_item(rows: dict[str, dict[str, Any]], choices: list[dict[str, Any]], no
         fresh = [c["id"] for c in item["cards"] if not learned(rows, c["id"])]
         if fresh:
             return {"kind": "new", "card": fresh[0], "chapter": item["key"], "opening": len(fresh) == len(item["cards"])}
+        if item["key"] not in made and item["key"] in drills and item["key"] not in drilled:
+            return {"kind": "drill", "chapter": item["key"]}
         if item["key"] not in made:
             return {"kind": "decision", "chapter": item["key"]}
     if chapter_key is not None:

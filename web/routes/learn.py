@@ -9,7 +9,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from training import academy, campaign
+from training import academy, campaign, drills, field, labs, progress
 from web.deps import db, player_id
 from web.routes.techniques import technique_brief
 
@@ -39,6 +39,21 @@ def _choices(pid: int) -> list[dict[str, Any]]:
                                         "ORDER BY made_at, rowid", (pid,))]
 
 
+def drilled(pid: int) -> dict[str, bool]:
+    """Sahne -> tahta gorevi cozuldu mu (False: atlandi)."""
+    return {r["chapter"]: bool(r["solved"]) for r in db().query("SELECT chapter, solved FROM learn_drills WHERE player_id = ?", (pid,))}
+
+
+def lab_best(pid: int) -> dict[str, int]:
+    return {r["lab"]: int(r["best"]) for r in db().query(
+        "SELECT lab, best FROM learn_labs WHERE player_id = ? AND best IS NOT NULL", (pid,))}
+
+
+def rank_state(pid: int, rows: Optional[dict[str, dict[str, Any]]] = None) -> dict[str, Any]:
+    solved = [k for k, ok in drilled(pid).items() if ok]
+    return progress.ranks(rows if rows is not None else _rows(pid), _choices(pid), solved, lab_best(pid))
+
+
 def _midnight(now: float) -> float:
     return datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
 
@@ -58,12 +73,15 @@ def _techniques(ids: list[str]) -> list[dict[str, Any]]:
     return out
 
 
-def _chapter_row(item: dict[str, Any], rows: dict[str, dict[str, Any]], made: dict[str, str]) -> dict[str, Any]:
+def _chapter_row(item: dict[str, Any], rows: dict[str, dict[str, Any]], made: dict[str, str],
+                 boards: Optional[dict[str, bool]] = None, best: Optional[dict[str, int]] = None) -> dict[str, Any]:
     cards = item["cards"]
+    lab = labs.for_chapter(item["key"])
     return {"key": item["key"], "act": item["act"], "when": item["when"], "title": item["title"], "goal": item["goal"],
             "total": len(cards), "learned": sum(academy.learned(rows, c["id"]) for c in cards),
             "strong": sum((rows.get(c["id"], {}).get("interval_days") or 0) >= academy.STRONG_DAYS for c in cards),
-            "hat": made.get(item["key"])}
+            "hat": made.get(item["key"]), "drill": (boards or {}).get(item["key"]),
+            "lab": {**labs.brief(lab), "best": (best or {}).get(lab["key"])} if lab else None}
 
 
 @router.get("")
@@ -71,11 +89,16 @@ def overview(pid: int = Depends(player_id)) -> dict[str, Any]:
     now = time.time()
     rows, choices = _rows(pid), _choices(pid)
     made = {c["chapter"]: c["hat"] for c in choices}
-    chapters = [_chapter_row(c, rows, made) for c in academy.story()["chapters"]]
+    boards, best = drilled(pid), lab_best(pid)
+    chapters = [_chapter_row(c, rows, made, boards, best) for c in academy.story()["chapters"]]
     state = academy.character(choices, rows)
     new, again = _today(rows, now)
     upcoming = sorted(r["due_at"] for r in rows.values() if r.get("due_at") and r["due_at"] > now)
-    return {"title": academy.story()["title"], "acts": academy.story()["acts"], "chapters": chapters, "character": state,
+    taken = [dict(r) for r in db().query("SELECT cards FROM learn_tests WHERE player_id = ? ORDER BY id", (pid,))]
+    known = sum(c["learned"] for c in chapters)
+    return {"rank": progress.ranks(rows, choices, [k for k, ok in boards.items() if ok], best),
+            "test": progress.should_test(taken, known, academy.ending(choices, state) is not None),
+            "title": academy.story()["title"], "acts": academy.story()["acts"], "chapters": chapters, "character": state,
             "ending": academy.ending(choices, state), "due": len(academy.due(rows, now)),
             "next_due_at": upcoming[0] if upcoming else None, "today": {"new": new, "reviews": again},
             "learned": sum(c["learned"] for c in chapters), "total": sum(c["total"] for c in chapters),
@@ -91,7 +114,8 @@ def next_item(pid: int = Depends(player_id), mode: str = Query(default="akis", p
     now = time.time()
     rows, choices = _rows(pid), _choices(pid)
     new, again = _today(rows, now)
-    item = academy.next_item(rows, choices, now, new_today=new, reviews_today=again, mode=mode, chapter_key=chapter)
+    item = academy.next_item(rows, choices, now, new_today=new, reviews_today=again, mode=mode, chapter_key=chapter,
+                             drills=drills.keys(), drilled=drilled(pid))
     state = academy.character(choices, rows)
     out: dict[str, Any] = {"kind": item["kind"], "today": {"new": new, "reviews": again},
                            "due": len(academy.due(rows, now))}
@@ -109,6 +133,8 @@ def next_item(pid: int = Depends(player_id), mode: str = Query(default="akis", p
                           else _chapter_row(data, rows, made))
         if item["kind"] == "new" and item["opening"]:
             out["opening"] = academy.intro(data, state["hat"])
+        if item["kind"] == "drill":
+            out["drill"] = drills.public(key)
         if item["kind"] == "decision":
             out["decision"] = academy.scene(data)
             out["character"] = state
@@ -129,6 +155,9 @@ def answer(payload: AnswerRequest, pid: int = Depends(player_id)) -> dict[str, A
         # Zamani gelmeden yinelenen dogru cevap araligi sisirmez; yalnizca alistirmadir.
         early = bool(row and seen and row["due_at"] and row["due_at"] > now and result["correct"])
         plan = academy.advance(row, result["correct"], now, payload.ms)
+        gap = (now - row["last_at"]) / academy.DAY if seen and row["last_at"] else None
+        conn.execute("INSERT INTO learn_events(player_id, card_id, at, correct, gap_days) VALUES (?, ?, ?, ?, ?)",
+                     (pid, payload.card, now, int(result["correct"]), gap))
         if not early:
             keys = ("reps", "lapses", "ease", "interval_days", "due_at", "first_at", "last_at", "seen", "correct")
             conn.execute(f"INSERT OR REPLACE INTO learn_cards(player_id, card_id, {', '.join(keys)}) "
@@ -184,7 +213,15 @@ def decide(payload: DecideRequest, pid: int = Depends(player_id)) -> dict[str, A
             "others": [{"hat": o["hat"], "t": o["t"], "out": o["out"]} for o in scene["options"] if o["hat"] != payload.hat],
             "before": {k: before[k] for k in ("itibar", "para", "iz")}, "character": after,
             "ending": academy.ending(choices, after), "inquiry": academy.inquiry_open(choices, after),
-            "reward": _reward(pid, payload.chapter)}
+            "reward": _reward(pid, payload.chapter), "practice": _practice(pid, payload.chapter)}
+
+
+def _practice(pid: int, key: str) -> Optional[dict[str, Any]]:
+    """Sahneden hemen sonra uygulama: dosya masasi ve bu teknikleri kullanan gercek bir rakip."""
+    if key == academy.INQUIRY:
+        return None
+    lab = labs.for_chapter(key)
+    return {"lab": {**labs.brief(lab), "best": lab_best(pid).get(lab["key"])} if lab else None, "rival": field.rival(key)}
 
 
 @router.post("/restart")

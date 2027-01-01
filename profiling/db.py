@@ -27,7 +27,7 @@ import chess
 
 from core import config
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 BASE_SCHEMA = """
@@ -316,6 +316,43 @@ CREATE TABLE IF NOT EXISTS learn_choices (
     hat       TEXT NOT NULL,
     made_at   REAL NOT NULL,
     PRIMARY KEY (player_id, chapter)
+);
+
+CREATE TABLE IF NOT EXISTS learn_events (
+    player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    card_id   TEXT NOT NULL,
+    at        REAL NOT NULL,
+    correct   INTEGER NOT NULL,
+    gap_days  REAL
+);
+CREATE INDEX IF NOT EXISTS idx_learn_events ON learn_events(player_id, at);
+
+CREATE TABLE IF NOT EXISTS learn_drills (
+    player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    chapter   TEXT NOT NULL,
+    solved    INTEGER NOT NULL,
+    at        REAL NOT NULL,
+    PRIMARY KEY (player_id, chapter)
+);
+
+CREATE TABLE IF NOT EXISTS learn_labs (
+    player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    lab       TEXT NOT NULL,
+    state     TEXT NOT NULL,
+    best      INTEGER,
+    done_at   REAL,
+    PRIMARY KEY (player_id, lab)
+);
+
+CREATE TABLE IF NOT EXISTS learn_tests (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    form      TEXT NOT NULL,
+    score     INTEGER NOT NULL,
+    total     INTEGER NOT NULL,
+    topics    TEXT NOT NULL,
+    cards     INTEGER NOT NULL,
+    at        REAL NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS case_cards (

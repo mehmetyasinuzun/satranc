@@ -1,0 +1,1882 @@
+{
+ "_note": "Dosya masası: kurgu incelemeler. files[].lines okunacak kayıt; steps sırayla sorulur. need: doğru satırların sırası (0'dan). Adresler RFC 5737 ve RFC 1918 aralıklarındandır, alan adları .example altındadır.",
+ "labs": [
+  {
+   "key": "posta",
+   "chapter": "insan",
+   "title": "Oltanın ucu",
+   "when": "Pazartesi 12.30",
+   "minutes": 8,
+   "brief": "Bir çalışan şüpheli bir e-posta bildirdi. Deniz dosyayı sana bıraktı: \"Kim gönderdi, kim inandı, içeride biri var mı? Kayıtlar masanda.\"",
+   "closing": "İlk dosyan kapandı. Tek iletiden yola çıkıp gönderen adresi, kanan kişiyi, çalınan oturumu ve gizlenme kuralını buldun.",
+   "files": [
+    {
+     "key": "posta",
+     "name": "E-posta",
+     "about": "Kullanıcının bildirdiği iletinin başlığı ve gövdesi. En alttaki Received satırı iletinin yola çıktığı yerdir.",
+     "lines": [
+      "Received: from mx1.poyrazliman.example (10.20.1.5) by posta.poyrazliman.example; Mon, 11:22:08 +0300",
+      "Received: from relay7.postaci.example (198.51.100.20) by mx1.poyrazliman.example; Mon, 11:22:06 +0300",
+      "Received: from WIN-7PK2 (203.0.113.45) by relay7.postaci.example; Mon, 11:21:58 +0300",
+      "Authentication-Results: mx1.poyrazliman.example; spf=fail; dkim=none; dmarc=fail",
+      "Return-Path: <kampanya-81@postaci.example>",
+      "From: \"Poyraz Liman Bilgi İşlem\" <destek@poyrazliman.example>",
+      "Reply-To: destek@poyraz1iman.example",
+      "To: tum-calisanlar@poyrazliman.example",
+      "Subject: Parolanızın süresi bugün doluyor",
+      "Date: Mon, 11:21:55 +0300",
+      "Message-ID: <81.4471@relay7.postaci.example>",
+      "MIME-Version: 1.0",
+      "Content-Type: text/html; charset=utf-8",
+      "",
+      "Değerli çalışanımız,",
+      "Parolanızın süresi bugün 12.00'de dolacaktır. Hesabınızın kapanmaması için hemen yenileyin:",
+      "[ Parolamı yenile ] -> https://giris.poyraz1iman.example/yenile",
+      "Yardım: dahili 4400",
+      "Poyraz Liman Bilgi İşlem"
+     ]
+    },
+    {
+     "key": "vekil",
+     "name": "Vekil kaydı",
+     "about": "Çalışanların web trafiği: saat, kullanıcı, yöntem, adres, yanıt kodu, gönderilen bayt.",
+     "lines": [
+      "11:15:19  i.polat   GET   posta.poyrazliman.example/gelen      200  457",
+      "11:16:10  o.kilic   GET   poyrazliman.example/intranet         200  584",
+      "11:17:08  o.kilic   GET   sozluk.example/ara                   200  611",
+      "11:17:14  e.kaya    GET   video.example/izle                   200  671",
+      "11:17:15  b.arslan  GET   posta.poyrazliman.example/gelen      200  654",
+      "11:17:24  i.polat   GET   harita.example/rota                  200  464",
+      "11:17:46  e.kaya    GET   banka.example/kur                    200  645",
+      "11:18:01  p.cetin   GET   gumruk.example/beyan                 200  675",
+      "11:21:32  r.koc     GET   tedarik.example/siparis              200  544",
+      "11:21:34  i.polat   GET   tedarik.example/siparis              200  392",
+      "11:21:58  o.kilic   GET   hava.example/iskenderun              200  836",
+      "11:22:13  d.aydin   GET   posta.poyrazliman.example/gelen      200  636",
+      "11:22:23  t.eren    GET   hava.example/iskenderun              200  653",
+      "11:22:49  o.kilic   GET   hava.example/iskenderun              200  714",
+      "11:23:08  i.polat   GET   sozluk.example/ara                   200  500",
+      "11:23:10  k.kurt    POST  gumruk.example/beyan                 200  2210",
+      "11:24:33  e.kaya    GET   banka.example/kur                    200  777",
+      "11:24:34  f.celik   GET   haber.example/gundem                 200  314",
+      "11:24:50  b.arslan  GET   giris.poyraz1iman.example/yenile     200  412",
+      "11:26:24  a.demir   GET   poyrazliman.example/intranet         200  595",
+      "11:27:35  e.kaya    GET   giris.poyraz1iman.example/yenile     200  418",
+      "11:27:48  c.ozturk  GET   haber.example/gundem                 200  861",
+      "11:28:03  e.kaya    POST  giris.poyraz1iman.example/yenile     302  1386",
+      "11:28:04  e.kaya    GET   posta.poyrazliman.example/gelen      200  655",
+      "11:30:56  b.arslan  GET   gumruk.example/beyan                 200  519",
+      "11:32:00  s.tekin   GET   banka.example/kur                    200  485",
+      "11:32:50  n.dogan   GET   giris.poyraz1iman.example/yenile     200  409",
+      "11:33:14  p.cetin   GET   hava.example/iskenderun              200  771",
+      "11:33:30  d.aydin   POST  tedarik.example/siparis              200  1540",
+      "11:33:47  m.aslan   GET   sozluk.example/ara                   200  358",
+      "11:33:51  u.acar    GET   gumruk.example/beyan                 200  622",
+      "11:34:50  g.sahin   GET   gumruk.example/beyan                 200  667",
+      "11:35:32  h.yildiz  GET   banka.example/kur                    200  797",
+      "11:36:36  n.dogan   GET   posta.poyrazliman.example/gelen      200  769",
+      "11:36:45  n.dogan   GET   video.example/izle                   200  513",
+      "11:37:23  u.acar    GET   haber.example/gundem                 200  644",
+      "11:37:41  i.polat   GET   video.example/izle                   200  688",
+      "11:38:35  s.tekin   GET   haber.example/gundem                 200  386",
+      "11:38:38  g.sahin   GET   tedarik.example/siparis              200  748",
+      "11:40:11  t.eren    GET   sozluk.example/ara                   200  442",
+      "11:40:24  o.kilic   GET   haber.example/gundem                 200  775",
+      "11:42:02  e.kaya    GET   poyrazliman.example/intranet         200  505",
+      "11:42:09  a.demir   GET   tedarik.example/siparis              200  668",
+      "11:42:18  l.ozkan   GET   harita.example/rota                  200  397",
+      "11:45:35  u.acar    GET   sozluk.example/ara                   200  470"
+     ]
+    },
+    {
+     "key": "oturum",
+     "name": "Oturum kaydı",
+     "about": "Posta sistemine girişler: saat, kullanıcı, kaynak adres, ülke, ikinci adım, sonuç.",
+     "lines": [
+      "11:20:31  h.yildiz  10.20.5.97     ofis  mfa=hatırlandı  BASARILI",
+      "11:21:46  u.acar    10.20.4.218    ofis  mfa=hatırlandı  BASARILI",
+      "11:22:25  h.yildiz  10.20.5.97     ofis  mfa=hatırlandı  BASARILI",
+      "11:22:57  a.demir   10.20.4.20     ofis  mfa=hatırlandı  BASARILI",
+      "11:23:24  b.arslan  10.20.5.31     ofis  mfa=hatırlandı  BASARILI",
+      "11:31:26  e.kaya    10.20.8.64     ofis  mfa=hatırlandı  BASARILI",
+      "11:34:35  r.koc     10.20.7.185    ofis  mfa=hatırlandı  BASARILI",
+      "11:38:20  c.ozturk  198.51.100.61  DE    mfa=onaylandı  BASARILI",
+      "11:40:05  b.arslan  203.0.113.77   NL    mfa=istendi    BASARISIZ",
+      "11:41:58  e.kaya    203.0.113.77   NL    mfa=hatırlandı  BASARILI",
+      "11:42:54  b.arslan  10.20.5.31     ofis  mfa=hatırlandı  BASARILI",
+      "11:43:10  e.kaya    203.0.113.77   NL    işlem: yeni kural \"fatura\" -> Arşiv, okundu işaretle",
+      "11:43:31  e.kaya    10.20.8.64     ofis  mfa=hatırlandı  BASARILI",
+      "11:44:30  e.kaya    10.20.8.64     ofis  mfa=hatırlandı  BASARILI",
+      "11:49:53  h.yildiz  10.20.5.97     ofis  mfa=hatırlandı  BASARILI",
+      "11:51:40  e.kaya    10.20.8.64     ofis  mfa=hatırlandı  BASARILI",
+      "11:51:43  t.eren    10.20.9.207    ofis  mfa=hatırlandı  BASARILI",
+      "11:52:25  y.bulut   10.20.5.229    ofis  mfa=hatırlandı  BASARILI",
+      "11:55:59  k.kurt    10.20.7.119    ofis  mfa=hatırlandı  BASARILI",
+      "12:01:45  d.aydin   10.20.7.53     ofis  mfa=hatırlandı  BASARILI",
+      "12:01:46  p.cetin   10.20.6.174    ofis  mfa=hatırlandı  BASARILI",
+      "12:02:10  m.aslan   10.20.9.141    ofis  mfa=hatırlandı  BASARILI",
+      "12:04:44  s.tekin   10.20.8.196    ofis  mfa=hatırlandı  BASARILI",
+      "12:05:30  a.demir   10.20.4.20     ofis  mfa=hatırlandı  BASARILI",
+      "12:10:03  n.dogan   10.20.4.152    ofis  mfa=hatırlandı  BASARILI",
+      "12:11:13  p.cetin   10.20.6.174    ofis  mfa=hatırlandı  BASARILI",
+      "12:14:24  g.sahin   10.20.4.86     ofis  mfa=hatırlandı  BASARILI",
+      "12:14:52  b.arslan  10.20.5.31     ofis  mfa=hatırlandı  BASARILI",
+      "12:16:04  g.sahin   10.20.4.86     ofis  mfa=hatırlandı  BASARILI",
+      "12:17:06  k.kurt    10.20.7.119    ofis  mfa=hatırlandı  BASARILI",
+      "12:17:35  t.eren    10.20.9.207    ofis  mfa=hatırlandı  BASARILI",
+      "12:18:30  y.bulut   10.20.5.229    ofis  mfa=hatırlandı  BASARILI",
+      "12:25:29  c.ozturk  10.20.6.42     ofis  mfa=hatırlandı  BASARILI",
+      "12:30:55  l.ozkan   10.20.8.130    ofis  mfa=hatırlandı  BASARILI",
+      "12:40:31  t.eren    10.20.9.207    ofis  mfa=hatırlandı  BASARILI"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Bu ileti gerçekten Bilgi İşlem'den mi? Sahteliği ele veren üç satırı işaretle.",
+     "file": "posta",
+     "ask": {
+      "type": "lines",
+      "need": [
+       3,
+       4,
+       6
+      ]
+     },
+     "why": "Doğrulama sonucu başarısız, zarfın üstündeki gönderen (Return-Path) başka bir alan adı ve cevaplar bir harfi değiştirilmiş adrese gidiyor. From satırını ise herkes istediği gibi yazabilir.",
+     "fact": "İleti sahte: SPF ve DMARC başarısız, cevap adresi taklit alan adında.",
+     "hint": "Görünen ada değil, zarfa bak: doğrulama sonucu, Return-Path ve Reply-To.",
+     "ttp": "T1566.002",
+     "when": "11.22"
+    },
+    {
+     "q": "İleti hangi IP adresinden yola çıktı?",
+     "file": "posta",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "203.0.113.45"
+      ],
+      "label": "IP adresi"
+     },
+     "why": "Received satırları aşağıdan yukarı okunur. En alttaki, iletiyi ilk teslim eden makinedir.",
+     "fact": "Gönderen makine: 203.0.113.45.",
+     "hint": "Her sunucu kendi satırını en üste ekler. Öyleyse yolculuğun başı nerede?",
+     "when": "11.21"
+    },
+    {
+     "q": "Bağlantı hangi alan adına gidiyor? Dikkatli yaz.",
+     "file": "posta",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "poyraz1iman.example",
+       "giris.poyraz1iman.example"
+      ],
+      "label": "Alan adı"
+     },
+     "why": "poyraz1iman: küçük L yerine 1 rakamı. Göz okurken düzeltir, bu yüzden alan adını harf harf okumak gerekir.",
+     "fact": "Sahte alan adı: poyraz1iman.example (l yerine 1).",
+     "hint": "Gerçek ad \"poyrazliman\". Bağlantıdakiyle harf harf karşılaştır.",
+     "ttp": "T1583.001"
+    },
+    {
+     "q": "Üç kişi sayfayı açtı, biri parolasını gönderdi. O tek satırı işaretle.",
+     "file": "vekil",
+     "ask": {
+      "type": "lines",
+      "need": [
+       22
+      ]
+     },
+     "why": "GET sayfayı açmaktır, POST form göndermektir. Gönderilen baytın artması ve 302 ile gerçek siteye yönlendirme de bunu destekler.",
+     "fact": "Parolasını veren: e.kaya, saat 11.28.",
+     "hint": "Süzgece sahte alan adını yaz. Açmak ile göndermek farklı yöntemlerdir.",
+     "ttp": "T1056.003",
+     "when": "11.28"
+    },
+    {
+     "q": "Saldırgan bu parolayla ne zaman girdi? Girişin satırını işaretle.",
+     "file": "oturum",
+     "ask": {
+      "type": "lines",
+      "need": [
+       9
+      ]
+     },
+     "why": "e.kaya o dakikalarda ofisten geziniyordu (vekil kaydı, 11.42); aynı anda Hollanda'dan da giriyor ve ikinci adım sorulmuyor: oturum çerezi de çalınmış. c.ozturk'ün girişi yabancı ülkeden, ama kendisi ikinci adımı onaylamış.",
+     "fact": "Hesap ele geçirildi: 11.41, 203.0.113.77.",
+     "hint": "Süzgece kullanıcı adını yaz. Yabancı ülkeden her giriş saldırı değildir; ikinci adıma bak.",
+     "ttp": "T1078",
+     "when": "11.41"
+    },
+    {
+     "q": "Saldırgan içeride ilk ne yaptı?",
+     "file": "oturum",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "b.arslan'ın hesabına girdi",
+        "ok": false,
+        "why": "Denedi, ikinci adım durdurdu: sonuç BASARISIZ."
+       },
+       {
+        "t": "Parolayı değiştirdi",
+        "ok": false,
+        "why": "Parolayı değiştirseydi e.kaya ofisten giremezdi; oysa 11.51'de girmiş."
+       },
+       {
+        "t": "Fatura iletilerini gizleyen bir kural kurdu",
+        "ok": true,
+        "why": "Kural, \"fatura\" geçen iletileri arşive atıp okundu gösteriyor. Hazırlık: ödeme dolandırıcılığı."
+       },
+       {
+        "t": "Bütün dosyaları şifreledi",
+        "ok": false,
+        "why": "Kayıtta şifreleme izi yok. Önce para akışını izlemek istiyor."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Gizlenme: \"fatura\" iletilerini saklayan posta kuralı.",
+     "hint": "Aynı IP'nin bir sonraki satırını oku.",
+     "ttp": "T1564.008",
+     "when": "11.43"
+    },
+    {
+     "q": "Ne yaparsın? Sıraya koy.",
+     "file": "oturum",
+     "ask": {
+      "type": "order",
+      "items": [
+       "e.kaya'nın açık oturumlarını kapat",
+       "Parolayı yenile, ikinci adımı yeniden kur",
+       "Gizli posta kuralını sil",
+       "Alan adını engelle, kalan herkesi uyar"
+      ]
+     },
+     "why": "Önce açık oturum kapanır; yoksa parola değişse de çalınan çerez çalışmaya devam eder.",
+     "fact": "Müdahale: oturum, parola, kural, engelleme ve uyarı.",
+     "hint": "Saldırgan şu an içeride. Parolayı değiştirmek, açık oturumu kapatır mı?"
+    }
+   ]
+  },
+  {
+   "key": "iz-agaci",
+   "chapter": "acik-kaynak",
+   "title": "Bir adresten bütün ağa",
+   "when": "Salı 15.00",
+   "minutes": 9,
+   "brief": "Elinde tek bir alan adı var: poyraz1iman.example. Ona dokunmadan, yalnızca açık kayıtlarla saldırganın geri kalan altyapısını bul.",
+   "closing": "Tek alan adından dört sahte siteye ve bir ortak araca yürüdün; paylaşımlı sunucu tuzağına da düşmedin.",
+   "files": [
+    {
+     "key": "rdap",
+     "name": "RDAP",
+     "about": "Alan adının kayıt bilgisi: kim sattı, ne zaman, hangi ad sunucusu.",
+     "lines": [
+      "domain: poyraz1iman.example",
+      "registrar: Ucuz Alan A.Ş.",
+      "created: 2026-02-27T19:04:11Z",
+      "expires: 2027-02-27T19:04:11Z",
+      "status: client transfer prohibited",
+      "nameserver: ns1.park-dns.example",
+      "nameserver: ns2.park-dns.example",
+      "registrant: REDACTED FOR PRIVACY",
+      "abuse contact: abuse@ucuzalan.example"
+     ]
+    },
+    {
+     "key": "crt",
+     "name": "Sertifika kaydı",
+     "about": "Herkese açık sertifika günlüğü: saat, sertifikadaki adlar, yayıncı.",
+     "lines": [
+      "2026-02-12 08:10  kargo-takip.example, www.kargo-takip.example                    Ücretsiz CA",
+      "2026-02-27 19:31  poyraz1iman.example, giris.poyraz1iman.example                       Ücretsiz CA",
+      "2026-02-27 19:33  giris.marmaralojistlk.example                                       Ücretsiz CA",
+      "2026-02-27 19:40  poyraz1iman.example, vpn-egedenizcilik.example, portal-gumruk.example  Ücretsiz CA",
+      "2026-02-28 06:02  poyrazliman.example, www.poyrazliman.example                         Kurumsal CA",
+      "2026-03-01 11:47  sessizkoy-belediye.example                                          Ücretsiz CA"
+     ]
+    },
+    {
+     "key": "pdns",
+     "name": "Pasif DNS",
+     "about": "Hangi ad, hangi tarihte hangi adrese çözüldü. Son sütun o adresteki toplam alan adı sayısı.",
+     "lines": [
+      "2026-02-27  poyraz1iman.example           198.51.100.9     18.402 alan adı",
+      "2026-02-28  poyraz1iman.example           203.0.113.45     5 alan adı",
+      "2026-02-28  giris.poyraz1iman.example     203.0.113.45     5 alan adı",
+      "2026-02-28  giris.marmaralojistlk.example 203.0.113.45     5 alan adı",
+      "2026-03-01  vpn-egedenizcilik.example     203.0.113.45     5 alan adı",
+      "2026-03-01  portal-gumruk.example         203.0.113.45     5 alan adı",
+      "2026-02-27  cicekci-ayse.example          198.51.100.9     18.402 alan adı",
+      "2026-02-27  halisaha-rezervasyon.example  198.51.100.9     18.402 alan adı",
+      "2026-03-01  sessizkoy-belediye.example    192.0.2.60       1 alan adı",
+      "2026-02-12  kargo-takip.example           192.0.2.118      2 alan adı"
+     ]
+    },
+    {
+     "key": "sayfa",
+     "name": "Sayfa taraması",
+     "about": "urlscan benzeri bir hizmetin sayfada gördükleri.",
+     "lines": [
+      "url: https://giris.poyraz1iman.example/yenile",
+      "title: Poyraz Liman | Oturum aç",
+      "server: nginx",
+      "form action: /yenile (POST)",
+      "favicon hash: 1a7f30c9 (poyrazliman.example ile aynı)",
+      "script: /s/topla.js  sha256: 9c1e...e07b",
+      "aynı script: giris.marmaralojistlk.example, kargo-takip.example",
+      "dil: tr",
+      "gömülü yorum: <!-- v3 panel -->"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Alan adı hangi gün kaydedildi? (YYYY-AA-GG)",
+     "file": "rdap",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "2026-02-27",
+       "27.02.2026",
+       "27 şubat 2026"
+      ],
+      "label": "Tarih"
+     },
+     "why": "E-posta pazartesi geldi, alan adı üç gün önce alınmış. Yeni alan adı tek başına suç değildir, ama burada güçlü bir işarettir.",
+     "fact": "Alan adı saldırıdan üç gün önce alınmış.",
+     "hint": "created satırına bak.",
+     "ttp": "T1583.001",
+     "when": "27 Şubat"
+    },
+    {
+     "q": "Alan adının iki adresi olmuş. Saldırganın kendi sunucusu hangisi?",
+     "file": "pdns",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "203.0.113.45"
+      ],
+      "label": "IP adresi"
+     },
+     "why": "198.51.100.9 kayıt firmasının park adresi: 18.402 alan adı orada duruyor. 203.0.113.45'te ise yalnızca beş ad var; üstelik e-postanın çıktığı makineyle aynı adres.",
+     "fact": "Asıl sunucu 203.0.113.45; e-posta da buradan çıkmış.",
+     "hint": "O adreste kaç alan adı daha var? Kalabalık adres kimseyi göstermez."
+    },
+    {
+     "q": "Aynı sunucudaki öteki üç sahte siteyi işaretle.",
+     "file": "pdns",
+     "ask": {
+      "type": "lines",
+      "need": [
+       3,
+       4,
+       5
+      ]
+     },
+     "why": "Üçü de aynı az kullanılan adreste ve denizcilik sektörünü taklit ediyor. Hedef yalnızca Poyraz değil.",
+     "fact": "Kardeş siteler: marmaralojistlk, vpn-egedenizcilik, portal-gumruk.",
+     "hint": "Süzgece sunucunun IP'sini yaz.",
+     "ttp": "T1583.001"
+    },
+    {
+     "q": "Çiçekçi sitesi de ilk gün aynı adresteydi. Onu da listeye ekler misin?",
+     "file": "pdns",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Evet, aynı gün kaydedilmiş",
+        "ok": false,
+        "why": "Her gün on binlerce alan adı kaydedilir. Tarih tek başına bağ değildir."
+       },
+       {
+        "t": "Hayır, orası binlerce sitenin durduğu park adresi",
+        "ok": true,
+        "why": "Doğru. Paylaşımlı adres üzerinden bağ kurmak, masum birini suçlamaktır."
+       },
+       {
+        "t": "Evet, aynı IP yeterli",
+        "ok": false,
+        "why": "18.402 site aynı adreste. Bu ölçüyle hepsini suçlaman gerekir."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Elenen: 198.51.100.9 üzerindeki siteler (park adresi).",
+     "hint": "Son sütundaki sayıya bak."
+    },
+    {
+     "q": "Sunucudan bağımsız ikinci bir bağ daha var. Başka adresteki bir siteyi de ele veren satır hangisi?",
+     "file": "sayfa",
+     "ask": {
+      "type": "lines",
+      "need": [
+       6
+      ]
+     },
+     "why": "Aynı parmak izli betik, başka sunucudaki kargo-takip.example'da da çalışıyor. Saldırgan sunucuyu değiştirir, ama aracını kolay değiştirmez.",
+     "fact": "Beşinci site: kargo-takip.example, aynı topla.js betiğiyle.",
+     "hint": "Hangi satır başka sitelerden söz ediyor?",
+     "ttp": "T1608"
+    },
+    {
+     "q": "Bağları sağlamlığına göre ayır.",
+     "file": "sayfa",
+     "ask": {
+      "type": "sort",
+      "buckets": [
+       "Güçlü",
+       "Zayıf"
+      ],
+      "items": [
+       {
+        "t": "Aynı özgün betik parmak izi",
+        "b": 0
+       },
+       {
+        "t": "Tek sertifikada üç sahte ad",
+        "b": 0
+       },
+       {
+        "t": "Beş adlı küçük sunucu",
+        "b": 0
+       },
+       {
+        "t": "Aynı kayıt firması",
+        "b": 1
+       },
+       {
+        "t": "Aynı ücretsiz sertifika yayıncısı",
+        "b": 1
+       }
+      ]
+     },
+     "why": "Milyonlarca sitenin ortak olduğu özellik ayırt etmez. Bağın gücü, tesadüfle ne kadar açıklanabildiğine bağlıdır.",
+     "fact": "Güçlü bağlar: betik, ortak sertifika, küçük sunucu.",
+     "hint": "Sor: bunu saldırgandan başka kaç kişi de paylaşıyor?"
+    },
+    {
+     "q": "Bulguyu sektöre duyuracaksın. En doğru cümle hangisi?",
+     "file": "sayfa",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Beş alan adı büyük olasılıkla aynı kişi ya da ekip tarafından kullanılıyor; kim olduğu bilinmiyor.",
+        "ok": true,
+        "why": "Kanıt altyapıyı bağlıyor, kimliği değil. Cümle ikisini ayırıyor."
+       },
+       {
+        "t": "Beş alan adı kesin olarak aynı kişiye ait.",
+        "ok": false,
+        "why": "\"Kesin\" ve \"kişi\" fazla. Araç ve sunucu paylaşılabilir ya da satılabilir."
+       },
+       {
+        "t": "PASLI ÇAPA denizcilik sektörüne saldırıyor.",
+        "ok": false,
+        "why": "Elindeki hiçbir kayıtta bu ad yok. Ad vermek bu kanıtla erken."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Yargı: büyük olasılıkla tek elden; kimlik bilinmiyor.",
+     "hint": "Elindeki kanıt neyi bağlıyor: sunucuları mı, kişileri mi?"
+    }
+   ]
+  },
+  {
+   "key": "vitrin",
+   "chapter": "acik",
+   "title": "Vitrinin kaydı",
+   "when": "Salı 20.40",
+   "minutes": 9,
+   "brief": "Laboratuvar gecesinin ortasında gerçek bir alarm: web sitesinin veritabanı yükü bir anda fırlamış. Elinde yalnızca sunucunun erişim kaydı var.",
+   "closing": "Gürültünün içinden tek bir ziyaretçiyi izledin: tarama, deneme, sızıntı, yükleme ve arka kapı. Unutulmuş bir klasör bütün siteyi açmıştı.",
+   "files": [
+    {
+     "key": "web",
+     "name": "Web sunucusu kaydı",
+     "about": "Saat, kaynak adres, istek, yanıt kodu, yanıt boyutu (bayt), tarayıcı kimliği.",
+     "lines": [
+      "19:01:22  192.0.2.22     GET /css/ana.css                             200     9120  Safari",
+      "19:02:09  192.0.2.71     GET /css/ana.css                             200     5120  Safari",
+      "19:02:38  192.0.2.132    GET /js/ana.js                               200     9120  Firefox",
+      "19:05:00  198.51.100.23  GET /admin                                   404      310  Nikto/2.5",
+      "19:05:00  198.51.100.23  GET /yedek.zip                               404      310  Nikto/2.5",
+      "19:05:01  198.51.100.23  GET /.git/config                             404      310  Nikto/2.5",
+      "19:05:01  198.51.100.23  GET /phpinfo.php                             404      310  Nikto/2.5",
+      "19:05:02  198.51.100.23  GET /yonetim                                 302        0  Nikto/2.5",
+      "19:05:02  198.51.100.23  GET /test                                    404      310  Nikto/2.5",
+      "19:05:03  198.51.100.23  GET /eski/                                   200     1822  Nikto/2.5",
+      "19:05:03  198.51.100.23  GET /wp-login.php                            404      310  Nikto/2.5",
+      "19:05:04  198.51.100.23  GET /yukle.php                               403      290  Nikto/2.5",
+      "19:07:16  192.0.2.92     GET /iletisim                                200    18234  Safari",
+      "19:08:23  192.0.2.180    GET /iletisim                                200     9120  Firefox",
+      "19:10:00  192.0.2.5      GET /durum                                   200       15  Nobetci-Izleme/1.2",
+      "19:10:08  192.0.2.50     GET /css/ana.css                             200     4876  Safari",
+      "19:11:10  192.0.2.78     GET /kariyer                                 200    18234  Chrome Mobile",
+      "19:11:19  192.0.2.193    GET /sefer-takvimi                           200     9120  Firefox",
+      "19:12:28  192.0.2.106    GET /                                        200     2210  Chrome",
+      "19:13:05  192.0.2.177    GET /                                        200     4876  Firefox",
+      "19:13:11  192.0.2.138    GET /iletisim                                200     9120  Firefox",
+      "19:13:45  192.0.2.127    GET /kariyer                                 200    18234  Safari",
+      "19:15:05  192.0.2.95     GET /img/liman.jpg                           200     4876  Chrome",
+      "19:16:50  198.51.100.23  GET /eski/haber.php?id=7                     200     4876  Chrome",
+      "19:17:02  198.51.100.23  GET /eski/haber.php?id=7%27                  500      612  Chrome",
+      "19:17:28  192.0.2.185    GET /iletisim                                200    18234  Safari",
+      "19:17:29  192.0.2.177    GET /img/liman.jpg                           200     4876  Firefox",
+      "19:17:31  198.51.100.23  GET /eski/haber.php?id=7%20AND%201%3D2       200     1102  Chrome",
+      "19:17:38  192.0.2.147    GET /                                        200     5120  Safari",
+      "19:18:22  198.51.100.23  GET /eski/haber.php?id=-7%20UNION%20[...]    200     1102  Chrome",
+      "19:18:25  192.0.2.174    GET /haberler?id=7                           200    18234  Safari",
+      "19:19:00  198.51.100.23  GET /eski/haber.php?id=-7%20UNION%20[...]    200   486213  Chrome",
+      "19:19:47  192.0.2.11     GET /hakkimizda                              200     9120  Safari",
+      "19:21:40  192.0.2.41     GET /iletisim                                200     9120  Safari",
+      "19:26:50  198.51.100.23  POST /eski/giris.php                         302        0  Chrome",
+      "19:27:00  192.0.2.5      GET /durum                                   200       15  Nobetci-Izleme/1.2",
+      "19:28:03  192.0.2.48     GET /css/ana.css                             200     4876  Chrome Mobile",
+      "19:28:08  198.51.100.23  POST /eski/yukle.php                         200      188  Chrome",
+      "19:28:25  198.51.100.23  GET /eski/medya/logo.php                     200       24  Chrome",
+      "19:28:37  192.0.2.109    GET /css/ana.css                             200     5120  Safari",
+      "19:29:50  198.51.100.23  POST /eski/medya/logo.php                    200     1904  Chrome",
+      "19:31:00  198.51.100.23  POST /eski/medya/logo.php                    200      733  Chrome",
+      "19:31:41  192.0.2.78     GET /                                        200     4876  Safari",
+      "19:32:16  192.0.2.159    GET /sefer-takvimi                           200     2210  Firefox",
+      "19:33:46  192.0.2.138    GET /iletisim                                200     4876  Chrome",
+      "19:34:24  192.0.2.102    GET /iletisim                                200     9120  Safari",
+      "19:35:52  192.0.2.73     GET /                                        200     2210  Safari",
+      "19:36:06  192.0.2.85     GET /haberler?id=12                          200     9120  Firefox",
+      "19:36:22  192.0.2.16     GET /iletisim                                200     5120  Firefox",
+      "19:36:49  192.0.2.152    GET /js/ana.js                               200     4876  Firefox",
+      "19:37:29  192.0.2.57     GET /hakkimizda                              200     9120  Firefox",
+      "19:37:39  192.0.2.182    GET /haberler?id=7                           200     2210  Chrome Mobile",
+      "19:38:41  192.0.2.142    GET /haberler?id=12                          200    18234  Chrome Mobile",
+      "19:40:32  192.0.2.41     GET /haberler?id=12                          200    18234  Chrome Mobile",
+      "19:43:56  192.0.2.136    GET /iletisim                                200     2210  Chrome",
+      "19:44:30  192.0.2.157    GET /sefer-takvimi                           200     5120  Chrome Mobile",
+      "19:45:46  192.0.2.99     GET /kariyer                                 200     9120  Safari",
+      "19:47:10  192.0.2.172    GET /iletisim                                200     2210  Firefox",
+      "19:48:09  192.0.2.106    GET /kariyer                                 200     4876  Chrome",
+      "19:48:10  192.0.2.19     GET /css/ana.css                             200    18234  Safari",
+      "19:54:18  192.0.2.37     GET /css/ana.css                             200     4876  Safari"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Biri siteyi kısa sürede, olmayan sayfalar için yokladı. IP adresi ne?",
+     "file": "web",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "198.51.100.23"
+      ],
+      "label": "IP adresi"
+     },
+     "why": "Dört saniyede dokuz farklı istek ve peş peşe 404. Gerçek ziyaretçi var olmayan altı adresi art arda denemez.",
+     "fact": "Tarayan adres: 198.51.100.23, saat 19.05.",
+     "hint": "Süzgece 404 yaz.",
+     "ttp": "T1595.003",
+     "when": "19.05"
+    },
+    {
+     "q": "Aynı satırlar hangi aracı ele veriyor?",
+     "file": "web",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "nikto",
+       "nikto/2.5"
+      ],
+      "label": "Araç adı"
+     },
+     "why": "Tarayıcı kimliği sütununda adı yazıyor. Dikkatli saldırgan bunu değiştirir; nitekim birkaç dakika sonra \"Chrome\" olarak dönüyor.",
+     "fact": "Tarama aracı: Nikto. Sonra kimliğini Chrome'a çevirmiş.",
+     "hint": "Son sütuna bak."
+    },
+    {
+     "q": "Tarama işe yarar bir şey buldu. O satırı işaretle.",
+     "file": "web",
+     "ask": {
+      "type": "lines",
+      "need": [
+       9
+      ]
+     },
+     "why": "200: sayfa var. Kimsenin hatırlamadığı /eski/ klasörü hâlâ yayında. Unutulan sayfa, yama almayan sayfadır.",
+     "fact": "Giriş noktası: unutulmuş /eski/ klasörü.",
+     "hint": "404 \"yok\", 403 \"yasak\", 200 \"var\" demek. Taramadan hangisi 200 dönmüş?",
+     "when": "19.05"
+    },
+    {
+     "q": "Veritabanına ulaşabildiğini ilk nereden anladı? Tek tırnak denemesinin satırını işaretle.",
+     "file": "web",
+     "ask": {
+      "type": "lines",
+      "need": [
+       24
+      ]
+     },
+     "why": "%27 tek tırnaktır. Sunucu 500 hatası verdi: girilen karakter sorguya olduğu gibi karışıyor. SQL enjeksiyonunun klasik ilk izi budur.",
+     "fact": "SQL enjeksiyonu denemesi 19.17'de, id parametresinde.",
+     "hint": "%27, tek tırnağın adres çubuğundaki yazılışıdır. Sunucu buna hangi kodla cevap vermiş?",
+     "ttp": "T1190",
+     "when": "19.17"
+    },
+    {
+     "q": "Veri hangi istekte çıktı? Satırı işaretle.",
+     "file": "web",
+     "ask": {
+      "type": "lines",
+      "need": [
+       31
+      ]
+     },
+     "why": "Aynı sayfa normalde 4.876 bayt dönüyor, bu kez 486.213. Yanıt kodu aynı olsa da boyut her şeyi anlatıyor.",
+     "fact": "Veri sızıntısı: 19.19, yaklaşık 486 KB.",
+     "hint": "Kodlar yanıltıcı, hepsi 200. Yanıt boyutlarını karşılaştır.",
+     "when": "19.19"
+    },
+    {
+     "q": "Saldırgan kalıcı bir arka kapı bıraktı. Dosyanın adı ne?",
+     "file": "web",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "logo.php",
+       "/eski/medya/logo.php",
+       "medya/logo.php"
+      ],
+      "label": "Dosya adı"
+     },
+     "why": "Görsel klasöründe .php uzantılı dosya ve ona giden POST istekleri: web kabuğu. Görsel klasörü kod çalıştırmamalıydı.",
+     "fact": "Arka kapı: /eski/medya/logo.php.",
+     "hint": "Yükleme isteğinden hemen sonra hangi dosyaya gidilmiş? Uzantısı orada olmaması gereken bir uzantı.",
+     "ttp": "T1505.003",
+     "when": "19.28"
+    },
+    {
+     "q": "Kalıcı düzeltmeler hangileri, hangileri yalnızca zaman kazandırır?",
+     "file": "web",
+     "ask": {
+      "type": "sort",
+      "buckets": [
+       "Kökten çözer",
+       "Zaman kazandırır"
+      ],
+      "items": [
+       {
+        "t": "Sorguları parametreli yazmak",
+        "b": 0
+       },
+       {
+        "t": "Kullanılmayan /eski/ klasörünü kaldırmak",
+        "b": 0
+       },
+       {
+        "t": "Yükleme klasöründe kod çalışmasını kapatmak",
+        "b": 0
+       },
+       {
+        "t": "198.51.100.23'ü engellemek",
+        "b": 1
+       },
+       {
+        "t": "Nikto adını engellemek",
+        "b": 1
+       }
+      ]
+     },
+     "why": "Adres ve araç adı dakikalar içinde değişir. Açık yerinde durdukça başka bir adresten geri gelirler.",
+     "fact": "Düzeltme: parametreli sorgu, eski klasörü kaldırma, yüklemede kod yasağı.",
+     "hint": "Saldırgan yarın başka bir adresten gelirse hangisi hâlâ işe yarar?"
+    }
+   ]
+  },
+  {
+   "key": "parola-yagmuru",
+   "chapter": "parola",
+   "title": "Parola yağmuru",
+   "when": "Salı 21.30",
+   "minutes": 8,
+   "brief": "VPN'de bu gece hiçbir hesap kilitlenmedi, hiçbir alarm çalmadı. Deniz yine de huzursuz: \"Sessizlik de bir bulgudur. Bak bakalım.\"",
+   "closing": "Alarm üretmeyen saldırıyı buldun. Her hesaba bir kez dokunan el, yıllardır parolası değişmemiş bir yazıcı hesabından girmişti.",
+   "files": [
+    {
+     "key": "giris",
+     "name": "Kimlik doğrulama kaydı",
+     "about": "Saat, kullanıcı, kaynak adres, hizmet, sonuç.",
+     "lines": [
+      "20:50:13  u.acar       10.20.4.218   posta  BASARILI",
+      "20:50:31  f.celik      10.20.9.75    posta  BASARILI",
+      "20:51:27  t.eren       10.20.9.207   posta  BASARILI",
+      "20:52:01  u.acar       10.20.4.218   posta  BASARILI",
+      "20:53:07  i.polat      10.20.6.108   posta  BASARILI",
+      "20:55:05  b.arslan     10.20.5.31    posta  BASARILI",
+      "20:55:10  m.aslan      10.20.7.31    posta  BASARISIZ parola",
+      "20:55:19  m.aslan      10.20.7.31    posta  BASARISIZ parola",
+      "20:55:28  m.aslan      10.20.7.31    posta  BASARISIZ parola",
+      "20:55:37  m.aslan      10.20.7.31    posta  BASARISIZ parola",
+      "20:55:46  m.aslan      10.20.7.31    posta  BASARISIZ parola",
+      "20:55:58  p.cetin      10.20.6.174   posta  BASARILI",
+      "20:56:11  y.bulut      10.20.5.229   posta  BASARILI",
+      "20:56:12  m.aslan      10.20.7.31    posta  BASARILI",
+      "20:56:22  d.aydin      10.20.7.53    posta  BASARILI",
+      "20:57:31  u.acar       10.20.4.218   posta  BASARILI",
+      "21:03:00  e.kaya       10.20.8.64    posta  BASARILI",
+      "21:04:38  l.ozkan      10.20.8.130   posta  BASARILI",
+      "21:07:00  a.demir      203.0.113.140 vpn    BASARISIZ parola",
+      "21:07:11  g.sahin      10.20.4.86    posta  BASARILI",
+      "21:08:01  b.arslan     203.0.113.140 vpn    BASARISIZ parola",
+      "21:08:13  y.bulut      10.20.5.229   posta  BASARILI",
+      "21:08:35  d.aydin      10.20.7.53    posta  BASARILI",
+      "21:09:02  c.ozturk     203.0.113.140 vpn    BASARISIZ parola",
+      "21:10:03  d.aydin      203.0.113.140 vpn    BASARISIZ parola",
+      "21:10:37  r.koc        10.20.7.185   posta  BASARILI",
+      "21:11:04  f.celik      203.0.113.140 vpn    BASARISIZ parola",
+      "21:11:52  o.kilic      10.20.5.163   posta  BASARILI",
+      "21:12:05  g.sahin      203.0.113.140 vpn    BASARISIZ parola",
+      "21:12:42  e.kaya       10.20.8.64    posta  BASARILI",
+      "21:13:06  h.yildiz     203.0.113.140 vpn    BASARISIZ parola",
+      "21:13:11  y.bulut      10.20.5.229   posta  BASARILI",
+      "21:14:07  i.polat      203.0.113.140 vpn    BASARISIZ parola",
+      "21:15:08  k.kurt       203.0.113.140 vpn    BASARISIZ parola",
+      "21:16:09  l.ozkan      203.0.113.140 vpn    BASARISIZ parola",
+      "21:17:02  d.aydin      10.20.7.53    posta  BASARILI",
+      "21:17:10  yazici-svc   203.0.113.140 vpn    BASARILI  mfa=muaf",
+      "21:18:11  n.dogan      203.0.113.140 vpn    BASARISIZ parola",
+      "21:19:01  s.tekin      10.20.8.196   posta  BASARILI",
+      "21:19:18  f.celik      10.20.9.75    posta  BASARILI",
+      "21:19:52  yazici-svc   203.0.113.140 vpn    oturum: 10.20.3.0/24 tarandı, 41 makine",
+      "21:24:32  e.kaya       10.20.8.64    posta  BASARILI",
+      "21:27:21  p.cetin      10.20.6.174   posta  BASARILI",
+      "21:29:58  f.celik      10.20.9.75    posta  BASARILI",
+      "21:30:20  g.sahin      10.20.4.86    posta  BASARILI"
+     ]
+    },
+    {
+     "key": "politika",
+     "name": "Hesap ve kural listesi",
+     "about": "Parola kuralları ve hizmet hesapları.",
+     "lines": [
+      "kilitleme: 15 dakikada 10 yanlış deneme",
+      "parola en az 8 karakter, 90 günde bir değişir",
+      "vpn: ikinci adım zorunlu; muaf hesaplar: yazici-svc, tarayici-svc",
+      "yazici-svc  son parola değişimi: 2021-04-02  grup: Yerel Yöneticiler",
+      "tarayici-svc  son parola değişimi: 2025-11-14  grup: Kullanıcılar",
+      "k.kurt  durum: yıllık izinde"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Dışarıdan gelip birçok hesabı deneyen adres hangisi?",
+     "file": "giris",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "203.0.113.140"
+      ],
+      "label": "IP adresi"
+     },
+     "why": "On iki dakikada on iki farklı hesap, hepsi aynı dış adresten.",
+     "fact": "Kaynak: 203.0.113.140, VPN'e.",
+     "hint": "10.20 ile başlayan adresler ofistir.",
+     "ttp": "T1110.003",
+     "when": "21.07"
+    },
+    {
+     "q": "Bu hangi saldırı?",
+     "file": "giris",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Parola püskürtme: çok hesaba birkaç yaygın parola",
+        "ok": true,
+        "why": "Hesap başına tek deneme. Kilitleme sınırına hiç yaklaşmıyor, bu yüzden alarm yok."
+       },
+       {
+        "t": "Kaba kuvvet: tek hesaba çok parola",
+        "ok": false,
+        "why": "Öyle olsaydı aynı hesapta yüzlerce deneme görürdün ve hesap kilitlenirdi."
+       },
+       {
+        "t": "Kullanıcı parolasını unutmuş",
+        "ok": false,
+        "why": "m.aslan'ın beş denemesi buna benzer: aynı kişi, aynı ofis makinesi, sonra başarı."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Yöntem: parola püskürtme (T1110.003).",
+     "hint": "Aynı hesap kaç kez denenmiş?",
+     "ttp": "T1110.003"
+    },
+    {
+     "q": "m.aslan beş kez yanlış girdi. Saldırının parçası mı?",
+     "file": "giris",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Evet, en çok yanlış deneme onda",
+        "ok": false,
+        "why": "Sayı tek başına anlatmaz. Kaynak adres ve ritim farklı."
+       },
+       {
+        "t": "Hayır: ofis makinesinden, tek hesap, ardından başarı",
+        "ok": true,
+        "why": "Yanlış alarm ayıklamak da bulgudur. Yine de bir telefonla doğrulamak ucuzdur."
+       },
+       {
+        "t": "Evet, aynı saatlerde oldu",
+        "ok": false,
+        "why": "Ondan on dakika sonra başladı ve başka bir adresten."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Elenen: m.aslan parolasını unutmuş.",
+     "hint": "Kaynak adresine ve sonuncu satırına bak."
+    },
+    {
+     "q": "Saldırgan hangi hesapla içeri girdi? Satırı işaretle.",
+     "file": "giris",
+     "ask": {
+      "type": "lines",
+      "need": [
+       36
+      ]
+     },
+     "why": "On bir başarısız denemenin arasında tek bir BASARILI. Gözden kaçması en kolay satır, en önemlisiydi.",
+     "fact": "Ele geçen hesap: yazici-svc, 21.17.",
+     "hint": "Süzgece saldırgan adresini yaz ve sonuç sütununu oku.",
+     "ttp": "T1078.002",
+     "when": "21.17"
+    },
+    {
+     "q": "Bu hesap neden bu kadar tehlikeli? Üç nedeni seç.",
+     "file": "politika",
+     "ask": {
+      "type": "build",
+      "need": [
+       "ikinci adımdan muaf",
+       "parolası 2021'den kalma",
+       "yerel yönetici"
+      ],
+      "extra": [
+       "kullanıcı izinde",
+       "parolası 8 karakter",
+       "her gün kullanılıyor"
+      ]
+     },
+     "why": "Hizmet hesapları kimsenin hesabı sayılmaz: parolası unutulur, muafiyeti kalır, yetkisi budanmaz.",
+     "fact": "Zayıf halka: muaf, eski parolalı ve yetkili hizmet hesabı.",
+     "hint": "yazici-svc geçen iki satırı oku."
+    },
+    {
+     "q": "Girdikten sonra ilk işi ne oldu? Kaç makine gördü?",
+     "file": "giris",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "41",
+       "41 makine"
+      ],
+      "label": "Makine sayısı"
+     },
+     "why": "Oturum açılır açılmaz ağı taradı. Girişten keşfe bir dakikadan az geçti; müdahale süresi de bununla yarışır.",
+     "fact": "Keşif: 10.20.3.0/24, 41 makine.",
+     "hint": "Aynı adresin son satırı.",
+     "ttp": "T1046",
+     "when": "21.19"
+    },
+    {
+     "q": "Hangi önlem bu saldırıyı durdururdu?",
+     "file": "politika",
+     "ask": {
+      "type": "sort",
+      "buckets": [
+       "Durdururdu",
+       "Durdurmazdı"
+      ],
+      "items": [
+       {
+        "t": "Hizmet hesabının VPN'e girememesi",
+        "b": 0
+       },
+       {
+        "t": "Muafiyetsiz ikinci adım",
+        "b": 0
+       },
+       {
+        "t": "Bir adresten çok hesaba denemede alarm",
+        "b": 0
+       },
+       {
+        "t": "Kilitleme sınırını 10'dan 5'e indirmek",
+        "b": 1
+       },
+       {
+        "t": "Parolayı 90 yerine 60 günde değiştirmek",
+        "b": 1
+       }
+      ]
+     },
+     "why": "Hesap başına tek deneme, hiçbir kilitleme sınırına takılmaz. Alarm hesabı değil, kaynağı saymalı.",
+     "fact": "Öneri: hizmet hesabını kısıtla, muafiyeti kaldır, kaynağa göre alarm kur.",
+     "hint": "Saldırgan her hesabı bir kez denedi. Sınır 5 olsa ne değişirdi?"
+    }
+   ]
+  },
+  {
+   "key": "iceride",
+   "chapter": "nobet",
+   "title": "İçeride biri var",
+   "when": "Çarşamba 08.20",
+   "minutes": 10,
+   "brief": "Gece vardiyası sana beş alarm bıraktı, ikisi \"YÜKSEK\". Süreç kaydını baştan sona oku: hangisi gerçek, saldırgan nereye kadar gitti?",
+   "closing": "Aracın \"düşük\" dediği alarmdan alan denetleyicisine uzanan zinciri çıkardın. Alarmın rengine değil, hikâyesine baktın.",
+   "files": [
+    {
+     "key": "alarm",
+     "name": "Alarm kuyruğu",
+     "about": "Aynı gece SIEM'e düşen alarmlar. Önem derecesini araç vermiş, sen değil.",
+     "lines": [
+      "A-311  YÜKSEK  OPR-11   \"Şüpheli PowerShell\"                 rapor-al.ps1",
+      "A-312  DÜŞÜK   MUH-04   \"Office alt süreç başlattı\"          WINWORD > powershell",
+      "A-313  ORTA    LJS-02   \"Başarısız güncelleme\"               svchost",
+      "A-314  DÜŞÜK   MUH-04   \"Yeni zamanlanmış görev\"             YaziciGuncelle",
+      "A-315  YÜKSEK  MUH-07   \"Port taraması\"                      kaynak: IT zafiyet tarayıcısı"
+     ]
+    },
+    {
+     "key": "surec",
+     "name": "Süreç kaydı",
+     "about": "Sysmon benzeri kayıt: saat, makine, kullanıcı, üst süreç > çalışan süreç, ayrıntı.",
+     "lines": [
+      "02:40:42  LJS-02  r.koc        explorer.exe > notepad.exe",
+      "02:41:21  LJS-02  SISTEM       svchost.exe > taskhostw.exe",
+      "02:43:10  OPR-11  i.polat      explorer.exe > powershell.exe  rapor-al.ps1  (imzalı, IT betiği)",
+      "02:44:41  OPR-11  r.koc        explorer.exe > notepad.exe",
+      "02:45:05  MUH-04  r.koc        explorer.exe > WINWORD.EXE  fatura-mart.docm",
+      "02:45:21  MUH-04  r.koc        WINWORD.EXE > powershell.exe  -enc [... kodlanmış 1.204 karakter]",
+      "02:45:34  MUH-04  r.koc        powershell.exe  ağ bağlantısı -> 203.0.113.88:443",
+      "02:48:22  MUH-04  r.koc        powershell.exe > schtasks.exe  yeni görev \"YaziciGuncelle\", her oturumda",
+      "02:49:03  OPR-11  SISTEM       explorer.exe > OUTLOOK.EXE",
+      "02:50:12  LJS-02  i.polat      svchost.exe > taskhostw.exe",
+      "02:52:38  OPR-11  r.koc        explorer.exe > OUTLOOK.EXE",
+      "02:53:30  MUH-04  r.koc        powershell.exe > whoami.exe",
+      "02:53:38  MUH-04  r.koc        powershell.exe > nltest.exe  alan denetleyicisi sorgusu",
+      "02:54:11  OPR-11  SISTEM       explorer.exe > OUTLOOK.EXE",
+      "02:54:32  OPR-11  r.koc        explorer.exe > OUTLOOK.EXE",
+      "02:58:29  OPR-11  i.polat      explorer.exe > chrome.exe",
+      "02:59:03  MUH-07  SISTEM       explorer.exe > chrome.exe",
+      "02:59:08  LJS-02  SISTEM       explorer.exe > chrome.exe",
+      "02:59:52  MUH-07  i.polat      svchost.exe > taskhostw.exe",
+      "03:02:35  OPR-11  r.koc        explorer.exe > chrome.exe",
+      "03:02:45  MUH-07  SISTEM       explorer.exe > Teams.exe",
+      "03:03:04  LJS-02  r.koc        explorer.exe > Teams.exe",
+      "03:03:10  MUH-04  SISTEM       rundll32.exe  lsass.exe belleğine erişim (0x1410)",
+      "03:06:06  MUH-07  i.polat      explorer.exe > chrome.exe",
+      "03:10:55  MUH-04  yedek-adm    ağ oturumu -> DC-01  (SMB)",
+      "03:11:02  DC-01   SISTEM       services.exe > PSEXESVC.exe",
+      "03:11:10  DC-01   SISTEM       PSEXESVC.exe > cmd.exe",
+      "03:12:31  OPR-11  SISTEM       explorer.exe > EXCEL.EXE stok-mart.xlsx",
+      "03:13:02  MUH-07  r.koc        explorer.exe > EXCEL.EXE stok-mart.xlsx",
+      "03:13:56  OPR-11  i.polat      explorer.exe > OUTLOOK.EXE",
+      "03:14:02  LJS-02  r.koc        explorer.exe > OUTLOOK.EXE",
+      "03:14:31  OPR-11  SISTEM       explorer.exe > OUTLOOK.EXE",
+      "03:16:25  MUH-04  i.polat      explorer.exe > notepad.exe",
+      "03:18:06  MUH-07  SISTEM       explorer.exe > Teams.exe",
+      "03:21:37  OPR-11  r.koc        explorer.exe > notepad.exe",
+      "03:21:42  MUH-04  r.koc        services.exe > spoolsv.exe",
+      "03:22:51  MUH-07  r.koc        services.exe > svchost.exe -k netsvcs",
+      "03:23:34  LJS-02  i.polat      services.exe > spoolsv.exe",
+      "03:25:44  MUH-04  i.polat      svchost.exe > taskhostw.exe",
+      "03:27:22  MUH-04  r.koc        explorer.exe > OUTLOOK.EXE",
+      "03:28:06  OPR-11  i.polat      services.exe > spoolsv.exe"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Beş alarmdan gerçek olayın başlangıcı hangisi?",
+     "file": "alarm",
+     "ask": {
+      "type": "lines",
+      "need": [
+       1
+      ]
+     },
+     "why": "Word'ün PowerShell başlatması için iyi bir neden neredeyse yoktur. YÜKSEK görünen ikisi bilinen IT işiydi: imzalı betik ve zafiyet tarayıcısı.",
+     "fact": "Gerçek olay: A-312, MUH-04.",
+     "hint": "Önem derecesini unut. Hangisinin masum bir açıklaması yok?"
+    },
+    {
+     "q": "Her şeyi başlatan belgenin adı ne?",
+     "file": "surec",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "fatura-mart.docm",
+       "fatura-mart"
+      ],
+      "label": "Dosya adı"
+     },
+     "why": ".docm, makro taşıyabilen Word belgesidir. Muhasebeye \"fatura\" gelmesi çok olağan; tuzak da bu yüzden işe yarıyor.",
+     "fact": "Giriş: fatura-mart.docm, r.koc, 02.45.",
+     "hint": "Süzgece MUH-04 yaz. PowerShell'den hemen önce ne açılmış?",
+     "ttp": "T1204.002",
+     "when": "02.45"
+    },
+    {
+     "q": "Saldırganın sunucusuna ilk bağlantı hangi adrese?",
+     "file": "surec",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "203.0.113.88",
+       "203.0.113.88:443"
+      ],
+      "label": "IP adresi"
+     },
+     "why": "443 kullanması olağan web trafiği gibi görünmek içindir. Garip olan port değil, bağlantıyı powershell'in kurması.",
+     "fact": "Komuta sunucusu: 203.0.113.88.",
+     "hint": "\"ağ bağlantısı\" diye ara.",
+     "ttp": "T1071.001",
+     "when": "02.45"
+    },
+    {
+     "q": "Bilgisayar yeniden başlasa da kalmasını sağlayan satır hangisi?",
+     "file": "surec",
+     "ask": {
+      "type": "lines",
+      "need": [
+       7
+      ]
+     },
+     "why": "Her oturumda çalışan görev. Adı \"YaziciGuncelle\": kimse yazıcıyla ilgili bir şeyi merak etmez.",
+     "fact": "Kalıcılık: \"YaziciGuncelle\" görevi.",
+     "hint": "Kalıcılık için saldırgan bir şeyi zamanlar ya da başlangıca ekler.",
+     "ttp": "T1053.005",
+     "when": "02.48"
+    },
+    {
+     "q": "Parolaları nereden aldı? Satırı işaretle.",
+     "file": "surec",
+     "ask": {
+      "type": "lines",
+      "need": [
+       22
+      ]
+     },
+     "why": "lsass, açık oturumların kimlik bilgilerini bellekte tutar. Ona erişen rundll32, kimlik bilgisi hırsızlığının tanıdık izidir.",
+     "fact": "Kimlik bilgisi çalındı: lsass belleği, 03.03.",
+     "hint": "Hangi süreç, kimlik bilgilerini tutan sürecin belleğine dokunuyor?",
+     "ttp": "T1003.001",
+     "when": "03.03"
+    },
+    {
+     "q": "Gece nereye kadar gitti?",
+     "file": "surec",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "MUH-07'ye",
+        "ok": false,
+        "why": "MUH-07 alarmı IT'nin kendi tarayıcısıydı."
+       },
+       {
+        "t": "Alan denetleyicisine: DC-01",
+        "ok": true,
+        "why": "yedek-adm hesabıyla SMB üzerinden geçti ve uzak hizmet kurdu. Artık bütün alan adı tehlikede."
+       },
+       {
+        "t": "Yalnızca MUH-04'te kaldı",
+        "ok": false,
+        "why": "03.10'da başka bir makinede, aynı zincirin devamı var."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Yayılma: DC-01'e, yedek-adm hesabıyla, 03.10.",
+     "hint": "Çalınan hesap bir satır sonra hangi makinede görünüyor?",
+     "ttp": "T1021.002",
+     "when": "03.10"
+    },
+    {
+     "q": "Adımları ATT&CK teknikleriyle eşleştir.",
+     "file": "surec",
+     "ask": {
+      "type": "match",
+      "pairs": [
+       {
+        "a": "Makrolu belge",
+        "b": "T1204.002 Kötü amaçlı dosya"
+       },
+       {
+        "a": "Zamanlanmış görev",
+        "b": "T1053.005 Zamanlanmış görev"
+       },
+       {
+        "a": "lsass erişimi",
+        "b": "T1003.001 LSASS belleği"
+       },
+       {
+        "a": "PsExec ile geçiş",
+        "b": "T1569.002 Hizmet çalıştırma"
+       }
+      ]
+     },
+     "why": "Kod, olayı herkesin aynı dille konuşmasını sağlar. Yarın başka bir kurum aynı dört kodu görürse aynı zinciri arar.",
+     "fact": "Zincir: T1204.002, T1053.005, T1003.001, T1569.002.",
+     "hint": "Kodun yanındaki Türkçe ad, ne yaptığını söylüyor."
+    },
+    {
+     "q": "Şimdi ilk ne yaparsın?",
+     "file": "surec",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "r.koc'un parolasını değiştiririm",
+        "ok": false,
+        "why": "Saldırgan o hesabı çoktan geçti; elinde yedek-adm var."
+       },
+       {
+        "t": "MUH-04 ve DC-01'i ağdan ayırır, açık bırakırım",
+        "ok": true,
+        "why": "Yayılma durur, bellekteki kanıt kalır."
+       },
+       {
+        "t": "203.0.113.88'i engeller, işi bitiririm",
+        "ok": false,
+        "why": "Gerekli ama yetmez: saldırgan artık içeride geçerli bir yönetici hesabıyla."
+       },
+       {
+        "t": "İkisini de hemen kapatırım",
+        "ok": false,
+        "why": "Kapatınca bellekteki anahtarlar ve süreçler gider; kanıtın yarısını silersin."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Müdahale: iki makineyi yalıt, belleği koru, yedek-adm'i kapat.",
+     "hint": "Hem yayılmayı durdurmalı hem kanıtı korumalısın."
+    }
+   ]
+  },
+  {
+   "key": "fisilti",
+   "chapter": "sinyal",
+   "title": "Ağın fısıltısı",
+   "when": "Perşembe 22.40",
+   "minutes": 9,
+   "brief": "Trafik şifreli, içeriğini okuyamazsın. Ama kim, ne zaman, ne sıklıkta konuşuyor, hepsi önünde. Sinyal istihbaratı burada başlar.",
+   "closing": "Tek bir baytı çözmeden gizli konuşmayı buldun: ritim, parmak izi ve garip adlar yetti.",
+   "files": [
+    {
+     "key": "akis",
+     "name": "Akış kaydı",
+     "about": "Saat, iç makine, hedef, giden bayt, gelen bayt. İçerik yok: yalnızca üstveri.",
+     "lines": [
+      "21:01:26  10.20.5.11   192.0.2.20:443     60051     90388",
+      "21:01:36  10.20.5.14   198.51.100.80:443     30891    234788",
+      "21:02:01  10.20.5.27   203.0.113.9:443        312       188",
+      "21:03:20  10.20.5.14   198.51.100.44:443      980    494751",
+      "21:03:51  10.20.5.18   192.0.2.91:993     86893    185620",
+      "21:04:44  10.20.5.22   192.0.2.34:443     66621     19828",
+      "21:05:22  10.20.5.18   192.0.2.20:443      6875    172073",
+      "21:06:58  10.20.5.27   203.0.113.9:443        312       188",
+      "21:09:06  10.20.5.22   192.0.2.91:993     59754     87768",
+      "21:10:10  10.20.5.14   198.51.100.44:443      980     56229",
+      "21:12:01  10.20.5.27   203.0.113.9:443        312       188",
+      "21:15:54  10.20.5.11   192.0.2.20:443     75516    105511",
+      "21:16:59  10.20.5.27   203.0.113.9:443        312       188",
+      "21:20:41  10.20.5.14   198.51.100.80:443     45388    124601",
+      "21:22:02  10.20.5.27   203.0.113.9:443        312       188",
+      "21:22:07  10.20.5.18   192.0.2.20:443      4699      7573",
+      "21:22:43  10.20.5.22   198.51.100.80:443     13137    391797",
+      "21:22:56  10.20.5.11   192.0.2.20:443     56239    286154",
+      "21:26:35  10.20.5.11   192.0.2.91:993     70973    396061",
+      "21:26:58  10.20.5.27   203.0.113.9:443        312       188",
+      "21:28:20  10.20.5.14   198.51.100.44:443      980    145742",
+      "21:28:37  10.20.5.18   192.0.2.20:443     28486    189205",
+      "21:29:05  10.20.5.31   198.51.100.80:443     17325    330512",
+      "21:29:05  10.20.5.31   192.0.2.20:443     10128     95349",
+      "21:30:12  10.20.5.31   192.0.2.91:993     66202     14438",
+      "21:31:27  10.20.5.22   192.0.2.34:443     55140     47644",
+      "21:31:58  10.20.5.27   203.0.113.9:443        312       188",
+      "21:34:01  10.20.5.14   198.51.100.80:443     12873    342833",
+      "21:35:58  10.20.5.31   192.0.2.34:443     54373    278273",
+      "21:36:27  10.20.5.22   192.0.2.20:443     48060    193784",
+      "21:37:02  10.20.5.27   203.0.113.9:443        312       188",
+      "21:38:19  10.20.5.14   192.0.2.34:443     85355    227276",
+      "21:40:10  10.20.5.14   198.51.100.44:443      980    800807",
+      "21:42:02  10.20.5.27   203.0.113.9:443        312       188",
+      "21:44:16  10.20.5.31   192.0.2.91:993     20789    363059",
+      "21:45:34  10.20.5.14   198.51.100.80:443      2875    395826",
+      "21:47:44  10.20.5.14   192.0.2.20:443     37972    312043",
+      "21:48:07  10.20.5.18   192.0.2.91:993     51672    295690",
+      "21:49:49  10.20.5.11   192.0.2.20:443     68652    158745"
+     ]
+    },
+    {
+     "key": "dns",
+     "name": "DNS sorguları",
+     "about": "Saat, iç makine, sorulan ad, tür.",
+     "lines": [
+      "21:01:40  10.20.5.27  saat-esitle.example  A",
+      "21:05:05  10.20.5.22  haber.example  A",
+      "21:09:16  10.20.5.22  hava.example  A",
+      "21:10:33  10.20.5.14  harita.example  A",
+      "21:13:33  10.20.5.18  haber.example  A",
+      "21:15:20  10.20.5.31  harita.example  A",
+      "21:16:21  10.20.5.11  haber.example  A",
+      "21:19:48  10.20.5.22  guncelleme.example  A",
+      "21:23:38  10.20.5.11  guncelleme.example  A",
+      "21:24:01  10.20.5.18  harita.example  A",
+      "21:26:15  10.20.5.14  cdn.video.example  A",
+      "21:27:19  10.20.5.31  posta.poyrazliman.example  A",
+      "21:29:22  10.20.5.22  cdn.video.example  A",
+      "21:34:47  10.20.5.22  hava.example  A",
+      "21:35:02  10.20.5.14  harita.example  A",
+      "21:35:49  10.20.5.22  harita.example  A",
+      "21:37:01  10.20.5.22  haber.example  A",
+      "21:38:52  10.20.5.18  guncelleme.example  A",
+      "21:39:37  10.20.5.22  haber.example  A",
+      "21:43:00  10.20.5.11  cdn.video.example  A",
+      "21:45:00  10.20.5.27  cmf7omunnsg4c2wzoeuw66cuh63clpz6375prm.00.olcum-servisi.example  TXT",
+      "21:45:04  10.20.5.27  tsyfvaqyrjqniaaukv2xnyxumfoiy5q4eks5bf.01.olcum-servisi.example  TXT",
+      "21:45:08  10.20.5.27  65i73s6ktejnbtynatkccpnc7suoduesd7v5j4.02.olcum-servisi.example  TXT",
+      "21:45:12  10.20.5.27  jzbyoul5nyimsx2dpab5tcbzblhm67ftcqvzoa.03.olcum-servisi.example  TXT",
+      "21:45:16  10.20.5.27  3xqwr3r5woa5qbd7lq4duju3knlm6m6tgwv7ee.04.olcum-servisi.example  TXT",
+      "21:45:20  10.20.5.27  36nebsoxcitm4fvk7p4zxzfhpt4u5v4g4c745b.05.olcum-servisi.example  TXT",
+      "21:45:24  10.20.5.27  qwowzbhbnnlluuczvwkjtaao2jacl4ejhg4wcg.06.olcum-servisi.example  TXT",
+      "21:45:28  10.20.5.27  o5bx37keei6sbgazmai3hoghncbnmxu6a7rut6.07.olcum-servisi.example  TXT",
+      "21:48:19  10.20.5.18  harita.example  A",
+      "21:51:19  10.20.5.22  cdn.video.example  A",
+      "21:51:53  10.20.5.18  harita.example  A",
+      "21:52:38  10.20.5.11  haber.example  A",
+      "21:52:40  10.20.5.31  cdn.video.example  A"
+     ]
+    },
+    {
+     "key": "tls",
+     "name": "TLS parmak izi",
+     "about": "Bağlantıyı kuran istemcinin el sıkışma izi. Aynı yazılım hep aynı izi bırakır.",
+     "lines": [
+      "10.20.5.11  t13d1516h2_8daaf6152771  Chrome, 212 makinede",
+      "10.20.5.14  t13d1516h2_8daaf6152771  Chrome, 212 makinede",
+      "10.20.5.18  t13d1715h2_5b57614c22b0  Firefox, 38 makinede",
+      "10.20.5.27  t12d190800_d83cc789557e  bilinmiyor, 1 makinede",
+      "10.20.5.31  t13d1516h2_8daaf6152771  Chrome, 212 makinede"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Bir makine hep aynı adrese, aynı boyutta ve düzenli aralıkla bağlanıyor. İç adresi ne?",
+     "file": "akis",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "10.20.5.27"
+      ],
+      "label": "İç IP adresi"
+     },
+     "why": "Her seferinde 312 bayt gidiyor, 188 bayt geliyor. İnsan böyle gezinmez, yazılım gezinir.",
+     "fact": "Şüpheli makine: 10.20.5.27.",
+     "hint": "Giden ve gelen bayt sütunlarında tekrar eden sayıları ara.",
+     "ttp": "T1071.001",
+     "when": "21.02"
+    },
+    {
+     "q": "Kalp atışı kaç dakikada bir?",
+     "file": "akis",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "5",
+       "5 dakika",
+       "5 dk",
+       "300 saniye"
+      ],
+      "label": "Dakika"
+     },
+     "why": "Beş dakikada bir, bir iki saniye oynayarak. Oynama bilerek eklenir; yine de ortalama onu ele verir.",
+     "fact": "Ritim: 5 dakikada bir, ±2 saniye.",
+     "hint": "Süzgece 203.0.113.9 yaz, art arda iki satırın saatini çıkar."
+    },
+    {
+     "q": "198.51.100.44'e de düzenli gidiliyor gibi. O da mı kötü?",
+     "file": "akis",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Büyük olasılıkla değil: aralıkları ve boyutları düzensiz",
+        "ok": true,
+        "why": "İnsan ya da sıradan bir uygulama böyle görünür."
+       },
+       {
+        "t": "Evet, 443 kullanıyor",
+        "ok": false,
+        "why": "Webin neredeyse tamamı 443 kullanır."
+       },
+       {
+        "t": "Evet, dört kez bağlanmış",
+        "ok": false,
+        "why": "Dört kez bağlanmak tek başına bir şey söylemez; ritmi ve boyutu oynak."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Elenen: 198.51.100.44, ritmi yok.",
+     "hint": "İki bağlantı arasındaki süreler eşit mi?"
+    },
+    {
+     "q": "Hangi kayıt, o makinede başka hiç kimsede olmayan bir yazılım çalıştığını gösteriyor?",
+     "file": "tls",
+     "ask": {
+      "type": "lines",
+      "need": [
+       3
+      ]
+     },
+     "why": "212 makinede görülen iz bir tarayıcıdır. Tek makinede görülen iz, kimsenin kurmadığı bir yazılımdır.",
+     "fact": "Parmak izi kurumda tek: 10.20.5.27.",
+     "hint": "Kaç makinede görüldüğüne bak."
+    },
+    {
+     "q": "Saat 21.45'ten sonra veri başka bir yoldan çıktı. Hangi alan adına?",
+     "file": "dns",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "olcum-servisi.example"
+      ],
+      "label": "Alan adı"
+     },
+     "why": "Rastgele görünen 38 harflik alt adlar, TXT türünde, dört saniyede bir: veri DNS sorularının içine yazılıp taşınıyor.",
+     "fact": "DNS tüneli: olcum-servisi.example.",
+     "hint": "Süzgece TXT yaz. Uzun ve anlamsız adların sonunda ne var?",
+     "ttp": "T1071.004",
+     "when": "21.45"
+    },
+    {
+     "q": "DNS tünelinin üç işaretini seç.",
+     "file": "dns",
+     "ask": {
+      "type": "build",
+      "need": [
+       "çok uzun alt ad",
+       "TXT türü",
+       "saniyeler içinde çok soru"
+      ],
+      "extra": [
+       "A türü",
+       "kısa ad",
+       "gündüz saati"
+      ]
+     },
+     "why": "Tek bir işaret yetmez: bazı güvenlik ürünleri de uzun ad sorar. Üçü bir arada güçlüdür.",
+     "fact": "Kural: uzun ad, TXT ve yüksek hız birlikte.",
+     "hint": "O sekiz satırın ortak yanlarını say."
+    },
+    {
+     "q": "Hangi cümle elindeki kanıta sadık?",
+     "file": "tls",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "10.20.5.27 müşteri veritabanını kaçırdı",
+        "ok": false,
+        "why": "İçeriği görmedin. Kaçan şey ancak makine incelenince bilinir."
+       },
+       {
+        "t": "10.20.5.27 büyük olasılıkla uzaktan yönetiliyor; ne taşındığını bilmiyoruz",
+        "ok": true,
+        "why": "Ritim, iz ve tünel birlikte güçlü. İçerik ise kapalı; bunu söylemek raporu zayıflatmaz."
+       },
+       {
+        "t": "10.20.5.27 kesin olarak temiz, trafik şifreli",
+        "ok": false,
+        "why": "Şifreli olması temiz olduğunu göstermez, yalnızca içini göremediğini gösterir."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Yargı: büyük olasılıkla uzaktan yönetim; içerik bilinmiyor.",
+     "hint": "Gördüğünle çıkardığını ayır."
+    }
+   ]
+  },
+  {
+   "key": "fidye-gecesi",
+   "chapter": "fidye",
+   "title": "Fidye gecesi",
+   "when": "Cuma 05.10",
+   "minutes": 10,
+   "brief": "Ekranların hepsinde aynı not. Herkes sana bakıyor. Dört gündür topladığın her şey tek zaman çizgisinde: önce oku, sonra konuş.",
+   "closing": "Panik yerine sıra: kaynağı buldun, temiz yedeği seçtin, bildirim saatini başlattın. Kurum ödemeden ayağa kalkacak.",
+   "files": [
+    {
+     "key": "zaman",
+     "name": "Birleşik kayıt",
+     "about": "Dört sistemin kayıtları tek zaman çizgisinde: güvenlik duvarı, uç nokta, yedek, dosya sunucusu.",
+     "lines": [
+      "Pzt 11:28  vekil      e.kaya kimlik bilgisini sahte sayfaya gönderdi",
+      "Pzt 11:41  posta      e.kaya, 203.0.113.77'den giriş",
+      "Sal 21:17  vpn        yazici-svc, 203.0.113.140'tan giriş",
+      "Sal 23:30  yedek      gece yedeği tamam  kimlik: Y-0303  sonuç: BASARILI",
+      "Çar 02:45  uç nokta   MUH-04 WINWORD > powershell",
+      "Çar 03:10  uç nokta   DC-01 PSEXESVC çalıştı",
+      "Çar 23:30  yedek      gece yedeği tamam  kimlik: Y-0304  sonuç: BASARILI",
+      "Per 21:45  dns        10.20.5.27 TXT sorguları",
+      "Per 23:05  duvar      DSY-01 -> 203.0.113.9:443  giden 184 GB",
+      "Per 23:30  yedek      gece yedeği   kimlik: Y-0305  sonuç: HATA (depo bağlantısı koptu)",
+      "Cum 02:20  duvar      web sitesine saniyede 90.000 istek",
+      "Cum 04:31  uç nokta   DC-01 gölge kopyalar silindi (vssadmin)",
+      "Cum 04:39  uç nokta   grup ilkesi ile 212 makineye dosya dağıtıldı",
+      "Cum 04:47  dosya      DSY-01 dakikada 9.400 dosya .poyraz uzantısıyla yeniden adlandırıldı",
+      "Cum 04:52  dosya      OKU-BENI.txt oluşturuldu"
+     ]
+    },
+    {
+     "key": "not",
+     "name": "Fidye notu",
+     "about": "Bütün klasörlere bırakılan not.",
+     "lines": [
+      "Ağınız şifrelendi. 184 GB verinizi de aldık.",
+      "72 saat içinde iletişime geçmezseniz verileri yayımlarız.",
+      "Polise ya da kurtarma firmalarına gitmeyin.",
+      "Kanıt için iki dosyayı ücretsiz açarız.",
+      "Sohbet kimliğiniz: PC-7741"
+     ]
+    },
+    {
+     "key": "yedekler",
+     "name": "Yedek listesi",
+     "about": "Elde kalan yedekler ve nerede durdukları.",
+     "lines": [
+      "Y-0228  Cumartesi 23:30  tam      bant, kasada (çevrimdışı)   son deneme: 2026-01-15 başarılı",
+      "Y-0303  Salı 23:30       artımlı  DC'ye bağlı depo             durum: silindi",
+      "Y-0304  Çarşamba 23:30   artımlı  DC'ye bağlı depo             durum: silindi",
+      "Y-0301  Pazar 23:30      tam      bulut, değiştirilemez kova   durum: sağlam"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Şifreleme ne zaman başladı? Satırı işaretle.",
+     "file": "zaman",
+     "ask": {
+      "type": "lines",
+      "need": [
+       13
+      ]
+     },
+     "why": "Dakikada 9.400 dosyanın adı değişiyorsa bunu insan yapmıyordur. Not ise beş dakika sonra geldi.",
+     "fact": "Şifreleme: Cuma 04.47.",
+     "hint": "Binlerce dosyaya aynı anda ne oldu?",
+     "ttp": "T1486",
+     "when": "Cum 04.47"
+    },
+    {
+     "q": "Saldırgan geri dönüşü zorlaştırmak için bir iz sildi. Hangi satır?",
+     "file": "zaman",
+     "ask": {
+      "type": "lines",
+      "need": [
+       11
+      ]
+     },
+     "why": "Gölge kopyalar Windows'un kendi geri alma noktalarıdır. Silinmeleri, şifrelemeden dakikalar önce gelen en güvenilir erken uyarıdır.",
+     "fact": "Gölge kopyalar silindi: 04.31, şifrelemeden 16 dakika önce.",
+     "hint": "Şifrelemeden hemen önceki dakikalara bak.",
+     "ttp": "T1490",
+     "when": "Cum 04.31"
+    },
+    {
+     "q": "Cuma 02.20'deki web saldırısı neden oldu?",
+     "file": "zaman",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Dikkat dağıtmak için: ekip siteyle uğraşırken içeride hazırlık sürdü",
+        "ok": true,
+        "why": "Zamanlama bunu destekliyor; kesin değil, ama en iyi açıklama."
+       },
+       {
+        "t": "Asıl hedef web sitesiydi",
+        "ok": false,
+        "why": "Asıl zarar iki buçuk saat sonra içeride oldu."
+       },
+       {
+        "t": "Tamamen ilgisiz",
+        "ok": false,
+        "why": "Olabilir, ama aynı gecenin iki saatinde iki ayrı saldırgan daha çok varsayım ister."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "02.20 kesintisi büyük olasılıkla perdeydi.",
+     "hint": "İki olayın arasında kaç saat var?",
+     "ttp": "T1498",
+     "when": "Cum 02.20"
+    },
+    {
+     "q": "Not \"184 GB aldık\" diyor. Doğru mu? Kanıtı işaretle.",
+     "file": "zaman",
+     "ask": {
+      "type": "lines",
+      "need": [
+       8
+      ]
+     },
+     "why": "Güvenlik duvarı aynı miktarı kendi kaydında görmüş. Bu artık yalnızca kesinti değil, kişisel veri ihlali olabilir; bildirim saati de işlemeye başlar.",
+     "fact": "184 GB dışarı çıktı: Perşembe 23.05.",
+     "hint": "Notu değil, duvar kaydını oku.",
+     "ttp": "T1041",
+     "when": "Per 23.05"
+    },
+    {
+     "q": "Saldırgan ilk girişten şifrelemeye kadar içeride kaç gün kaldı? (tam gün)",
+     "file": "zaman",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "3",
+       "3 gün",
+       "4",
+       "4 gün"
+      ],
+      "label": "Gün"
+     },
+     "why": "Pazartesi 11.28'den cuma 04.47'ye yaklaşık 3 gün 17 saat. Bu dört günün her birinde yakalanabilecek en az bir iz vardı.",
+     "fact": "İçeride kalma süresi: 3 gün 17 saat.",
+     "hint": "İlk satır ile şifreleme satırı arası."
+    },
+    {
+     "q": "Hangi yedekten dönersin?",
+     "file": "yedekler",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Y-0301: pazar, değiştirilemez bulut kovası",
+        "ok": true,
+        "why": "Saldırgan pazartesi girdi; pazar yedeği temiz, sağlam ve en yeni olanı."
+       },
+       {
+        "t": "Y-0303: salı",
+        "ok": false,
+        "why": "O gece saldırgan içerideydi ve depo silinmiş."
+       },
+       {
+        "t": "Y-0304: en yenisi",
+        "ok": false,
+        "why": "Depo silinmiş. Üstelik o gece saldırgan zaten DC'deydi."
+       },
+       {
+        "t": "Y-0228: kasadaki bant",
+        "ok": false,
+        "why": "Temiz, ama pazardan bir gün eski. Y-0301 bozuk çıkarsa ikinci seçenek."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Geri dönüş: Y-0301 (girişten önce, değiştirilemez).",
+     "hint": "Yedek hem sağlam olmalı hem de saldırgan girmeden önce alınmış olmalı."
+    },
+    {
+     "q": "Sıraya koy.",
+     "file": "yedekler",
+     "ask": {
+      "type": "order",
+      "items": [
+       "Etkilenen makineleri ağdan ayır",
+       "Bellek ve disk görüntüsü al",
+       "Hukuka haber ver, KVKK için 72 saati başlat",
+       "Ele geçen hesapları kapat, giriş yolunu kapat",
+       "Temiz yedekten geri dön"
+      ]
+     },
+     "why": "Giriş yolu kapanmadan yedekten dönersen, saldırgan da seninle birlikte döner.",
+     "fact": "Sıra: yalıt, kanıtı koru, bildir, yolu kapat, geri dön.",
+     "hint": "Geri dönüş neden en sonda olmalı?"
+    },
+    {
+     "q": "\"Ödeyelim bitsin\" diyenlere ne dersin?",
+     "file": "not",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Hemen ödeyelim, iki dosyayı açıyorlar",
+        "ok": false,
+        "why": "İki dosya açmaları, geri kalanını açacaklarını ya da veriyi sileceklerini göstermez."
+       },
+       {
+        "t": "Polise gitmeyelim, notta öyle yazıyor",
+        "ok": false,
+        "why": "Saldırganın tavsiyesi senin yararına değildir. Savcılık ve USOM sürecin parçasıdır."
+       },
+       {
+        "t": "Ödeme verinin silineceğini kanıtlamaz; elimizde temiz yedek var, karar hukuk ve yönetimin",
+        "ok": true,
+        "why": "Hem gerçeği hem karar sahibini söyledin."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Ödeme önerilmiyor; karar yönetim ve hukukta.",
+     "hint": "Notta verilen sözün bir güvencesi var mı?"
+    }
+   ]
+  },
+  {
+   "key": "son-dosya",
+   "chapter": "rapor",
+   "title": "Son dosya: kim yaptı?",
+   "when": "Cuma 18.00",
+   "minutes": 12,
+   "brief": "Hafta bitti, sıra sende. Yönetim, savcılık ve sektör tek bir rapor bekliyor. Bu dosyada ipucu yok: bildiğini kullan.",
+   "closing": "Raporun masadan geçti. Ne fazlasını söyledin ne eksiğini: kanıt, olasılık ve öneri yerli yerinde.",
+   "files": [
+    {
+     "key": "kanit",
+     "name": "Kanıt listesi",
+     "about": "Hafta boyunca topladıkların. Her satırın başında kanıt numarası var.",
+     "lines": [
+      "K01  Oltalama e-postası, taklit alan adı (T1566.002)",
+      "K02  Ortak betik topla.js, beş sitede",
+      "K03  Parola püskürtme, VPN (T1110.003)",
+      "K04  Makrolu belge, kodlanmış PowerShell (T1204.002)",
+      "K05  5 dakikalık kalp atışı, 203.0.113.9",
+      "K06  Fidye yazılımı içinde Kiril klavye denetimi, çalıştırılmadan silinmiş bir satırda",
+      "K07  Operatörün etkin olduğu saatler (UTC): 06-07-08-09-10-11-12-13-14",
+      "K08  DNS tüneli, olcum-servisi.example",
+      "K09  184 GB dışarı, ardından 212 makinede şifreleme (T1486)",
+      "K10  Kripto cüzdanı, daha önce iki fidye olayında kullanılmış",
+      "K11  Panel yorum satırı \"v3 panel\"; aynı panel yeraltı forumunda kiralık"
+     ]
+    },
+    {
+     "key": "aktor",
+     "name": "Aday kümeler",
+     "about": "Üç aday hakkında bilinenler. Adlar kurgudur.",
+     "lines": [
+      "PASLI ÇAPA   amaç: para        sektör: lojistik, liman     oltalama + püskürtme + fidye    cüzdanı K10 ile aynı",
+      "GRİ MARTI    amaç: casusluk    sektör: savunma             sıfırıncı gün, aylarca sessiz   fidye kullandığı görülmedi",
+      "KIRIK PUSULA  amaç: ses getirme  sektör: kamu siteleri       site tahrifi, DDoS              veri şifrelemez, duyuru yapar"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "q": "Hangi kanıt büyük olasılıkla seni yanıltmak için bırakılmış?",
+     "file": "kanit",
+     "ask": {
+      "type": "lines",
+      "need": [
+       5
+      ]
+     },
+     "why": "Silinmiş ama unutulmuş gibi duran dil izi, en kolay uydurulan kanıttır. 2018'deki Olympic Destroyer olayında da sahte izler araştırmacıları yanlış ülkeye yöneltmişti.",
+     "fact": "Sahte bayrak olasılığı: K06.",
+     "hint": ""
+    },
+    {
+     "q": "Operatör mesai yapıyor gibi. UTC 06-14 arası, hangi saat diliminde 09.00-17.00 eder? (UTC+?)",
+     "file": "kanit",
+     "ask": {
+      "type": "value",
+      "accept": [
+       "3",
+       "+3",
+       "utc+3",
+       "utc +3"
+      ],
+      "label": "UTC+"
+     },
+     "why": "UTC+3 Türkiye'yi, Moskova'yı ve Doğu Afrika'yı kapsar. Yani bir ülke değil, geniş bir kuşak gösterir.",
+     "fact": "Mesai: UTC+3 kuşağı; ülke göstermez.",
+     "hint": ""
+    },
+    {
+     "q": "Üç adayı kanıtla sına: en az çelişen hangisi?",
+     "file": "aktor",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "PASLI ÇAPA",
+        "ok": true,
+        "why": "Amaç, sektör, yöntem ve cüzdan uyuyor; çelişen kanıt yok."
+       },
+       {
+        "t": "GRİ MARTI",
+        "ok": false,
+        "why": "Casusluk grubu sessiz kalır. Fidye ve gürültü, bilinen davranışıyla çelişiyor."
+       },
+       {
+        "t": "KIRIK PUSULA",
+        "ok": false,
+        "why": "Ses getirmek isteyen duyuru yapar. 184 GB'ı gizlice çıkarmaz, makineleri şifrelemez."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "En az çelişen: PASLI ÇAPA.",
+     "hint": ""
+    },
+    {
+     "q": "Atıf için kanıtları ağırlığına göre ayır.",
+     "file": "kanit",
+     "ask": {
+      "type": "sort",
+      "buckets": [
+       "Güçlü",
+       "Zayıf"
+      ],
+      "items": [
+       {
+        "t": "K10: iki olayda daha kullanılmış cüzdan",
+        "b": 0
+       },
+       {
+        "t": "K02: beş sitede aynı özgün betik",
+        "b": 0
+       },
+       {
+        "t": "K11: isteyenin kiralayabildiği panel",
+        "b": 1
+       },
+       {
+        "t": "K06: dil izi",
+        "b": 1
+       },
+       {
+        "t": "K07: çalışma saatleri",
+        "b": 1
+       }
+      ]
+     },
+     "why": "Satın alınabilen, kiralanabilen ya da kolay uydurulan her şey zayıftır.",
+     "fact": "Ağırlık: cüzdan ve betik güçlü; panel, dil ve saat zayıf.",
+     "hint": ""
+    },
+    {
+     "q": "Yargını kur. Dört parça seç.",
+     "file": "aktor",
+     "ask": {
+      "type": "build",
+      "need": [
+       "Büyük olasılıkla",
+       "PASLI ÇAPA ile bağlantılı;",
+       "güven: orta;",
+       "tek kaynaklı cüzdan kanıtına dayanıyor."
+      ],
+      "extra": [
+       "Kesinlikle",
+       "Rusya;",
+       "güven: yüksek;",
+       "başka olasılık yok."
+      ]
+     },
+     "why": "Olasılık, kim, ne kadar eminsin ve neye dayanıyor: dört parçalı bir yargı sonradan da savunulabilir.",
+     "fact": "Yargı: büyük olasılıkla PASLI ÇAPA bağlantılı, güven orta.",
+     "hint": ""
+    },
+    {
+     "q": "Raporun ilk cümlesi hangisi olmalı?",
+     "file": "aktor",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "Saldırganlar çok gelişmiş yöntemler kullandı.",
+        "ok": false,
+        "why": "Yanlış ve işe yaramaz: yöntemlerin hepsi bilinen ve durdurulabilir yöntemlerdi."
+       },
+       {
+        "t": "Cuma günkü fidye saldırısı pazartesi çalınan tek bir parolayla başladı; 184 GB veri dışarı çıktı, temiz yedek var.",
+        "ok": true,
+        "why": "Yönetici yalnızca bu cümleyi okusa da karar verebilir."
+       },
+       {
+        "t": "Bu raporda öncelikle ATT&CK çerçevesi tanıtılacaktır.",
+        "ok": false,
+        "why": "Okurun ilk sorusu \"ne oldu ve ne yapmalıyım?\". Çerçeve eke gider."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Özet önde: ne oldu, etkisi, durum.",
+     "hint": ""
+    },
+    {
+     "q": "Sektöre göstergeleri göndereceksin: yalnızca üye kurumlar ve onların müşterileri görsün. Hangi etiket?",
+     "file": "aktor",
+     "ask": {
+      "type": "choice",
+      "options": [
+       {
+        "t": "TLP:AMBER+STRICT",
+        "ok": false,
+        "why": "Yalnızca kurum içi: müşteriyle paylaşmaya izin vermez."
+       },
+       {
+        "t": "TLP:CLEAR",
+        "ok": false,
+        "why": "Herkese açık olur; saldırgan da okur ve altyapısını değiştirir."
+       },
+       {
+        "t": "TLP:RED",
+        "ok": false,
+        "why": "Yalnızca odadaki kişiler. Üye kurumlar kendi ekibiyle bile paylaşamaz."
+       },
+       {
+        "t": "TLP:AMBER",
+        "ok": true,
+        "why": "Kurum içinde ve gerektiği kadar müşteriyle paylaşılır."
+       }
+      ]
+     },
+     "why": "",
+     "fact": "Paylaşım: TLP:AMBER.",
+     "hint": ""
+    },
+    {
+     "q": "Yarın başlayacak üç işi, zinciri en erken kırandan başlayarak sırala.",
+     "file": "kanit",
+     "ask": {
+      "type": "order",
+      "items": [
+       "Oltalamaya dayanıklı ikinci adım (passkey)",
+       "Hizmet hesaplarının yetkisini ve VPN erişimini kısıtlamak",
+       "Gölge kopya silinince alarm ve otomatik yalıtma",
+       "Değiştirilemez yedeği üç ayda bir denemek"
+      ]
+     },
+     "why": "Pazartesi, salı, cuma 04.31 ve cuma 05.10: her önlem, zincirin bir halkasına denk geliyor. En erken halka en ucuz olanıdır.",
+     "fact": "Öneri: passkey, hesap kısıtı, erken alarm, denenmiş yedek.",
+     "hint": ""
+    }
+   ],
+   "final": true
+  }
+ ]
+}
