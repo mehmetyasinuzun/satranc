@@ -45,12 +45,11 @@ def test_every_used_icon_is_defined():
         for name in re.findall(r"""\bicon\(\s*["']([a-zA-Z]+)["']""", text):
             if name not in names:
                 missing.append(f"{path}: {name}")
-    # Gezinme tablosu: ["gorunum", "Etiket", "ikon"] ucluleri.
-    shell = JS_FILES[os.path.join("js", "shell.js")]
-    nav = shell[shell.index("const NAV = ["):shell.index("];", shell.index("const NAV = ["))]
-    for name in re.findall(r"""\[\s*"[a-z]+",\s*"[^"]+",\s*"([a-z]+)"\s*\]""", nav):
-        if name not in names:
-            missing.append(f"js/shell.js: {name} (gezinme)")
+    # Gezinme tablosu: kapilar { key, label, icon } ve alttaki ["gorunum", "Etiket", "ikon"] ucluleri.
+    nav = JS_FILES[os.path.join("js", "core", "sections.js")]
+    used = re.findall(r"""\bicon:\s*"([a-z]+)\"""", nav) + re.findall(r"""\[\s*"[a-z]+",\s*"[^"]+",\s*"([a-z]+)"\s*\]""", nav)
+    assert len(used) >= 7, "Gezinme tablosu okunamadi"
+    missing += [f"js/core/sections.js: {name} (gezinme)" for name in used if name not in names]
     assert not missing, "Tanimsiz ikonlar:\n" + "\n".join(missing)
 
 

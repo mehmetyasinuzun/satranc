@@ -22,7 +22,7 @@ test("İlk açılıştan ilk göreve", async ({ page }, testInfo) => {
   f.check(await page.locator('.rail a[data-door="satranc"]').isVisible(), "yuksek", "Satranç kapısı görünmüyor");
   f.check((await doors.count()) >= 5, "yuksek", "Ana gezintide beş kapı yok");
   await press(page, page.locator('.rail a[data-door="oyna"]'));
-  await page.waitForFunction(() => /#\/sefer/.test(location.hash), null, { timeout: 20_000 });
+  await page.waitForFunction(() => /\/sefer/.test(location.hash), null, { timeout: 20_000 });
   // Siradaki gorev kartinin ana dugmesi (metni anlati calismasiyla degisebiliyor: "Brifinge geç", "Görev dosyası").
   const brief = page.locator(".cp-current .btn.primary").first();
   await expect(brief).toBeVisible({ timeout: 20_000 });

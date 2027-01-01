@@ -4,6 +4,7 @@
 //   #/ogren/akis            kart akisi: 15-20 saniyelik bilgi, kucuk bir soru, siradaki. Beser kartlik turlar.
 //   #/ogren/akis?sahne=x    yalniz o sahne   ·   ?mod=tekrar  yalniz zamani gelen tekrarlar
 //   #/ogren/dosya           dosya masasi: uzun incelemeler (learnLabs.js)
+//   #/ogren/tahta/<sahne>   atlanan tahta gorevi
 //   #/ogren/olcum           olcum ve basamak (learnMeasure.js)
 //   #/ogren/aletler         "hangi is, hangi alet?" dolabi
 //   #/ogren/teknikler       ATT&CK gezgini
@@ -67,12 +68,12 @@ async function render(args, query) {
   const page = args[0] || "";
   const body = h("div");
   // Is basindayken (akis, masa, olcum) baslik ve sekmeler cekilir.
-  const busy = page === "akis" || (args[1] && ["dosya", "olcum"].includes(page));
+  const busy = page === "akis" || (args[1] && ["dosya", "olcum", "tahta"].includes(page));
   el.replaceChildren(...(busy ? [body] : [header(page), body]));
   if (page === "akis") return flow(body, query, mine);
   body.append(skeleton(5));
   const tools = { alive: () => mine === life, keys };
-  const draw = busy ? (page === "dosya" ? () => labDesk(body, args[1], tools) : () => testPage(body, tools))
+  const draw = busy ? page === "tahta" ? () => soloDrill(body, args[1], tools) : (page === "dosya" ? () => labDesk(body, args[1], tools) : () => testPage(body, tools))
     : { "": hub, dosya: labList, olcum: measurePage, aletler: cabinet, teknikler: techniques, defter: notes }[page] || hub;
   try {
     await draw(body, query, () => mine === life);
@@ -107,6 +108,17 @@ async function hub(body, query, alive) {
 }
 
 /** Perde: kapaliyken tek satir, acikken sahneleri. Yalnizca icinde bulundugun perde acik gelir. */
+/** Atlanan tahta gorevi sonradan tek basina cozulur: basamak icin gerekir. */
+async function soloDrill(body, key, { alive, keys: scope }) {
+  const data = await api.get(`/api/learn/drills/${encodeURIComponent(key)}`);
+  if (!alive()) return;
+  const leave = () => navigate("ogren");
+  const card = drillCard(data, { label: "Öğren'e dön", done: (label) => h("button.btn.primary.lg.la-next", { type: "button", onclick: leave }, label) });
+  drop = card.dispose;
+  scope.key("escape", leave, "Öğren'e dön");
+  body.replaceChildren(h("div.la-flow.is-wide", {}, h("div.la-bar-top", {}, h("button.icon-btn", { "aria-label": "Öğren'e dön", title: "Çık (Esc)", onclick: leave }, icon("close"))), card.el));
+}
+
 function actSection(act, index, d) {
   const list = d.chapters.filter((c) => c.act === act.key);
   const learned = list.reduce((n, c) => n + c.learned, 0);
@@ -122,6 +134,8 @@ function actSection(act, index, d) {
         h("span.la-ch-t", {}, h("b", {}, c.title), h("span.small.faint", {}, c.goal)),
         c.hat ? h(`span.la-hat.h-${c.hat}`, { title: `Kararın: ${HAT[c.hat]}` }, HAT[c.hat].split(" ")[0]) : null,
         h("span.la-count", {}, `${c.learned}/${c.total}`)),
+      c.hat && !c.drill ? h("a.la-lab", { href: href("ogren", ["tahta", c.key]) }, icon("oyna", "sm"), h("span", {}, h("b", {}, "Tahtada dene")),
+        h("span.la-count", {}, "çözülmedi")) : null,
       c.lab ? h("a.la-lab", { href: href("ogren", ["dosya", c.lab.key]) }, icon("dosya", "sm"), h("span", {}, h("b", {}, "Dosya: "), c.lab.title),
         h("span.la-count", {}, labState({ ...c.lab, at: 0 }))) : null))));
 }

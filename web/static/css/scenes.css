@@ -29,6 +29,22 @@
 .scene .chain { stroke: var(--sc-line); stroke-width: 7; stroke-dasharray: 11 8; }
 .scene .num { fill: var(--sc-night); font: 700 13px/1 var(--f-sans); text-anchor: middle; }
 
+/* figur: govde, golge yani, kivrim, kenar isigi */
+.scene { --sc-coat: color-mix(in srgb, var(--sc-night) 84%, var(--ink-1)); --sc-rl: color-mix(in srgb, var(--sc-lit) 78%, var(--sc-pap)); }
+:root[data-resolved-theme="gunduz"] .scene { --sc-coat: color-mix(in srgb, var(--sc-night) 74%, var(--bg-0)); --sc-rl: var(--hat-beyaz); }
+.scene .coat { fill: var(--sc-coat); } .scene .shadow { opacity: .78; } .scene .cast { fill: var(--sc-night); opacity: .5; }
+.scene .fold { fill: none; stroke: var(--sc-line); stroke-width: .7; opacity: .34; } .scene .rl { fill: none; stroke: var(--sc-rl); stroke-width: 1.15; opacity: .9; }
+.scene .cheek { fill: var(--sc-rl); opacity: .5; } .scene .dotted { fill: var(--sc-line); opacity: .6; } .scene .bright { fill: none; stroke: var(--sc-line); stroke-width: .8; opacity: .6; }
+/* malzeme */
+.scene .side { fill: var(--sc-night); opacity: .26; } .scene .pane { fill: var(--sc-night); opacity: .3; } .scene .top { fill: none; stroke: var(--sc-line); stroke-width: .8; opacity: .4; }
+.scene .sink { fill: url(#sc-sink); } .scene .soft { opacity: .38; } .scene .glow.core { opacity: .7; } .scene .sheen { fill: url(#sc-right); opacity: .22; }
+.scene .crater { fill: var(--sc-4); opacity: .28; } .scene .cloud { fill: var(--sc-1); opacity: .82; } .scene .rain.near { stroke-width: 1.3; opacity: .42; }
+.scene .shaft { fill: var(--sc-line); opacity: .045; } .scene .bright-fill { fill: var(--sc-pap); opacity: .16; }
+.scene .gleam { fill: none; stroke: var(--sc-lit); stroke-width: 1.6; opacity: .5; }
+.scene stop.white { stop-color: white; } .scene .hl { fill: none; stroke: var(--sc-night); stroke-width: 1.1; }
+.scene .hatch { fill: url(#sc-hatch); opacity: .42; pointer-events: none; }
+:root[data-resolved-theme="gunduz"] .scene .hatch { opacity: .16; }
+
 /* ---------------------------------------------- hareket: yalniz "live" sinifi varken */
 .scene.live .l0 { animation: sc-in-0 900ms var(--e-decel) backwards; }
 .scene.live .l1 { animation: sc-in-1 900ms var(--e-decel) backwards; }

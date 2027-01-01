@@ -37,18 +37,29 @@ test("Öğren: kurulumdan ilk karara", async ({ page }, testInfo) => {
   await press(page, page.getByRole("button", { name: /^Başla/ }));
 
   const kinds = new Set();
+  let drilled = false;
   for (let i = 0; i < 12; i++) {
-    await expect(page.locator(".la-ask, .la-deed, .la-next").first()).toBeVisible();
+    await expect(page.locator(".la-ask, .la-deed, .la-next, .la-drill").first()).toBeVisible();
     if (await page.locator(".la-deed").count()) break;
     if (await page.locator(".la-ask").count()) {
       kinds.add(await answer(page));
       const a = await auditLayout(page, { minTarget: isTouch(testInfo) ? 44 : 0 });
       f.check(!a.hscroll, "yuksek", `Kart yana kayıyor (${[...kinds].pop()})`);
     }
+    if (await page.locator(".la-drill").count()) {
+      // Tahtada dene: cozumu ac, iki yonlu dersi gor, hikayeye don.
+      drilled = true;
+      const a = await auditLayout(page, { minTarget: isTouch(testInfo) ? 44 : 0 });
+      f.check(!a.hscroll, "yuksek", "Tahta görevi yana kayıyor");
+      await press(page, page.getByRole("button", { name: "Çözümü göster" }));
+      await expect(page.locator(".la-bridge")).toBeVisible();
+      shots.push(await shot(page, testInfo, "2-tahtada"));
+    }
     await press(page, page.locator(".la-next"));
     await expect(page.locator(".la-next:disabled, .la-verdict")).toHaveCount(0); // siradaki kart geldi
   }
   expect(kinds.size).toBeGreaterThan(3);
+  expect(drilled).toBe(true);
   shots.push(await shot(page, testInfo, "2-karar"));
   await press(page, page.locator(".la-deed").first());
   await expect(page.locator(".la-eyes")).toBeVisible();
